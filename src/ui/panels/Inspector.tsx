@@ -5,8 +5,11 @@ import { newRequestId } from '../../shared/commands.ts'
 import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
+import { estimateCostUsd } from '../../shared/pricing.ts'
+import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
+import { requestFocus } from '../state/focus.ts'
 import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
@@ -138,11 +141,26 @@ function Overview({ entity, state }: { entity: EntityRef; state: FlowState }) {
 }
 
 function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState }) {
+  const { viewStore } = useApp()
   const task = agent.taskId ? state.tasks[agent.taskId] : undefined
   const run = agent.runId ? state.runs[agent.runId] : undefined
   const parent = agent.parentId ? state.agents[agent.parentId] : undefined
+  const isSubagent = agent.role === 'subagent'
+  // Same action as clicking the parent in the explorer: select it and ask the canvas to focus it.
+  const jumpToParent = () => {
+    if (!agent.parentId) return
+    viewStore.set({ selectedId: agent.parentId })
+    requestFocus(agent.parentId)
+  }
   return (
     <>
+      {isSubagent && agent.parentId ? (
+        <div className="af-section af-overview-actions">
+          <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${parent.title ?? parent.id}` : 'Parent agent is no longer known'}>
+            Jump to parent
+          </Button>
+        </div>
+      ) : null}
       <div className="af-section">
         <dl className="af-kv">
           <dt>Status</dt>
@@ -164,7 +182,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
           <dt>Tokens</dt>
           <dd><Value unavailable="Not in Agent Session History">{formatTokens(agent.tokens)}</Value></dd>
           <dt>Cost</dt>
-          <dd><span className="af-unavailable">Orca does not report cost</span></dd>
+          <dd>{estimateCostUsd(agent.tokens, agent.model) != null ? <CostEstimate tokens={agent.tokens} model={agent.model} /> : <span className="af-unavailable">{agent.tokens == null ? 'Orca does not report cost' : 'Orca does not report cost; no list price for this model'}</span>}</dd>
           <dt>Messages</dt>
           <dd><Value>{agent.messageCount}</Value></dd>
           {run ? (
@@ -177,6 +195,24 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
             <>
               <dt>Parent</dt>
               <dd>{parent.title ?? parent.id}</dd>
+            </>
+          ) : null}
+          {isSubagent && agent.workflowId ? (
+            <>
+              <dt>Workflow</dt>
+              <dd className="af-mono" title={agent.workflowId}>{agent.workflowId.slice(0, 8)}</dd>
+            </>
+          ) : null}
+          {isSubagent && agent.workflowPhase ? (
+            <>
+              <dt>Phase</dt>
+              <dd>{agent.workflowPhase}</dd>
+            </>
+          ) : null}
+          {isSubagent && typeof agent.spawnDepth === 'number' ? (
+            <>
+              <dt>Depth</dt>
+              <dd>{agent.spawnDepth}</dd>
             </>
           ) : null}
           <dt>Worktree</dt>

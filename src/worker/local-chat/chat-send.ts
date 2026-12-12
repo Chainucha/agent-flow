@@ -1,16 +1,8 @@
 // Sends a user message into an Orca chat session exactly as Orca's own chat composer does:
 // read the session's current fence, fingerprint the payload, then `agentSession.send`.
+// LOCAL BUILDS ONLY (see local-chat/index.ts): never part of the published plugin.
 import { createHash, randomUUID } from 'node:crypto'
 import { callOrcaRuntime } from './orca-runtime-client.ts'
-
-const STRUCTURED_PREFIX = 'structured-agent-session-'
-
-/** A chat tab's pane key is `structured-agent-session-<Orca session id>:<tab>`. */
-export function chatSessionIdFromPaneKey(paneKey: string | null | undefined): string | null {
-  if (!paneKey?.startsWith(STRUCTURED_PREFIX)) return null
-  const id = paneKey.slice(STRUCTURED_PREFIX.length).split(':')[0]
-  return /^[A-Za-z0-9_-]{4,200}$/.test(id) ? id : null
-}
 
 /** Orca's canonical JSON (sorted keys, undefined dropped), matching its payload fingerprint. */
 export function canonicalize(value: unknown): string {

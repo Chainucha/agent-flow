@@ -14,7 +14,7 @@ export function fixtureState(now: number): FlowState {
   state.generatedAt = now
   state.seq = 1
   for (const kind of ALL_COMMANDS) state.capabilities.commands[kind] = { available: true, mode: 'direct', reason: null }
-  Object.assign(state.capabilities, { cliAvailable: true, dashboardControls: true, chatSend: true, hooks: true })
+  Object.assign(state.capabilities, { cliAvailable: true, dashboardControls: true, hooks: true })
   state.runs.run_fx = makeRun('run_fx', { objective: '[Test fixture] Build the login page', state: 'active', startedAt: now - 42 * MIN, taskCount: 4 })
   state.worktrees.ws_fx = { id: 'ws_fx', name: 'Test workspace', path: '/fx/login', branch: 'fx/main', project: 'Test project', projectId: null, hostId: 'local', kind: 'worktree', status: null, terminalCount: 1, lastActivityAt: now, version: 1 }
   const account = { accountId: 'fx', label: 'Test account', provider: 'claude', source: 'config' as const }
@@ -29,6 +29,11 @@ export function fixtureState(now: number): FlowState {
   state.tasks.t_tests = makeTask('t_tests', { runId: 'run_fx', title: 'Write login tests', state: 'FAILED', orcaStatus: 'failed', assigneeAgentId: 'w_fail', deps: ['t_ui'], createdAt: now - 19 * MIN, completedAt: now - 8 * MIN })
   state.tasks.t_api = makeTask('t_api', { runId: 'run_fx', title: 'Session API', state: 'RUNNING', orcaStatus: 'dispatched', assigneeAgentId: 'w_live', createdAt: now - 30 * MIN })
   state.tasks.t_docs = makeTask('t_docs', { runId: 'run_fx', title: 'Update docs', state: 'BLOCKED', orcaStatus: 'blocked', assigneeAgentId: 'w_block', deps: ['t_api'], createdAt: now - 6 * MIN })
+  // A Claude Workflow run under the live worker: four Review subagents, then two Verify ones (one group card).
+  for (const [i, phase] of ['Review', 'Review', 'Review', 'Review', 'Verify', 'Verify'].entries()) {
+    const id = `sub_wf_${i + 1}`
+    state.agents[id] = makeAgent(id, { role: 'subagent', agent: 'claude', parentId: 'w_live', runId: 'run_fx', title: `[Test fixture] ${phase}: step ${i + 1}`, subagentType: 'general-purpose', workflowId: 'wf_fixture01', workflowPhase: phase, spawnDepth: 1, live: true, state: 'working', lastSeenAt: now, startedAt: now - (6 - i) * MIN, stateSince: now - (6 - i) * MIN })
+  }
   return state
 }
 

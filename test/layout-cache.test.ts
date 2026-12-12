@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { ASYNC_MIN_NODES, layoutFor, onLayoutReady, provisional, resetLayoutCache, setAsyncLayouter } from '../src/ui/graph/layout-cache.ts'
+import { ASYNC_MIN_NODES, layoutFor, layoutKeyFor, onLayoutReady, provisional, resetLayoutCache, setAsyncLayouter } from '../src/ui/graph/layout-cache.ts'
 import { computeLayout, type LayoutInput } from '../src/ui/graph/layout-engine.ts'
+import { buildRawGraph, layoutPositions } from '../src/ui/graph/build-graph.ts'
+import { layoutInput } from '../src/ui/graph/layout.ts'
+import { resetPerf, summary } from '../src/ui/graph/perf.ts'
+import { emptyState, type FlowState } from '../src/shared/model.ts'
+import { defaultView } from '../src/ui/state/view-store.ts'
+import { makeAgent } from './helpers/fixtures.ts'
 
 /** A lead with `n` workers. */
 function fan(n: number): LayoutInput {
@@ -13,6 +19,53 @@ const keyOf = (input: LayoutInput) => input.nodes.map((n) => n.id).join('|')
 afterEach(() => {
   setAsyncLayouter(null)
   resetLayoutCache()
+  resetPerf()
+})
+
+const NOW = 1_000_000
+
+/** A live lead with three live workers; `tweak` edits the records before the graph is built. */
+function team(tweak: (state: FlowState) => void = () => {}): FlowState {
+  const state = emptyState()
+  state.agents.lead = makeAgent('lead', { role: 'lead', live: true, state: 'working', lastSeenAt: NOW, startedAt: NOW - 100 })
+  for (const id of ['w1', 'w2', 'w3']) state.agents[id] = makeAgent(id, { role: 'agent', parentId: 'lead', live: true, state: 'working', lastSeenAt: NOW, startedAt: NOW - 50, title: `Worker ${id}` })
+  tweak(state)
+  return state
+}
+
+function positionsOf(state: FlowState) {
+  const view = defaultView(false)
+  view.filters = { ...view.filters, activeOnly: false }
+  return layoutPositions(buildRawGraph(state, [], view, NOW), view)
+}
+
+test('a status-only change (state, title, tokens) reuses the cached layout', () => {
+  const first = positionsOf(team())
+  assert.equal(summary().layout.n, 1, 'one dagre run for the first build')
+  const second = positionsOf(
+    team((state) => {
+      state.agents.w1 = { ...state.agents.w1, state: 'blocked', title: 'Worker w1 (renamed)', tokens: 12_345, lastSeenAt: NOW + 5 }
+      state.agents.w2 = { ...state.agents.w2, state: 'done' }
+    })
+  )
+  assert.equal(summary().layout.n, 1, 'no second dagre run')
+  assert.equal(summary()['layout.hit'].n, 1)
+  assert.deepEqual([...second.entries()], [...first.entries()], 'every card keeps its position')
+})
+
+test('a new card or a size change misses the cache; the key carries sizes and edge pairs, not status', () => {
+  positionsOf(team())
+  positionsOf(team((state) => (state.agents.w4 = makeAgent('w4', { role: 'agent', parentId: 'lead', live: true, state: 'working', lastSeenAt: NOW, startedAt: NOW }))))
+  assert.equal(summary().layout.n, 2, 'a fourth worker needs a new layout')
+
+  const input = fan(3)
+  const taller: LayoutInput = { ...input, nodes: input.nodes.map((n) => (n.id === 'w1' ? { ...n, height: n.height + 40 } : n)) }
+  assert.notEqual(layoutKeyFor(taller), layoutKeyFor(input), 'a size change changes the key')
+  const rewired: LayoutInput = { ...input, edges: input.edges.map((e) => (e.target === 'w2' ? { ...e, source: 'w1' } : e)) }
+  assert.notEqual(layoutKeyFor(rewired), layoutKeyFor(input), 'a different parent changes the key')
+  const renamedEdges: LayoutInput = { ...input, edges: input.edges.map((e) => ({ ...e, id: `status-changed:${e.id}` })) }
+  assert.equal(layoutKeyFor(renamedEdges), layoutKeyFor(input), 'edge ids alone do not matter: only who connects to whom')
+  assert.equal(layoutKeyFor(layoutInput({ nodes: [], edges: [] }, 'hierarchy')), 'hierarchy##')
 })
 
 test('small graphs are laid out at once on the main thread, even with a worker', () => {

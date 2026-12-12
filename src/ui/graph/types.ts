@@ -30,6 +30,8 @@ export type FlowNodeData = {
   error: string | null
   highlighted: boolean
   dimmed: boolean
+  /** Group nodes only: what the group folds (finished workers, a worktree, a Claude workflow run). */
+  groupKind?: 'finished' | 'workspace' | 'workflow'
   [key: string]: unknown
 }
 

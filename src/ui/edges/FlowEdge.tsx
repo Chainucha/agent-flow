@@ -1,9 +1,10 @@
 // n8n-style connection: smooth-step path, arrowhead, status colour, and particles that move
 // along the path only while the edge has verified activity. A fresh event fires a one-shot pulse.
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, type EdgeProps } from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, useStore, type EdgeProps } from '@xyflow/react'
 import { memo, useContext } from 'react'
 import type { FlowEdge as FlowEdgeType } from '../graph/types.ts'
 import { MotionContext } from '../state/motion.ts'
+import { animatedEdgeCount, particlesAllowed, zoomOf } from './particle-budget.ts'
 
 export const STATUS_COLOR: Record<string, string> = {
   running: '#3b82f6',
@@ -29,6 +30,11 @@ export const FlowEdge = memo(function FlowEdge(props: EdgeProps<FlowEdgeType>) {
       ? getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, curvature: 0.35 })
       : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 14, offset: 18 })
   const animate = Boolean(data?.active) && motion.enabled && motion.allow(id)
+  // The dots are the costly part (3 SVG animations per edge): drop them when many edges are live or
+  // the view is zoomed out. `animate` (and so reduced motion) still gates everything.
+  const zoom = useStore(zoomOf)
+  const liveEdges = useStore(animatedEdgeCount)
+  const dots = animate && particlesAllowed(liveEdges, zoom)
   const pathId = `af-path-${id.replace(/[^A-Za-z0-9_-]/g, '_')}`
   const particles = status === 'running' || status === 'review' || status === 'testing' || category === 'message' ? 3 : 1
   const duration = category === 'message' ? 1.4 : 2.2
@@ -36,7 +42,7 @@ export const FlowEdge = memo(function FlowEdge(props: EdgeProps<FlowEdgeType>) {
     <g className={`af-edge ${animate ? 'active' : ''}`} data-status={status} data-category={category}>
       {animate || selected ? <path d={path} className="glow" /> : null}
       <BaseEdge id={pathId} path={path} markerEnd={markerEnd} className="base" interactionWidth={18} />
-      {animate
+      {dots
         ? Array.from({ length: particles }, (_, i) => (
             <circle key={`${data?.pulseKey ?? 0}-${i}`} r={category === 'message' ? 3.2 : 2.8} className="particle">
               <animateMotion dur={`${duration}s`} begin={`${(i * duration) / particles}s`} repeatCount="indefinite" rotate="auto">

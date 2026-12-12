@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "agent-flow",
   "name": "Agent Flow",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Live n8n-style canvas of your agents, subagents, orchestration tasks, handoffs and worktrees, with controls.",
   "author": {
     "name": "Nhoeun Sokpiseth",
@@ -148,13 +148,6 @@
         "description": "Leave empty to find it automatically. Note: on many Linux systems /usr/bin/orca is the GNOME screen reader, which Agent Flow never runs.",
         "type": "string",
         "default": ""
-      },
-      {
-        "key": "chatSend",
-        "title": "Send prompts into chat sessions (experimental)",
-        "description": "Orca's plugin API cannot message chat sessions yet, so Agent Flow uses Orca's own local runtime connection (the one the orca CLI and Orca's mobile app use) for this one action. It may stop working after an Orca update; it then says so instead of sending. Turn off to disable.",
-        "type": "boolean",
-        "default": true
       },
       {
         "key": "checkUpdates",

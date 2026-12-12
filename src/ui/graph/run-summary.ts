@@ -1,6 +1,8 @@
 // Per-run totals from data Orca already reported: time, task progress, tokens and accounts.
 // Tokens are summed only where Orca gave a count; `tokensPartial` says some agents had none.
+// `costUsd` is an estimate (tokens x blended list price), never an Orca figure.
 import type { FlowState, TaskState } from '../../shared/model.ts'
+import { estimateCostUsd } from '../../shared/pricing.ts'
 
 export type RunSummary = {
   elapsedMs: number | null
@@ -11,6 +13,8 @@ export type RunSummary = {
   agents: number
   tokens: number | null
   tokensPartial: boolean
+  /** Sum of per-agent estimates; null when no agent had both a token count and a priced model. */
+  costUsd: number | null
   accounts: string[]
 }
 
@@ -24,11 +28,14 @@ export function summarizeRun(state: FlowState, runId: string, now: number): RunS
   const tasks = Object.values(state.tasks).filter((t) => t.runId === runId)
   const agents = Object.values(state.agents).filter((a) => a.runId === runId)
   let tokens: number | null = null
+  let costUsd: number | null = null
   let missing = 0
   const accounts = new Set<string>()
   for (const agent of agents) {
     if (agent.tokens == null) missing++
     else tokens = (tokens ?? 0) + agent.tokens
+    const cost = estimateCostUsd(agent.tokens, agent.model)
+    if (cost != null) costUsd = (costUsd ?? 0) + cost
     const label = agent.account?.label
     if (label) accounts.add(label)
   }
@@ -42,6 +49,7 @@ export function summarizeRun(state: FlowState, runId: string, now: number): RunS
     agents: agents.length,
     tokens,
     tokensPartial: tokens != null && missing > 0,
+    costUsd,
     accounts: [...accounts].sort()
   }
 }

@@ -6,6 +6,7 @@ import { ALL_COMMANDS } from '../shared/commands.ts'
 import { EMPTY_LABELS, type LabelConfig } from '../shared/model.ts'
 import { AccountsAdapter } from './adapters/accounts-adapter.ts'
 import { AgentsAdapter } from './adapters/agents-adapter.ts'
+import { CodexSubagentsAdapter } from './adapters/codex-subagents-adapter.ts'
 import { OrchestrationAdapter } from './adapters/orchestration-adapter.ts'
 import { SessionsAdapter } from './adapters/sessions-adapter.ts'
 import { SubagentAdapter } from './adapters/subagent-adapter.ts'
@@ -19,7 +20,6 @@ import { loadOrCreateToken, rotateToken as rotateDashboardToken } from './dashbo
 import { DashboardServer } from './dashboard/server.ts'
 import { HistoryRecorder } from './state/history-recorder.ts'
 import { repoRootOf } from './git/repo-root.ts'
-import { sendChatMessage } from './runtime-rpc/chat-send.ts'
 import { IdentityIndex } from './state/identity-index.ts'
 import { mergeDuplicatesOf } from './state/merge-agents.ts'
 import { Persistence, stateDir } from './state/persistence.ts'
@@ -27,8 +27,8 @@ import { FlowStore } from './state/store.ts'
 import { ViewerTracker } from './state/viewers.ts'
 import { OutputWatcher } from './commands/output-watcher.ts'
 import { AttachmentStore, attachmentsRoot } from './commands/attachments.ts'
+import type { LocalChat } from './local-chat/index.ts'
 import { StarPromptStore } from './state/star-prompt.ts'
-import { callOrcaRuntime } from './runtime-rpc/orca-runtime-client.ts'
 import { installedKey, UpdateChecker } from './update/update-check.ts'
 import { connectPanels } from './transport/panel-bridge.ts'
 
@@ -38,12 +38,11 @@ type Settings = {
   dashboardControls: boolean
   actAsCoordinator: boolean
   cliPath: string
-  chatSend: boolean
   checkUpdates: boolean
 }
 
 /** Everything on by default (the manifest's defaults match); each setting can be turned off in Orca. */
-const DEFAULT_SETTINGS: Settings = { dashboardEnabled: true, dashboardPort: 4790, dashboardControls: true, actAsCoordinator: true, cliPath: '', chatSend: true, checkUpdates: true }
+const DEFAULT_SETTINGS: Settings = { dashboardEnabled: true, dashboardPort: 4790, dashboardControls: true, actAsCoordinator: true, cliPath: '', checkUpdates: true }
 /** Start attempts after a failure: 2 s, 4 s, 8 s, 16 s, 32 s. */
 const DASHBOARD_RETRIES = 5
 /** How often state is saved for crash recovery (only when something changed). */
@@ -74,6 +73,9 @@ export class AgentFlowRuntime {
   private accounts!: AccountsAdapter
   private sessions!: SessionsAdapter
   private subagentFiles!: SubagentFilesAdapter
+  private codexSubagents!: CodexSubagentsAdapter
+  /** Only in `npm run build:local` builds; null in the published plugin. */
+  private localChat: LocalChat | null = null
   private sessionModels!: SessionModelAdapter
   private router!: CommandRouter
   private history!: HistoryRecorder
@@ -108,6 +110,8 @@ export class AgentFlowRuntime {
       for (const agent of Object.values(this.store.read().agents)) if (agent.dispatchId) mergeDuplicatesOf(this.store, this.identity, agent.id)
     }
     await this.loadLabels()
+    this.localChat = await loadLocalChat()
+    if (this.localChat) log('local build: chat sessions are driven through Orca’s private runtime (not for publishing)')
 
     this.agents = new AgentsAdapter(this.ctx)
     this.subagents = new SubagentAdapter(this.ctx)
@@ -115,15 +119,15 @@ export class AgentFlowRuntime {
     this.accounts = new AccountsAdapter(this.ctx)
     this.sessions = new SessionsAdapter(this.ctx)
     this.subagentFiles = new SubagentFilesAdapter(this.ctx, () => this.accounts.claudeHomes())
+    this.codexSubagents = new CodexSubagentsAdapter(this.ctx, () => this.accounts.codexHomes())
     this.sessionModels = new SessionModelAdapter(this.ctx, this.subagentFiles, () => this.accounts.codexHomes())
     this.history = new HistoryRecorder(this.store, this.persistence, log)
     this.router = new CommandRouter({
       ctx: this.ctx,
       persistence: this.persistence,
       ownTerminals: this.ownTerminals,
-      settings: () => ({ actAsCoordinator: this.settings.actAsCoordinator, chatSend: this.settings.chatSend }),
-      sendChat: (sessionId, text) => sendChatMessage(sessionId, text),
-      chatRpc: (method, params) => callOrcaRuntime(method, params),
+      settings: () => ({ actAsCoordinator: this.settings.actAsCoordinator }),
+      chat: this.localChat,
       updateLabels: (labels) => this.saveLabels(labels),
       dashboardInfo: () => ({ enabled: Boolean(this.dashboard), url: this.dashboard?.url ?? null }),
       refresh: () => this.kick(),
@@ -131,7 +135,7 @@ export class AgentFlowRuntime {
       claudeTranscriptPath: (agent) => this.subagentFiles.transcriptPathFor(agent),
       watchOutput: (agentId, path) => this.outputWatcher.track(agentId, path),
       noteOutputInterest: (agentId) => this.outputWatcher.noteInterest(agentId),
-      attachments: new AttachmentStore(attachmentsRoot(stateDir())),
+      attachments: new AttachmentStore(this.localChat?.attachmentsRoot() ?? attachmentsRoot(stateDir())),
       starPrompt: new StarPromptStore(stateDir()),
       // The plugin folder is one level above dist/worker.mjs.
       updates: new UpdateChecker(fileURLToPath(new URL('..', import.meta.url)), () => this.settings.checkUpdates),
@@ -206,6 +210,7 @@ export class AgentFlowRuntime {
     await this.orchestration.poll()
     await this.sessions.refresh()
     await this.subagentFiles.scan()
+    await this.codexSubagents.scan()
     await this.resolveRepoRoots()
     await this.sessionModels.refresh()
     this.accounts.applyToAgents()
@@ -223,6 +228,7 @@ export class AgentFlowRuntime {
     }, pace(20000, 120000))
     this.loop('subagent-files', async () => {
       await this.subagentFiles.scan()
+      await this.codexSubagents.scan()
       await this.sessionModels.refresh()
     }, pace(5000, 30000))
     this.loop('repo-roots', () => this.resolveRepoRoots(), pace(15000, 120000))
@@ -351,6 +357,7 @@ export class AgentFlowRuntime {
     this.kick()
     this.once('wake-subagents', 800, async () => {
       await this.subagentFiles.scan()
+      await this.codexSubagents.scan()
       await this.sessionModels.refresh()
     })
     this.once('wake-accounts', 1200, async () => {
@@ -419,7 +426,7 @@ export class AgentFlowRuntime {
         hostMethods,
         commands,
         actAsCoordinator: this.settings.actAsCoordinator,
-        chatSend: this.settings.chatSend,
+        chatSend: Boolean(this.localChat),
         dashboardControls: this.settings.dashboardControls,
         cliAvailable: Boolean(this.ctx.cli.path),
         cliPath: this.ctx.cli.path,
@@ -441,7 +448,6 @@ export class AgentFlowRuntime {
         dashboardControls: raw.dashboardControls !== false,
         actAsCoordinator: raw.actAsCoordinator !== false,
         cliPath: typeof raw.cliPath === 'string' ? raw.cliPath.trim() : '',
-        chatSend: raw.chatSend !== false,
         checkUpdates: raw.checkUpdates !== false
       }
     } catch {
@@ -528,4 +534,16 @@ export class AgentFlowRuntime {
     this.store.put({ entity: 'labels', id: 'labels', value: labels })
     await this.accounts.refresh()
   }
+}
+
+declare const __AF_LOCAL_CHAT__: boolean | undefined
+
+/**
+ * The local-only chat-session driver. `npm run build:local` defines __AF_LOCAL_CHAT__ as true;
+ * every other build (and the tests) leaves it undefined or false, and esbuild then drops this
+ * import, so the published plugin never contains local-chat/.
+ */
+async function loadLocalChat(): Promise<LocalChat | null> {
+  if (typeof __AF_LOCAL_CHAT__ === 'undefined' || !__AF_LOCAL_CHAT__) return null
+  return (await import('./local-chat/index.ts')).localChat
 }

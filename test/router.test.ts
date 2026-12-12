@@ -269,6 +269,22 @@ describe('CommandRouter: agent.prompt', () => {
     assert.match(errorOf(await r.router.handle(command('agent.prompt', { agentId: 'sub:1', text: 'hi' }))).error.message, /parent/)
     assert.equal(r.host.callsTo('terminal.sendText').length, 0)
   })
+
+  it('refuses an Orca chat tab with no terminal, without any private runtime call', async () => {
+    const r = makeRouter({ host: { 'terminal.sendText': () => ({ accepted: true }) } })
+    withAgent(r, 'chat:1', { paneKey: 'structured-agent-session-abcd1234:tab1', terminalId: null })
+    const refused = errorOf(await r.router.handle(command('agent.prompt', { agentId: 'chat:1', text: 'hi' })))
+    assert.equal(refused.error.code, 'unsupported')
+    assert.match(refused.error.message, /Type your message in the chat in Orca/)
+    assert.equal(r.host.callsTo('terminal.sendText').length, 0)
+  })
+
+  it('agent.answer needs a key and the menu fingerprint', async () => {
+    const r = makeRouter({})
+    withAgent(r, 'chat:1', { paneKey: 'structured-agent-session-abcd1234:tab1', terminalId: null })
+    const old = errorOf(await r.router.handle(command('agent.answer', { agentId: 'chat:1', itemId: 'orca:p1', revision: '2' })))
+    assert.equal(old.error.code, 'invalid_params')
+  })
 })
 
 describe('CommandRouter: project labels', () => {

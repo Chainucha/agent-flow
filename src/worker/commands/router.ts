@@ -12,20 +12,20 @@ import { inspectWorktree } from '../git/git-inspect.ts'
 import type { Persistence } from '../state/persistence.ts'
 import { commandAvailability } from './availability.ts'
 import { coordinatorArgs, shellQuote } from './coordinator-commands.ts'
-import { answerChat, answerPending, readPending } from '../pending/pending-request.ts'
+import { answerChat, answerPending, readPending, type ChatSupport } from '../pending/pending-request.ts'
 import { launchTeam, teamAgents } from './team-launch.ts'
 import { terminalText } from './terminal-paste.ts'
 import { readWorkerOutput } from './transcript.ts'
-import { chatSessionIdFromPaneKey } from '../runtime-rpc/chat-send.ts'
+import { chatSessionIdFromPaneKey, isChatOnly } from '../agents/chat-session.ts'
 import { readClaudeImage, readClaudeTranscript } from './claude-transcript.ts'
 
 export type RouterDeps = {
   ctx: WorkerContext
   persistence: Persistence
   ownTerminals: Set<string>
-  settings: () => { actAsCoordinator: boolean; chatSend: boolean }
-  /** Experimental: Orca runtime RPC send into a chat session. Injected so tests never touch a real socket. */
-  sendChat?: (sessionId: string, text: string) => Promise<unknown>
+  settings: () => { actAsCoordinator: boolean }
+  /** Local builds only (local-chat/): sends into and answers Orca chat sessions. Tests pass fakes. */
+  chat?: (ChatSupport & { send: (sessionId: string, text: string) => Promise<unknown> }) | null
   updateLabels: (labels: LabelConfig) => Promise<void>
   dashboardInfo: () => { enabled: boolean; url: string | null }
   refresh: () => void
@@ -48,8 +48,6 @@ export type RouterDeps = {
   pluginKey?: string
   /** Waits (tests pass an instant one). */
   sleep?: (ms: number) => Promise<void>
-  /** Orca's local runtime for chat sessions (tests pass a fake). */
-  chatRpc?: <T>(method: string, params: unknown) => Promise<T>
   /** The plugin's own `dashboardControls` setting (same switch as in Orca Settings). */
   setDashboardControls?: (enabled: boolean) => Promise<{ controls: boolean }>
   setDashboard: (enabled: boolean) => Promise<{ enabled: boolean; url: string | null }>
@@ -318,23 +316,23 @@ export class CommandRouter {
       if (!path) return fail('not_found', 'An attached image is no longer available; attach it again.')
       paths.push(path)
     }
-    const route = chatSessionIdFromPaneKey(agent.paneKey) && !agent.terminalId ? 'chat' : agent.agent === 'claude' || agent.agent === null ? 'claude-terminal' : 'other'
+    const route = isChatOnly(agent) && this.deps.chat ? 'chat' : agent.agent === 'claude' || agent.agent === null ? 'claude-terminal' : 'other'
     const text = [rawText.trim(), ...paths.map((path) => mentionFor(path, route))].filter(Boolean).join(' ')
     if (agent.terminalId && ctx.orca.host.has('terminal.sendText')) {
       const result = await ctx.orca.host.call('terminal.sendText', { terminalId: agent.terminalId, text: terminalText(text), enter: true })
       return result.accepted ? ok({ via: 'terminal', delivered: true }) : fail('action_failed', 'Orca did not accept the text for that terminal.')
     }
-    const chatSession = chatSessionIdFromPaneKey(agent.paneKey)
-    if (chatSession) {
-      if (!this.deps.settings().chatSend || !this.deps.sendChat) return fail('unsupported', 'Sending into chat sessions is turned off in Agent Flow settings.')
+    const chatSession = isChatOnly(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null
+    if (chatSession && this.deps.chat) {
       try {
-        await this.deps.sendChat(chatSession, text)
+        await this.deps.chat.send(chatSession, text)
         return ok({ via: 'chat-session', delivered: true })
       } catch (error) {
         const err = error as Error & { code?: string }
         return fail(err.code ?? 'action_failed', `Orca did not take the message: ${redact(err.message)}`)
       }
     }
+    if (isChatOnly(agent)) return fail('unsupported', 'Orca does not let plugins send into chat sessions. Type your message in the chat in Orca.')
     if (agent.dispatchId && agent.runId) {
       const response = await this.coordinatorCommand({ requestId: 'internal-prompt', kind: 'message.send', params: { runId: agent.runId, to: `dispatch:${agent.dispatchId}`, subject: 'Message from Agent Flow', body: text } })
       return response.ok ? ok({ via: 'orchestration-message', delivered: true }) : response
@@ -386,7 +384,7 @@ export class CommandRouter {
   }
 
   private pendingDeps() {
-    return { ctx: this.deps.ctx, transcriptPath: this.deps.claudeTranscriptPath, sleep: this.deps.sleep, rpc: this.deps.settings().chatSend ? (this.deps.chatRpc ?? null) : null }
+    return { ctx: this.deps.ctx, transcriptPath: this.deps.claudeTranscriptPath, sleep: this.deps.sleep, chat: this.deps.chat ?? null }
   }
 
   private async coordinatorCommand(request: CommandRequest): Promise<CommandResponse> {

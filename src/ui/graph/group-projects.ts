@@ -3,8 +3,7 @@
 import type { FlowState } from '../../shared/model.ts'
 import type { ViewState } from '../state/view-store.ts'
 import { layoutInput } from './layout.ts'
-import { layoutFor } from './layout-cache.ts'
-import { layoutKeyOf } from './layout-engine.ts'
+import { layoutFor, layoutKeyFor } from './layout-cache.ts'
 import { OTHER_PROJECT, ProjectResolver, type ProjectInfo } from './projects.ts'
 import { aggregateStatus } from './node-data.ts'
 import type { FlowEdge, FlowNode, Graph } from './types.ts'
@@ -140,7 +139,7 @@ type LaidBox = { relative: Map<string, { x: number; y: number }>; minX: number; 
 /** One box's layout, from the shared layout cache (a change in one box re-lays only that box). */
 function layoutBox(boxKey: string, nodes: FlowNode[], edges: FlowEdge[], mode: ViewState['mode']): LaidBox {
   const input = layoutInput({ nodes, edges }, mode)
-  const { positions } = layoutFor(`box:${boxKey}:${mode}`, layoutKeyOf(mode, nodes.map((n) => ({ id: n.id, kind: n.data.kind })), input.edges), input)
+  const { positions } = layoutFor(`box:${boxKey}:${mode}`, layoutKeyFor(input), input)
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity

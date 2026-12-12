@@ -56,6 +56,11 @@ export type AgentRecord = {
   callId: string | null
   subagentType: string | null
   description: string | null
+  /** Subagent of a Claude Workflow run: the run folder's id and the phase it ran in, from its meta file. */
+  workflowId?: string | null
+  workflowPhase?: string | null
+  /** Subagent nesting depth from the main session (1 = direct child), from its meta file. */
+  spawnDepth?: number | null
   evidence: EvidenceSource[]
   version: number
 }
@@ -190,7 +195,7 @@ export type Capabilities = {
   hostMethods: Record<string, boolean>
   commands: CommandAvailabilityMap
   actAsCoordinator: boolean
-  /** Experimental chat-session sending is on. */
+  /** Local builds only: chat sessions can be messaged and answered. */
   chatSend?: boolean
   /** The browser dashboard may run controls (setting); Orca's own panels always may. */
   dashboardControls?: boolean

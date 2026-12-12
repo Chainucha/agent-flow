@@ -32,6 +32,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Press → (first card)', act: () => { b.evaluate('(document.activeElement.blur(), true)'); b.key('ArrowRight') }, expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Lead ')` },
     { name: 'Press → (next card to the right)', act: () => b.key('ArrowRight'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Team ')` },
     { name: 'Press → again (a worker)', act: () => b.key('ArrowRight'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Agent Worker')` },
+    // The live worker's Claude Workflow run shows as one group card with its phase counts.
+    { name: 'A workflow run groups its sub-agents', act: () => {}, expect: `T.all('.react-flow__node').some((n) => n.innerText.includes('Workflow wf_fixtu') && n.innerText.includes('Review 4 · Verify 2'))` },
     { name: 'Press ↓ (the worker below)', act: () => { b.evaluate(`(window.__was = (document.activeElement.getAttribute('aria-label') || ''), true)`); b.key('ArrowDown') }, expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Agent Worker') && (document.activeElement.getAttribute('aria-label') || '') !== window.__was && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText.startsWith('Worker') && document.querySelector('.af-canvas').dataset.kbd === '1'` },
     { name: 'Press ← (back toward the lead)', act: () => b.key('ArrowLeft'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Team ')` },
     { name: 'Esc clears it', act: () => b.key('Escape'), expect: `T.text().includes('Nothing selected')` },
@@ -41,11 +43,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Press “Yes”', act: () => b.click('button', /^1\s*Yes$/), expect: `!!T.css('.af-pending')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '1' && c.params.fingerprint === '0123456789abcdef')).length === 1, settle: 1500 },
     { name: '“Don’t ask again” asks first', act: () => b.click('button', /^2\s*Yes, and don/), expect: `T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
     { name: 'Cancel it', act: () => b.click('button', 'Cancel'), expect: `!T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
-    // A chat session's question, answered with Orca's own option ids.
-    { name: 'Agent asks a chat question', act: () => server.chatQuestion(), expect: `T.all('.af-pending-option').length === 4 && T.text().includes('Which database?')`, settle: 4500 },
-    { name: 'Pick “SQLite”', act: () => b.click('radio', /SQLite/), expect: `T.all('.af-pending-option[aria-checked=true]').length === 1 && T.btn('Send answer').disabled` },
-    { name: 'Pick “Unit tests” and “Lint”', act: () => { b.click('checkbox', /Unit tests/); b.click('checkbox', /Lint/) }, expect: `T.all('.af-pending-option[aria-checked=true]').length === 3 && !T.btn('Send answer').disabled` },
-    { name: 'Send answer', act: () => b.click('button', 'Send answer'), check: async () => (await sent('agent.answer', (c) => c.params.itemId === 'orca:fx-prompt' && c.params.revision === '2' && JSON.stringify(c.params.optionIds) === '["q1:choice-2","q2:choice-1","q2:choice-2"]')).length === 1, settle: 1500 },
+    // A chat session's question: shown, but Orca's plugin API cannot answer it, so the card says where to.
+    { name: 'Agent asks a chat question (read-only)', act: () => server.chatQuestion(), expect: `T.text().includes('Which database?') && T.text().includes('SQLite') && T.css('.af-pending-note').innerText.includes('Answer it in the chat in Orca') && !T.css('.af-pending-choices')`, settle: 4500 },
     { name: 'Inspector: Log tab', act: () => b.click('tab', /^Log/), expect: `T.tab('Log').getAttribute('data-state') === 'active'` },
     { name: 'Inspector: Git tab', act: () => b.click('tab', /^Git/), expect: `T.tab('Git').getAttribute('data-state') === 'active'`, settle: 1500 },
     { name: 'Inspector: Actions tab', act: () => b.click('tab', /^Actions/), expect: `T.tab('Actions').getAttribute('data-state') === 'active' && T.text().includes('Stop worker')` },
@@ -113,6 +112,9 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'The worker spawns 80 sub-agents at once', act: async () => { b.evaluate('(window.__afLong = [], true)'); await server.grow(80) }, expect: `T.text().includes('Sub-agent') && (window.__afErrors || []).length === 0`, settle: 4000 },
     { name: 'Exact layout arrives (no overlapping cards)', act: () => sleep(1500), expect: `(() => { const r = T.all('.react-flow__node:not(.react-flow__node-project)').map((n) => n.getBoundingClientRect()).filter((x) => x.width > 0); return r.every((a, i) => r.every((c, j) => j <= i || a.right <= c.left + 1 || c.right <= a.left + 1 || a.bottom <= c.top + 1 || c.bottom <= a.top + 1)) })()`, settle: 3000 },
     { name: 'Five more join (box re-laid in the worker)', act: () => server.grow(5), expect: `(window.__afErrors || []).length === 0`, settle: 2000 },
+    // Budget on the hot paths after the burst (src/ui/graph/perf.ts): p95 of main-thread work, in ms. The
+    // summary is printed from `act` (once) so the numbers land in the log even when the budget fails.
+    { name: 'Perf budget: graph build and layout', act: () => console.log(`     perf ${JSON.stringify(b.evaluate('window.__afPerf.summary()'))}`), expect: `(() => { const s = window.__afPerf.summary(); return (s.build || {}).p95 < 120 && (s.layout || {}).p95 < 250 })()` },
     // New-version notice (the stand-in pretends 0.1.6 is out; Update needs approval in this case).
     { name: 'A newer version is announced', act: async () => { await server.updateOn(); await b.reload() }, expect: `!!T.css('.af-update') && T.text().includes('Agent Flow 0.1.6 is available')`, settle: 6000 },
     { name: 'Click “Update” (approval needed)', act: () => b.click('button', 'Update'), expect: `T.open('dialog') && (document.getElementById('af-update-cmd') || {}).value.includes('--approve') && T.text().includes('orca-ide')`, check: async () => (await sent('update.run')).length === 1 },

@@ -156,8 +156,8 @@
 .af-pending-detail { max-height: 140px; margin: 0; }
 .af-pending-question p { margin: 0; }
 .af-pending-question ul { margin: 4px 0 0; padding-left: 18px; color: var(--chat-faint); }
-.af-pending-questions { display: grid; gap: 10px; }
 .af-pending-question { border: 0; margin: 0; padding: 0; min-width: 0; }
+.af-pending-questions { display: grid; gap: 10px; }
 .af-pending-question legend { padding: 0; margin-bottom: 6px; color: var(--chat-strong); }
 .af-pending-options { display: grid; gap: 6px; }
 .af-pending-option { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--af-border); background: var(--af-card); color: var(--chat-fg); font: inherit; text-align: left; cursor: pointer; }

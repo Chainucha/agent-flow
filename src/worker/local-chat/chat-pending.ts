@@ -1,9 +1,9 @@
 // Questions and approvals waiting in an Orca chat session, read and answered the way Orca's own
 // chat does (agentSession.history, then agentSession.respondToQuestion / respondToApproval).
-// EXPERIMENTAL: Orca's local runtime methods, not its plugin API; see runtime-rpc/.
+// LOCAL BUILDS ONLY: Orca's private runtime methods, not its plugin API; see local-chat/index.ts.
 import { RISKY_CHOICE, type PendingOption, type PendingQuestion, type PendingRequest } from '../../shared/pending.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
-import { operationId, payloadFingerprint } from '../runtime-rpc/chat-send.ts'
+import { operationId, payloadFingerprint } from './chat-send.ts'
 
 type RawOption = { id?: unknown; label?: unknown; description?: unknown }
 type RawQuestion = { id?: unknown; question?: unknown; header?: unknown; multiSelect?: unknown; options?: RawOption[] }

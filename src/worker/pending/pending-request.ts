@@ -1,12 +1,12 @@
 // What a blocked or waiting agent is asking, from its transcript (the pending tool call) and its
 // terminal screen (the menu to answer). Answering presses the choice's key, after checking the same
-// menu is still on screen.
+// menu is still on screen. Orca chat sessions are read-only unless a local build supplies `chat`
+// (Orca's plugin API cannot answer them; see local-chat/index.ts).
 import type { AgentRecord } from '../../shared/model.ts'
 import { RISKY_CHOICE, type PendingQuestion, type PendingRequest } from '../../shared/pending.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
 import type { WorkerContext } from '../context.ts'
-import { chatSessionIdFromPaneKey } from '../runtime-rpc/chat-send.ts'
-import { answerChatPending, readChatPending, type Rpc } from './chat-pending.ts'
+import { chatSessionIdFromPaneKey, isChatOnly } from '../agents/chat-session.ts'
 import { parseScreenMenu, type ScreenMenu } from './screen-choices.ts'
 import { lastOpenToolUse, type OpenToolUse } from './transcript-pending.ts'
 
@@ -17,11 +17,15 @@ type Deps = {
   ctx: WorkerContext
   transcriptPath: (agent: AgentRecord) => Promise<string | null>
   sleep?: (ms: number) => Promise<void>
-  /** Orca's local runtime (chat sessions); absent when chat sending is turned off. */
-  rpc?: Rpc | null
+  /** Local builds only: reads and answers chat-session prompts. */
+  chat?: ChatSupport | null
 }
 
-const isChat = (agent: AgentRecord) => Boolean(agent.paneKey?.startsWith('structured-agent-session-')) && !agent.terminalId
+/** What a local build provides for chat sessions (never present in the published plugin). */
+export type ChatSupport = {
+  read: (sessionId: string) => Promise<PendingRequest | null>
+  answer: (sessionId: string, itemId: string, revision: number, optionIds: string[], confirmed: boolean, log: (line: string) => void, sleep?: (ms: number) => Promise<void>) => Promise<{ ok: true; answered: boolean; message: string } | { ok: false; code: string; message: string }>
+}
 
 async function readScreen(ctx: WorkerContext, agent: AgentRecord): Promise<{ menu: ScreenMenu | null; error: string | null }> {
   if (!agent.terminalId || !ctx.orca.host.has('terminal.read')) return { menu: null, error: null }
@@ -54,10 +58,10 @@ function questionsOf(tool: OpenToolUse): PendingQuestion[] {
 export async function readPending(deps: Deps, agent: AgentRecord): Promise<PendingRequest | null> {
   const { ctx } = deps
   if (!agent.live || (agent.state !== 'blocked' && agent.state !== 'waiting')) return null
-  const chatSession = isChat(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null
-  if (chatSession && deps.rpc) {
+  const chatSession = isChatOnly(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null
+  if (chatSession && deps.chat) {
     try {
-      const fromChat = await readChatPending(deps.rpc, chatSession)
+      const fromChat = await deps.chat.read(chatSession)
       if (fromChat) return fromChat
     } catch (error) {
       ctx.log(`agent.pending: chat session not readable: ${(error as Error).message}`)
@@ -73,8 +77,8 @@ export async function readPending(deps: Deps, agent: AgentRecord): Promise<Pendi
   const title = kind === 'question' ? 'Asks you a question' : kind === 'permission' ? `Wants to use ${tool!.name}` : redactAndTruncate(screen.menu?.question ?? 'Waiting for your choice', 200)
   let answer: PendingRequest['answer'] = { can: true }
   if (!choices.length) {
-    answer = isChat(agent)
-      ? { can: false, why: deps.rpc ? 'Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays.' : 'Answering chat sessions is turned off in Agent Flow settings (“Send prompts into chat sessions”). Answer it in Orca.' }
+    answer = isChatOnly(agent)
+      ? { can: false, why: deps.chat ? 'Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays.' : 'Orca does not let plugins answer chat sessions. Answer it in the chat in Orca.' }
       : !agent.terminalId
         ? { can: false, why: 'Orca reports no terminal for this agent, so the choices cannot be read here.' }
         : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : 'The choices are not on the agent’s screen. Answer it in its terminal.' }
@@ -95,13 +99,13 @@ export type AnswerResult = { answered: boolean; message: string }
 /** Presses `key` if the menu with `fingerprint` is still on screen, then checks it went away. */
 type Answered = { ok: true; result: AnswerResult } | { ok: false; code: string; message: string }
 
-/** Answers a chat session's waiting question or approval with option ids. */
+/** Local builds: answers a chat session's waiting question or approval with option ids. */
 export async function answerChat(deps: Deps, agent: AgentRecord, itemId: string, revision: number, optionIds: string[], confirmed: boolean): Promise<Answered> {
   const sessionId = chatSessionIdFromPaneKey(agent.paneKey)
   if (!sessionId) return { ok: false, code: 'unsupported', message: 'This agent is not an Orca chat session.' }
-  if (!deps.rpc) return { ok: false, code: 'unsupported', message: 'Answering chat sessions is turned off in Agent Flow settings.' }
+  if (!deps.chat) return { ok: false, code: 'unsupported', message: 'Orca does not let plugins answer chat sessions. Answer it in the chat in Orca.' }
   try {
-    const result = await answerChatPending(deps.rpc, sessionId, itemId, revision, optionIds, confirmed, (line) => deps.ctx.log(line), deps.sleep)
+    const result = await deps.chat.answer(sessionId, itemId, revision, optionIds, confirmed, (line) => deps.ctx.log(line), deps.sleep)
     return result.ok ? { ok: true, result: { answered: result.answered, message: result.message } } : result
   } catch (error) {
     return { ok: false, code: (error as { code?: string }).code ?? 'action_failed', message: `Orca did not take the answer: ${redactAndTruncate((error as Error).message, 200)}` }

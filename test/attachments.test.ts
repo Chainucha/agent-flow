@@ -46,7 +46,7 @@ test('magic bytes and mentions', () => {
   assert.equal(looksLike('image/jpeg', Buffer.from([0xff, 0xd8, 0xff, 0xe0])), true)
   assert.equal(looksLike('image/webp', Buffer.from('RIFF\0\0\0\0WEBPVP8 ', 'latin1')), true)
   assert.equal(looksLike('image/gif', PNG), false)
-  assert.equal(mentionFor('/a/b c.png', 'chat'), '@"/a/b c.png"')
+  assert.equal(mentionFor('/a/b c.png', 'claude-terminal'), '@"/a/b c.png"')
   assert.equal(mentionFor('/a/b.png', 'other'), '/a/b.png')
 })
 

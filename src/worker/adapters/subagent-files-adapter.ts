@@ -5,7 +5,7 @@
 // level deeper, in <session>/subagents/workflows/<run id>/, and are read the same way. Read-only.
 import { open, readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import type { AgentRecord } from '../../shared/model.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
@@ -29,6 +29,8 @@ const RECENT_SESSION_MS = 6 * 60 * 60 * 1000
 const DIR_RETRY_MS = 60_000
 const MAX_SESSIONS_PER_SCAN = 40
 const MAX_META_CACHE = 2000
+/** Shared with the Codex subagent adapter, so both kinds of subagent go quiet and recent on the same clock. */
+export const SUBAGENT_LIVENESS = { ACTIVE_WRITE_MS, OPEN_TOOL_MS, RECENT_SESSION_MS } as const
 
 export class SubagentFilesAdapter {
   private sessionDirs = new Map<string, { dir: string | null; checkedAt: number }>()
@@ -193,6 +195,9 @@ export class SubagentFilesAdapter {
           description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
           title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? 'Subagent',
           model: meta.model ?? existing?.model ?? null,
+          workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
+          workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
+          spawnDepth: typeof meta.spawnDepth === 'number' ? meta.spawnDepth : existing?.spawnDepth ?? null,
           runId: parent.runId,
           taskId: parent.taskId,
           workspaceId: parent.workspaceId,
@@ -241,6 +246,12 @@ function titleOf(meta: Meta): string {
   const description = meta.description ?? ''
   const phase = meta.workflowPhase?.trim()
   return phase && phase.toLowerCase() !== description.trim().toLowerCase() ? `${phase}: ${description}` : description
+}
+
+/** The Workflow run id when `dir` is `<subagents>/workflows/<run id>`, else null. */
+function workflowIdOf(dir: string): string | null {
+  const parts = dir.split(sep)
+  return parts.length >= 2 && parts[parts.length - 2] === 'workflows' ? parts[parts.length - 1] : null
 }
 
 /** <subagents>/workflows/<run id>/ folders, one per Workflow run of this session. */

@@ -173,3 +173,7 @@
 .af-agent-option:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
 .af-agent-option[data-state=on] { border-color: var(--af-ring); background: var(--af-accent); box-shadow: inset 0 0 0 1px var(--af-ring); }
 .af-agent-option:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Cost estimates: always marked "est." because Orca never reports spend. */
+.af-cost-estimate { white-space: nowrap; cursor: help; }
+.af-overview-actions { display: flex; gap: 6px; padding-bottom: 0; }

@@ -91,13 +91,22 @@ Flow reads the files Claude Code itself writes
 Orca-managed account profile), locally and read-only. Orca's tool hooks add instant detection for
 agents in terminals, and both sources merge into one node (same tool-call id).
 
+**Workflow runs** (Claude's multi-phase workflows, e.g. Review → Verify) group under one
+"Workflow *wf_…*" node per run, with the phase counts as its subtitle ("Review 4 · Verify 2").
+A running workflow is expanded; a finished one folds to one card. The Info tab of a workflow
+subagent shows its workflow, phase and spawn depth, and a **Jump to parent** button.
+
+**Codex subagents** (`spawn_agent`) appear the same way, read from the rollout files Codex writes
+(`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, newest 7 days): a spawned agent's first line
+names its parent thread, which is the session id Orca reports for the parent. Codex encrypts the
+task text, so the card shows the task name and nickname only.
+
 ## Chat view
 
 **Send images**: paste (Ctrl+V), drop, or use 📎 in the message box (PNG, JPEG, WebP, GIF; up to 10 MB
-each, 5 per message). Chat sessions get them as real attachments, the way Orca's own chat sends them;
-Claude in a terminal reads them as attached files; other agents get the file path. Images are saved
-under `agent-session-attachments/<id>/` (where Orca keeps chat attachments) and only files Agent Flow
-saved itself can be sent.
+each, 5 per message). Claude in a terminal reads them as attached files; other agents get the file
+path. Images are saved in Agent Flow's own state folder (`attachments/<id>/`), never inside Orca's
+data folder, and only files Agent Flow saved itself can be sent.
 
 The inspector's **Output & prompt** tab shows the agent's conversation as a chat, built on
 [assistant-ui](https://www.assistant-ui.com): your messages and the agent's replies as bubbles,
@@ -109,7 +118,7 @@ bottom sends to the agent:
 | Agent | How the message is delivered |
 | --- | --- |
 | Terminal agent | Typed into its terminal and submitted (`terminal.sendText`) |
-| Chat session (incl. chat-mode workers) | Posted into the chat like typing in its tab, queued if the agent is busy. **Experimental**: Orca's plugin API has no way to do this yet, so Agent Flow uses Orca's own local runtime connection (the `orca` CLI and Orca's mobile app use the same one) for `agentSession.send` only. The first message to each chat asks for confirmation. Turn it off with the *Send prompts into chat sessions* setting. A proposed official API is in [`upstream/`](upstream/). |
+| Chat session (no terminal) | Not possible: Orca's plugin API cannot message chat sessions, so the box says so. Type in the chat in Orca. A proposed official API is in [`upstream/`](upstream/). |
 | Terminal-less orchestration worker | Orchestration message (`orca orchestration send`); coordinator rules apply |
 | Subagent | Not possible (it only takes its brief from its parent) |
 
@@ -121,14 +130,12 @@ Model and effort come from the agent's own session files (Claude: each reply's `
 When an agent waits for you, its Chat tab shows a **Needs your answer** card above the message box:
 what it wants to do (the command, the file) or the question it asks, with a button per choice.
 
-- **Chat sessions**: questions (one or several, single or multiple choice) and approvals are answered
-  the way Orca's own chat answers them (`agentSession.respondToQuestion` / `respondToApproval`, same
-  experimental runtime connection and setting as sending messages). An answer is sent only if the
-  question is still the same revision.
 - **Terminal agents**: the numbered menu on the agent's screen (e.g. `1. Yes  2. Yes, and don't ask
   again  3. No`) becomes buttons; a button re-reads the screen and presses that key only if the same
   menu is still there, then checks it went away.
 - Choices that keep allowing things ("don't ask again", "always") ask you to confirm first.
+- **Chat sessions** (no terminal): the question is shown, but Orca's plugin API cannot answer it, so
+  the card says to answer it in the chat in Orca.
 
 ## Prompt actions and agent teams
 
@@ -187,6 +194,8 @@ session have no terminal handle, so they always use the copy-the-command path.
 | --- | --- |
 | Live agent status | host event `agent.status.changed`, `agents.list`, `workspace.list` |
 | Claude subagents | Claude Code's subagent files (all Claude sessions) + hooks `agent.tool.before/after` (terminal agents) |
+| Codex subagents | Codex's rollout files (`session_meta.parent_thread_id`), read-only |
+| Cost | Not reported by Orca. **Estimated** from the token total at a blended public list price for the model (80% input / 20% output), always labelled "est."; unknown models get no estimate |
 | Conversations of Claude sessions | Claude Code's session transcript (`<session>.jsonl`), tail only |
 | Runs, tasks, dependencies, workers, model/effort, retries | `orca orchestration run-list / run-show / task-list / worker-list / worker-show` |
 | Messages and handoffs | `orca orchestration inbox` |
@@ -264,13 +273,16 @@ from the newest version tag, so users get only the plugin folder.
 ```sh
 npm install
 npm run build       # dist/worker.mjs + dist/ui/* (committed, so Git installs need no build)
+npm run build:local # .local/plugin/ for this machine only: adds the chat-session driver (see Known limitations)
 npm run watch       # rebuild on change; Orca reloads the dev plugin
-npm test            # 380+ unit and integration tests (node:test via tsx)
+npm test            # 440+ unit and integration tests (node:test via tsx)
 npm run test:ui:fixture  # real clicks in Orca's browser against test data, a screenshot per step
+                         # includes a performance budget step: after 85 subagents appear at once,
+                         # graph build p95 < 120 ms and layout p95 < 250 ms (`window.__afPerf.summary()`)
 npm run test:ui     # read-only click-through of your live dashboard
 npm run check:all   # all of the above
 npm run typecheck
-orca plugin validate .
+orca plugin validate plugin
 ```
 
 Layout: `src/shared` (contracts, validation, redaction), `src/worker` (adapters, store, commands,
@@ -282,12 +294,18 @@ dashboard, persistence), `src/ui` (React Flow canvas, nodes, edges, panels), `te
 - Orca's host API 1.9 (Orca 1.4.259) lists agents only for the focused workspace. Other
   workspaces' agents appear as soon as they change status, or right away when their agent CLI writes
   a session file (Claude).
-- Subagents are shown for Claude (from its own files). Other agents do not record subagent
-  identity in a way Agent Flow can read, so none are drawn for them.
-- Sending into chat sessions uses an undocumented Orca runtime method (see Chat view). An Orca
-  update may change it; Agent Flow then reports the failure instead of sending.
+- Subagents are drawn for Claude and Codex (from their own session files). Other agents do not
+  record subagent identity in a way Agent Flow can read, so none are drawn for them.
+- Orca's plugin API cannot message or answer chat sessions, so the published Agent Flow only shows
+  them. It uses only Orca's public plugin API and `orca` CLI, never Orca's private runtime
+  connection. For your own machine, `npm run build:local` builds `.local/plugin/` **with** a
+  chat-session driver (`src/worker/local-chat/`, Orca's private local runtime: send, answer
+  questions and approvals, real image attachments). Load it with
+  `orca plugin dev load <repo>/.local/plugin`. It may break on an Orca update and must not be
+  published: the community directory rejects it.
 - No API to change a running agent's model or effort, or to pause it.
-- Cost is not reported by Orca and is not estimated.
+- Cost is not reported by Orca. The "est." figures are token totals times public list prices in
+  `src/shared/pricing.ts`; they ignore caching, long-context tiers and discounts.
 - Task kind (review, test, merge, plan) is inferred from the title and labelled as inferred.
 - Merges are left to Orca's source-control view; Agent Flow shows conflicts and changes only.
 

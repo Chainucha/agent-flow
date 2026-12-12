@@ -1,6 +1,7 @@
 // Compact totals for the selected run next to the run picker; the tooltip has the details.
 import { useNow } from '../components/primitives.tsx'
 import { Tip } from '../components/ui/Controls.tsx'
+import { formatCostUsd } from '../../shared/pricing.ts'
 import { formatElapsed, summarizeRun, type RunSummary } from '../graph/run-summary.ts'
 import { formatTokens } from '../graph/status.ts'
 import { useFlowView } from '../state/app-context.tsx'
@@ -15,6 +16,7 @@ export function runHint(state: string, summary: RunSummary | null): string {
   if (elapsed) parts.push(elapsed)
   const tokens = formatTokens(summary.tokens)
   if (tokens) parts.push(`${summary.tokensPartial ? '≥' : ''}${tokens} tokens`)
+  if (summary.costUsd != null) parts.push(`${formatCostUsd(summary.costUsd)} est.`)
   return parts.join(' · ')
 }
 
@@ -26,12 +28,15 @@ export function RunSummaryChip({ runId }: { runId: string }) {
   if (!summary || !run) return null
   const elapsed = formatElapsed(summary.elapsedMs)
   const tokens = formatTokens(summary.tokens)
+  // Plain text here, not <CostEstimate>: the whole chip is already a tooltip trigger.
+  const cost = summary.costUsd != null ? formatCostUsd(summary.costUsd) : null
   const pct = summary.total ? Math.round((summary.done / summary.total) * 100) : 0
   const details = (
     <div className="af-run-summary-tip">
       <div><b>{summary.done}</b> of {summary.total} tasks done{summary.running ? `, ${summary.running} running` : ''}{summary.failed ? `, ${summary.failed} failed` : ''}</div>
       <div>Time: {elapsed ?? 'not reported'}</div>
       <div>Tokens: {tokens ? `${tokens}${summary.tokensPartial ? ' (some agents did not report a count)' : ''}` : 'not reported by Orca'}</div>
+      {cost ? <div>Cost: {cost} estimated from tokens at blended public list prices. Orca does not report cost.</div> : null}
       <div>{summary.agents} agents{summary.accounts.length ? ` · accounts: ${summary.accounts.join(', ')}` : ''}</div>
     </div>
   )
@@ -45,6 +50,7 @@ export function RunSummaryChip({ runId }: { runId: string }) {
         <span>{summary.done}/{summary.total}</span>
         {elapsed ? <span className="af-muted">{elapsed}</span> : null}
         {tokens ? <span className="af-muted">{summary.tokensPartial ? '≥' : ''}{tokens}</span> : null}
+        {tokens && cost ? <span className="af-muted af-cost-estimate">{cost} est.</span> : null}
       </span>
     </Tip>
   )

@@ -15,6 +15,7 @@ import { assembleProjectGraph, assignmentKey, assignProjects, layoutProjects } f
 import { filterByProject } from '../graph/project-filter.ts'
 import { NODE_SIZE } from '../graph/layout.ts'
 import { onLayoutReady } from '../graph/layout-cache.ts'
+import { mark, now as perfNow } from '../graph/perf.ts'
 import type { FlowEdge, FlowNode } from '../graph/types.ts'
 import { nodeTypes } from '../nodes/index.tsx'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
@@ -115,6 +116,15 @@ function CanvasInner() {
       ),
     [graph.nodes, drag, resizing, view.mode, selection, view.selectedId]
   )
+  // Commit-to-paint of a graph update: from the fresh node list to the frame after React committed
+  // it. Recorded as 'paint' so the walkthrough can tell React render cost from layout cost.
+  const nodesReadyAt = useRef(0)
+  nodesReadyAt.current = useMemo(() => perfNow(), [nodes])
+  useEffect(() => {
+    const started = nodesReadyAt.current
+    const frame = requestAnimationFrame(() => mark('paint', perfNow() - started))
+    return () => cancelAnimationFrame(frame)
+  }, [nodes])
   const edges: FlowEdge[] = useMemo(
     () =>
       stabilize(

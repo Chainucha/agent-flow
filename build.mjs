@@ -3,13 +3,25 @@
 // catalog review expects: bundled output is fine when the source is in the repository.
 import { build, context } from 'esbuild'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-
-const OUT = 'plugin/dist'
+import { resolve } from 'node:path'
 
 const watch = process.argv.includes('--watch')
+// --local: a build for your own machine only (.local/plugin), with the chat-session driver that
+// uses Orca's private runtime (local-chat/). Never published: the directory does not allow it.
+const local = process.argv.includes('--local')
+const PLUGIN = local ? '.local/plugin' : 'plugin'
+const OUT = `${PLUGIN}/dist`
 
 /** Dead code removed and syntax shortened, but names and line breaks kept: reviewable output. */
 const readable = { minifySyntax: false, minifyWhitespace: false, minifyIdentifiers: false, legalComments: 'inline' }
+
+/** Published builds get local-chat/none.ts in place of the private runtime driver (belt and braces with the define). */
+const withoutLocalChat = {
+  name: 'without-local-chat',
+  setup(build) {
+    build.onResolve({ filter: /local-chat\/index\.ts$/ }, (args) => (local ? undefined : { path: resolve('src/worker/local-chat/none.ts') }))
+  }
+}
 
 const worker = {
   entryPoints: ['src/worker/main.ts'],
@@ -20,6 +32,8 @@ const worker = {
   target: 'node20',
   sourcemap: watch ? 'inline' : false,
   external: ['orca', 'orca/*'],
+  define: { __AF_LOCAL_CHAT__: String(local) },
+  plugins: [withoutLocalChat],
   logLevel: 'info'
 }
 
@@ -59,8 +73,9 @@ async function copyStatic() {
   for (const file of ['panel.html', 'canvas.html', 'dashboard.html', 'icon.svg']) await cp(`ui/${file}`, `${OUT}/ui/${file}`)
   // The installed folder carries its own README (images relative to it) and licence.
   const readme = (await readFile('README.md', 'utf8')).replaceAll('](plugin/assets/', '](assets/')
-  await writeFile('plugin/README.md', readme)
-  await cp('LICENSE', 'plugin/LICENSE')
+  await writeFile(`${PLUGIN}/README.md`, readme)
+  await cp('LICENSE', `${PLUGIN}/LICENSE`)
+  if (local) for (const entry of ['orca-plugin.json', 'assets', 'templates']) await cp(`plugin/${entry}`, `${PLUGIN}/${entry}`, { recursive: true })
 }
 
 if (watch) {

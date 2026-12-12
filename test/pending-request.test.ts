@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { answerPending, readPending } from '../src/worker/pending/pending-request.ts'
-import { answerChatPending, readChatPending } from '../src/worker/pending/chat-pending.ts'
+import { answerChatPending, readChatPending } from '../src/worker/local-chat/chat-pending.ts'
 import { parseScreenMenu } from '../src/worker/pending/screen-choices.ts'
 import { lastOpenToolUse } from '../src/worker/pending/transcript-pending.ts'
 import { makeContext } from './helpers/fake-context.ts'
@@ -76,6 +76,7 @@ test('a question shows its options; a chat session cannot be answered from here'
     assert.equal(pending.kind, 'question')
     assert.equal(pending.questions[0].options[0].description, 'Relational')
     assert.equal(pending.answer.can, false)
+    assert.match((pending.answer as { why: string }).why, /Answer it in the chat in Orca/)
   } finally {
     await s.tmp.cleanup()
   }
@@ -147,7 +148,7 @@ test('a chat question is read with its option ids and answered like Orca does', 
   assert.equal(sent.answers, undefined)
   assert.equal(sent.envelope.expectedRuntimeFence, 7)
   // Orca checks the fingerprint of the operation name, as its own chat computes it.
-  const { payloadFingerprint } = await import('../src/worker/runtime-rpc/chat-send.ts')
+  const { payloadFingerprint } = await import('../src/worker/local-chat/chat-send.ts')
   const { envelope, ...fields } = sent
   assert.equal(envelope.payloadFingerprint, payloadFingerprint('agentSession.respondTo:question', 's1', fields))
 })

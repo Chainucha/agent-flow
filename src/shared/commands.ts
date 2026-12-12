@@ -209,7 +209,7 @@ export const COMMAND_PARAMS: Record<CommandKind, Record<string, FieldSpec>> = {
     /** Terminal: the key to press, and the menu it belongs to. */
     key: { type: 'string', pattern: /^[1-9]$/ },
     fingerprint: { type: 'string', pattern: /^[a-f0-9]{16}$/ },
-    /** Chat session: the waiting prompt, its revision, and the chosen option ids. */
+    /** Chat session (local builds): the waiting prompt, its revision, and the chosen option ids. */
     itemId: { type: 'string', max: 600, pattern: /^[A-Za-z0-9_:.%~-]{1,600}$/ },
     revision: { type: 'string', pattern: /^\d{1,9}$/ },
     optionIds: { type: 'stringArray', maxItems: 32, pattern: /^[A-Za-z0-9_:.%~-]{1,200}$/ }

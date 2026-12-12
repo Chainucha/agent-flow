@@ -1,8 +1,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { canonicalize, chatSessionIdFromPaneKey, operationId, payloadFingerprint } from '../src/worker/runtime-rpc/chat-send.ts'
-import { callOrcaRuntime } from '../src/worker/runtime-rpc/orca-runtime-client.ts'
+import { canonicalize, operationId, payloadFingerprint } from '../src/worker/local-chat/chat-send.ts'
+import { chatSessionIdFromPaneKey } from '../src/worker/agents/chat-session.ts'
+import { callOrcaRuntime } from '../src/worker/local-chat/orca-runtime-client.ts'
 import { newAgent } from '../src/worker/context.ts'
 import { command, makeRouter } from './helpers/router-setup.ts'
 
@@ -38,7 +39,7 @@ describe('agent.prompt into a chat session', () => {
   it('sends through the chat route with the Orca session id', async () => {
     const r = makeRouter()
     const sent: [string, string][] = []
-    ;(r.router as unknown as { deps: { sendChat: (s: string, t: string) => Promise<unknown> } }).deps.sendChat = async (s, t) => void sent.push([s, t])
+    ;(r.router as unknown as { deps: { chat: unknown } }).deps.chat = { read: async () => null, answer: async () => ({ ok: false, code: 'x', message: 'x' }), send: async (s: string, t: string) => void sent.push([s, t]) }
     withChat(r)
     const response = await r.router.handle(command('agent.prompt', { agentId: 'pane:chat', text: 'hello chat' }))
     assert.deepEqual(response, { ok: true, result: { via: 'chat-session', delivered: true } })
@@ -47,8 +48,12 @@ describe('agent.prompt into a chat session', () => {
 
   it('reports Orca’s refusal instead of pretending', async () => {
     const r = makeRouter()
-    ;(r.router as unknown as { deps: { sendChat: () => Promise<unknown> } }).deps.sendChat = async () => {
-      throw Object.assign(new Error('fence moved'), { code: 'conflict' })
+    ;(r.router as unknown as { deps: { chat: unknown } }).deps.chat = {
+      read: async () => null,
+      answer: async () => ({ ok: false, code: 'x', message: 'x' }),
+      send: async () => {
+        throw Object.assign(new Error('fence moved'), { code: 'conflict' })
+      }
     }
     withChat(r)
     const response = await r.router.handle(command('agent.prompt', { agentId: 'pane:chat', text: 'x' }))

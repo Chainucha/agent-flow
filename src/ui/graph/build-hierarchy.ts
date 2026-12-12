@@ -28,7 +28,28 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
     decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent)
     nodes.push(node)
     if (parentId) edges.push(edge(parentId, agent.id, agent.role === 'subagent' ? 'hierarchy' : 'assignment', agentStatus(agent), activity, agent.live && parentLive))
-    if (!collapsed) for (const kid of kids) addAgent(kid, agent.id, agent.live)
+    if (!collapsed) addSubagents(kids, agent.id, agent.live)
+  }
+
+  /** Subagents of one Claude Workflow run (Review → Verify…) group under one node; the rest hang off the parent directly. */
+  const addSubagents = (kids: AgentRecord[], parentId: string, parentLive: boolean) => {
+    const runs = new Map<string, AgentRecord[]>()
+    for (const kid of kids) {
+      if (kid.workflowId) push(runs, kid.workflowId, kid)
+      else addAgent(kid, parentId, parentLive)
+    }
+    for (const [workflowId, members] of runs) {
+      const groupId = `workflow:${parentId}:${workflowId}`
+      const ordered = orderByPhase(members)
+      const live = ordered.some((member) => member.live)
+      // A finished run folds to one card by itself, so it never joins the "Finished (N)" group.
+      const collapsed = isCollapsed(view, groupId, !live)
+      const group = groupNode(groupId, 'team', `Workflow ${workflowId.slice(0, 8)}`, phaseSummary(ordered), aggregateStatus(ordered.map(agentStatus)), { childCount: ordered.length, collapsed, live, groupKind: 'workflow' })
+      decorate(group, search, workflowId, ...ordered.map((member) => member.workflowPhase))
+      nodes.push(group)
+      edges.push(edge(parentId, groupId, 'hierarchy', group.data.status, activity, live && parentLive))
+      if (!collapsed) for (const member of ordered) addAgent(member, groupId, live)
+    }
   }
 
   /** Finished workers fold into one "Finished (N)" group per parent so active work stays readable. */
@@ -55,7 +76,7 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
     nodes.push(leadNode)
     if (leadCollapsed) continue
     // The lead's own subagents (a coordinator can delegate too).
-    for (const kid of children.get(lead.id) ?? []) addAgent(kid, lead.id, lead.live)
+    addSubagents(children.get(lead.id) ?? [], lead.id, lead.live)
     const teams = new Map<string, AgentRecord[]>()
     const direct: AgentRecord[] = []
     for (const worker of workers) {
@@ -121,6 +142,28 @@ function teamName(agent: AgentRecord, state: FlowState): string | null {
   if (!account) return null
   const labels = state.labels.accountTeams
   return (account.accountId && labels[account.accountId]) || account.label || null
+}
+
+/** Members by phase in order of first appearance (by start time), then by start time within a phase. */
+function orderByPhase(members: AgentRecord[]): AgentRecord[] {
+  const byStart = [...members].sort((a, b) => (a.startedAt ?? Infinity) - (b.startedAt ?? Infinity))
+  const phases = phaseOrder(byStart)
+  return byStart.sort((a, b) => phases.indexOf(phaseOf(a)) - phases.indexOf(phaseOf(b)))
+}
+
+/** "Review 4 · Verify 2": phase counts in first-appearance order. */
+function phaseSummary(ordered: AgentRecord[]): string {
+  return phaseOrder(ordered)
+    .map((phase) => `${phase} ${ordered.filter((member) => phaseOf(member) === phase).length}`)
+    .join(' · ')
+}
+
+function phaseOrder(members: AgentRecord[]): string[] {
+  return [...new Set(members.map(phaseOf))]
+}
+
+function phaseOf(agent: AgentRecord): string {
+  return agent.workflowPhase ?? 'Other'
 }
 
 /** Explicit choice wins; otherwise finished runs start collapsed so active work stands out. */

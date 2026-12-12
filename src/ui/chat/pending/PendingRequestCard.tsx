@@ -1,5 +1,6 @@
 // "Needs your answer": what the agent asks, answered right here. Terminal menus are answered by
-// pressing the choice's key; Orca chat sessions get Orca's own answer to the prompt.
+// pressing the choice's key; Orca chat sessions get Orca's own answer to the prompt in a local
+// build, and are read-only otherwise (the worker says why).
 import { useEffect, useState } from 'react'
 import type { AgentRecord } from '../../../shared/model.ts'
 import type { PendingChoice, PendingRequest } from '../../../shared/pending.ts'

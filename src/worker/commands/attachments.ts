@@ -1,11 +1,10 @@
 // Images the person attaches in Agent Flow's message box. They arrive in base64 chunks (Orca caps
-// each panel request), are checked to really be the image type they claim, and are saved where
-// Orca's own chat keeps attachments (`agent-session-attachments/<uuid>/<file>`), so Orca turns an
-// `@"<path>"` mention into a real attachment. Only files this store saved can be sent.
+// each panel request), are checked to really be the image type they claim, and are saved in Agent
+// Flow's own state folder (`attachments/<uuid>/<file>`), never inside Orca's data folder (a local
+// build may point the store at Orca's own folder so chat sessions get real attachments). The agent
+// gets an `@"<path>"` mention. Only files this store saved can be sent.
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { homedir, platform } from 'node:os'
 import { join } from 'node:path'
 
 export const ATTACHMENT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
@@ -16,16 +15,9 @@ const UPLOAD_TTL_MS = 5 * 60 * 1000
 const MAX_PENDING_UPLOADS = 10
 const EXTENSION: Record<AttachmentType, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }
 
-/** Orca's own attachments folder when Orca's data folder exists, else Agent Flow's state folder. */
-export function attachmentsRoot(fallback: string): string {
-  const home = homedir()
-  const orcaDir =
-    platform() === 'darwin'
-      ? join(home, 'Library/Application Support/orca')
-      : platform() === 'win32'
-        ? join(process.env.APPDATA ?? join(home, 'AppData/Roaming'), 'orca')
-        : join(process.env.XDG_CONFIG_HOME ?? join(home, '.config'), 'orca')
-  return existsSync(orcaDir) ? join(orcaDir, 'agent-session-attachments') : join(fallback, 'agent-session-attachments')
+/** Where attached images are saved: inside Agent Flow's own state folder. */
+export function attachmentsRoot(stateFolder: string): string {
+  return join(stateFolder, 'attachments')
 }
 
 /** True when the bytes start like the claimed image type (a renamed file is refused). */
@@ -106,7 +98,7 @@ export class AttachmentStore {
 
 /** How an attachment is mentioned in the message text, per delivery route. */
 export function mentionFor(path: string, route: 'chat' | 'claude-terminal' | 'other'): string {
-  // Orca's chat and Claude Code both read `@"<path>"` as an attached file; others get the plain path.
+  // Orca's chat and Claude Code read `@"<path>"` as an attached file; others get the plain path.
   return route === 'other' ? path : `@"${path.replace(/"/g, '\\"')}"`
 }
 

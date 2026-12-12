@@ -12,10 +12,23 @@ test('sums progress, known tokens and accounts for one run', () => {
   state.tasks.b = makeTask('b', { runId: 'r1', state: 'FAILED' })
   state.tasks.c = makeTask('c', { runId: 'r1', state: 'RUNNING' })
   state.tasks.d = makeTask('d', { runId: 'r2', state: 'DONE' })
-  state.agents.x = makeAgent('x', { runId: 'r1', tokens: 1500, account: { accountId: '1', label: 'Work', provider: 'claude', source: 'config' } })
+  state.agents.x = makeAgent('x', { runId: 'r1', tokens: 1500, model: 'unpriced-model', account: { accountId: '1', label: 'Work', provider: 'claude', source: 'config' } })
   state.agents.y = makeAgent('y', { runId: 'r1', tokens: null })
   const s = summarizeRun(state, 'r1', 61_000)!
-  assert.deepEqual({ ...s }, { elapsedMs: 60_000, total: 3, done: 1, failed: 1, running: 1, agents: 2, tokens: 1500, tokensPartial: true, accounts: ['Work'] })
+  assert.deepEqual({ ...s }, { elapsedMs: 60_000, total: 3, done: 1, failed: 1, running: 1, agents: 2, tokens: 1500, tokensPartial: true, costUsd: null, accounts: ['Work'] })
+})
+
+test('sums estimated cost over agents with a priced model and skips the rest', () => {
+  const state = emptyState()
+  state.runs.r1 = makeRun('r1')
+  // Opus 5.5 blends to $7.20/M, Haiku 5.5 to $0.18/M.
+  state.agents.a = makeAgent('a', { runId: 'r1', tokens: 1_000_000, model: 'claude-opus-5-5' })
+  state.agents.b = makeAgent('b', { runId: 'r1', tokens: 1_000_000, model: 'claude-haiku-5-5-20260101' })
+  state.agents.c = makeAgent('c', { runId: 'r1', tokens: 1_000_000, model: 'unknown-model' })
+  state.agents.d = makeAgent('d', { runId: 'r1', tokens: null, model: 'claude-opus-5-5' })
+  const s = summarizeRun(state, 'r1', 0)!
+  assert.equal(s.tokens, 3_000_000)
+  assert.ok(Math.abs(s.costUsd! - 7.38) < 1e-9)
 })
 
 test('no token counts at all stays unknown, not zero', () => {

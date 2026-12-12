@@ -28,7 +28,7 @@ export function makeRouter(options: RouterSetupOptions = {}) {
     ctx: fake.ctx,
     persistence: new Persistence(options.persistenceDir ?? '/nonexistent/agent-flow-test'),
     ownTerminals,
-    settings: () => ({ chatSend: true, ...settings }),
+    settings: () => settings,
     updateLabels: async (labels) => {
       labelUpdates.push(labels)
       fake.ctx.store.put({ entity: 'labels', id: 'labels', value: labels })
