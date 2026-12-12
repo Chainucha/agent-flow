@@ -1,5 +1,27 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// src/worker/local-chat/none.ts
+var none_exports = {};
+__export(none_exports, {
+  localChat: () => localChat
+});
+var localChat;
+var init_none = __esm({
+  "src/worker/local-chat/none.ts"() {
+    localChat = null;
+  }
+});
+
 // src/worker/runtime.ts
-import { homedir as homedir8 } from "node:os";
+import { homedir as homedir7 } from "node:os";
 import { fileURLToPath } from "node:url";
 
 // src/shared/prompt-actions/agents.ts
@@ -193,7 +215,7 @@ var COMMAND_PARAMS = {
     /** Terminal: the key to press, and the menu it belongs to. */
     key: { type: "string", pattern: /^[1-9]$/ },
     fingerprint: { type: "string", pattern: /^[a-f0-9]{16}$/ },
-    /** Chat session: the waiting prompt, its revision, and the chosen option ids. */
+    /** Chat session (local builds): the waiting prompt, its revision, and the chosen option ids. */
     itemId: { type: "string", max: 600, pattern: /^[A-Za-z0-9_:.%~-]{1,600}$/ },
     revision: { type: "string", pattern: /^\d{1,9}$/ },
     optionIds: { type: "stringArray", maxItems: 32, pattern: /^[A-Za-z0-9_:.%~-]{1,200}$/ }
@@ -775,6 +797,11 @@ function mapState(state, outcome) {
   return state;
 }
 
+// src/worker/adapters/codex-subagents-adapter.ts
+import { open as open3, readdir as readdir3, stat as stat2 } from "node:fs/promises";
+import { homedir as homedir2 } from "node:os";
+import { join as join3 } from "node:path";
+
 // src/shared/redact.ts
 var REDACTED = "[redacted]";
 var PATTERNS = [
@@ -814,44 +841,44 @@ function alreadyRedacted(value) {
 var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
 var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
 var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
-function replaceEach(text2, pattern, handler) {
+function replaceEach(text, pattern, handler) {
   const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
   let out = "";
   let copied = 0;
   let m;
-  while ((m = re.exec(text2)) !== null) {
+  while ((m = re.exec(text)) !== null) {
     const replacement = handler(m.slice(1));
     if (replacement === null) {
       re.lastIndex = m.index + 1;
       continue;
     }
-    out += text2.slice(copied, m.index) + replacement;
+    out += text.slice(copied, m.index) + replacement;
     copied = m.index + m[0].length;
     re.lastIndex = copied;
   }
-  return out + text2.slice(copied);
+  return out + text.slice(copied);
 }
 var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
-function redactQuotedKeys(text2) {
-  return replaceEach(text2, QUOTED_KEY, ([q, key, sep2, dq, sq]) => {
+function redactQuotedKeys(text) {
+  return replaceEach(text, QUOTED_KEY, ([q, key, sep3, dq, sq]) => {
     const value = dq ?? sq ?? "";
     if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
     const vq = dq !== void 0 ? '"' : "'";
-    return `${q}${key}${q}${sep2}${vq}${REDACTED}${vq}`;
+    return `${q}${key}${q}${sep3}${vq}${REDACTED}${vq}`;
   });
 }
 var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
-function redactCliFlags(text2) {
-  return replaceEach(text2, CLI_FLAG, ([flag2, name, sep2, dq, sq, bare]) => {
+function redactCliFlags(text) {
+  return replaceEach(text, CLI_FLAG, ([flag2, name, sep3, dq, sq, bare]) => {
     const value = dq ?? sq ?? bare ?? "";
     if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
-    return `${flag2}${sep2}${REDACTED}`;
+    return `${flag2}${sep3}${REDACTED}`;
   });
 }
 var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
 var MIN_BARE_VALUE = 6;
-function redactAssignments(text2) {
-  return replaceEach(text2, ASSIGNMENT, ([key, sep2, dq, sq, bare]) => {
+function redactAssignments(text) {
+  return replaceEach(text, ASSIGNMENT, ([key, sep3, dq, sq, bare]) => {
     if (!isSensitiveKey(key)) return null;
     if (bare !== void 0) {
       if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
@@ -859,28 +886,516 @@ function redactAssignments(text2) {
       const value = dq ?? sq ?? "";
       if (!value || alreadyRedacted(value)) return null;
     }
-    return `${key}${sep2}${REDACTED}`;
+    return `${key}${sep3}${REDACTED}`;
   });
 }
-function redact(text2) {
-  let out = text2;
+function redact(text) {
+  let out = text;
   for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
   out = redactQuotedKeys(out);
   out = redactCliFlags(out);
   out = redactAssignments(out);
   return out;
 }
-function redactNullable(text2) {
-  return text2 == null ? null : redact(text2);
+function redactNullable(text) {
+  return text == null ? null : redact(text);
 }
-function redactAndTruncate(text2, max) {
-  return truncate(redact(text2), max);
+function redactAndTruncate(text, max) {
+  return truncate(redact(text), max);
 }
-function stripAnsi(text2) {
-  return text2.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
+function stripAnsi(text) {
+  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
 }
-function truncate(text2, max) {
-  return text2.length <= max ? text2 : text2.slice(0, max - 1) + "\u2026";
+function truncate(text, max) {
+  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
+}
+
+// src/worker/adapters/subagent-files-adapter.ts
+import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join as join2, sep } from "node:path";
+
+// src/worker/pending/transcript-pending.ts
+import { open } from "node:fs/promises";
+var TAIL_BYTES = 64 * 1024;
+async function lastOpenToolUse(path) {
+  let handle;
+  try {
+    handle = await open(path, "r");
+  } catch {
+    return null;
+  }
+  try {
+    const { size } = await handle.stat();
+    const start = Math.max(0, size - TAIL_BYTES);
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(size - start), 0, size - start, start);
+    const lines = buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
+    for (let i = lines.length - 1; i >= 0; i--) {
+      let entry;
+      try {
+        entry = JSON.parse(lines[i]);
+      } catch {
+        continue;
+      }
+      if (entry.type !== "assistant" && entry.type !== "user") continue;
+      const content = entry.message?.content;
+      if (entry.type !== "assistant" || !Array.isArray(content)) return null;
+      const uses = content.filter((block) => block?.type === "tool_use");
+      const last = uses[uses.length - 1];
+      if (!last) return null;
+      return { name: typeof last.name === "string" ? last.name : "tool", input: last.input && typeof last.input === "object" ? last.input : {} };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    await handle.close();
+  }
+}
+
+// src/worker/adapters/subagent-files-adapter.ts
+var ACTIVE_WRITE_MS = 9e4;
+var OPEN_TOOL_MS = 30 * 60 * 1e3;
+var RECENT_SESSION_MS = 6 * 60 * 60 * 1e3;
+var DIR_RETRY_MS = 6e4;
+var MAX_SESSIONS_PER_SCAN = 40;
+var MAX_META_CACHE = 2e3;
+var SUBAGENT_LIVENESS = { ACTIVE_WRITE_MS, OPEN_TOOL_MS, RECENT_SESSION_MS };
+var SubagentFilesAdapter = class {
+  constructor(ctx, claudeHomes) {
+    this.ctx = ctx;
+    this.claudeHomes = claudeHomes;
+  }
+  sessionDirs = /* @__PURE__ */ new Map();
+  seenMtime = /* @__PURE__ */ new Map();
+  metaCache = /* @__PURE__ */ new Map();
+  openToolCache = /* @__PURE__ */ new Map();
+  /** subagent node id → its transcript file, for the Output tab. */
+  transcripts = /* @__PURE__ */ new Map();
+  sessionFiles = /* @__PURE__ */ new Map();
+  transcriptFor(agentId) {
+    return this.transcripts.get(agentId) ?? null;
+  }
+  /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
+  async transcriptPathFor(agent) {
+    if (agent.role === "subagent") return this.transcriptFor(agent.id);
+    if (!agent.sessionId || agent.agent !== "claude" && agent.agent !== null) return null;
+    const cached = this.sessionFiles.get(agent.sessionId);
+    if (cached !== void 0) return cached;
+    let found = null;
+    for (const root of await this.projectRoots()) {
+      let projects = [];
+      try {
+        projects = await readdir2(root);
+      } catch {
+        continue;
+      }
+      for (const project of projects) {
+        const file = join2(root, project, `${agent.sessionId}.jsonl`);
+        try {
+          if ((await stat(file)).isFile()) {
+            found = file;
+            break;
+          }
+        } catch {
+        }
+      }
+      if (found) break;
+    }
+    if (found) this.sessionFiles.set(agent.sessionId, found);
+    return found;
+  }
+  async scan() {
+    const now = this.ctx.now();
+    const roots = await this.projectRoots();
+    if (!roots.length) return;
+    const parents = Object.values(this.ctx.store.read().agents).filter((a) => a.sessionId && a.role !== "subagent" && (a.agent === "claude" || a.agent === null) && (a.live || now - a.lastSeenAt < RECENT_SESSION_MS)).sort((a, b) => Number(b.live) - Number(a.live) || b.lastSeenAt - a.lastSeenAt).slice(0, MAX_SESSIONS_PER_SCAN);
+    for (const parent of parents) {
+      const dir = await this.subagentDir(roots, parent.sessionId, now);
+      if (!dir) continue;
+      await this.scanDir(dir, parent, now);
+      for (const runDir of await workflowRunDirs(dir)) await this.scanDir(runDir, parent, now);
+    }
+  }
+  async projectRoots() {
+    const candidates = [join2(homedir(), ".claude", "projects"), ...this.claudeHomes().map((home) => join2(home, "projects"))];
+    const out = /* @__PURE__ */ new Set();
+    for (const candidate of candidates) {
+      try {
+        out.add(await realpath(candidate));
+      } catch {
+      }
+    }
+    return [...out];
+  }
+  /**
+   * <project>/<session>/subagents. The session's project folder is looked up once (a full search of
+   * every project); after that, a session with no subagents yet costs one stat per scan, so its first
+   * subagent shows up on the next scan instead of a minute later.
+   */
+  async subagentDir(roots, sessionId, now) {
+    let cached = this.sessionDirs.get(sessionId);
+    if (!cached?.dir && (!cached || now - cached.checkedAt >= DIR_RETRY_MS)) {
+      cached = { dir: await findSessionFolder(roots, sessionId), checkedAt: now };
+      this.sessionDirs.set(sessionId, cached);
+    }
+    if (!cached.dir) return null;
+    const dir = join2(cached.dir, sessionId, "subagents");
+    try {
+      return (await stat(dir)).isDirectory() ? dir : null;
+    } catch {
+      return null;
+    }
+  }
+  /** True when the transcript's last entry is the agent calling a tool (its result not written yet). */
+  async endsWithOpenToolCall(path, mtime) {
+    const cached = this.openToolCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.open;
+    const isOpen = await lastOpenToolUse(path) !== null;
+    this.openToolCache.set(path, { mtime, open: isOpen });
+    if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
+    return isOpen;
+  }
+  async scanDir(dir, parent, now) {
+    let names;
+    try {
+      names = (await readdir2(dir)).filter((name) => name.endsWith(".meta.json"));
+    } catch {
+      return;
+    }
+    for (const name of names) {
+      const base = name.slice(0, -".meta.json".length);
+      const metaPath = join2(dir, name);
+      const transcriptPath = join2(dir, `${base}.jsonl`);
+      let metaMtime = 0;
+      let mtime = 0;
+      try {
+        metaMtime = (await stat(metaPath)).mtimeMs;
+        mtime = Math.max(metaMtime, await stat(transcriptPath).then((s) => s.mtimeMs).catch(() => 0));
+      } catch {
+        continue;
+      }
+      let meta;
+      const cachedMeta = this.metaCache.get(metaPath);
+      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta;
+      else {
+        try {
+          meta = JSON.parse(await readFile2(metaPath, "utf8"));
+        } catch {
+          continue;
+        }
+        this.metaCache.set(metaPath, { mtime: metaMtime, meta });
+        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
+      }
+      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+      this.transcripts.set(id, transcriptPath);
+      const existing = this.ctx.store.read().agents[id];
+      const writing = now - mtime < ACTIVE_WRITE_MS;
+      const finished = meta.finished === true;
+      const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && await this.endsWithOpenToolCall(transcriptPath, mtime);
+      const live = !finished && (writing || openTool);
+      if (this.seenMtime.get(id) === mtime && existing && existing.live === live) continue;
+      this.seenMtime.set(id, mtime);
+      const startedAt = existing?.startedAt ?? await firstTimestamp(transcriptPath) ?? mtime;
+      this.ctx.store.upsertAgent(
+        id,
+        mtime,
+        {
+          role: "subagent",
+          agent: "claude",
+          parentId: existing?.parentId ?? parent.id,
+          callId: meta.toolUseId ?? null,
+          subagentType: meta.agentType ?? existing?.subagentType ?? "general-purpose",
+          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
+          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
+          model: meta.model ?? existing?.model ?? null,
+          workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
+          workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
+          spawnDepth: typeof meta.spawnDepth === "number" ? meta.spawnDepth : existing?.spawnDepth ?? null,
+          runId: parent.runId,
+          taskId: parent.taskId,
+          workspaceId: parent.workspaceId,
+          worktreePath: parent.worktreePath,
+          branch: parent.branch,
+          account: parent.account,
+          state: finished ? "done" : live ? "working" : "unknown",
+          outcome: finished ? "success" : null,
+          live,
+          startedAt,
+          stateSince: mtime,
+          endedAt: finished ? mtime : null,
+          evidence: ["session-file"]
+        },
+        () => newAgent(id, "subagent", now)
+      );
+      if (!existing) {
+        this.ctx.store.emit({ id: `subagent.file:${id}`, ts: startedAt, kind: "subagent.spawned", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `${parent.title ?? "Claude"} spawned subagent: ${meta.description ?? meta.agentType ?? "subagent"}` });
+      } else if (finished && existing.state !== "done") {
+        this.ctx.store.emit({ id: `subagent.done:${id}`, ts: mtime, kind: "subagent.completed", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `Subagent ${meta.description ?? ""} finished`.trim() });
+      }
+    }
+  }
+};
+async function findSessionFolder(roots, sessionId) {
+  for (const root of roots) {
+    let projects;
+    try {
+      projects = await readdir2(root);
+    } catch {
+      continue;
+    }
+    for (const project of projects) {
+      const folder = join2(root, project);
+      const found = await Promise.any([stat(join2(folder, `${sessionId}.jsonl`)), stat(join2(folder, sessionId))]).then(() => true, () => false);
+      if (found) return folder;
+    }
+  }
+  return null;
+}
+function titleOf(meta) {
+  const description = meta.description ?? "";
+  const phase = meta.workflowPhase?.trim();
+  return phase && phase.toLowerCase() !== description.trim().toLowerCase() ? `${phase}: ${description}` : description;
+}
+function workflowIdOf(dir) {
+  const parts = dir.split(sep);
+  return parts.length >= 2 && parts[parts.length - 2] === "workflows" ? parts[parts.length - 1] : null;
+}
+async function workflowRunDirs(subagentsDir) {
+  const root = join2(subagentsDir, "workflows");
+  try {
+    const entries = await readdir2(root, { withFileTypes: true });
+    return entries.filter((entry) => entry.isDirectory()).map((entry) => join2(root, entry.name));
+  } catch {
+    return [];
+  }
+}
+async function firstTimestamp(path) {
+  try {
+    const handle = await open2(path, "r");
+    try {
+      const { buffer, bytesRead } = await handle.read(Buffer.alloc(8192), 0, 8192, 0);
+      const line = buffer.subarray(0, bytesRead).toString("utf8").split("\n")[0];
+      const ts = JSON.parse(line).timestamp;
+      const ms = ts ? Date.parse(ts) : NaN;
+      return Number.isFinite(ms) ? ms : null;
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+// src/worker/adapters/codex-subagents-adapter.ts
+var { ACTIVE_WRITE_MS: ACTIVE_WRITE_MS2, OPEN_TOOL_MS: OPEN_TOOL_MS2, RECENT_SESSION_MS: RECENT_SESSION_MS2 } = SUBAGENT_LIVENESS;
+var MAX_DAYS = 7;
+var HEAD_BYTES = 16 * 1024;
+var TAIL_BYTES2 = 64 * 1024;
+var MAX_HEAD_CACHE = 5e3;
+var ROLLOUT_NAME = /^rollout-.*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/;
+var CodexSubagentsAdapter = class {
+  constructor(ctx, codexHomes) {
+    this.ctx = ctx;
+    this.codexHomes = codexHomes;
+  }
+  /** rollout path → its session_meta reading (never changes once written). */
+  heads = /* @__PURE__ */ new Map();
+  seenMtime = /* @__PURE__ */ new Map();
+  progressCache = /* @__PURE__ */ new Map();
+  /** subagent node id → its rollout file. */
+  transcripts = /* @__PURE__ */ new Map();
+  transcriptFor(agentId) {
+    return this.transcripts.get(agentId) ?? null;
+  }
+  async scan() {
+    const now = this.ctx.now();
+    const agents = Object.values(this.ctx.store.read().agents);
+    const parents = agents.filter((a) => a.sessionId && a.role !== "subagent" && a.agent === "codex" && (a.live || now - a.lastSeenAt < RECENT_SESSION_MS2));
+    if (!parents.length) return;
+    const nodeByThread = /* @__PURE__ */ new Map();
+    for (const parent of parents) nodeByThread.set(parent.sessionId, parent);
+    const children = [];
+    for (const root of this.sessionRoots()) for (const path of await recentRollouts(root)) {
+      const meta = await this.headOf(path);
+      if (meta) children.push({ path, meta });
+    }
+    children.sort((a, b) => (a.meta.depth ?? 1) - (b.meta.depth ?? 1) || (a.meta.startedAt ?? 0) - (b.meta.startedAt ?? 0));
+    for (const { path, meta } of children) {
+      const parent = nodeByThread.get(meta.parentThreadId);
+      if (!parent) continue;
+      const node = await this.upsert(path, meta, parent, now);
+      if (node) nodeByThread.set(meta.threadId, node);
+    }
+  }
+  sessionRoots() {
+    return [...new Set([join3(homedir2(), ".codex"), ...this.codexHomes()].map((home) => join3(home, "sessions")))];
+  }
+  async headOf(path) {
+    const cached = this.heads.get(path);
+    if (cached !== void 0) return cached;
+    const meta = await readChildMeta(path);
+    this.heads.set(path, meta);
+    if (this.heads.size > MAX_HEAD_CACHE) this.heads.delete(this.heads.keys().next().value);
+    return meta;
+  }
+  async progressOf(path, mtime) {
+    const cached = this.progressCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.progress;
+    const progress = readProgress(await tailLines(path));
+    this.progressCache.set(path, { mtime, progress });
+    if (this.progressCache.size > 500) this.progressCache.delete(this.progressCache.keys().next().value);
+    return progress;
+  }
+  async upsert(path, meta, parent, now) {
+    let mtime = 0;
+    try {
+      mtime = (await stat2(path)).mtimeMs;
+    } catch {
+      return null;
+    }
+    const id = `sub:codex:${meta.threadId}`;
+    this.transcripts.set(id, path);
+    const existing = this.ctx.store.read().agents[id];
+    const progress = await this.progressOf(path, mtime);
+    const writing = now - mtime < ACTIVE_WRITE_MS2;
+    const live = !progress.finished && (writing || progress.openTool && now - mtime < OPEN_TOOL_MS2);
+    if (this.seenMtime.get(id) === mtime && existing && existing.live === live) return existing;
+    this.seenMtime.set(id, mtime);
+    const label = meta.taskName ?? meta.nickname ?? "Codex subagent";
+    const title = redactAndTruncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
+    const node = this.ctx.store.upsertAgent(
+      id,
+      mtime,
+      {
+        role: "subagent",
+        agent: "codex",
+        parentId: existing?.parentId ?? parent.id,
+        sessionId: meta.threadId,
+        subagentType: meta.role ?? existing?.subagentType ?? "codex",
+        description: redactAndTruncate(label, 300),
+        title,
+        spawnDepth: meta.depth ?? existing?.spawnDepth ?? null,
+        runId: parent.runId,
+        taskId: parent.taskId,
+        workspaceId: parent.workspaceId,
+        worktreePath: parent.worktreePath,
+        branch: parent.branch,
+        account: parent.account,
+        state: progress.finished ? "done" : live ? "working" : "unknown",
+        outcome: progress.finished ? progress.aborted ? "aborted" : "success" : null,
+        live,
+        startedAt: existing?.startedAt ?? meta.startedAt ?? mtime,
+        stateSince: mtime,
+        endedAt: progress.finished ? mtime : null,
+        evidence: ["session-file"]
+      },
+      () => newAgent(id, "subagent", now)
+    );
+    if (!existing) {
+      this.ctx.store.emit({ id: `subagent.file:${id}`, ts: node.startedAt ?? now, kind: "subagent.spawned", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `${parent.title ?? "Codex"} spawned subagent: ${label}` });
+    } else if (progress.finished && existing.state !== "done") {
+      this.ctx.store.emit({ id: `subagent.done:${id}`, ts: mtime, kind: "subagent.completed", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `Subagent ${label} finished` });
+    }
+    return node;
+  }
+};
+async function recentRollouts(root) {
+  const list = async (dir) => (await readdir3(dir).catch(() => [])).sort().reverse();
+  const out = [];
+  let days = 0;
+  for (const year of await list(root)) {
+    for (const month of await list(join3(root, year))) {
+      for (const day of await list(join3(root, year, month))) {
+        if (++days > MAX_DAYS) return out;
+        for (const name of await list(join3(root, year, month, day))) if (ROLLOUT_NAME.test(name)) out.push(join3(root, year, month, day, name));
+      }
+    }
+  }
+  return out;
+}
+async function readChildMeta(path) {
+  let first;
+  try {
+    const handle = await open3(path, "r");
+    try {
+      const { buffer, bytesRead } = await handle.read(Buffer.alloc(HEAD_BYTES), 0, HEAD_BYTES, 0);
+      first = buffer.subarray(0, bytesRead).toString("utf8").split("\n")[0];
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return null;
+  }
+  let entry;
+  try {
+    entry = JSON.parse(first);
+  } catch {
+    return null;
+  }
+  if (entry.type !== "session_meta" || !entry.payload) return null;
+  const p = entry.payload;
+  const sub = typeof p.source === "object" && p.source ? p.source.subagent : void 0;
+  const spawn = sub?.thread_spawn;
+  const parentThreadId = str2(p.parent_thread_id) ?? str2(spawn?.parent_thread_id);
+  const threadId = str2(p.id) ?? ROLLOUT_NAME.exec(path.split("/").pop() ?? "")?.[1] ?? null;
+  if (!parentThreadId || !threadId) return null;
+  const agentPath = str2(p.agent_path) ?? str2(spawn?.agent_path);
+  const startedAt = p.timestamp ? Date.parse(p.timestamp) : NaN;
+  return {
+    threadId,
+    parentThreadId,
+    taskName: agentPath ? agentPath.split("/").filter(Boolean).pop() ?? null : null,
+    nickname: str2(p.agent_nickname) ?? str2(spawn?.agent_nickname),
+    role: str2(spawn?.agent_role) ?? str2(sub?.other),
+    depth: typeof spawn?.depth === "number" ? spawn.depth : null,
+    startedAt: Number.isFinite(startedAt) ? startedAt : null
+  };
+}
+function readProgress(lines) {
+  let finished = false;
+  let aborted = false;
+  const pending = /* @__PURE__ */ new Set();
+  for (const line of lines) {
+    if (!line) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const kind = entry.payload?.type;
+    if (entry.type === "event_msg") {
+      if (kind === "task_started") finished = aborted = false;
+      else if (kind === "task_complete") finished = true, aborted = false;
+      else if (kind === "turn_aborted") finished = aborted = true;
+    } else if (entry.type === "response_item" && entry.payload?.call_id) {
+      if (kind === "function_call" || kind === "custom_tool_call") pending.add(entry.payload.call_id);
+      else if (kind === "function_call_output" || kind === "custom_tool_call_output") pending.delete(entry.payload.call_id);
+    }
+  }
+  return { finished, aborted, openTool: !finished && pending.size > 0 };
+}
+async function tailLines(path) {
+  try {
+    const handle = await open3(path, "r");
+    try {
+      const size = (await handle.stat()).size;
+      const start = Math.max(0, size - TAIL_BYTES2);
+      const buffer = Buffer.alloc(size - start);
+      await handle.read(buffer, 0, buffer.length, start);
+      const lines = buffer.toString("utf8").split("\n");
+      if (start > 0) lines.shift();
+      return lines;
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return [];
+  }
+}
+function str2(value) {
+  return typeof value === "string" && value ? value : null;
 }
 
 // src/shared/task-states.ts
@@ -953,13 +1468,13 @@ var OrchestrationAdapter = class {
   fullTextFor(key) {
     return this.fullText.get(key) ?? null;
   }
-  keepFull(key, text2, preview) {
-    this.fullText.set(key, text2);
+  keepFull(key, text, preview) {
+    this.fullText.set(key, text);
     if (this.fullText.size > FULL_TEXT_LIMIT) {
       const oldest = this.fullText.keys().next().value;
       if (oldest !== void 0) this.fullText.delete(oldest);
     }
-    return truncate(text2, preview);
+    return truncate(text, preview);
   }
   get hasActiveWork() {
     const state = this.ctx.store.read();
@@ -1352,9 +1867,9 @@ function parseResult(value) {
   if (value == null || value === "") return null;
   const parsed = parseJson(value);
   if (!Object.keys(parsed).length) {
-    const text2 = String(value).trim();
-    const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text2) ? "cancelled" : null;
-    return { outcome, message: redact(truncate(text2, 4e3)), filesModified: [], raw: null };
+    const text = String(value).trim();
+    const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? "cancelled" : null;
+    return { outcome, message: redact(truncate(text, 4e3)), filesModified: [], raw: null };
   }
   const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
   return {
@@ -1452,7 +1967,7 @@ var SubagentAdapter = class {
     const input = asRecord2(event.input);
     const id = `sub:${callKey}`;
     const parent = parentId ? this.ctx.store.read().agents[parentId] : void 0;
-    const description = str2(input.description) ?? str2(input.prompt)?.slice(0, 120) ?? null;
+    const description = str3(input.description) ?? str3(input.prompt)?.slice(0, 120) ?? null;
     this.ctx.store.upsertAgent(
       id,
       now,
@@ -1461,10 +1976,10 @@ var SubagentAdapter = class {
         agent: event.agent,
         parentId,
         callId: event.callId ?? null,
-        subagentType: str2(input.subagent_type) ?? "general-purpose",
+        subagentType: str3(input.subagent_type) ?? "general-purpose",
         description: description ? redact(description) : null,
-        title: str2(input.description) ?? str2(input.subagent_type) ?? "Subagent",
-        model: str2(input.model),
+        title: str3(input.description) ?? str3(input.subagent_type) ?? "Subagent",
+        model: str3(input.model),
         workspaceId: event.workspaceId ?? parent?.workspaceId ?? null,
         worktreePath: parent?.worktreePath ?? null,
         branch: parent?.branch ?? null,
@@ -1528,296 +2043,27 @@ var SubagentAdapter = class {
 };
 function summarizeInput(tool, input) {
   const record = asRecord2(input);
-  const pick = str2(record.description) ?? str2(record.command) ?? str2(record.file_path) ?? str2(record.pattern) ?? str2(record.url) ?? str2(record.prompt);
+  const pick = str3(record.description) ?? str3(record.command) ?? str3(record.file_path) ?? str3(record.pattern) ?? str3(record.url) ?? str3(record.prompt);
   return redact(truncate(pick ?? tool, 160));
 }
 function looksFailed(output) {
   const record = asRecord2(output);
   if (record.is_error === true || record.isError === true) return true;
-  const status = str2(record.status);
+  const status = str3(record.status);
   return status === "error" || status === "failed";
 }
 function asRecord2(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
-function str2(value) {
+function str3(value) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-// src/worker/adapters/subagent-files-adapter.ts
-import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join as join2 } from "node:path";
-
-// src/worker/pending/transcript-pending.ts
-import { open } from "node:fs/promises";
-var TAIL_BYTES = 64 * 1024;
-async function lastOpenToolUse(path) {
-  let handle;
-  try {
-    handle = await open(path, "r");
-  } catch {
-    return null;
-  }
-  try {
-    const { size } = await handle.stat();
-    const start = Math.max(0, size - TAIL_BYTES);
-    const { buffer, bytesRead } = await handle.read(Buffer.alloc(size - start), 0, size - start, start);
-    const lines = buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
-    for (let i = lines.length - 1; i >= 0; i--) {
-      let entry;
-      try {
-        entry = JSON.parse(lines[i]);
-      } catch {
-        continue;
-      }
-      if (entry.type !== "assistant" && entry.type !== "user") continue;
-      const content = entry.message?.content;
-      if (entry.type !== "assistant" || !Array.isArray(content)) return null;
-      const uses = content.filter((block) => block?.type === "tool_use");
-      const last = uses[uses.length - 1];
-      if (!last) return null;
-      return { name: typeof last.name === "string" ? last.name : "tool", input: last.input && typeof last.input === "object" ? last.input : {} };
-    }
-    return null;
-  } catch {
-    return null;
-  } finally {
-    await handle.close();
-  }
-}
-
-// src/worker/adapters/subagent-files-adapter.ts
-var ACTIVE_WRITE_MS = 9e4;
-var OPEN_TOOL_MS = 30 * 60 * 1e3;
-var RECENT_SESSION_MS = 6 * 60 * 60 * 1e3;
-var DIR_RETRY_MS = 6e4;
-var MAX_SESSIONS_PER_SCAN = 40;
-var MAX_META_CACHE = 2e3;
-var SubagentFilesAdapter = class {
-  constructor(ctx, claudeHomes) {
-    this.ctx = ctx;
-    this.claudeHomes = claudeHomes;
-  }
-  sessionDirs = /* @__PURE__ */ new Map();
-  seenMtime = /* @__PURE__ */ new Map();
-  metaCache = /* @__PURE__ */ new Map();
-  openToolCache = /* @__PURE__ */ new Map();
-  /** subagent node id → its transcript file, for the Output tab. */
-  transcripts = /* @__PURE__ */ new Map();
-  sessionFiles = /* @__PURE__ */ new Map();
-  transcriptFor(agentId) {
-    return this.transcripts.get(agentId) ?? null;
-  }
-  /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
-  async transcriptPathFor(agent) {
-    if (agent.role === "subagent") return this.transcriptFor(agent.id);
-    if (!agent.sessionId || agent.agent !== "claude" && agent.agent !== null) return null;
-    const cached = this.sessionFiles.get(agent.sessionId);
-    if (cached !== void 0) return cached;
-    let found = null;
-    for (const root of await this.projectRoots()) {
-      let projects = [];
-      try {
-        projects = await readdir2(root);
-      } catch {
-        continue;
-      }
-      for (const project of projects) {
-        const file = join2(root, project, `${agent.sessionId}.jsonl`);
-        try {
-          if ((await stat(file)).isFile()) {
-            found = file;
-            break;
-          }
-        } catch {
-        }
-      }
-      if (found) break;
-    }
-    if (found) this.sessionFiles.set(agent.sessionId, found);
-    return found;
-  }
-  async scan() {
-    const now = this.ctx.now();
-    const roots = await this.projectRoots();
-    if (!roots.length) return;
-    const parents = Object.values(this.ctx.store.read().agents).filter((a) => a.sessionId && a.role !== "subagent" && (a.agent === "claude" || a.agent === null) && (a.live || now - a.lastSeenAt < RECENT_SESSION_MS)).sort((a, b) => Number(b.live) - Number(a.live) || b.lastSeenAt - a.lastSeenAt).slice(0, MAX_SESSIONS_PER_SCAN);
-    for (const parent of parents) {
-      const dir = await this.subagentDir(roots, parent.sessionId, now);
-      if (!dir) continue;
-      await this.scanDir(dir, parent, now);
-      for (const runDir of await workflowRunDirs(dir)) await this.scanDir(runDir, parent, now);
-    }
-  }
-  async projectRoots() {
-    const candidates = [join2(homedir(), ".claude", "projects"), ...this.claudeHomes().map((home) => join2(home, "projects"))];
-    const out = /* @__PURE__ */ new Set();
-    for (const candidate of candidates) {
-      try {
-        out.add(await realpath(candidate));
-      } catch {
-      }
-    }
-    return [...out];
-  }
-  /**
-   * <project>/<session>/subagents. The session's project folder is looked up once (a full search of
-   * every project); after that, a session with no subagents yet costs one stat per scan, so its first
-   * subagent shows up on the next scan instead of a minute later.
-   */
-  async subagentDir(roots, sessionId, now) {
-    let cached = this.sessionDirs.get(sessionId);
-    if (!cached?.dir && (!cached || now - cached.checkedAt >= DIR_RETRY_MS)) {
-      cached = { dir: await findSessionFolder(roots, sessionId), checkedAt: now };
-      this.sessionDirs.set(sessionId, cached);
-    }
-    if (!cached.dir) return null;
-    const dir = join2(cached.dir, sessionId, "subagents");
-    try {
-      return (await stat(dir)).isDirectory() ? dir : null;
-    } catch {
-      return null;
-    }
-  }
-  /** True when the transcript's last entry is the agent calling a tool (its result not written yet). */
-  async endsWithOpenToolCall(path, mtime) {
-    const cached = this.openToolCache.get(path);
-    if (cached && cached.mtime === mtime) return cached.open;
-    const isOpen = await lastOpenToolUse(path) !== null;
-    this.openToolCache.set(path, { mtime, open: isOpen });
-    if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
-    return isOpen;
-  }
-  async scanDir(dir, parent, now) {
-    let names;
-    try {
-      names = (await readdir2(dir)).filter((name) => name.endsWith(".meta.json"));
-    } catch {
-      return;
-    }
-    for (const name of names) {
-      const base = name.slice(0, -".meta.json".length);
-      const metaPath = join2(dir, name);
-      const transcriptPath = join2(dir, `${base}.jsonl`);
-      let metaMtime = 0;
-      let mtime = 0;
-      try {
-        metaMtime = (await stat(metaPath)).mtimeMs;
-        mtime = Math.max(metaMtime, await stat(transcriptPath).then((s) => s.mtimeMs).catch(() => 0));
-      } catch {
-        continue;
-      }
-      let meta;
-      const cachedMeta = this.metaCache.get(metaPath);
-      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta;
-      else {
-        try {
-          meta = JSON.parse(await readFile2(metaPath, "utf8"));
-        } catch {
-          continue;
-        }
-        this.metaCache.set(metaPath, { mtime: metaMtime, meta });
-        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
-      }
-      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
-      this.transcripts.set(id, transcriptPath);
-      const existing = this.ctx.store.read().agents[id];
-      const writing = now - mtime < ACTIVE_WRITE_MS;
-      const finished = meta.finished === true;
-      const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && await this.endsWithOpenToolCall(transcriptPath, mtime);
-      const live = !finished && (writing || openTool);
-      if (this.seenMtime.get(id) === mtime && existing && existing.live === live) continue;
-      this.seenMtime.set(id, mtime);
-      const startedAt = existing?.startedAt ?? await firstTimestamp(transcriptPath) ?? mtime;
-      this.ctx.store.upsertAgent(
-        id,
-        mtime,
-        {
-          role: "subagent",
-          agent: "claude",
-          parentId: existing?.parentId ?? parent.id,
-          callId: meta.toolUseId ?? null,
-          subagentType: meta.agentType ?? existing?.subagentType ?? "general-purpose",
-          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
-          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
-          model: meta.model ?? existing?.model ?? null,
-          runId: parent.runId,
-          taskId: parent.taskId,
-          workspaceId: parent.workspaceId,
-          worktreePath: parent.worktreePath,
-          branch: parent.branch,
-          account: parent.account,
-          state: finished ? "done" : live ? "working" : "unknown",
-          outcome: finished ? "success" : null,
-          live,
-          startedAt,
-          stateSince: mtime,
-          endedAt: finished ? mtime : null,
-          evidence: ["session-file"]
-        },
-        () => newAgent(id, "subagent", now)
-      );
-      if (!existing) {
-        this.ctx.store.emit({ id: `subagent.file:${id}`, ts: startedAt, kind: "subagent.spawned", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `${parent.title ?? "Claude"} spawned subagent: ${meta.description ?? meta.agentType ?? "subagent"}` });
-      } else if (finished && existing.state !== "done") {
-        this.ctx.store.emit({ id: `subagent.done:${id}`, ts: mtime, kind: "subagent.completed", source: "session-file", entityId: id, targetId: parent.id, runId: parent.runId, summary: `Subagent ${meta.description ?? ""} finished`.trim() });
-      }
-    }
-  }
-};
-async function findSessionFolder(roots, sessionId) {
-  for (const root of roots) {
-    let projects;
-    try {
-      projects = await readdir2(root);
-    } catch {
-      continue;
-    }
-    for (const project of projects) {
-      const folder = join2(root, project);
-      const found = await Promise.any([stat(join2(folder, `${sessionId}.jsonl`)), stat(join2(folder, sessionId))]).then(() => true, () => false);
-      if (found) return folder;
-    }
-  }
-  return null;
-}
-function titleOf(meta) {
-  const description = meta.description ?? "";
-  const phase = meta.workflowPhase?.trim();
-  return phase && phase.toLowerCase() !== description.trim().toLowerCase() ? `${phase}: ${description}` : description;
-}
-async function workflowRunDirs(subagentsDir) {
-  const root = join2(subagentsDir, "workflows");
-  try {
-    const entries = await readdir2(root, { withFileTypes: true });
-    return entries.filter((entry) => entry.isDirectory()).map((entry) => join2(root, entry.name));
-  } catch {
-    return [];
-  }
-}
-async function firstTimestamp(path) {
-  try {
-    const handle = await open2(path, "r");
-    try {
-      const { buffer, bytesRead } = await handle.read(Buffer.alloc(8192), 0, 8192, 0);
-      const line = buffer.subarray(0, bytesRead).toString("utf8").split("\n")[0];
-      const ts = JSON.parse(line).timestamp;
-      const ms = ts ? Date.parse(ts) : NaN;
-      return Number.isFinite(ms) ? ms : null;
-    } finally {
-      await handle.close();
-    }
-  } catch {
-    return null;
-  }
-}
-
 // src/worker/adapters/session-model-adapter.ts
-import { open as open3, readdir as readdir3, stat as stat2 } from "node:fs/promises";
-import { homedir as homedir2 } from "node:os";
-import { join as join3 } from "node:path";
-var TAIL_BYTES2 = 256 * 1024;
+import { open as open4, readdir as readdir4, stat as stat3 } from "node:fs/promises";
+import { homedir as homedir3 } from "node:os";
+import { join as join4 } from "node:path";
+var TAIL_BYTES3 = 256 * 1024;
 var RECENT_MS = 6 * 60 * 60 * 1e3;
 var CODEX_INDEX_MS = 6e4;
 var SessionModelAdapter = class {
@@ -1837,7 +2083,7 @@ var SessionModelAdapter = class {
       if (!path) continue;
       let mtime = 0;
       try {
-        mtime = (await stat2(path)).mtimeMs;
+        mtime = (await stat3(path)).mtimeMs;
       } catch {
         continue;
       }
@@ -1859,31 +2105,31 @@ var SessionModelAdapter = class {
     const now = this.ctx.now();
     if (!this.codexIndex.has(sessionId) && now - this.codexIndexedAt > CODEX_INDEX_MS) {
       this.codexIndexedAt = now;
-      for (const home of [join3(homedir2(), ".codex"), ...this.codexHomes()]) await indexCodexSessions(join3(home, "sessions"), this.codexIndex);
+      for (const home of [join4(homedir3(), ".codex"), ...this.codexHomes()]) await indexCodexSessions(join4(home, "sessions"), this.codexIndex);
     }
     return this.codexIndex.get(sessionId) ?? null;
   }
 };
 async function indexCodexSessions(root, index) {
-  const list = async (dir) => (await readdir3(dir).catch(() => [])).sort().reverse();
+  const list = async (dir) => (await readdir4(dir).catch(() => [])).sort().reverse();
   let days = 0;
   for (const year of await list(root)) {
-    for (const month of await list(join3(root, year))) {
-      for (const day of await list(join3(root, year, month))) {
+    for (const month of await list(join4(root, year))) {
+      for (const day of await list(join4(root, year, month))) {
         if (++days > 45) return;
-        for (const name of await list(join3(root, year, month, day))) {
+        for (const name of await list(join4(root, year, month, day))) {
           const match = /^rollout-.*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/.exec(name);
-          if (match && !index.has(match[1])) index.set(match[1], join3(root, year, month, day, name));
+          if (match && !index.has(match[1])) index.set(match[1], join4(root, year, month, day, name));
         }
       }
     }
   }
 }
 async function tail(path) {
-  const handle = await open3(path, "r");
+  const handle = await open4(path, "r");
   try {
     const size = (await handle.stat()).size;
-    const start = Math.max(0, size - TAIL_BYTES2);
+    const start = Math.max(0, size - TAIL_BYTES3);
     const buffer = Buffer.alloc(size - start);
     await handle.read(buffer, 0, buffer.length, start);
     const lines = buffer.toString("utf8").split("\n");
@@ -1921,19 +2167,19 @@ function readCodexModel(lines) {
 // src/worker/cli/orca-cli.ts
 import { execFile } from "node:child_process";
 import { access, constants, readFile as readFile3 } from "node:fs/promises";
-import { homedir as homedir3, platform } from "node:os";
-import { delimiter, join as join4 } from "node:path";
+import { homedir as homedir4, platform } from "node:os";
+import { delimiter, join as join5 } from "node:path";
 var MAX_CONCURRENT = 3;
 var MAX_OUTPUT = 8 * 1024 * 1024;
 async function resolveCliPath(override) {
-  const home = homedir3();
+  const home = homedir4();
   const candidates = [];
   if (override) candidates.push(override);
-  if (platform() === "linux") candidates.push(join4(home, ".config/orca/linux-orca-cli-shim/orca"));
+  if (platform() === "linux") candidates.push(join5(home, ".config/orca/linux-orca-cli-shim/orca"));
   const exe = platform() === "win32" ? ["orca.cmd", "orca.exe", "orca"] : ["orca"];
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) for (const name of exe) if (dir) candidates.push(join4(dir, name));
+  for (const dir of (process.env.PATH ?? "").split(delimiter)) for (const name of exe) if (dir) candidates.push(join5(dir, name));
   if (platform() === "darwin") candidates.push("/usr/local/bin/orca", "/opt/homebrew/bin/orca", "/Applications/Orca.app/Contents/Resources/bin/orca");
-  if (platform() === "win32") candidates.push(join4(process.env.LOCALAPPDATA ?? join4(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.cmd"));
+  if (platform() === "win32") candidates.push(join5(process.env.LOCALAPPDATA ?? join5(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.cmd"));
   if (platform() === "linux") candidates.push("/usr/local/bin/orca");
   for (const candidate of [...new Set(candidates)]) {
     try {
@@ -2002,11 +2248,11 @@ function createCliRunner(path) {
   };
 }
 function parseCliOutput(stdout, error) {
-  const text2 = stdout.trim();
-  const start = text2.indexOf("{");
+  const text = stdout.trim();
+  const start = text.indexOf("{");
   if (start >= 0) {
     try {
-      const parsed = JSON.parse(text2.slice(start));
+      const parsed = JSON.parse(text.slice(start));
       if (parsed.ok === true) return { ok: true, result: parsed.result };
       if (parsed.ok === false) return { ok: false, code: parsed.error?.code ?? "action_failed", message: parsed.error?.message ?? "The orca CLI reported an error." };
     } catch {
@@ -2079,18 +2325,14 @@ function commandAvailability(kind, probe) {
 
 // src/worker/commands/attachments.ts
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { homedir as homedir4, platform as platform2 } from "node:os";
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 var MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 var UPLOAD_TTL_MS = 5 * 60 * 1e3;
 var MAX_PENDING_UPLOADS = 10;
 var EXTENSION = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
-function attachmentsRoot(fallback) {
-  const home = homedir4();
-  const orcaDir = platform2() === "darwin" ? join5(home, "Library/Application Support/orca") : platform2() === "win32" ? join5(process.env.APPDATA ?? join5(home, "AppData/Roaming"), "orca") : join5(process.env.XDG_CONFIG_HOME ?? join5(home, ".config"), "orca");
-  return existsSync(orcaDir) ? join5(orcaDir, "agent-session-attachments") : join5(fallback, "agent-session-attachments");
+function attachmentsRoot(stateFolder) {
+  return join6(stateFolder, "attachments");
 }
 function looksLike(type, bytes2) {
   switch (type) {
@@ -2142,9 +2384,9 @@ var AttachmentStore = class {
     if (!bytes2.length || bytes2.length > MAX_ATTACHMENT_BYTES) throw codeError("too_large", `Images can be at most ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB.`);
     if (!looksLike(type, bytes2)) throw codeError("invalid_params", "That file is not the image type it claims to be.");
     const attachmentId = randomUUID();
-    const dir = join5(this.root, attachmentId);
+    const dir = join6(this.root, attachmentId);
     await mkdir(dir, { recursive: true, mode: 448 });
-    const path = join5(dir, `agent-flow-paste-${this.now()}.${EXTENSION[type]}`);
+    const path = join6(dir, `agent-flow-paste-${this.now()}.${EXTENSION[type]}`);
     await writeFile(path, bytes2, { mode: 384 });
     this.saved.set(attachmentId, path);
     if (this.saved.size > 200) this.saved.delete(this.saved.keys().next().value);
@@ -2167,7 +2409,7 @@ function codeError(code, message) {
 }
 
 // src/worker/commands/router.ts
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 
 // src/worker/git/git-inspect.ts
 import { execFile as execFile2 } from "node:child_process";
@@ -2278,213 +2520,19 @@ function shellQuote(arg) {
 // src/shared/pending.ts
 var RISKY_CHOICE = /don.?t ask again|always|for (this|the) session|all edits|allow all|auto-accept|bypass|yolo/i;
 
-// src/worker/runtime-rpc/chat-send.ts
-import { createHash, randomUUID as randomUUID3 } from "node:crypto";
-
-// src/worker/runtime-rpc/orca-runtime-client.ts
-import { createConnection } from "node:net";
-import { randomUUID as randomUUID2 } from "node:crypto";
-import { readFile as readFile4, stat as stat3 } from "node:fs/promises";
-import { homedir as homedir5, platform as platform3 } from "node:os";
-import { join as join6 } from "node:path";
-var ALLOWED = /* @__PURE__ */ new Set(["agentSession.history", "agentSession.send", "agentSession.currentRequests", "agentSession.respondToQuestion", "agentSession.respondToApproval"]);
-var MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
-var METADATA_FILE = "orca-runtime.json";
-var RuntimeRpcError = class extends Error {
-  constructor(code, message) {
-    super(message);
-    this.code = code;
-  }
-};
-function orcaUserDataDir() {
-  const home = homedir5();
-  if (process.env.ORCA_USER_DATA_PATH) return process.env.ORCA_USER_DATA_PATH;
-  if (platform3() === "darwin") return join6(home, "Library/Application Support/orca");
-  if (platform3() === "win32") return join6(process.env.APPDATA ?? join6(home, "AppData/Roaming"), "orca");
-  return join6(process.env.XDG_CONFIG_HOME ?? join6(home, ".config"), "orca");
-}
-async function readMetadata(dir) {
-  const path = join6(dir, METADATA_FILE);
-  try {
-    const info = await stat3(path);
-    if (platform3() !== "win32" && typeof process.getuid === "function" && info.uid !== process.getuid()) throw new RuntimeRpcError("runtime_untrusted", "Orca runtime metadata is not owned by this user.");
-    const parsed = JSON.parse(await readFile4(path, "utf8"));
-    if (!parsed.authToken || !Array.isArray(parsed.transports)) throw new RuntimeRpcError("runtime_unavailable", "Orca runtime metadata is incomplete.");
-    return parsed;
-  } catch (error) {
-    if (error instanceof RuntimeRpcError) throw error;
-    throw new RuntimeRpcError("runtime_unavailable", "Could not read Orca runtime metadata. Is Orca running?");
-  }
-}
-async function callOrcaRuntime(method, params, options = {}) {
-  if (!ALLOWED.has(method)) throw new RuntimeRpcError("not_permitted", `Agent Flow does not call ${method}.`);
-  const metadata = await readMetadata(options.userDataDir ?? orcaUserDataDir());
-  const transport = metadata.transports.find((t) => t.kind === "unix" || t.kind === "named-pipe");
-  if (!transport) throw new RuntimeRpcError("runtime_unavailable", "Orca exposes no local runtime socket.");
-  const id = randomUUID2();
-  return await new Promise((resolve3, reject) => {
-    const socket = createConnection(transport.endpoint);
-    let buffer = "";
-    let size = 0;
-    let done = false;
-    const finish = (fn) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      socket.destroy();
-      fn();
-    };
-    const timer = setTimeout(() => finish(() => reject(new RuntimeRpcError("timeout", "Orca did not answer in time."))), options.timeoutMs ?? 15e3);
-    socket.on("error", () => finish(() => reject(new RuntimeRpcError("runtime_unavailable", "Could not reach Orca\u2019s runtime."))));
-    socket.on("data", (chunk) => {
-      size += chunk.length;
-      if (size > MAX_RESPONSE_BYTES) return finish(() => reject(new RuntimeRpcError("too_large", "Orca\u2019s answer was too large.")));
-      buffer += chunk.toString("utf8");
-      let index;
-      while ((index = buffer.indexOf("\n")) >= 0) {
-        const line = buffer.slice(0, index);
-        buffer = buffer.slice(index + 1);
-        if (!line.trim()) continue;
-        let frame;
-        try {
-          frame = JSON.parse(line);
-        } catch {
-          return finish(() => reject(new RuntimeRpcError("invalid_response", "Orca sent an unreadable answer.")));
-        }
-        if (frame._keepalive !== void 0) {
-          timer.refresh();
-          continue;
-        }
-        if (frame.id !== id) return finish(() => reject(new RuntimeRpcError("invalid_response", "Orca answered a different request.")));
-        if (frame.ok) return finish(() => resolve3(frame.result));
-        return finish(() => reject(new RuntimeRpcError(frame.error?.code ?? "action_failed", frame.error?.message ?? "Orca refused the request.")));
-      }
-    });
-    socket.write(JSON.stringify({ id, authToken: metadata.authToken, method, params }) + "\n");
-  });
-}
-
-// src/worker/runtime-rpc/chat-send.ts
+// src/worker/agents/chat-session.ts
 var STRUCTURED_PREFIX = "structured-agent-session-";
 function chatSessionIdFromPaneKey(paneKey) {
   if (!paneKey?.startsWith(STRUCTURED_PREFIX)) return null;
   const id = paneKey.slice(STRUCTURED_PREFIX.length).split(":")[0];
   return /^[A-Za-z0-9_-]{4,200}$/.test(id) ? id : null;
 }
-function canonicalize(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value ?? null);
-  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
-  const entries = Object.entries(value).filter(([, entry]) => entry !== void 0).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-  return `{${entries.map(([key, entry]) => `${JSON.stringify(key)}:${canonicalize(entry)}`).join(",")}}`;
-}
-function payloadFingerprint(method, sessionId, fields) {
-  return createHash("sha256").update(canonicalize({ method, sessionId, fields }), "utf8").digest("hex");
-}
-function operationId(now = Date.now()) {
-  return `${Math.trunc(now)}-${randomUUID3().replaceAll("-", "").toLowerCase()}`;
-}
-async function sendChatMessage(sessionId, text2) {
-  const history = await callOrcaRuntime("agentSession.history", { sessionId, direction: "tail", limit: 1 });
-  const fence = history.page?.fence;
-  if (typeof fence !== "number") throw new Error("Orca did not report this chat session\u2019s state.");
-  const fields = { body: { kind: "message", role: "user", blocks: [{ type: "text", text: text2 }] }, delivery: "queue-if-active" };
-  await callOrcaRuntime("agentSession.send", {
-    envelope: { sessionId, clientOperationId: operationId(), expectedRuntimeFence: fence, payloadFingerprint: payloadFingerprint("agentSession.send", sessionId, fields) },
-    ...fields
-  });
-  return { accepted: true };
-}
-
-// src/worker/pending/chat-pending.ts
-var HISTORY_LIMIT = 80;
-var QUESTION_GROUP = "question-group:";
-function groupedOptionId(answers) {
-  return QUESTION_GROUP + JSON.stringify(answers).replaceAll("%", "%25");
-}
-var text = (value, max) => typeof value === "string" && value.trim() ? redactAndTruncate(value, max) : null;
-async function readPage(rpc, sessionId) {
-  const history = await rpc("agentSession.history", { sessionId, direction: "tail", limit: HISTORY_LIMIT });
-  return history.page ?? {};
-}
-function waitingItem(page) {
-  const waiting = new Set(page.actionablePromptIds ?? []);
-  const items = (page.items ?? []).filter((item) => typeof item.itemId === "string" && waiting.has(item.itemId) && (item.body?.kind === "question" || item.body?.kind === "approval"));
-  return items[items.length - 1] ?? null;
-}
-var option = (o) => ({ id: typeof o.id === "string" ? o.id : null, label: text(o.label, 160) ?? "", description: text(o.description, 300) });
-function questionsOf(body) {
-  const list = body.questions?.length ? body.questions : [{ id: body.freeTextQuestionId ?? "q1", question: body.question, options: body.options ?? [] }];
-  return list.slice(0, 4).map((q) => ({ id: typeof q.id === "string" ? q.id : null, question: text(q.question, 600) ?? "", header: text(q.header, 40), multiSelect: q.multiSelect === true, options: (q.options ?? []).slice(0, 8).map(option) }));
-}
-async function readChatPending(rpc, sessionId) {
-  const item = waitingItem(await readPage(rpc, sessionId));
-  if (!item?.body || typeof item.itemId !== "string" || typeof item.revision !== "number") return null;
-  const target = { kind: "chat", itemId: item.itemId, revision: item.revision };
-  if (item.body.kind === "approval") {
-    const options = (item.body.options ?? []).map(option).filter((o) => o.id);
-    return {
-      kind: "permission",
-      title: text(item.body.title, 200) ?? "Wants your approval",
-      detail: text(item.body.detail, 600) ?? text(item.body.description, 600),
-      questions: [],
-      choices: options.map((o) => ({ key: o.id, label: o.label, risky: RISKY_CHOICE.test(o.label) })),
-      target,
-      answer: { can: true }
-    };
-  }
-  return { kind: "question", title: "Asks you a question", detail: null, questions: questionsOf(item.body), choices: [], target, answer: { can: true } };
-}
-async function answerChatPending(rpc, sessionId, itemId, revision, optionIds, confirmed, log = () => {
-}, wait = (ms) => new Promise((r) => setTimeout(r, ms))) {
-  const page = await readPage(rpc, sessionId);
-  const item = waitingItem(page);
-  if (!item?.body || item.itemId !== itemId || item.revision !== revision) return { ok: false, code: "stale", message: "This question changed or was already answered. Look again before choosing." };
-  if (typeof page.fence !== "number") return { ok: false, code: "unavailable", message: "Orca did not report this chat session\u2019s state." };
-  let method;
-  let operation;
-  let fields;
-  let chosen;
-  if (item.body.kind === "approval") {
-    const picked = (item.body.options ?? []).map(option).find((o) => o.id === optionIds[0]);
-    if (optionIds.length !== 1 || !picked) return { ok: false, code: "invalid_params", message: "Choose one of the approval\u2019s options." };
-    if (RISKY_CHOICE.test(picked.label) && !confirmed) return { ok: false, code: "confirmation_required", message: "Confirm this choice first: it keeps allowing similar actions." };
-    method = "agentSession.respondToApproval";
-    operation = "agentSession.respondTo:approval";
-    fields = { itemId, expectedRevision: revision, optionId: picked.id };
-    chosen = [picked.label];
-  } else {
-    const questions = questionsOf(item.body);
-    const answers = [];
-    chosen = [];
-    for (const q of questions) {
-      const ids = q.options.filter((o) => o.id && optionIds.includes(o.id));
-      if (!ids.length) return { ok: false, code: "invalid_params", message: `Answer every question first (\u201C${q.question.slice(0, 60)}\u201D).` };
-      if (!q.multiSelect && ids.length > 1) return { ok: false, code: "invalid_params", message: "That question takes one answer." };
-      answers.push({ questionId: q.id ?? "q1", optionIds: ids.map((o) => o.id) });
-      chosen.push(...ids.map((o) => o.label));
-    }
-    if (optionIds.some((id) => !questions.some((q) => q.options.some((o) => o.id === id)))) return { ok: false, code: "invalid_params", message: "An answer is not one of the question\u2019s options." };
-    method = "agentSession.respondToQuestion";
-    operation = "agentSession.respondTo:question";
-    fields = { itemId, expectedRevision: revision, optionId: item.body.questions?.length ? groupedOptionId(answers) : answers[0].optionIds[0] };
-  }
-  const reply = await rpc(method, { envelope: { sessionId, clientOperationId: operationId(), expectedRuntimeFence: page.fence, payloadFingerprint: payloadFingerprint(operation, sessionId, fields) }, ...fields });
-  log(`agent.answer: ${method} replied ${redactAndTruncate(JSON.stringify(reply ?? null), 400)}`);
-  if (reply?.ok === false) return { ok: false, code: typeof reply.refusal?.code === "string" ? reply.refusal.code : "refused", message: `Orca did not take the answer: ${redactAndTruncate(String(reply.refusal?.message ?? "refused"), 200)}` };
-  const status = typeof reply?.status === "string" ? reply.status : null;
-  if (status && status !== "accepted") return { ok: false, code: status === "unknown" ? "unconfirmed" : "refused", message: status === "unknown" ? "Orca could not confirm the answer. Check the chat in Orca before answering again." : `Orca did not take the answer (${redactAndTruncate(String(reply?.reason ?? status), 120)}).` };
-  let answered = false;
-  for (let attempt = 0; attempt < 4 && !answered; attempt++) {
-    if (attempt) await wait(500);
-    const after = waitingItem(await readPage(rpc, sessionId));
-    answered = after?.itemId !== itemId;
-  }
-  if (!answered) log(`agent.answer: ${itemId} still waiting after the answer`);
-  return { ok: true, answered, message: answered ? `Answered: ${redactAndTruncate(chosen.join(", "), 120)}` : "Sent, but Orca still shows the question. Check the chat in Orca." };
+function isChatOnly(agent) {
+  return Boolean(agent.paneKey?.startsWith(STRUCTURED_PREFIX)) && !agent.terminalId;
 }
 
 // src/worker/pending/screen-choices.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash } from "node:crypto";
 var OPTION = /^(?:[❯›>▶●○◉◯]\s*)?(?:\[[ x✓]\]\s*)?([1-9])[.)]\s+(.+?)$/;
 var MAX_LINES_AFTER = 6;
 var MAX_QUESTION_LINES = 3;
@@ -2526,15 +2574,14 @@ function parseScreenMenu(rawLines) {
     questionLines.unshift(lines[i]);
   }
   const question = questionLines.join(" ").trim() || null;
-  const choices = found.map((option2) => ({ key: String(option2.key), label: option2.label }));
-  const fingerprint = createHash2("sha1").update(JSON.stringify([question, choices])).digest("hex").slice(0, 16);
+  const choices = found.map((option) => ({ key: String(option.key), label: option.label }));
+  const fingerprint = createHash("sha1").update(JSON.stringify([question, choices])).digest("hex").slice(0, 16);
   return { question, choices, fingerprint };
 }
 
 // src/worker/pending/pending-request.ts
 var SCREEN_LINES = 60;
 var VERIFY_AFTER_MS = 700;
-var isChat = (agent) => Boolean(agent.paneKey?.startsWith("structured-agent-session-")) && !agent.terminalId;
 async function readScreen(ctx, agent) {
   if (!agent.terminalId || !ctx.orca.host.has("terminal.read")) return { menu: null, error: null };
   try {
@@ -2549,7 +2596,7 @@ function describeTool(tool) {
   const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => input[key]).find((v) => typeof v === "string" && v.trim());
   return typeof pick === "string" ? redactAndTruncate(pick, 600) : null;
 }
-function questionsOf2(tool) {
+function questionsOf(tool) {
   const list = Array.isArray(tool.input.questions) ? tool.input.questions : [];
   return list.slice(0, 4).map((q) => ({
     id: null,
@@ -2562,10 +2609,10 @@ function questionsOf2(tool) {
 async function readPending(deps, agent) {
   const { ctx } = deps;
   if (!agent.live || agent.state !== "blocked" && agent.state !== "waiting") return null;
-  const chatSession = isChat(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null;
-  if (chatSession && deps.rpc) {
+  const chatSession = isChatOnly(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null;
+  if (chatSession && deps.chat) {
     try {
-      const fromChat = await readChatPending(deps.rpc, chatSession);
+      const fromChat = await deps.chat.read(chatSession);
       if (fromChat) return fromChat;
     } catch (error) {
       ctx.log(`agent.pending: chat session not readable: ${error.message}`);
@@ -2580,13 +2627,13 @@ async function readPending(deps, agent) {
   const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(screen.menu?.question ?? "Waiting for your choice", 200);
   let answer = { can: true };
   if (!choices.length) {
-    answer = isChat(agent) ? { can: false, why: deps.rpc ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Answering chat sessions is turned off in Agent Flow settings (\u201CSend prompts into chat sessions\u201D). Answer it in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
+    answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
   } else if (!ctx.orca.host.has("terminal.sendText")) answer = { can: false, why: "This Orca does not let plugins type into terminals." };
   return {
     kind,
     title,
     detail: tool && kind === "permission" ? describeTool(tool) : null,
-    questions: tool && kind === "question" ? questionsOf2(tool) : [],
+    questions: tool && kind === "question" ? questionsOf(tool) : [],
     choices,
     target: screen.menu ? { kind: "terminal", fingerprint: screen.menu.fingerprint } : null,
     answer
@@ -2595,9 +2642,9 @@ async function readPending(deps, agent) {
 async function answerChat(deps, agent, itemId, revision, optionIds, confirmed) {
   const sessionId = chatSessionIdFromPaneKey(agent.paneKey);
   if (!sessionId) return { ok: false, code: "unsupported", message: "This agent is not an Orca chat session." };
-  if (!deps.rpc) return { ok: false, code: "unsupported", message: "Answering chat sessions is turned off in Agent Flow settings." };
+  if (!deps.chat) return { ok: false, code: "unsupported", message: "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." };
   try {
-    const result = await answerChatPending(deps.rpc, sessionId, itemId, revision, optionIds, confirmed, (line) => deps.ctx.log(line), deps.sleep);
+    const result = await deps.chat.answer(sessionId, itemId, revision, optionIds, confirmed, (line) => deps.ctx.log(line), deps.sleep);
     return result.ok ? { ok: true, result: { answered: result.answered, message: result.message } } : result;
   } catch (error) {
     return { ok: false, code: error.code ?? "action_failed", message: `Orca did not take the answer: ${redactAndTruncate(error.message, 200)}` };
@@ -2677,18 +2724,18 @@ function buildTeamPrompt(plan) {
 
 // src/worker/agents/team-agents.ts
 import { access as access2, constants as constants2 } from "node:fs/promises";
-import { homedir as homedir6, platform as platform4 } from "node:os";
+import { homedir as homedir5, platform as platform2 } from "node:os";
 import { delimiter as delimiter2, join as join7 } from "node:path";
-function searchDirs(env = process.env, home = homedir6()) {
+function searchDirs(env = process.env, home = homedir5()) {
   const usual = [".local/bin", ".npm-global/bin", ".bun/bin", ".opencode/bin", ".volta/bin", ".cargo/bin"].map((dir) => join7(home, dir));
   return [.../* @__PURE__ */ new Set([...(env.PATH ?? "").split(delimiter2).filter(Boolean), ...usual, "/usr/local/bin", "/opt/homebrew/bin"])];
 }
 async function installed(binaries, dirs) {
-  const names = platform4() === "win32" ? binaries.flatMap((name) => [`${name}.cmd`, `${name}.exe`]) : binaries;
+  const names = platform2() === "win32" ? binaries.flatMap((name) => [`${name}.cmd`, `${name}.exe`]) : binaries;
   for (const dir of dirs) {
     for (const name of names) {
       try {
-        await access2(join7(dir, name), platform4() === "win32" ? constants2.F_OK : constants2.X_OK);
+        await access2(join7(dir, name), platform2() === "win32" ? constants2.F_OK : constants2.X_OK);
         return true;
       } catch {
       }
@@ -2753,9 +2800,9 @@ function refuse(code, message) {
 
 // src/worker/commands/terminal-paste.ts
 var ESC = "\x1B";
-function terminalText(text2) {
-  if (!/[\r\n]/.test(text2)) return text2;
-  const safe = text2.replaceAll(ESC, "\u241B").replace(/\r?\n/g, "\r");
+function terminalText(text) {
+  if (!/[\r\n]/.test(text)) return text;
+  const safe = text.replaceAll(ESC, "\u241B").replace(/\r?\n/g, "\r");
   return `${ESC}[200~${safe}${ESC}[201~`;
 }
 
@@ -2819,19 +2866,19 @@ function flattenLines(result) {
     if (typeof row === "string") lines.push(row);
     else if (row && typeof row === "object") {
       const r = row;
-      const text2 = r.text ?? r.content ?? r.line ?? r.message;
-      lines.push(typeof text2 === "string" ? text2 : JSON.stringify(row));
+      const text = r.text ?? r.content ?? r.line ?? r.message;
+      lines.push(typeof text === "string" ? text : JSON.stringify(row));
     }
   }
   if (!lines.length && typeof result.text === "string") lines.push(...result.text.split("\n"));
   return lines.slice(-1e3).map((line) => clean2(line, TEXT_LIMIT));
 }
-function clean2(text2, max) {
-  return redact(stripAnsi(truncate(text2, max)));
+function clean2(text, max) {
+  return redact(stripAnsi(truncate(text, max)));
 }
 
 // src/worker/commands/claude-transcript.ts
-import { open as open4, stat as stat4 } from "node:fs/promises";
+import { open as open5, stat as stat4 } from "node:fs/promises";
 var READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024];
 var IMAGE_SCAN_BYTES = 24 * 1024 * 1024;
 var KEEP_MESSAGES2 = 160;
@@ -2891,7 +2938,7 @@ async function readClaudeTranscript(path, options = {}) {
   return null;
 }
 async function readMessages(path, start, size, firstLineCut) {
-  const handle = await open4(path, "r");
+  const handle = await open5(path, "r");
   const buffer = Buffer.alloc(size - start);
   try {
     await handle.read(buffer, 0, buffer.length, start);
@@ -2984,7 +3031,7 @@ async function readClaudeImage(path, ref) {
   const key = `${path}\0${ref}`;
   const cached = images.get(key);
   if (cached) return cached;
-  const handle = await open4(path, "r");
+  const handle = await open5(path, "r");
   let buffer;
   try {
     const size = (await handle.stat()).size;
@@ -3187,8 +3234,8 @@ var CommandRouter = class {
       case "dashboard.enable":
         return ok(await this.deps.setDashboard(request.params.enabled === true));
       case "entity.detail": {
-        const text2 = this.deps.fullText(p.key);
-        return text2 === null ? fail("not_found", "Full text is no longer cached; it is refreshed on the next poll.") : ok({ text: text2 });
+        const text = this.deps.fullText(p.key);
+        return text === null ? fail("not_found", "Full text is no longer cached; it is refreshed on the next poll.") : ok({ text });
       }
     }
   }
@@ -3262,25 +3309,25 @@ var CommandRouter = class {
       if (!path) return fail("not_found", "An attached image is no longer available; attach it again.");
       paths.push(path);
     }
-    const route = chatSessionIdFromPaneKey(agent.paneKey) && !agent.terminalId ? "chat" : agent.agent === "claude" || agent.agent === null ? "claude-terminal" : "other";
-    const text2 = [rawText.trim(), ...paths.map((path) => mentionFor(path, route))].filter(Boolean).join(" ");
+    const route = isChatOnly(agent) && this.deps.chat ? "chat" : agent.agent === "claude" || agent.agent === null ? "claude-terminal" : "other";
+    const text = [rawText.trim(), ...paths.map((path) => mentionFor(path, route))].filter(Boolean).join(" ");
     if (agent.terminalId && ctx.orca.host.has("terminal.sendText")) {
-      const result = await ctx.orca.host.call("terminal.sendText", { terminalId: agent.terminalId, text: terminalText(text2), enter: true });
+      const result = await ctx.orca.host.call("terminal.sendText", { terminalId: agent.terminalId, text: terminalText(text), enter: true });
       return result.accepted ? ok({ via: "terminal", delivered: true }) : fail("action_failed", "Orca did not accept the text for that terminal.");
     }
-    const chatSession = chatSessionIdFromPaneKey(agent.paneKey);
-    if (chatSession) {
-      if (!this.deps.settings().chatSend || !this.deps.sendChat) return fail("unsupported", "Sending into chat sessions is turned off in Agent Flow settings.");
+    const chatSession = isChatOnly(agent) ? chatSessionIdFromPaneKey(agent.paneKey) : null;
+    if (chatSession && this.deps.chat) {
       try {
-        await this.deps.sendChat(chatSession, text2);
+        await this.deps.chat.send(chatSession, text);
         return ok({ via: "chat-session", delivered: true });
       } catch (error) {
         const err = error;
         return fail(err.code ?? "action_failed", `Orca did not take the message: ${redact(err.message)}`);
       }
     }
+    if (isChatOnly(agent)) return fail("unsupported", "Orca does not let plugins send into chat sessions. Type your message in the chat in Orca.");
     if (agent.dispatchId && agent.runId) {
-      const response = await this.coordinatorCommand({ requestId: "internal-prompt", kind: "message.send", params: { runId: agent.runId, to: `dispatch:${agent.dispatchId}`, subject: "Message from Agent Flow", body: text2 } });
+      const response = await this.coordinatorCommand({ requestId: "internal-prompt", kind: "message.send", params: { runId: agent.runId, to: `dispatch:${agent.dispatchId}`, subject: "Message from Agent Flow", body: text } });
       return response.ok ? ok({ via: "orchestration-message", delivered: true }) : response;
     }
     return fail("unsupported", "Orca has no API for plugins to send a message into a chat session. Open the session in Orca and type there.");
@@ -3325,7 +3372,7 @@ var CommandRouter = class {
     return { ok: false, error: { code: update.error.code, message: `Stopped ${stopped.length} worker(s). ${update.error.message}` }, manual: update.manual };
   }
   pendingDeps() {
-    return { ctx: this.deps.ctx, transcriptPath: this.deps.claudeTranscriptPath, sleep: this.deps.sleep, rpc: this.deps.settings().chatSend ? this.deps.chatRpc ?? null : null };
+    return { ctx: this.deps.ctx, transcriptPath: this.deps.claudeTranscriptPath, sleep: this.deps.sleep, chat: this.deps.chat ?? null };
   }
   async coordinatorCommand(request) {
     const { ctx } = this.deps;
@@ -3361,7 +3408,7 @@ function fitOutput(response, budget = OUTPUT_BUDGET) {
 }
 function withVersion(response) {
   if (!response.ok || !response.result || typeof response.result !== "object") return response;
-  const version = createHash3("sha1").update(JSON.stringify(response.result)).digest("hex").slice(0, 16);
+  const version = createHash2("sha1").update(JSON.stringify(response.result)).digest("hex").slice(0, 16);
   return { ok: true, result: { ...response.result, version } };
 }
 function ok(result) {
@@ -3373,7 +3420,7 @@ function fail(code, message) {
 
 // src/worker/dashboard/auth.ts
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { chmod, mkdir as mkdir2, readFile as readFile5, writeFile as writeFile2 } from "node:fs/promises";
+import { chmod, mkdir as mkdir2, readFile as readFile4, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join8 } from "node:path";
 var SECRET_KEY = "dashboardToken";
 async function loadOrCreateToken(secrets, protection, dir) {
@@ -3392,7 +3439,7 @@ function tokenFile(dir) {
 }
 async function readTokenFile(dir) {
   try {
-    return (await readFile5(tokenFile(dir), "utf8")).trim();
+    return (await readFile4(tokenFile(dir), "utf8")).trim();
   } catch {
     return null;
   }
@@ -3423,10 +3470,10 @@ function hostAllowed(hostHeader, port) {
 
 // src/worker/dashboard/server.ts
 import { createServer } from "node:http";
-import { readFile as readFile6, stat as stat5 } from "node:fs/promises";
+import { readFile as readFile5, stat as stat5 } from "node:fs/promises";
 import { promisify } from "node:util";
 import { brotliCompress, constants as constants3 } from "node:zlib";
-import { extname, resolve as resolve2, sep } from "node:path";
+import { extname, resolve as resolve2, sep as sep2 } from "node:path";
 var MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
 var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "layout-worker.js"]);
 var CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/;
@@ -3557,7 +3604,7 @@ data: ${JSON.stringify(data)}
     const mtime = (await stat5(file)).mtimeMs;
     const hit = this.brotliCache.get(file);
     if (hit && hit.mtime === mtime) return hit.data;
-    const data = readFile6(file).then((raw) => brotli(raw, { params: { [constants3.BROTLI_PARAM_QUALITY]: 9, [constants3.BROTLI_PARAM_SIZE_HINT]: raw.length } }));
+    const data = readFile5(file).then((raw) => brotli(raw, { params: { [constants3.BROTLI_PARAM_QUALITY]: 9, [constants3.BROTLI_PARAM_SIZE_HINT]: raw.length } }));
     this.brotliCache.set(file, { mtime, data });
     data.catch(() => this.brotliCache.delete(file));
     return data;
@@ -3567,7 +3614,7 @@ data: ${JSON.stringify(data)}
     if (!STATIC_FILES.has(name) && !CHUNK_FILE.test(name)) return send(res, 404, "Not found");
     const root = resolve2(this.deps.uiDir);
     const file = resolve2(root, name);
-    if (!file.startsWith(root + sep)) return send(res, 404, "Not found");
+    if (!file.startsWith(root + sep2)) return send(res, 404, "Not found");
     let data;
     let encoded = false;
     try {
@@ -3575,7 +3622,7 @@ data: ${JSON.stringify(data)}
       if (compressed) {
         data = compressed;
         encoded = true;
-      } else data = await readFile6(file);
+      } else data = await readFile5(file);
     } catch {
       return send(res, 404, "Not found");
     }
@@ -3600,9 +3647,9 @@ function acceptsBrotli(header) {
     return !q || Number(q.slice(2)) > 0;
   });
 }
-function send(res, status, text2) {
+function send(res, status, text) {
   res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end(text2);
+  res.end(text);
 }
 function sendJson(res, status, value) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -3659,7 +3706,7 @@ var HistoryRecorder = class {
 };
 
 // src/worker/git/repo-root.ts
-import { readFile as readFile7, stat as stat6 } from "node:fs/promises";
+import { readFile as readFile6, stat as stat6 } from "node:fs/promises";
 import { join as join9 } from "node:path";
 var cache = /* @__PURE__ */ new Map();
 async function repoRootOf(worktreePath) {
@@ -3670,8 +3717,8 @@ async function repoRootOf(worktreePath) {
     const info = await stat6(dotGit);
     if (info.isDirectory()) root = worktreePath;
     else {
-      const text2 = await readFile7(dotGit, "utf8");
-      const gitdir = /^gitdir:\s*(.+)$/m.exec(text2)?.[1]?.trim();
+      const text = await readFile6(dotGit, "utf8");
+      const gitdir = /^gitdir:\s*(.+)$/m.exec(text)?.[1]?.trim();
       const marker = gitdir ? gitdir.lastIndexOf("/.git/") : -1;
       if (gitdir && marker > 0) root = gitdir.slice(0, marker);
     }
@@ -3684,17 +3731,17 @@ async function repoRootOf(worktreePath) {
 }
 
 // src/worker/state/persistence.ts
-import { mkdir as mkdir3, readdir as readdir4, readFile as readFile8, rename, rm, stat as stat7, writeFile as writeFile3 } from "node:fs/promises";
-import { homedir as homedir7, platform as platform5 } from "node:os";
+import { mkdir as mkdir3, readdir as readdir5, readFile as readFile7, rename, rm, stat as stat7, writeFile as writeFile3 } from "node:fs/promises";
+import { homedir as homedir6, platform as platform3 } from "node:os";
 import { join as join10 } from "node:path";
 var MAX_RUNS2 = 60;
 var MAX_RUN_EVENTS = 2e3;
 var SNAPSHOT_FILE = "snapshot.json";
 var PRUNE_EVERY = 10;
 function stateDir() {
-  const home = homedir7();
-  if (platform5() === "darwin") return join10(home, "Library/Application Support/orca-agent-flow");
-  if (platform5() === "win32") return join10(process.env.APPDATA ?? join10(home, "AppData/Roaming"), "orca-agent-flow");
+  const home = homedir6();
+  if (platform3() === "darwin") return join10(home, "Library/Application Support/orca-agent-flow");
+  if (platform3() === "win32") return join10(process.env.APPDATA ?? join10(home, "AppData/Roaming"), "orca-agent-flow");
   return join10(process.env.XDG_STATE_HOME ?? join10(home, ".local/state"), "orca-agent-flow");
 }
 var Persistence = class {
@@ -3709,7 +3756,7 @@ var Persistence = class {
   }
   async loadSnapshot() {
     try {
-      const parsed = JSON.parse(await readFile8(join10(this.dir, SNAPSHOT_FILE), "utf8"));
+      const parsed = JSON.parse(await readFile7(join10(this.dir, SNAPSHOT_FILE), "utf8"));
       return parsed?.state && typeof parsed.state.seq === "number" ? parsed : null;
     } catch {
       return null;
@@ -3727,7 +3774,7 @@ var Persistence = class {
     const out = [];
     for (const name of await this.files()) {
       try {
-        const record = JSON.parse(await readFile8(join10(this.historyDir, name), "utf8"));
+        const record = JSON.parse(await readFile7(join10(this.historyDir, name), "utf8"));
         const { id, objective, state, startedAt, endedAt, taskCount } = record.run;
         out.push({ id, objective, state, startedAt, endedAt, taskCount, savedAt: record.savedAt });
       } catch {
@@ -3737,14 +3784,14 @@ var Persistence = class {
   }
   async loadRun(runId) {
     try {
-      return JSON.parse(await readFile8(join10(this.historyDir, `${safeName(runId)}.json`), "utf8"));
+      return JSON.parse(await readFile7(join10(this.historyDir, `${safeName(runId)}.json`), "utf8"));
     } catch {
       return null;
     }
   }
   async files() {
     try {
-      return (await readdir4(this.historyDir)).filter((name) => name.endsWith(".json"));
+      return (await readdir5(this.historyDir)).filter((name) => name.endsWith(".json"));
     } catch {
       return [];
     }
@@ -4150,7 +4197,7 @@ var OutputWatcher = class {
 };
 
 // src/worker/state/star-prompt.ts
-import { mkdir as mkdir4, readFile as readFile9, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
+import { mkdir as mkdir4, readFile as readFile8, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
 import { join as join11 } from "node:path";
 var STAR_REPO_URL = "https://github.com/SokpisethNhoeun/agent-flow";
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -4192,7 +4239,7 @@ var StarPromptStore = class {
   async load() {
     if (this.state) return this.state;
     try {
-      const raw = JSON.parse(await readFile9(this.file, "utf8"));
+      const raw = JSON.parse(await readFile8(this.file, "utf8"));
       this.state = {
         firstSeen: typeof raw.firstSeen === "number" ? raw.firstSeen : this.now(),
         days: Array.isArray(raw.days) ? raw.days.filter((d) => typeof d === "string").slice(-10) : [],
@@ -4215,7 +4262,7 @@ var StarPromptStore = class {
 };
 
 // src/worker/update/update-check.ts
-import { readFile as readFile10 } from "node:fs/promises";
+import { readFile as readFile9 } from "node:fs/promises";
 import { join as join12 } from "node:path";
 var CHECK_EVERY_MS = 6 * 60 * 60 * 1e3;
 var RECHECK_NO_UPDATE_MS = 10 * 60 * 1e3;
@@ -4255,7 +4302,7 @@ var UpdateChecker = class {
   lastRelease = null;
   manifest = null;
   async readManifest() {
-    this.manifest ??= JSON.parse(await readFile10(join12(this.rootDir, "orca-plugin.json"), "utf8"));
+    this.manifest ??= JSON.parse(await readFile9(join12(this.rootDir, "orca-plugin.json"), "utf8"));
     return this.manifest;
   }
   async check(force = false) {
@@ -4378,7 +4425,7 @@ function connectPanels(panels, deps) {
 }
 
 // src/worker/runtime.ts
-var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardControls: true, actAsCoordinator: true, cliPath: "", chatSend: true, checkUpdates: true };
+var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardControls: true, actAsCoordinator: true, cliPath: "", checkUpdates: true };
 var DASHBOARD_RETRIES = 5;
 var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
@@ -4409,6 +4456,9 @@ var AgentFlowRuntime = class {
   accounts;
   sessions;
   subagentFiles;
+  codexSubagents;
+  /** Only in `npm run build:local` builds; null in the published plugin. */
+  localChat = null;
   sessionModels;
   router;
   history;
@@ -4437,21 +4487,23 @@ var AgentFlowRuntime = class {
       for (const agent of Object.values(this.store.read().agents)) if (agent.dispatchId) mergeDuplicatesOf(this.store, this.identity, agent.id);
     }
     await this.loadLabels();
+    this.localChat = await loadLocalChat();
+    if (this.localChat) log("local build: chat sessions are driven through Orca\u2019s private runtime (not for publishing)");
     this.agents = new AgentsAdapter(this.ctx);
     this.subagents = new SubagentAdapter(this.ctx);
     this.orchestration = new OrchestrationAdapter(this.ctx);
     this.accounts = new AccountsAdapter(this.ctx);
     this.sessions = new SessionsAdapter(this.ctx);
     this.subagentFiles = new SubagentFilesAdapter(this.ctx, () => this.accounts.claudeHomes());
+    this.codexSubagents = new CodexSubagentsAdapter(this.ctx, () => this.accounts.codexHomes());
     this.sessionModels = new SessionModelAdapter(this.ctx, this.subagentFiles, () => this.accounts.codexHomes());
     this.history = new HistoryRecorder(this.store, this.persistence, log);
     this.router = new CommandRouter({
       ctx: this.ctx,
       persistence: this.persistence,
       ownTerminals: this.ownTerminals,
-      settings: () => ({ actAsCoordinator: this.settings.actAsCoordinator, chatSend: this.settings.chatSend }),
-      sendChat: (sessionId, text2) => sendChatMessage(sessionId, text2),
-      chatRpc: (method, params) => callOrcaRuntime(method, params),
+      settings: () => ({ actAsCoordinator: this.settings.actAsCoordinator }),
+      chat: this.localChat,
       updateLabels: (labels) => this.saveLabels(labels),
       dashboardInfo: () => ({ enabled: Boolean(this.dashboard), url: this.dashboard?.url ?? null }),
       refresh: () => this.kick(),
@@ -4459,7 +4511,7 @@ var AgentFlowRuntime = class {
       claudeTranscriptPath: (agent) => this.subagentFiles.transcriptPathFor(agent),
       watchOutput: (agentId, path) => this.outputWatcher.track(agentId, path),
       noteOutputInterest: (agentId) => this.outputWatcher.noteInterest(agentId),
-      attachments: new AttachmentStore(attachmentsRoot(stateDir())),
+      attachments: new AttachmentStore(this.localChat?.attachmentsRoot() ?? attachmentsRoot(stateDir())),
       starPrompt: new StarPromptStore(stateDir()),
       // The plugin folder is one level above dist/worker.mjs.
       updates: new UpdateChecker(fileURLToPath(new URL("..", import.meta.url)), () => this.settings.checkUpdates),
@@ -4527,6 +4579,7 @@ var AgentFlowRuntime = class {
     await this.orchestration.poll();
     await this.sessions.refresh();
     await this.subagentFiles.scan();
+    await this.codexSubagents.scan();
     await this.resolveRepoRoots();
     await this.sessionModels.refresh();
     this.accounts.applyToAgents();
@@ -4543,6 +4596,7 @@ var AgentFlowRuntime = class {
     }, pace(2e4, 12e4));
     this.loop("subagent-files", async () => {
       await this.subagentFiles.scan();
+      await this.codexSubagents.scan();
       await this.sessionModels.refresh();
     }, pace(5e3, 3e4));
     this.loop("repo-roots", () => this.resolveRepoRoots(), pace(15e3, 12e4));
@@ -4661,6 +4715,7 @@ var AgentFlowRuntime = class {
     this.kick();
     this.once("wake-subagents", 800, async () => {
       await this.subagentFiles.scan();
+      await this.codexSubagents.scan();
       await this.sessionModels.refresh();
     });
     this.once("wake-accounts", 1200, async () => {
@@ -4722,14 +4777,14 @@ var AgentFlowRuntime = class {
         hostMethods,
         commands,
         actAsCoordinator: this.settings.actAsCoordinator,
-        chatSend: this.settings.chatSend,
+        chatSend: Boolean(this.localChat),
         dashboardControls: this.settings.dashboardControls,
         cliAvailable: Boolean(this.ctx.cli.path),
         cliPath: this.ctx.cli.path,
         hooks: true,
         dashboard: { enabled: Boolean(this.dashboard), url: this.dashboard ? "running" : null },
         apiMinor: this.orca.api.minor,
-        homeDir: homedir8()
+        homeDir: homedir7()
       }
     });
   }
@@ -4743,7 +4798,6 @@ var AgentFlowRuntime = class {
         dashboardControls: raw.dashboardControls !== false,
         actAsCoordinator: raw.actAsCoordinator !== false,
         cliPath: typeof raw.cliPath === "string" ? raw.cliPath.trim() : "",
-        chatSend: raw.chatSend !== false,
         checkUpdates: raw.checkUpdates !== false
       };
     } catch {
@@ -4822,6 +4876,10 @@ var AgentFlowRuntime = class {
     await this.accounts.refresh();
   }
 };
+async function loadLocalChat() {
+  if (true) return null;
+  return (await Promise.resolve().then(() => (init_none(), none_exports))).localChat;
+}
 
 // src/worker/main.ts
 var runtime = null;
