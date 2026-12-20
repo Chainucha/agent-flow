@@ -4352,6 +4352,43 @@ var UpdateChecker = class {
   }
 };
 
+// src/worker/transport/snapshot-drop.ts
+var FINISHED_TASK = /* @__PURE__ */ new Set(["DONE", "MERGED", "FAILED", "CANCELLED"]);
+var entryBytes = (id, value) => Buffer.byteLength(JSON.stringify(id)) + Buffer.byteLength(JSON.stringify(value)) + 2;
+function protectedAgents(state) {
+  const keep = /* @__PURE__ */ new Set();
+  for (const agent of Object.values(state.agents)) {
+    if (!agent.live && agent.role !== "lead" && agent.state !== "blocked" && agent.state !== "waiting") continue;
+    let current = agent;
+    while (current && !keep.has(current.id)) {
+      keep.add(current.id);
+      current = current.parentId ? state.agents[current.parentId] : void 0;
+    }
+  }
+  return keep;
+}
+var dropRank = (agent) => agent.role === "subagent" ? 0 : agent.runId ? 2 : 1;
+function dropOldest(snapshot, excess) {
+  const { state } = snapshot;
+  const agents = { ...state.agents };
+  const tasks = { ...state.tasks };
+  let left = excess;
+  const keep = protectedAgents(state);
+  const oldAgents = Object.values(agents).filter((agent) => !keep.has(agent.id)).sort((a, b) => dropRank(a) - dropRank(b) || a.lastSeenAt - b.lastSeenAt);
+  for (const agent of oldAgents) {
+    if (left <= 0) break;
+    left -= entryBytes(agent.id, agent);
+    delete agents[agent.id];
+  }
+  const oldTasks = Object.values(tasks).filter((task) => FINISHED_TASK.has(task.state)).sort((a, b) => (a.completedAt ?? a.createdAt ?? 0) - (b.completedAt ?? b.createdAt ?? 0));
+  for (const task of oldTasks) {
+    if (left <= 0) break;
+    left -= entryBytes(task.id, task);
+    delete tasks[task.id];
+  }
+  return { ...snapshot, state: { ...state, agents, tasks } };
+}
+
 // src/worker/transport/snapshot-budget.ts
 var PANEL_SNAPSHOT_BUDGET = 900 * 1024;
 var bytes = (value) => Buffer.byteLength(JSON.stringify(value));
@@ -4391,7 +4428,7 @@ function fitSnapshot(snapshot, budget = PANEL_SNAPSHOT_BUDGET) {
     total += after - before;
     if (total <= budget) return current;
   }
-  return current;
+  return dropOldest(current, total - budget);
 }
 
 // src/worker/transport/panel-bridge.ts

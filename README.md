@@ -303,6 +303,8 @@ dashboard, persistence), `src/ui` (React Flow canvas, nodes, edges, panels), `te
   questions and approvals, real image attachments). Load it with
   `orca plugin dev load <repo>/.local/plugin`. It may break on an Orca update and must not be
   published: the community directory rejects it.
+- Orca caps a panel's data at 1 MiB. With a very long history, the panel leaves out the oldest
+  finished subagents first (live agents always stay); the browser dashboard shows everything.
 - No API to change a running agent's model or effort, or to pause it.
 - Cost is not reported by Orca. The "est." figures are token totals times public list prices in
   `src/shared/pricing.ts`; they ignore caching, long-context tiers and discounts.

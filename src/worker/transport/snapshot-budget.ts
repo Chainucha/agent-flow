@@ -1,8 +1,10 @@
 // Orca caps a panel request's answer at 1 MiB. Trim the least useful parts first until the
-// snapshot fits: old timeline events, tool calls, message text, then long task text.
+// snapshot fits: old timeline events, tool calls, message text, long task text, then whole
+// finished agents and tasks, oldest first (snapshot-drop.ts).
 // The whole snapshot is serialized once; after that only the part a step changed is re-measured.
 import type { FlowSnapshot } from '../../shared/events.ts'
 import { truncate } from '../../shared/redact.ts'
+import { dropOldest } from './snapshot-drop.ts'
 
 export const PANEL_SNAPSHOT_BUDGET = 900 * 1024
 
@@ -48,5 +50,5 @@ export function fitSnapshot(snapshot: FlowSnapshot, budget = PANEL_SNAPSHOT_BUDG
     total += after - before
     if (total <= budget) return current
   }
-  return current
+  return dropOldest(current, total - budget)
 }
