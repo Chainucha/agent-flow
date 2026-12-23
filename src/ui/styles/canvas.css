@@ -117,7 +117,7 @@
 .af-node-detail { display: flex; align-items: center; gap: 6px; font-size: var(--af-text-xs); color: var(--af-muted-fg); min-width: 0; }
 .af-node-detail svg { flex: none; opacity: .8; }
 .af-node-detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.af-node-detail:first-child { color: var(--af-fg); font-weight: 500; }
+.af-node-detail:first-child { color: var(--af-fg); }
 .af-node-detail.mono span { font-family: var(--af-mono); }
 .af-node { grid-template-columns: 36px 1fr; gap: 10px; }
 
