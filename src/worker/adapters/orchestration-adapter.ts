@@ -8,7 +8,9 @@ import { newAgent, parseTime, str, type WorkerContext } from '../context.ts'
 import { dedupeAgent, mergeDuplicatesOf } from '../state/merge-agents.ts'
 
 type RawTask = Record<string, unknown> & { id: string }
-type RawWorkerRow = { dispatchId: string; taskId: string; state: string; liveness?: string; terminal?: string; workspace?: string; host?: string }
+/** `outcome` is all Orca says about how an unsupervised worker (`orchestration dispatch`) ended: its state never changes. */
+type WorkerStatus = { state: string; liveness?: string; outcome?: string }
+type RawWorkerRow = WorkerStatus & { dispatchId: string; taskId: string; terminal?: string; workspace?: string; host?: string }
 type RawMessage = Record<string, unknown> & { id: string }
 
 const STOPPED_STATES = new Set(['stopped', 'abandoned', 'fenced', 'cancelled'])
@@ -233,7 +235,7 @@ export class OrchestrationAdapter {
     const priority = (row: RawWorkerRow) => (isLiveWorker(row) ? 0 : mapWorkerState(row) === 'failed' ? 1 : 2)
     for (const row of [...known].sort((a, b) => priority(a) - priority(b))) {
       if (detailBudget <= 0) break
-      const fingerprint = `${row.state}|${row.liveness ?? ''}|${row.terminal ?? ''}`
+      const fingerprint = `${row.state}|${row.liveness ?? ''}|${row.outcome ?? ''}|${row.terminal ?? ''}`
       if (this.detailed.get(row.dispatchId) === fingerprint && !isLiveWorker(row)) continue
       detailBudget--
       await this.pollWorkerDetail(row.dispatchId)
@@ -248,8 +250,9 @@ export class OrchestrationAdapter {
     const previous = this.ctx.store.read().agents[id]
     const [projectId, worktreePath] = splitWorkspace(row.workspace)
     const polled = mapWorkerState(row)
-    // Host status events are the precise live signal; a durable poll only overrides them to settle.
-    const hostDriven = previous?.evidence.includes('host-event') && polled !== 'done' && polled !== 'failed'
+    // Host status events are the precise live signal; a durable poll only overrides them to settle. An
+    // outcome alone does not: an unsupervised terminal belongs to the person and goes on after its dispatch.
+    const hostDriven = previous?.evidence.includes('host-event') && previous.state !== 'unknown' && !isSettled(mapWorkerState({ ...row, outcome: undefined }))
     const state = hostDriven ? previous.state : polled
     const record = this.ctx.store.upsertAgent(
       id,
@@ -268,6 +271,9 @@ export class OrchestrationAdapter {
         title: previous?.title ?? task?.displayName ?? task?.title ?? 'Worker',
         state,
         live: hostDriven ? previous.live : isLiveWorker(row),
+        // The poll carries no time of its own, so the change happened when it was first seen.
+        stateSince: previous && previous.state !== state ? now : undefined,
+        attempt: polled === 'failed' ? 'failed' : polled === 'done' || hasExited(row) ? 'over' : 'open',
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? 'cancellation' : undefined,
         evidence: ['cli-poll']
@@ -422,20 +428,30 @@ export class OrchestrationAdapter {
   }
 }
 
-export function mapWorkerState(row: { state: string; liveness?: string }): AgentRuntimeState {
+export function mapWorkerState(row: WorkerStatus): AgentRuntimeState {
   const state = row.state.toLowerCase()
   if (state === 'succeeded' || state === 'completed' || state === 'settled') return 'done'
   if (state === 'failed' || state === 'outcome_unknown') return 'failed'
-  if (state === 'stopped' || state === 'abandoned' || state === 'fenced' || state === 'cancelled') return 'done'
+  if (STOPPED_STATES.has(state)) return 'done'
+  const outcome = isLiveWorker(row) ? undefined : row.outcome?.toLowerCase()
+  if (outcome === 'succeeded') return 'done'
+  if (outcome === 'failed') return 'failed'
   if (state === 'blocked' || state === 'permission') return 'blocked'
   if (state === 'ready') return isLiveWorker(row) ? 'waiting' : 'idle'
   if (state === 'starting' || state === 'running' || state === 'working' || state === 'dispatched') return 'working'
   return 'unknown'
 }
 
-export function isLiveWorker(row: { state: string; liveness?: string }): boolean {
+const isSettled = (state: AgentRuntimeState) => state === 'done' || state === 'failed'
+
+function hasExited(row: WorkerStatus): boolean {
+  const liveness = row.liveness?.toLowerCase()
+  return liveness === 'exited' || liveness === 'stopped'
+}
+
+export function isLiveWorker(row: WorkerStatus): boolean {
+  if (hasExited(row)) return false
   const liveness = (row.liveness ?? '').toLowerCase()
-  if (liveness === 'exited' || liveness === 'stopped') return false
   if (liveness === 'alive' || liveness === 'running' || liveness === 'live') return true
   const state = row.state.toLowerCase()
   return liveness !== 'unverifiable' && (state === 'starting' || state === 'running' || state === 'working')
