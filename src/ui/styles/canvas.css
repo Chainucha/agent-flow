@@ -126,6 +126,11 @@
 .react-flow__node:focus-visible .af-node,
 .af-canvas[data-kbd] .react-flow__node:focus .af-node { outline: 2px solid color-mix(in srgb, var(--af-fg) 75%, transparent); outline-offset: 4px; }
 
+/* A long name takes a second line where nothing else needs the room. */
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .af-node-title { align-items: flex-start; }
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .af-dot { margin-top: 6px; }
+
 /* Zoomed far out on purpose: only what still reads at that size, the title and the status dot. */
 .af-canvas[data-far] .af-node-body > :not(.af-node-title), .af-canvas[data-far] .af-project-path { display: none; }
 .af-canvas[data-far] :is(.af-node-title, .af-project-title) { font-size: 20px; }
