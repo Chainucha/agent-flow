@@ -2,7 +2,7 @@
 // `orca orchestration … --json` commands. Polled adaptively; every record keeps its source.
 import type { FlowEventKind } from '../../shared/events.ts'
 import type { AgentRuntimeState, GateRecord, MessageRecord, RunRecord, TaskRecord, TaskState } from '../../shared/model.ts'
-import { redact, redactNullable, truncate } from '../../shared/redact.ts'
+import { redact, redactAndTruncate, redactNullable, truncate } from '../../shared/redact.ts'
 import { inferTaskKind, mapOrcaTaskStatus, TERMINAL_TASK_STATES } from '../../shared/task-states.ts'
 import { newAgent, parseTime, str, type WorkerContext } from '../context.ts'
 import { dedupeAgent, mergeDuplicatesOf } from '../state/merge-agents.ts'
@@ -97,9 +97,10 @@ export class OrchestrationAdapter {
     const out: RunRecord[] = []
     for (const raw of result.result.runs.filter((run) => !run.legacy).slice(0, MAX_RUNS)) {
       const previous = this.ctx.store.read().runs[raw.id]
+      const objective = redactNullable(raw.objective)
       const record: RunRecord = previous
-        ? { ...previous, objective: raw.objective ?? previous.objective }
-        : { id: raw.id, objective: raw.objective ?? raw.id, legacy: false, coordinatorHandle: null, state: 'idle', startedAt: null, endedAt: null, taskCount: 0, version: 0 }
+        ? { ...previous, objective: objective ?? previous.objective }
+        : { id: raw.id, objective: objective ?? raw.id, legacy: false, coordinatorHandle: null, state: 'idle', startedAt: null, endedAt: null, taskCount: 0, version: 0 }
       this.ctx.store.put({ entity: 'run', id: raw.id, value: record })
       this.ensureLead(record)
       if (!previous) this.ctx.store.emit({ id: `run:${raw.id}`, ts: this.ctx.now(), kind: 'orchestration.started', source: 'cli-poll', entityId: raw.id, runId: raw.id, summary: `Run: ${truncate(record.objective, 120)}` })
@@ -186,7 +187,7 @@ export class OrchestrationAdapter {
       parentId: str(raw.parent_id),
       title: redact(title),
       displayName: redactNullable(str(raw.display_name)),
-      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redact(truncate(String(raw.spec), SPEC_LIMIT)), SPEC_PREVIEW) : null,
+      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redactAndTruncate(String(raw.spec), SPEC_LIMIT), SPEC_PREVIEW) : null,
       kind,
       orcaStatus: str(raw.status) ?? 'pending',
       state: taskState,
@@ -369,7 +370,7 @@ export class OrchestrationAdapter {
         toAgentId,
         type: str(raw.type) ?? 'message',
         subject: redactNullable(str(raw.subject)),
-        body: raw.body ? this.keepFull(`message:${raw.id}`, redact(truncate(String(raw.body), SPEC_LIMIT)), BODY_PREVIEW) : null,
+        body: raw.body ? this.keepFull(`message:${raw.id}`, redactAndTruncate(String(raw.body), SPEC_LIMIT), BODY_PREVIEW) : null,
         taskId: str(payload.taskId),
         createdAt: parseTime(raw.created_at) ?? this.ctx.now()
       }
@@ -487,12 +488,12 @@ function parseResult(value: unknown): TaskRecord['result'] {
     // Orca's documented cancel is `--status failed --result cancelled`: a plain-text result.
     const text = String(value).trim()
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? 'cancelled' : null
-    return { outcome, message: redact(truncate(text, 4000)), filesModified: [], raw: null }
+    return { outcome, message: redactAndTruncate(text, 4000), filesModified: [], raw: null }
   }
   const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f): f is string => typeof f === 'string').slice(0, 200) : []
   return {
     outcome: str(parsed.outcome),
-    message: parsed.message ? redact(truncate(String(parsed.message), 4000)) : null,
+    message: parsed.message ? redactAndTruncate(String(parsed.message), 4000) : null,
     filesModified: files,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null

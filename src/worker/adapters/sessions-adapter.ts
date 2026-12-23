@@ -1,4 +1,5 @@
 // Token and message counts from Orca's Agent Session History (history:read).
+import { redactNullable } from '../../shared/redact.ts'
 import type { WorkerContext } from '../context.ts'
 
 export class SessionsAdapter {
@@ -22,7 +23,7 @@ export class SessionsAdapter {
             tokens: session.totalTokens,
             messageCount: session.messageCount,
             agent: agent.agent ?? session.agent,
-            title: agent.title ?? session.title,
+            title: agent.title ?? redactNullable(session.title),
             branch: agent.branch ?? session.branch ?? undefined,
             evidence: ['host-call']
           },

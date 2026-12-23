@@ -7,7 +7,7 @@ import { open, readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, sep } from 'node:path'
 import type { AgentRecord } from '../../shared/model.ts'
-import { redactAndTruncate } from '../../shared/redact.ts'
+import { redact, truncate } from '../../shared/redact.ts'
 import { SUBAGENT_RETENTION_MS } from '../../shared/retention.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 import { lastOpenToolUse } from '../pending/transcript-pending.ts'
@@ -171,7 +171,7 @@ export class SubagentFilesAdapter {
     if (cached && cached.mtime === mtime) return cached.meta
     let meta: Meta
     try {
-      meta = JSON.parse(await readFile(path, 'utf8')) as Meta
+      meta = withoutSecrets(JSON.parse(await readFile(path, 'utf8')) as Meta)
     } catch {
       return null
     }
@@ -216,8 +216,8 @@ export class SubagentFilesAdapter {
           parentId: existing?.parentId ?? parent.id,
           callId: meta.toolUseId ?? null,
           subagentType: meta.agentType ?? existing?.subagentType ?? 'general-purpose',
-          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
-          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? 'Subagent',
+          description: meta.description ? truncate(meta.description, 300) : existing?.description ?? null,
+          title: meta.description ? truncate(titleOf(meta), 120) : existing?.title ?? 'Subagent',
           model: meta.model ?? existing?.model ?? null,
           workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
           workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
@@ -245,6 +245,12 @@ export class SubagentFilesAdapter {
       }
     }
   }
+}
+
+/** The words a person or an agent chose; the rest are ids. */
+function withoutSecrets(meta: Meta): Meta {
+  const clean = (text: string | undefined) => (text ? redact(text) : text)
+  return { ...meta, description: clean(meta.description), agentType: clean(meta.agentType), workflowPhase: clean(meta.workflowPhase) }
 }
 
 /** The names in a folder that have a meta file, without its ending. */
