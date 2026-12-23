@@ -1,10 +1,13 @@
 // A two-line row that opens an agent or a task: logo with a status dot, name, details, and how it
 // stands on the right.
 import type { VisualStatus } from '../graph/types.ts'
+import type { RowKeys } from '../state/use-row-keys.ts'
 import { AgentLogo } from './AgentLogo.tsx'
 
 type ListRowProps = {
   id: string
+  /** Its place in the list's keyboard order, from `useRowKeys`. */
+  control: ReturnType<RowKeys['control']>
   name: string
   detail: string
   agentKind: string | null
@@ -16,9 +19,9 @@ type ListRowProps = {
   onOpen: (id: string) => void
 }
 
-export function ListRow({ id, name, detail, agentKind, status, end, endTitle, current, onOpen }: ListRowProps) {
+export function ListRow({ id, control, name, detail, agentKind, status, end, endTitle, current, onOpen }: ListRowProps) {
   return (
-    <button type="button" className="af-list-row" data-row={id} aria-current={current || undefined} onClick={() => onOpen(id)}>
+    <button type="button" className="af-list-row" {...control} aria-current={current || undefined} onClick={() => onOpen(id)}>
       <span className="af-list-logo">
         <AgentLogo agent={agentKind} size={20} />
         <span className="af-dot" data-status={status} />

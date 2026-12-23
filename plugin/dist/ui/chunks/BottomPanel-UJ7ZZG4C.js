@@ -1,7 +1,8 @@
 import {
   agentName,
-  formatElapsed
-} from "./chunk-6VF2VETV.js";
+  formatElapsed,
+  useRowKeys
+} from "./chunk-F4FVDTCM.js";
 import {
   Button,
   Chip,
@@ -25,7 +26,7 @@ import {
 } from "./chunk-V5FA3QE5.js";
 
 // src/ui/panels/BottomPanel.tsx
-var import_react5 = __toESM(require_react(), 1);
+var import_react4 = __toESM(require_react(), 1);
 var import_react_dom = __toESM(require_react_dom(), 1);
 
 // src/ui/graph/event-text.ts
@@ -222,7 +223,7 @@ function subagentSummary(entries) {
 }
 
 // src/ui/panels/bottom/History.tsx
-var import_react2 = __toESM(require_react(), 1);
+var import_react = __toESM(require_react(), 1);
 
 // src/ui/graph/compare-runs.ts
 var OK = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -352,86 +353,6 @@ function CompareRunsDialog({ a, b, onClose }) {
   ] });
 }
 
-// src/ui/state/use-row-keys.ts
-var import_react = __toESM(require_react(), 1);
-function useRowKeys(keys, onEmptied) {
-  const element = (0, import_react.useRef)(null);
-  const [active, setActive] = (0, import_react.useState)(null);
-  const focused = (0, import_react.useRef)(null);
-  const wanted = (0, import_react.useRef)(null);
-  const current = active !== null && keys.includes(active) ? active : keys[0];
-  const focus = (key) => {
-    const control = [...element.current?.querySelectorAll("[data-row]") ?? []].find((el) => el.dataset.row === key);
-    control?.focus({ preventScroll: true });
-    control?.scrollIntoView({ block: "nearest" });
-  };
-  (0, import_react.useLayoutEffect)(() => {
-    if (wanted.current !== null && keys.includes(wanted.current)) {
-      const key = wanted.current;
-      wanted.current = null;
-      focus(key);
-      return;
-    }
-    const last = focused.current;
-    if (!last) return;
-    const index = keys.indexOf(last.key);
-    if (index >= 0) {
-      last.index = index;
-      return;
-    }
-    focused.current = null;
-    if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
-    else onEmptied?.();
-  });
-  return {
-    list: {
-      ref: (0, import_react.useCallback)((el) => void (element.current = el), []),
-      onKeyDown: (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const key = rowOf(event.target);
-        const next = key === null ? null : nextRow(keys, key, event.key);
-        if (next === null) return;
-        event.preventDefault();
-        event.stopPropagation();
-        focus(next);
-      },
-      onFocus: (event) => {
-        const key = rowOf(event.target);
-        if (key === null) return;
-        focused.current = { key, index: keys.indexOf(key) };
-        setActive(key);
-      },
-      onBlur: (event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) focused.current = null;
-      }
-    },
-    control: (key) => ({ "data-row": key, tabIndex: key === current ? 0 : -1 }),
-    focusRow: (key) => {
-      if (keys.includes(key)) focus(key);
-      else wanted.current = key;
-    }
-  };
-}
-function rowOf(target) {
-  return target instanceof Element ? target.closest("[data-row]")?.dataset.row ?? null : null;
-}
-function nextRow(keys, from, pressed) {
-  const at = keys.indexOf(from);
-  if (at < 0) return null;
-  switch (pressed) {
-    case "ArrowDown":
-      return keys[Math.min(at + 1, keys.length - 1)];
-    case "ArrowUp":
-      return keys[Math.max(at - 1, 0)];
-    case "Home":
-      return keys[0];
-    case "End":
-      return keys[keys.length - 1];
-    default:
-      return null;
-  }
-}
-
 // src/ui/panels/bottom/ListParts.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var PAGE = 20;
@@ -472,15 +393,15 @@ var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 function History({ query, onClearFilter, limit, onMore }) {
   const { client, toast, viewStore, openDialog } = useApp();
   const flow = useFlowView();
-  const [runs, setRuns] = (0, import_react2.useState)("loading");
-  const [picked, setPicked] = (0, import_react2.useState)([]);
+  const [runs, setRuns] = (0, import_react.useState)("loading");
+  const [picked, setPicked] = (0, import_react.useState)([]);
   const togglePick = (id) => setPicked((list2) => list2.includes(id) ? list2.filter((x) => x !== id) : [...list2.slice(-1), id]);
-  const list = (0, import_react2.useCallback)(async () => {
+  const list = (0, import_react.useCallback)(async () => {
     setRuns("loading");
     const response = await client.transport.command({ requestId: newRequestId(), kind: "history.list", params: {} });
     setRuns(response.ok ? response.result : "failed");
   }, [client]);
-  (0, import_react2.useEffect)(() => void list(), [list]);
+  (0, import_react.useEffect)(() => void list(), [list]);
   const q = query.trim().toLowerCase();
   const rows = Array.isArray(runs) ? runs.filter((run) => run.objective.toLowerCase().includes(q)) : [];
   const shown = rows.slice(0, limit);
@@ -564,7 +485,7 @@ function summarize(record) {
 }
 
 // src/ui/panels/bottom/Messages.tsx
-var import_react3 = __toESM(require_react(), 1);
+var import_react2 = __toESM(require_react(), 1);
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 function messageRows(messages, state, query) {
   const name = (id, handle) => id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? "Unknown agent";
@@ -603,10 +524,10 @@ ${m.type}`, children: [
 }
 function MessageText({ message }) {
   const { client } = useApp();
-  const [full, setFull] = (0, import_react3.useState)(null);
-  const [failed, setFailed] = (0, import_react3.useState)(false);
+  const [full, setFull] = (0, import_react2.useState)(null);
+  const [failed, setFailed] = (0, import_react2.useState)(false);
   const cut = message.body?.endsWith("\u2026") ?? false;
-  (0, import_react3.useEffect)(() => {
+  (0, import_react2.useEffect)(() => {
     if (!cut) return;
     let gone = false;
     void client.transport.command({ requestId: newRequestId(), kind: "entity.detail", params: { key: `message:${message.id}` } }).then((response) => {
@@ -627,18 +548,18 @@ function MessageText({ message }) {
 }
 
 // src/ui/panels/bottom/Timeline.tsx
-var import_react4 = __toESM(require_react(), 1);
+var import_react3 = __toESM(require_react(), 1);
 var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, limit, onMore, opened, onOpen }) {
   const { events, state } = flow;
-  const entries = (0, import_react4.useMemo)(() => timelineEntries(events, state), [events, state]);
-  const rows = (0, import_react4.useMemo)(() => groupTimeline(entries.filter((entry) => (!resultsOnly || entry.result) && entryMatches(entry, query)), now), [entries, resultsOnly, query, now]);
+  const entries = (0, import_react3.useMemo)(() => timelineEntries(events, state), [events, state]);
+  const rows = (0, import_react3.useMemo)(() => groupTimeline(entries.filter((entry) => (!resultsOnly || entry.result) && entryMatches(entry, query)), now), [entries, resultsOnly, query, now]);
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.flatMap((row) => [row.key, ...openChanges(row, opened).map((entry) => changeKey(row, entry)), ...hasMoreChanges(row, opened) ? [moreKey(row)] : []]));
   if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(EmptyState, { icon: "history", title: "No events yet", children: "Status changes, task updates, handoffs and subagent spawns appear here as Orca reports them." });
   if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NothingMatches, { query, onClearFilter });
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ...keys.list, children: [...new Set(shown.map((row) => row.bucket))].map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_react4.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ...keys.list, children: [...new Set(shown.map((row) => row.bucket))].map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_react3.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h4", { className: "af-list-head", children: bucketLabel(bucket, held ? now : null) }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "af-list", children: shown.filter((row) => row.bucket === bucket).map((row) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(EventRow, { row, time: timeIn(bucket, row.ts), keys, changes: { opened, onOpen } }, row.key)) })
     ] }, bucket)) }),
@@ -647,8 +568,8 @@ function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, limit, o
 }
 function Errors({ flow, now, query, onClearFilter, limit, onMore }) {
   const { events, state } = flow;
-  const entries = (0, import_react4.useMemo)(() => timelineEntries(events.filter(isError), state), [events, state]);
-  const rows = (0, import_react4.useMemo)(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now]);
+  const entries = (0, import_react3.useMemo)(() => timelineEntries(events.filter(isError), state), [events, state]);
+  const rows = (0, import_react3.useMemo)(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now]);
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.map((row) => row.key));
   if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(EmptyState, { icon: "alert", title: "No failures or blockers" });
@@ -743,15 +664,15 @@ function BottomPanel() {
   const { bottomTab: tab, filters: { runId }, panels: { bottom: open } } = view;
   const now = useNow(true, 3e4);
   const list = !open ? "closed" : tab === "history" ? tab : `${tab} ${runId} ${live.replay?.runId ?? ""}`;
-  const [stored, setReading] = (0, import_react5.useState)(() => startOf(list));
+  const [stored, setReading] = (0, import_react4.useState)(() => startOf(list));
   const reading = stored.list === list ? stored : startOf(list);
   if (reading !== stored) setReading(reading);
   const update = (change) => setReading((r) => ({ ...r, ...change }));
-  const [resultsOnly, setResultsOnly] = (0, import_react5.useState)(false);
-  const body = (0, import_react5.useRef)(null);
-  const field = (0, import_react5.useRef)(null);
+  const [resultsOnly, setResultsOnly] = (0, import_react4.useState)(false);
+  const body = (0, import_react4.useRef)(null);
+  const field = (0, import_react4.useRef)(null);
   const inReading = open && live.mode === "live" && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean));
-  const [kept, setKept] = (0, import_react5.useState)(null);
+  const [kept, setKept] = (0, import_react4.useState)(null);
   const held = inReading && kept?.list === list ? kept : null;
   if (inReading && !held) setKept({ list, flow: live, now });
   else if (!inReading && kept) setKept(null);

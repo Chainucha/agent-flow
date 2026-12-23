@@ -1,5 +1,7 @@
 import {
-  agentKindLabel
+  __toESM,
+  agentKindLabel,
+  require_react
 } from "./chunk-V5FA3QE5.js";
 
 // src/ui/graph/agent-name.ts
@@ -36,6 +38,86 @@ function namesOnlyTheKind(value, agent) {
 }
 function unnamed(agent) {
   return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
+}
+
+// src/ui/state/use-row-keys.ts
+var import_react = __toESM(require_react(), 1);
+function useRowKeys(keys, onEmptied) {
+  const element = (0, import_react.useRef)(null);
+  const [active, setActive] = (0, import_react.useState)(null);
+  const focused = (0, import_react.useRef)(null);
+  const wanted = (0, import_react.useRef)(null);
+  const current = active !== null && keys.includes(active) ? active : keys[0];
+  const focus = (key) => {
+    const control = [...element.current?.querySelectorAll("[data-row]") ?? []].find((el) => el.dataset.row === key);
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "nearest" });
+  };
+  (0, import_react.useLayoutEffect)(() => {
+    if (wanted.current !== null && keys.includes(wanted.current)) {
+      const key = wanted.current;
+      wanted.current = null;
+      focus(key);
+      return;
+    }
+    const last = focused.current;
+    if (!last) return;
+    const index = keys.indexOf(last.key);
+    if (index >= 0) {
+      last.index = index;
+      return;
+    }
+    focused.current = null;
+    if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
+    else onEmptied?.();
+  });
+  return {
+    list: {
+      ref: (0, import_react.useCallback)((el) => void (element.current = el), []),
+      onKeyDown: (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const key = rowOf(event.target);
+        const next = key === null ? null : nextRow(keys, key, event.key);
+        if (next === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        focus(next);
+      },
+      onFocus: (event) => {
+        const key = rowOf(event.target);
+        if (key === null) return;
+        focused.current = { key, index: keys.indexOf(key) };
+        setActive(key);
+      },
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) focused.current = null;
+      }
+    },
+    control: (key) => ({ "data-row": key, tabIndex: key === current ? 0 : -1 }),
+    focusRow: (key) => {
+      if (keys.includes(key)) focus(key);
+      else wanted.current = key;
+    }
+  };
+}
+function rowOf(target) {
+  return target instanceof Element ? target.closest("[data-row]")?.dataset.row ?? null : null;
+}
+function nextRow(keys, from, pressed) {
+  const at = keys.indexOf(from);
+  if (at < 0) return null;
+  switch (pressed) {
+    case "ArrowDown":
+      return keys[Math.min(at + 1, keys.length - 1)];
+    case "ArrowUp":
+      return keys[Math.max(at - 1, 0)];
+    case "Home":
+      return keys[0];
+    case "End":
+      return keys[keys.length - 1];
+    default:
+      return null;
+  }
 }
 
 // src/shared/pricing.ts
@@ -174,5 +256,6 @@ export {
   estimateCostUsd,
   formatCostUsd,
   summarizeRun,
-  formatElapsed
+  formatElapsed,
+  useRowKeys
 };

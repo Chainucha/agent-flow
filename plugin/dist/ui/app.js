@@ -26,8 +26,9 @@ import {
   formatElapsed,
   ownName,
   subagentTypeWorthPrinting,
-  summarizeRun
-} from "./chunks/chunk-6VF2VETV.js";
+  summarizeRun,
+  useRowKeys
+} from "./chunks/chunk-F4FVDTCM.js";
 import "./chunks/chunk-T5FRG76Y.js";
 import {
   AppProvider,
@@ -13971,7 +13972,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState22 = React.useState;
-    var useEffect20 = React.useEffect;
+    var useEffect19 = React.useEffect;
     var useLayoutEffect3 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
@@ -13984,7 +13985,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect20(
+      useEffect19(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -14046,12 +14047,12 @@ var require_with_selector_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
-    var useRef12 = React.useRef;
-    var useEffect20 = React.useEffect;
+    var useRef11 = React.useRef;
+    var useEffect19 = React.useEffect;
     var useMemo8 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef12(null);
+      var instRef = useRef11(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -14091,7 +14092,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect20(
+      useEffect19(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -26919,7 +26920,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-Q2IS7MWK.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-G74SZB2V.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-3KPMC5MG.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-I6VA6ITK.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-FRXN4ZPL.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-UJ7ZZG4C.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -30004,8 +30005,8 @@ var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 
 // src/ui/components/ListRow.tsx
 var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
-function ListRow({ id: id2, name, detail, agentKind, status, end, endTitle: endTitle2, current, onOpen }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("button", { type: "button", className: "af-list-row", "data-row": id2, "aria-current": current || void 0, onClick: () => onOpen(id2), children: [
+function ListRow({ id: id2, control, name, detail, agentKind, status, end, endTitle: endTitle2, current, onOpen }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("button", { type: "button", className: "af-list-row", ...control, "aria-current": current || void 0, onClick: () => onOpen(id2), children: [
     /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "af-list-logo", children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-dot", "data-status": status })
@@ -30027,15 +30028,10 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
   const filterKey = [query, projectKey, time, result].join("\n");
   const [page, setPage] = (0, import_react31.useState)({ filterKey, rows: FIRST_ROWS });
   const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS;
-  const list = (0, import_react31.useRef)(null);
-  const focusRow = (0, import_react31.useRef)(null);
-  (0, import_react31.useEffect)(() => {
-    if (focusRow.current === null) return;
-    list.current?.querySelectorAll(".af-list-row")[focusRow.current]?.focus();
-    focusRow.current = null;
-  }, [limit]);
-  if (!items.length) return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-section af-muted", children: noun === "tasks" ? "No finished tasks yet." : "Nothing has finished yet. Agents move here when their work is over." });
   const found = filterFinished(items, { query, projectKey, time, result }, now3);
+  const shown = found.slice(0, limit);
+  const keys = useRowKeys(shown.map((row) => row.id));
+  if (!items.length) return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-section af-muted", children: noun === "tasks" ? "No finished tasks yet." : "Nothing has finished yet. Agents move here when their work is over." });
   const left = found.length - limit;
   const filtered = Boolean(query.trim()) || projectKey !== "all" || time !== "any" || result !== "any";
   const clear = () => {
@@ -30044,7 +30040,7 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
     onQuery?.("");
     onProject?.("all");
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-finished", ref: list, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-finished", children: [
     /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-section af-finished-filters", children: [
       onQuery ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-search", children: [
         /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "search", size: 13 }),
@@ -30055,10 +30051,10 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Select, { ariaLabel: "Result", value: result, onChange: (v) => setResult(v), options: RESULTS }),
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-muted af-small", role: "status", children: filtered && found.length ? `${found.length} of ${items.length} ${noun}` : "" })
     ] }),
-    found.length ? groupByTime(found.slice(0, limit), now3).map((group) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { "aria-label": group.title, children: [
+    found.length ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { ...keys.list, children: groupByTime(shown, now3).map((group) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { "aria-label": group.title, children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h4", { className: "af-list-head", children: group.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: "af-list", children: group.items.map((row) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ListRow, { id: row.id, name: row.name, detail: row.detail, agentKind: row.agentKind, status: statusOf(row), end: endText(row, now3), endTitle: endTitle(row), current: row.id === currentId, onOpen }) }, row.id)) })
-    ] }, group.title)) : /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: "af-list", children: group.items.map((row) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ListRow, { id: row.id, control: keys.control(row.id), name: row.name, detail: row.detail, agentKind: row.agentKind, status: statusOf(row), end: endText(row, now3), endTitle: endTitle(row), current: row.id === currentId, onOpen }) }, row.id)) })
+    ] }, group.title)) }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: "af-list-none", children: query.trim() ? `No finished ${noun} match \u201C${query.trim()}\u201D${projectKey !== "all" || time !== "any" || result !== "any" ? " and these filters" : ""}.` : `No finished ${noun} match these filters.` }),
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", onClick: clear, children: "Clear filters" })
     ] }),
@@ -30069,7 +30065,7 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
         size: "sm",
         className: "af-list-more",
         onClick: () => {
-          focusRow.current = limit;
+          keys.focusRow(found[limit].id);
           setPage({ filterKey, rows: limit + MORE_ROWS });
         },
         children: [

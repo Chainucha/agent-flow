@@ -1,6 +1,6 @@
 // Finished agents (or tasks) to look things up in: newest first, by day, with filters. It is shown in
 // the Inspector for one Finished card, and takes any list of items, so other places can show it too.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { STANDALONE_RETENTION_DAYS, SUBAGENT_RETENTION_DAYS } from '../../shared/retention.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
@@ -9,6 +9,7 @@ import { Select } from '../components/ui/Select.tsx'
 import { filterFinished, groupByTime, type FinishedItem, type ResultFilter, type TimeFilter } from '../graph/finished-items.ts'
 import { OUTCOMES } from '../graph/finished.ts'
 import { formatDuration } from '../graph/status.ts'
+import { useRowKeys } from '../state/use-row-keys.ts'
 
 const FIRST_ROWS = 10
 const MORE_ROWS = 20
@@ -38,17 +39,12 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
   const filterKey = [query, projectKey, time, result].join('\n')
   const [page, setPage] = useState({ filterKey, rows: FIRST_ROWS })
   const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS
-  const list = useRef<HTMLDivElement>(null)
-  const focusRow = useRef<number | null>(null)
-  useEffect(() => {
-    if (focusRow.current === null) return
-    list.current?.querySelectorAll<HTMLElement>('.af-list-row')[focusRow.current]?.focus()
-    focusRow.current = null
-  }, [limit])
+  const found = filterFinished(items, { query, projectKey, time, result }, now)
+  const shown = found.slice(0, limit)
+  const keys = useRowKeys(shown.map((row) => row.id))
 
   if (!items.length) return <div className="af-section af-muted">{noun === 'tasks' ? 'No finished tasks yet.' : 'Nothing has finished yet. Agents move here when their work is over.'}</div>
 
-  const found = filterFinished(items, { query, projectKey, time, result }, now)
   const left = found.length - limit
   const filtered = Boolean(query.trim()) || projectKey !== 'all' || time !== 'any' || result !== 'any'
   const clear = () => {
@@ -58,7 +54,7 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
     onProject?.('all')
   }
   return (
-    <div className="af-finished" ref={list}>
+    <div className="af-finished">
       <div className="af-section af-finished-filters">
         {onQuery ? (
           <div className="af-search">
@@ -74,18 +70,20 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
         </div>
       </div>
       {found.length ? (
-        groupByTime(found.slice(0, limit), now).map((group) => (
-          <section key={group.title} aria-label={group.title}>
-            <h4 className="af-list-head">{group.title}</h4>
-            <ul className="af-list">
-              {group.items.map((row) => (
-                <li key={row.id}>
-                  <ListRow id={row.id} name={row.name} detail={row.detail} agentKind={row.agentKind} status={statusOf(row)} end={endText(row, now)} endTitle={endTitle(row)} current={row.id === currentId} onOpen={onOpen} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <div {...keys.list}>
+          {groupByTime(shown, now).map((group) => (
+            <section key={group.title} aria-label={group.title}>
+              <h4 className="af-list-head">{group.title}</h4>
+              <ul className="af-list">
+                {group.items.map((row) => (
+                  <li key={row.id}>
+                    <ListRow id={row.id} control={keys.control(row.id)} name={row.name} detail={row.detail} agentKind={row.agentKind} status={statusOf(row)} end={endText(row, now)} endTitle={endTitle(row)} current={row.id === currentId} onOpen={onOpen} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
         <div className="af-section">
           <p className="af-list-none">{query.trim() ? `No finished ${noun} match “${query.trim()}”${projectKey !== 'all' || time !== 'any' || result !== 'any' ? ' and these filters' : ''}.` : `No finished ${noun} match these filters.`}</p>
@@ -98,7 +96,7 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
           size="sm"
           className="af-list-more"
           onClick={() => {
-            focusRow.current = limit
+            keys.focusRow(found[limit].id)
             setPage({ filterKey, rows: limit + MORE_ROWS })
           }}
         >
