@@ -70,8 +70,7 @@ export function App() {
           <FlowCanvas />
           {!compact && panels.bottom ? <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
           {compact ? null : (
-            // The canvas takes Enter anywhere on the page while a card is selected, which would stop it from pressing a button here.
-            <section className="af-bottom" aria-label="Activity" data-open={panels.bottom} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation() }}>
+            <section className="af-bottom" aria-label="Activity" data-open={panels.bottom}>
               <BottomPanel />
             </section>
           )}

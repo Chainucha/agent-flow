@@ -20,6 +20,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Right-click an agent’s card', act: () => b.rightClick('.react-flow__node:not(.react-flow__node-project)'), expect: `T.open('menu')` },
     { name: 'All agents go idle (only the open one stays)', act: () => server.setLive(false), expect: `T.all('.react-flow__node.selected').length === 1 && T.all('.react-flow__node').filter((n) => /^Agent /.test(n.getAttribute('aria-label'))).length === 1` },
     { name: 'They start working again (no crash)', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0 && !!T.btn('Workflow') && (window.__afErrors || []).length === 0`, settle: 2000 },
+    { name: 'Esc closes the menu and nothing else', act: () => b.key('Escape'), expect: `!T.open('menu') && T.all('.react-flow__node.selected').length === 1` },
     { name: 'Esc clears the selection', act: () => b.key('Escape'), expect: `T.all('.react-flow__node.selected').length === 0 && T.text().includes('Nothing selected')` },
     { name: 'All agents go idle again (canvas empties)', act: () => server.setLive(false), expect: `T.all('.react-flow__node').length === 0` },
     { name: 'And come back', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0` },

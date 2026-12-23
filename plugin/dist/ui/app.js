@@ -28590,6 +28590,9 @@ function canvasKeyTarget(target) {
   if (target === document.body || target === document.documentElement || target === null) return true;
   return target instanceof Element && Boolean(target.closest(".af-canvas")) && !target.closest("[role=menu],[role=dialog],[role=listbox],input,textarea,select");
 }
+function pressable(target) {
+  return target instanceof Element && Boolean(target.closest("button, a[href], [role=button]"));
+}
 var FAR_ZOOM = 0.6;
 var EMPTY_POSITIONS = {};
 var FOCUS_STATUSES = /* @__PURE__ */ new Set(["running", "blocked", "failed", "waiting", "review", "testing"]);
@@ -28813,7 +28816,7 @@ function CanvasInner() {
   cardIds.current = nodes.filter((n) => n.type !== "project").map((n) => n.id);
   (0, import_react17.useEffect)(() => {
     const onKey = (event) => {
-      if (isTypingTarget(event.target)) return;
+      if (event.defaultPrevented || isTypingTarget(event.target)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         setSelection(new Set(cardIds.current));
@@ -28830,7 +28833,7 @@ function CanvasInner() {
       } else if (ARROWS[event.key] && canvasKeyTarget(event.target)) moveSelection(ARROWS[event.key]);
       else if (event.key === " " && event.target instanceof Element && event.target.matches(".react-flow__node")) {
         selectCard(event.target.getAttribute("data-id"));
-      } else if (event.key === "Enter" && viewStore.get().selectedId) viewStore.setPanels({ right: true });
+      } else if (event.key === "Enter" && viewStore.get().selectedId && canvasKeyTarget(event.target) && !pressable(event.target)) viewStore.setPanels({ right: true });
       else return;
       event.preventDefault();
     };
@@ -30724,12 +30727,7 @@ function App() {
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "af-center", style: { gridTemplateRows: compact ? "1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(FlowCanvas, {}),
         !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
-        compact ? null : (
-          // The canvas takes Enter anywhere on the page while a card is selected, which would stop it from pressing a button here.
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, onKeyDown: (e) => {
-            if (e.key === "Enter") e.stopPropagation();
-          }, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(BottomPanel, {}) })
-        )
+        compact ? null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(BottomPanel, {}) })
       ] }),
       showRight && !compact ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => viewStore.get().panels.rightWidth, onResize: (rightWidth) => viewStore.setPanels({ rightWidth }), min: 280, max: 760 }),

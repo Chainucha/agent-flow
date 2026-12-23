@@ -38,6 +38,11 @@ function canvasKeyTarget(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('.af-canvas')) && !target.closest('[role=menu],[role=dialog],[role=listbox],input,textarea,select')
 }
 
+/** Enter presses a focused button or link itself. */
+function pressable(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('button, a[href], [role=button]'))
+}
+
 /** Below this zoom a card shows only its title and status (see data-far in canvas.css). */
 const FAR_ZOOM = 0.6
 
@@ -309,7 +314,8 @@ function CanvasInner() {
   cardIds.current = nodes.filter((n) => n.type !== 'project').map((n) => n.id)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isTypingTarget(event.target)) return
+      // A menu, dialog or list that used the key has already prevented its default.
+      if (event.defaultPrevented || isTypingTarget(event.target)) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'a') {
         // Every card the filters show (for batch actions); project boxes are not selectable work.
         event.preventDefault()
@@ -328,7 +334,7 @@ function CanvasInner() {
       else if (ARROWS[event.key] && canvasKeyTarget(event.target)) moveSelection(ARROWS[event.key])
       else if (event.key === ' ' && event.target instanceof Element && event.target.matches('.react-flow__node')) {
         selectCard(event.target.getAttribute('data-id'))
-      } else if (event.key === 'Enter' && viewStore.get().selectedId) viewStore.setPanels({ right: true })
+      } else if (event.key === 'Enter' && viewStore.get().selectedId && canvasKeyTarget(event.target) && !pressable(event.target)) viewStore.setPanels({ right: true })
       else return
       event.preventDefault()
     }
