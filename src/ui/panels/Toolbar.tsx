@@ -13,7 +13,7 @@ import { GroupingToggle, ProjectSelect } from './ProjectPicker.tsx'
 import { runHint, RunSummaryChip } from './RunSummaryChip.tsx'
 import { MoreMenu } from './toolbar/MoreMenu.tsx'
 import { ToolbarSearch } from './toolbar/ToolbarSearch.tsx'
-import { useToolbarActions } from './toolbar/use-toolbar-actions.tsx'
+import { useOpenDashboard, useToolbarActions } from './toolbar/use-toolbar-actions.tsx'
 import { useToolbarFit } from './toolbar/use-toolbar-fit.ts'
 
 export function Toolbar({ onFit }: { onFit?: () => void }) {
@@ -21,6 +21,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
   const flow = useFlowView()
   const view = useViewState()
   const launchBlocked = useLaunchBlocked()
+  const openDashboard = useOpenDashboard()
   const actions = useToolbarActions(onFit)
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0))
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === 'working').length
@@ -73,6 +74,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
       ) : null}
       <AttentionButton />
       <span className="grow" />
+      {surface === 'panel' ? <Button size="sm" iconOnly icon="external" title="Open full board in the browser" aria-label="Open full board" onClick={() => void openDashboard()} /> : null}
       <Button size="sm" variant="primary" icon="play" iconOnly={level >= 1} disabled={Boolean(launchBlocked)} title={launchBlocked ?? 'Start a run with several agents'} aria-label="Start a run" onClick={() => openDialog((close) => <LaunchRunDialog onClose={close} />)}>
         Start a run
       </Button>

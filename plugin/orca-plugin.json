@@ -67,6 +67,10 @@
     ],
     "commands": [
       {
+        "id": "agent-flow.openBoard",
+        "title": "Agent Flow: Open full board"
+      },
+      {
         "id": "agent-flow.showPanel",
         "title": "Agent Flow: Show panel"
       },
@@ -80,8 +84,8 @@
         "id": "agent-flow-status",
         "text": "Agent Flow",
         "icon": "blocks",
-        "tooltip": "Live agents seen by Agent Flow",
-        "command": "agent-flow.showPanel"
+        "tooltip": "Live agents seen by Agent Flow. Click to open the full board in your browser.",
+        "command": "agent-flow.openBoard"
       }
     ],
     "events": [

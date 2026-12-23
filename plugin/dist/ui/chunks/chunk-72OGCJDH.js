@@ -11,12 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
   SelectViewport
-} from "./chunk-QBEC5Q5F.js";
+} from "./chunk-S55PLOZO.js";
 import {
   Icon,
   __toESM,
   require_jsx_runtime
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-UPTCAOHL.js";
 
 // src/ui/components/ui/Select.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);

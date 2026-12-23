@@ -3471,6 +3471,20 @@ function hostAllowed(hostHeader, port) {
   return hostHeader === `127.0.0.1:${port}` || hostHeader === `localhost:${port}` || hostHeader === `[::1]:${port}`;
 }
 
+// src/worker/dashboard/open-in-browser.ts
+import { execFile as execFile3 } from "node:child_process";
+import { join as join9 } from "node:path";
+function browserCommand(url, os = process.platform, env = process.env) {
+  if (os === "win32") return { file: join9(env.SystemRoot ?? "C:\\Windows", "System32", "rundll32.exe"), args: ["url.dll,FileProtocolHandler", url] };
+  return { file: os === "darwin" ? "open" : "xdg-open", args: [url] };
+}
+function openInBrowser(url) {
+  const { file, args } = browserCommand(url);
+  return new Promise((resolve3, reject) => {
+    execFile3(file, args, { timeout: 1e4, windowsHide: true }, (error) => error ? reject(new Error(`${file} could not open the browser`)) : resolve3());
+  });
+}
+
 // src/worker/dashboard/server.ts
 import { createServer } from "node:http";
 import { readFile as readFile5, stat as stat5 } from "node:fs/promises";
@@ -3710,13 +3724,13 @@ var HistoryRecorder = class {
 
 // src/worker/git/repo-root.ts
 import { readFile as readFile6, stat as stat6 } from "node:fs/promises";
-import { join as join9 } from "node:path";
+import { join as join10 } from "node:path";
 var cache = /* @__PURE__ */ new Map();
 async function repoRootOf(worktreePath) {
   if (cache.has(worktreePath)) return cache.get(worktreePath);
   let root = null;
   try {
-    const dotGit = join9(worktreePath, ".git");
+    const dotGit = join10(worktreePath, ".git");
     const info = await stat6(dotGit);
     if (info.isDirectory()) root = worktreePath;
     else {
@@ -3736,21 +3750,21 @@ async function repoRootOf(worktreePath) {
 // src/worker/state/persistence.ts
 import { mkdir as mkdir3, readdir as readdir5, readFile as readFile7, rename, rm, stat as stat7, writeFile as writeFile3 } from "node:fs/promises";
 import { homedir as homedir6, platform as platform3 } from "node:os";
-import { join as join10 } from "node:path";
+import { join as join11 } from "node:path";
 var MAX_RUNS2 = 60;
 var MAX_RUN_EVENTS = 2e3;
 var SNAPSHOT_FILE = "snapshot.json";
 var PRUNE_EVERY = 10;
 function stateDir() {
   const home = homedir6();
-  if (platform3() === "darwin") return join10(home, "Library/Application Support/orca-agent-flow");
-  if (platform3() === "win32") return join10(process.env.APPDATA ?? join10(home, "AppData/Roaming"), "orca-agent-flow");
-  return join10(process.env.XDG_STATE_HOME ?? join10(home, ".local/state"), "orca-agent-flow");
+  if (platform3() === "darwin") return join11(home, "Library/Application Support/orca-agent-flow");
+  if (platform3() === "win32") return join11(process.env.APPDATA ?? join11(home, "AppData/Roaming"), "orca-agent-flow");
+  return join11(process.env.XDG_STATE_HOME ?? join11(home, ".local/state"), "orca-agent-flow");
 }
 var Persistence = class {
   constructor(dir = stateDir()) {
     this.dir = dir;
-    this.historyDir = join10(dir, "history");
+    this.historyDir = join11(dir, "history");
   }
   historyDir;
   savesSincePrune = 0;
@@ -3759,25 +3773,25 @@ var Persistence = class {
   }
   async loadSnapshot() {
     try {
-      const parsed = JSON.parse(await readFile7(join10(this.dir, SNAPSHOT_FILE), "utf8"));
+      const parsed = JSON.parse(await readFile7(join11(this.dir, SNAPSHOT_FILE), "utf8"));
       return parsed?.state && typeof parsed.state.seq === "number" ? parsed : null;
     } catch {
       return null;
     }
   }
   async saveSnapshot(snapshot) {
-    await atomicWrite(join10(this.dir, SNAPSHOT_FILE), JSON.stringify(snapshot));
+    await atomicWrite(join11(this.dir, SNAPSHOT_FILE), JSON.stringify(snapshot));
   }
   async saveRun(record) {
     const trimmed = { ...record, events: record.events.slice(-MAX_RUN_EVENTS) };
-    await atomicWrite(join10(this.historyDir, `${safeName(record.run.id)}.json`), JSON.stringify(trimmed));
+    await atomicWrite(join11(this.historyDir, `${safeName(record.run.id)}.json`), JSON.stringify(trimmed));
     if (this.savesSincePrune++ % PRUNE_EVERY === 0) await this.prune();
   }
   async listRuns() {
     const out = [];
     for (const name of await this.files()) {
       try {
-        const record = JSON.parse(await readFile7(join10(this.historyDir, name), "utf8"));
+        const record = JSON.parse(await readFile7(join11(this.historyDir, name), "utf8"));
         const { id, objective, state, startedAt, endedAt, taskCount } = record.run;
         out.push({ id, objective, state, startedAt, endedAt, taskCount, savedAt: record.savedAt });
       } catch {
@@ -3787,7 +3801,7 @@ var Persistence = class {
   }
   async loadRun(runId) {
     try {
-      return JSON.parse(await readFile7(join10(this.historyDir, `${safeName(runId)}.json`), "utf8"));
+      return JSON.parse(await readFile7(join11(this.historyDir, `${safeName(runId)}.json`), "utf8"));
     } catch {
       return null;
     }
@@ -3802,9 +3816,9 @@ var Persistence = class {
   async prune() {
     const names = await this.files();
     if (names.length <= MAX_RUNS2) return;
-    const withTimes = await Promise.all(names.map(async (name) => ({ name, mtime: (await stat7(join10(this.historyDir, name))).mtimeMs })));
+    const withTimes = await Promise.all(names.map(async (name) => ({ name, mtime: (await stat7(join11(this.historyDir, name))).mtimeMs })));
     withTimes.sort((a, b) => a.mtime - b.mtime);
-    for (const { name } of withTimes.slice(0, names.length - MAX_RUNS2)) await rm(join10(this.historyDir, name), { force: true });
+    for (const { name } of withTimes.slice(0, names.length - MAX_RUNS2)) await rm(join11(this.historyDir, name), { force: true });
   }
 };
 function safeName(id) {
@@ -4201,7 +4215,7 @@ var OutputWatcher = class {
 
 // src/worker/state/star-prompt.ts
 import { mkdir as mkdir4, readFile as readFile8, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 var STAR_REPO_URL = "https://github.com/SokpisethNhoeun/agent-flow";
 var DAY_MS = 24 * 60 * 60 * 1e3;
 var MIN_DAYS_USED = 3;
@@ -4226,7 +4240,7 @@ var StarPromptStore = class {
   constructor(dir, now = Date.now) {
     this.dir = dir;
     this.now = now;
-    this.file = join11(dir, "star-prompt.json");
+    this.file = join12(dir, "star-prompt.json");
   }
   state = null;
   file;
@@ -4266,7 +4280,7 @@ var StarPromptStore = class {
 
 // src/worker/update/update-check.ts
 import { readFile as readFile9 } from "node:fs/promises";
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 var CHECK_EVERY_MS = 6 * 60 * 60 * 1e3;
 var RECHECK_NO_UPDATE_MS = 10 * 60 * 1e3;
 var RETRY_FAILED_MS = 30 * 60 * 1e3;
@@ -4305,7 +4319,7 @@ var UpdateChecker = class {
   lastRelease = null;
   manifest = null;
   async readManifest() {
-    this.manifest ??= JSON.parse(await readFile9(join12(this.rootDir, "orca-plugin.json"), "utf8"));
+    this.manifest ??= JSON.parse(await readFile9(join13(this.rootDir, "orca-plugin.json"), "utf8"));
     return this.manifest;
   }
   async check(force = false) {
@@ -4471,6 +4485,7 @@ var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
 var SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1e3;
 var STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1e3;
+var DASHBOARD_OFF = "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings.";
 var HOST_METHODS = ["workspace.list", "agents.list", "agent.listSessions", "terminal.read", "terminal.focus", "terminal.close", "terminal.sendText", "agent.launch", "agent.resume", "workspace.create", "workspace.open", "statusBar.update"];
 var AgentFlowRuntime = class {
   constructor(orca) {
@@ -4602,11 +4617,12 @@ var AgentFlowRuntime = class {
       })
     );
     this.disposers.push(this.orca.settings.onDidChange(() => void this.onSettingsChanged()).dispose);
+    this.disposers.push(this.orca.commands.register("agent-flow.openBoard", () => this.openBoard()).dispose);
     this.disposers.push(this.orca.commands.register("agent-flow.showPanel", () => this.showPanel()).dispose);
     this.disposers.push(
       this.orca.commands.register(
         "agent-flow.dashboardLink",
-        () => this.dashboard?.url ? `Open in your browser (keep the link private): ${this.dashboard.url}` : "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings."
+        () => this.dashboard?.url ? `Open in your browser (keep the link private): ${this.dashboard.url}` : DASHBOARD_OFF
       ).dispose
     );
     this.publishCapabilities();
@@ -4777,6 +4793,17 @@ var AgentFlowRuntime = class {
       this.ctx.log(`persist failed: ${error.message}`);
     }
   }
+  /** The full board is the browser dashboard, opened in the person's default browser. */
+  async openBoard() {
+    await this.dashboardOp.catch(() => void 0);
+    if (!this.dashboard?.url) return DASHBOARD_OFF;
+    try {
+      await openInBrowser(this.dashboard.url);
+      return "Agent Flow board opened in your browser.";
+    } catch (error) {
+      return `Could not open the Agent Flow board: ${error.message}.`;
+    }
+  }
   /** Uses the documented `orca plugin open` to show this plugin's panel. */
   async showPanel() {
     const list = await this.ctx.cli.run(["plugin", "list"], { timeoutMs: 8e3 });
@@ -4799,7 +4826,7 @@ var AgentFlowRuntime = class {
       id: "agent-flow-status",
       text: running ? `Agent Flow \xB7 ${running} running${blocked ? ` \xB7 ${blocked} blocked` : ""}` : "Agent Flow \xB7 idle",
       tone: blocked ? "warning" : running ? "accent" : "neutral",
-      tooltip: "Live agents seen by Agent Flow"
+      tooltip: "Live agents seen by Agent Flow. Click to open the full board in your browser."
     }).catch(() => {
       this.statusKey = "";
     });

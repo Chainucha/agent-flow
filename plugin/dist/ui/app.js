@@ -4,17 +4,17 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-IOKB2KA6.js";
+} from "./chunks/chunk-CAH3ZH7C.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-LB6CDZZ4.js";
+} from "./chunks/chunk-BQCZ5AIY.js";
 import {
   Select
-} from "./chunks/chunk-QZXKV5LH.js";
+} from "./chunks/chunk-72OGCJDH.js";
 import {
   estimateCostUsd,
   formatCostUsd,
@@ -33,11 +33,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-ERJ3LIT6.js";
+} from "./chunks/chunk-IUDZAJKW.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-V4Q2FQH5.js";
-import "./chunks/chunk-QBEC5Q5F.js";
+} from "./chunks/chunk-PGRQR6FI.js";
+import "./chunks/chunk-S55PLOZO.js";
 import {
   AppProvider,
   Button,
@@ -80,7 +80,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-PMFXYHQG.js";
+} from "./chunks/chunk-UPTCAOHL.js";
 
 // node_modules/react-dom/client.js
 var require_client = __commonJS({
@@ -15164,12 +15164,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-WHDQMPBA.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-T7U4WRVH.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-WHDQMPBA.js");
+  void import("./chunks/AgentChat-T7U4WRVH.js");
 }
 
 // src/ui/chat/search-conversation.ts
@@ -16023,10 +16023,9 @@ function ToolbarSearch({ collapsed }) {
 
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
 var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
-function useToolbarActions(onFit) {
-  const { viewStore, surface, openDialog, client, runCommand, toast } = useApp();
-  const { panels } = useViewState();
-  const openDashboard = async () => {
+function useOpenDashboard() {
+  const { client, runCommand, toast } = useApp();
+  return async () => {
     const response = await runCommand("dashboard.info", {});
     let info = response?.ok ? response.result : null;
     if (!info?.url) {
@@ -16043,6 +16042,11 @@ function useToolbarActions(onFit) {
     }
     if (client.transport.openExternal) await client.transport.openExternal(info.url);
   };
+}
+function useToolbarActions(onFit) {
+  const { viewStore, surface, openDialog } = useApp();
+  const { panels } = useViewState();
+  const openDashboard = useOpenDashboard();
   const actions = [{ title: "Auto-layout (l)", icon: "layout", onClick: () => viewStore.resetLayout() }];
   if (onFit) actions.push({ title: "Fit to view (f)", icon: "fit", onClick: onFit });
   if (surface !== "panel") {
@@ -16051,13 +16055,13 @@ function useToolbarActions(onFit) {
   }
   actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ProjectsDialog, { onClose: close })) });
   actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(LabelsDialog, { onClose: close })) });
-  if (surface !== "dashboard") actions.push({ title: "Open the browser dashboard", icon: "external", onClick: () => void openDashboard() });
+  if (surface === "canvas") actions.push({ title: "Open full board in the browser", icon: "external", onClick: () => void openDashboard() });
   return actions;
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
 var import_react27 = __toESM(require_react(), 1);
-var MAX_FIT = 5;
+var MAX_FIT = 6;
 function useToolbarFit(content) {
   const ref = (0, import_react27.useRef)(null);
   const [width, setWidth] = (0, import_react27.useState)(0);
@@ -16087,6 +16091,7 @@ function Toolbar({ onFit }) {
   const flow = useFlowView();
   const view = useViewState();
   const launchBlocked = useLaunchBlocked();
+  const openDashboard = useOpenDashboard();
   const actions = useToolbarActions(onFit);
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === "working").length;
@@ -16142,6 +16147,7 @@ function Toolbar({ onFit }) {
     ) : null,
     /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AttentionButton, {}),
     /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "grow" }),
+    surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly: level >= 1, disabled: Boolean(launchBlocked), title: launchBlocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" }),
     /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),

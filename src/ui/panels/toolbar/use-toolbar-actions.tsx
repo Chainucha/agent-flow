@@ -5,11 +5,10 @@ import { useApp, useViewState } from '../../state/app-context.tsx'
 
 export type ToolbarAction = { title: string; icon: IconName; onClick: () => void; pressed?: boolean }
 
-export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
-  const { viewStore, surface, openDialog, client, runCommand, toast } = useApp()
-  const { panels } = useViewState()
-
-  const openDashboard = async () => {
+/** Opens the full board: the browser dashboard, offering to turn it on first when it is off. */
+export function useOpenDashboard(): () => Promise<void> {
+  const { client, runCommand, toast } = useApp()
+  return async () => {
     const response = await runCommand('dashboard.info', {})
     let info = response?.ok ? (response.result as { enabled: boolean; url: string | null }) : null
     if (!info?.url) {
@@ -26,6 +25,12 @@ export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
     }
     if (client.transport.openExternal) await client.transport.openExternal(info.url)
   }
+}
+
+export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
+  const { viewStore, surface, openDialog } = useApp()
+  const { panels } = useViewState()
+  const openDashboard = useOpenDashboard()
 
   const actions: ToolbarAction[] = [{ title: 'Auto-layout (l)', icon: 'layout', onClick: () => viewStore.resetLayout() }]
   if (onFit) actions.push({ title: 'Fit to view (f)', icon: 'fit', onClick: onFit })
@@ -35,6 +40,7 @@ export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
   }
   actions.push({ title: 'Project boxes: names, colors and path rules', icon: 'folder', onClick: () => openDialog((close) => <ProjectsDialog onClose={close} />) })
   actions.push({ title: 'Team and role labels', icon: 'users', onClick: () => openDialog((close) => <LabelsDialog onClose={close} />) })
-  if (surface !== 'dashboard') actions.push({ title: 'Open the browser dashboard', icon: 'external', onClick: () => void openDashboard() })
+  // The panel shows this one as its own toolbar button.
+  if (surface === 'canvas') actions.push({ title: 'Open full board in the browser', icon: 'external', onClick: () => void openDashboard() })
   return actions
 }

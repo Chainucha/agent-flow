@@ -2,7 +2,7 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunk-V4Q2FQH5.js";
+} from "./chunk-PGRQR6FI.js";
 import {
   Button,
   Icon,
@@ -16,7 +16,7 @@ import {
   require_react,
   shortModel,
   useApp
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-UPTCAOHL.js";
 
 // src/ui/chat/ChatComposer.tsx
 var import_react7 = __toESM(require_react(), 1);
@@ -178,17 +178,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./ActionDialogs-T4VACUAZ.js");
+var dialogs = () => import("./ActionDialogs-7U46ZVDH.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
 var LabelsDialog = lazyNamed(dialogs, "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-T4YHIDBF.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-3JB6XL6W.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./GitPanel-UTPWKG5Y.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./BottomPanel-I6K4C37T.js"), "BottomPanel");
+var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-MS5MUWSX.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-X2J46X7O.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./GitPanel-54LNDVSA.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./BottomPanel-EXT2FAIN.js"), "BottomPanel");
 
 // src/ui/chat/PromptActions.tsx
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);

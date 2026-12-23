@@ -17,6 +17,7 @@ import { commandAvailability } from './commands/availability.ts'
 import { CommandRouter } from './commands/router.ts'
 import type { WorkerContext } from './context.ts'
 import { loadOrCreateToken, rotateToken as rotateDashboardToken } from './dashboard/auth.ts'
+import { openInBrowser } from './dashboard/open-in-browser.ts'
 import { DashboardServer } from './dashboard/server.ts'
 import { HistoryRecorder } from './state/history-recorder.ts'
 import { repoRootOf } from './git/repo-root.ts'
@@ -50,6 +51,7 @@ const PERSIST_MS = 12_000
 const SUBAGENT_ORPHAN_MS = 5 * 60 * 1000
 const SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1000
 const STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+const DASHBOARD_OFF = 'The browser dashboard is off. Turn on “Browser dashboard” under Agent Flow in Orca Settings.'
 const HOST_METHODS = ['workspace.list', 'agents.list', 'agent.listSessions', 'terminal.read', 'terminal.focus', 'terminal.close', 'terminal.sendText', 'agent.launch', 'agent.resume', 'workspace.create', 'workspace.open', 'statusBar.update']
 
 export class AgentFlowRuntime {
@@ -190,12 +192,13 @@ export class AgentFlowRuntime {
       })
     )
     this.disposers.push(this.orca.settings.onDidChange(() => void this.onSettingsChanged()).dispose)
+    this.disposers.push(this.orca.commands.register('agent-flow.openBoard', () => this.openBoard()).dispose)
     this.disposers.push(this.orca.commands.register('agent-flow.showPanel', () => this.showPanel()).dispose)
     this.disposers.push(
       this.orca.commands.register('agent-flow.dashboardLink', () =>
         this.dashboard?.url
           ? `Open in your browser (keep the link private): ${this.dashboard.url}`
-          : 'The browser dashboard is off. Turn on “Browser dashboard” under Agent Flow in Orca Settings.'
+          : DASHBOARD_OFF
       ).dispose
     )
     this.publishCapabilities()
@@ -382,6 +385,18 @@ export class AgentFlowRuntime {
     }
   }
 
+  /** The full board is the browser dashboard, opened in the person's default browser. */
+  private async openBoard(): Promise<string> {
+    await this.dashboardOp.catch(() => undefined) // it may still be starting
+    if (!this.dashboard?.url) return DASHBOARD_OFF
+    try {
+      await openInBrowser(this.dashboard.url)
+      return 'Agent Flow board opened in your browser.'
+    } catch (error) {
+      return `Could not open the Agent Flow board: ${(error as Error).message}.`
+    }
+  }
+
   /** Uses the documented `orca plugin open` to show this plugin's panel. */
   private async showPanel(): Promise<string> {
     const list = await this.ctx.cli.run<{ plugins?: { key?: string; id?: string }[] } | { key?: string; id?: string }[]>(['plugin', 'list'], { timeoutMs: 8000 })
@@ -406,7 +421,7 @@ export class AgentFlowRuntime {
         id: 'agent-flow-status',
         text: running ? `Agent Flow · ${running} running${blocked ? ` · ${blocked} blocked` : ''}` : 'Agent Flow · idle',
         tone: blocked ? 'warning' : running ? 'accent' : 'neutral',
-        tooltip: 'Live agents seen by Agent Flow'
+        tooltip: 'Live agents seen by Agent Flow. Click to open the full board in your browser.'
       })
       .catch(() => {
         this.statusKey = ''
