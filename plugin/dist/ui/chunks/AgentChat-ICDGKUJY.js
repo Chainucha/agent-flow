@@ -1,8 +1,4 @@
-import {
-  ChatComposer
-} from "./chunk-UUYT5DVN.js";
 import "./chunk-VHPGAIPX.js";
-import "./chunk-PGT3AC6N.js";
 import "./chunk-T5FRG76Y.js";
 import {
   Dialog,
@@ -36741,33 +36737,24 @@ function appendParts(target, message, addCall) {
 // src/ui/chat/AgentChat.tsx
 var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 var MESSAGE_COMPONENTS = { UserMessage, AssistantMessage };
-function AgentChat({ agent, messages, truncated, send, sendNote, working, onLoadEarlier, loadingEarlier }) {
+function AgentChat({ agent, messages, truncated, working, onLoadEarlier, loadingEarlier }) {
   const activity = working ? "working" : agent.live ? "paused" : "ended";
   const thread = (0, import_react32.useMemo)(() => toThread(messages, activity), [messages, activity]);
-  const onNew = (0, import_react32.useCallback)(
-    async (message) => {
-      const text7 = message.content.map((part) => part.type === "text" ? part.text : "").join("\n").trim();
-      if (text7 && send) await send(text7, []);
-    },
-    [send]
-  );
   const runtime = useExternalStoreRuntime({
     messages: thread,
     convertMessage: (m) => m,
     isRunning: working,
-    // The transcript is read-only here; sending goes through our composer.
+    // The transcript is read-only here; the message box next to it sends.
     isDisabled: true,
-    onNew
+    onNew: async () => {
+    }
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatAgentContext.Provider, { value: agent.id, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(thread_exports.Root, { className: "af-chat", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ScrollArea, { asChild: true, className: "af-chat-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Viewport, { className: "af-chat-viewport", autoScroll: true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-chat-column", children: [
-      onLoadEarlier ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "af-chat-earlier", onClick: onLoadEarlier, disabled: loadingEarlier, children: loadingEarlier ? "Loading\u2026" : "Load earlier messages" }) : truncated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "Showing the newest messages." }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Empty, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "No messages yet." }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Messages, { components: MESSAGE_COMPONENTS }),
-      working ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(WorkingIndicator, {}) : null
-    ] }) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatComposer, { agent, send, note: sendNote })
-  ] }) }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatAgentContext.Provider, { value: agent.id, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Root, { className: "af-chat", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ScrollArea, { asChild: true, className: "af-chat-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Viewport, { className: "af-chat-viewport", autoScroll: true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-chat-column", children: [
+    onLoadEarlier ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "af-chat-earlier", onClick: onLoadEarlier, disabled: loadingEarlier, children: loadingEarlier ? "Loading\u2026" : "Load earlier messages" }) : truncated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "Showing the newest messages." }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Empty, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "No messages yet." }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Messages, { components: MESSAGE_COMPONENTS }),
+    working ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(WorkingIndicator, {}) : null
+  ] }) }) }) }) }) });
 }
 export {
   AgentChat

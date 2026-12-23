@@ -6,9 +6,12 @@ import {
   useProjectList
 } from "./chunks/chunk-DT4GQ54R.js";
 import {
+  MAX_PROMPT,
+  buildParallelPrompt,
   onFocusRequest,
-  requestFocus
-} from "./chunks/chunk-DJAI4ORW.js";
+  requestFocus,
+  useLaunchBlocked
+} from "./chunks/chunk-VIMKUGY2.js";
 import {
   AgentLogo
 } from "./chunks/chunk-5FX2I6YC.js";
@@ -25,22 +28,6 @@ import {
   subagentTypeWorthPrinting,
   summarizeRun
 } from "./chunks/chunk-6VF2VETV.js";
-import {
-  BottomPanel,
-  ChatComposer,
-  GateDialog,
-  GitPanel,
-  LabelsDialog,
-  LaunchDialog,
-  LaunchRunDialog,
-  MessageDialog,
-  ProjectsDialog,
-  RetryDialog,
-  TaskDialog
-} from "./chunks/chunk-UUYT5DVN.js";
-import {
-  useLaunchBlocked
-} from "./chunks/chunk-PGT3AC6N.js";
 import "./chunks/chunk-T5FRG76Y.js";
 import {
   AppProvider,
@@ -62,6 +49,8 @@ import {
   Switch,
   Tabs,
   Tip,
+  ToggleGroup,
+  ToggleGroupItem,
   Value,
   __commonJS,
   __toESM,
@@ -13981,12 +13970,12 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState15 = React.useState;
-    var useEffect14 = React.useEffect;
+    var useState22 = React.useState;
+    var useEffect20 = React.useEffect;
     var useLayoutEffect3 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
-      var value2 = getSnapshot(), _useState = useState15({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+      var value2 = getSnapshot(), _useState = useState22({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect3(
         function() {
           inst.value = value2;
@@ -13995,7 +13984,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect14(
+      useEffect20(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -14057,12 +14046,12 @@ var require_with_selector_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
-    var useRef9 = React.useRef;
-    var useEffect14 = React.useEffect;
+    var useRef12 = React.useRef;
+    var useEffect20 = React.useEffect;
     var useMemo8 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef9(null);
+      var instRef = useRef12(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -14102,7 +14091,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect14(
+      useEffect20(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -17627,11 +17616,11 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react34 = __toESM(require_react(), 1);
+var import_react42 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // src/ui/App.tsx
-var import_react33 = __toESM(require_react(), 1);
+var import_react41 = __toESM(require_react(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
 var import_jsx_runtime = __toESM(require_jsx_runtime());
@@ -26833,7 +26822,7 @@ function NodeResizer({ nodeId, isVisible = true, handleClassName, handleStyle, l
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_react17 = __toESM(require_react(), 1);
+var import_react18 = __toESM(require_react(), 1);
 
 // src/ui/actions/entity-actions.ts
 function actionsFor(entity, state, viewOnly = false) {
@@ -26907,11 +26896,36 @@ function taskActions(task, state, make) {
 }
 
 // src/ui/actions/use-action-runner.tsx
+var import_react4 = __toESM(require_react(), 1);
+
+// src/ui/lazy.tsx
 var import_react3 = __toESM(require_react(), 1);
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+function lazyNamed(load, name) {
+  const Inner = (0, import_react3.lazy)(async () => ({ default: (await load())[name] }));
+  function Lazy(props) {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_react3.Suspense, { fallback: null, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Inner, { ...props }) });
+  }
+  Lazy.displayName = `Lazy(${name})`;
+  return Lazy;
+}
+var dialogs = () => import("./chunks/ActionDialogs-N5ZBAX3Q.js");
+var RetryDialog = lazyNamed(dialogs, "RetryDialog");
+var TaskDialog = lazyNamed(dialogs, "TaskDialog");
+var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
+var MessageDialog = lazyNamed(dialogs, "MessageDialog");
+var GateDialog = lazyNamed(dialogs, "GateDialog");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-Q2IS7MWK.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-G74SZB2V.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-3KPMC5MG.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-I6VA6ITK.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-FRXN4ZPL.js"), "BottomPanel");
+
+// src/ui/actions/use-action-runner.tsx
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 function useActionRunner() {
   const { runCommand, openDialog, viewStore } = useApp();
-  return (0, import_react3.useCallback)(
+  return (0, import_react4.useCallback)(
     (action) => {
       if (action.disabled) return;
       const p = action.params;
@@ -26920,19 +26934,19 @@ function useActionRunner() {
           viewStore.set({ selectedId: p.id });
           return;
         case "ui.retryDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(RetryDialog, { taskId: p.taskId, runId: p.runId, mode: p.mode === "dispatch" ? "dispatch" : "retry", onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(RetryDialog, { taskId: p.taskId, runId: p.runId, mode: p.mode === "dispatch" ? "dispatch" : "retry", onClose: close }));
           return;
         case "ui.taskDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(TaskDialog, { runId: p.runId, deps: p.deps ?? [], onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TaskDialog, { runId: p.runId, deps: p.deps ?? [], onClose: close }));
           return;
         case "ui.launchDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(LaunchDialog, { workspaceId: p.workspaceId, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(LaunchDialog, { workspaceId: p.workspaceId, onClose: close }));
           return;
         case "ui.messageDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MessageDialog, { runId: p.runId, to: p.to, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MessageDialog, { runId: p.runId, to: p.to, onClose: close }));
           return;
         case "ui.gateDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(GateDialog, { gateId: p.gateId, runId: p.runId, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GateDialog, { gateId: p.gateId, runId: p.runId, onClose: close }));
           return;
         default: {
           const confirm = action.kind === "agent.stop" ? { title: "Stop this worker?", message: "Orca stops the worker\u2019s agent terminal and its helpers. The worktree and its files are kept.", label: "Stop worker", danger: true } : action.kind === "task.cancel" ? { title: "Cancel this task?", message: "Agent Flow stops the task\u2019s running worker, then marks the task cancelled. A later retry can reopen it.", label: "Cancel task", danger: true } : void 0;
@@ -27012,12 +27026,12 @@ function planViewport(whole, focus, size) {
 }
 
 // src/ui/edges/FlowEdge.tsx
-var import_react6 = __toESM(require_react(), 1);
+var import_react7 = __toESM(require_react(), 1);
 
 // src/ui/state/motion.ts
-var import_react4 = __toESM(require_react(), 1);
+var import_react5 = __toESM(require_react(), 1);
 var MAX_ANIMATED_EDGES = 150;
-var MotionContext = (0, import_react4.createContext)({ enabled: true, allow: () => true });
+var MotionContext = (0, import_react5.createContext)({ enabled: true, allow: () => true });
 function prefersReducedMotion() {
   try {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27044,7 +27058,7 @@ var animatedEdgeCount = (s) => {
 };
 
 // src/ui/edges/FlowEdge.tsx
-var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 var STATUS_COLOR = {
   running: "#3b82f6",
   waiting: "#06b6d4",
@@ -27058,9 +27072,9 @@ var STATUS_COLOR = {
   done: "#22c55e",
   cancelled: "#9ca3af"
 };
-var FlowEdge = (0, import_react6.memo)(function FlowEdge2(props) {
+var FlowEdge = (0, import_react7.memo)(function FlowEdge2(props) {
   const { id: id2, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd, selected: selected2 } = props;
-  const motion = (0, import_react6.useContext)(MotionContext);
+  const motion = (0, import_react7.useContext)(MotionContext);
   const category = data?.category ?? "hierarchy";
   const status = data?.status ?? "ready";
   const [path, labelX, labelY] = category === "message" ? getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, curvature: 0.35 }) : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 14, offset: 18 });
@@ -27071,17 +27085,17 @@ var FlowEdge = (0, import_react6.memo)(function FlowEdge2(props) {
   const pathId = `af-path-${id2.replace(/[^A-Za-z0-9_-]/g, "_")}`;
   const particles = status === "running" || status === "review" || status === "testing" || category === "message" ? 3 : 1;
   const duration = category === "message" ? 1.4 : 2.2;
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("g", { className: `af-edge ${animate ? "active" : ""}`, "data-status": status, "data-category": category, children: [
-    animate || selected2 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: path, className: "glow" }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(BaseEdge, { id: pathId, path, markerEnd, className: "base", interactionWidth: 18 }),
-    dots ? Array.from({ length: particles }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { r: category === "message" ? 3.2 : 2.8, className: "particle", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("animateMotion", { dur: `${duration}s`, begin: `${i * duration / particles}s`, repeatCount: "indefinite", rotate: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("mpath", { href: `#${pathId}` }) }) }, `${data?.pulseKey ?? 0}-${i}`)) : null,
-    data?.label && (selected2 || animate) ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EdgeLabelRenderer, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "af-edge-label", style: { transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }, children: data.label }) }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("g", { className: `af-edge ${animate ? "active" : ""}`, "data-status": status, "data-category": category, children: [
+    animate || selected2 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: path, className: "glow" }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(BaseEdge, { id: pathId, path, markerEnd, className: "base", interactionWidth: 18 }),
+    dots ? Array.from({ length: particles }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { r: category === "message" ? 3.2 : 2.8, className: "particle", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("animateMotion", { dur: `${duration}s`, begin: `${i * duration / particles}s`, repeatCount: "indefinite", rotate: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("mpath", { href: `#${pathId}` }) }) }, `${data?.pulseKey ?? 0}-${i}`)) : null,
+    data?.label && (selected2 || animate) ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EdgeLabelRenderer, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-edge-label", style: { transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }, children: data.label }) }) : null
   ] });
 });
 var edgeTypes = { flow: FlowEdge };
 
 // src/ui/state/use-status-colors.ts
-var import_react7 = __toESM(require_react(), 1);
+var import_react8 = __toESM(require_react(), 1);
 var TOKEN = { running: "running", waiting: "waiting", ready: "ready", idle: "ready", unknown: "ready", blocked: "blocked", failed: "failed", review: "review", testing: "review", done: "done", cancelled: "cancelled" };
 function read() {
   if (typeof document === "undefined") return STATUS_COLOR;
@@ -27091,8 +27105,8 @@ function read() {
   return out;
 }
 function useStatusColors() {
-  const [colors, setColors] = (0, import_react7.useState)(read);
-  (0, import_react7.useEffect)(() => {
+  const [colors, setColors] = (0, import_react8.useState)(read);
+  (0, import_react8.useEffect)(() => {
     const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
     const update = () => setColors(read());
     media?.addEventListener("change", update);
@@ -28289,17 +28303,17 @@ function filterByProject(graph, assignment, projectKey) {
 }
 
 // src/ui/nodes/index.tsx
-var import_react13 = __toESM(require_react(), 1);
+var import_react14 = __toESM(require_react(), 1);
 
 // src/ui/nodes/NodeShell.tsx
-var import_react10 = __toESM(require_react(), 1);
+var import_react11 = __toESM(require_react(), 1);
 
 // src/ui/state/canvas-actions.ts
-var import_react8 = __toESM(require_react(), 1);
-var CanvasActionsContext = (0, import_react8.createContext)({ toggleCollapsed: () => void 0 });
+var import_react9 = __toESM(require_react(), 1);
+var CanvasActionsContext = (0, import_react9.createContext)({ toggleCollapsed: () => void 0 });
 
 // src/ui/nodes/NodeShell.tsx
-var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 var KIND_ICON = {
   lead: "crown",
   team: "users",
@@ -28312,48 +28326,48 @@ var KIND_ICON = {
   blocker: "block",
   project: "folder"
 };
-var NodeShell = (0, import_react10.memo)(function NodeShell2({ id: id2, data }) {
-  const actions = (0, import_react10.useContext)(CanvasActionsContext);
+var NodeShell = (0, import_react11.memo)(function NodeShell2({ id: id2, data }) {
+  const actions = (0, import_react11.useContext)(CanvasActionsContext);
   const vertical = data.direction !== "LR";
   const compact = data.kind === "team" || data.kind === "subagent" || data.kind === "worktree" || data.kind === "blocker";
   const tokens = formatTokens(data.tokens);
   const agentKind = data.agentKind ?? null;
   const showsLogo = Boolean(agentKind) && (data.kind === "agent" || data.kind === "subagent" || data.kind === "lead" || data.kind === "task" || data.kind === "review" || data.kind === "test");
   const classes = ["af-node", compact ? "compact" : "", data.live ? "live" : "", data.dimmed ? "dimmed" : "", data.highlighted ? "highlighted" : ""].filter(Boolean).join(" ");
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: classes, "data-kind": data.kind, "data-status": data.status, "aria-label": cardLabel(data), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Handle, { type: "target", position: vertical ? Position.Top : Position.Left, isConnectable: false }),
-    showsLogo ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-icon has-logo", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AgentLogo, { agent: agentKind, size: compact ? 32 : 40 }),
-      data.kind !== "agent" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "af-kind-badge", title: KIND_LABEL[data.kind], children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: KIND_ICON[data.kind], size: 11 }) }) : null
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-icon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: data.groupKind === "finished" ? "check" : KIND_ICON[data.kind], size: compact ? 16 : 19 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-title", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StatusDot, { status: data.status, live: data.live }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "t", title: data.title, children: data.title })
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: classes, "data-kind": data.kind, "data-status": data.status, "aria-label": cardLabel(data), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Handle, { type: "target", position: vertical ? Position.Top : Position.Left, isConnectable: false }),
+    showsLogo ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-icon has-logo", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AgentLogo, { agent: agentKind, size: compact ? 32 : 40 }),
+      data.kind !== "agent" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-kind-badge", title: KIND_LABEL[data.kind], children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: KIND_ICON[data.kind], size: 11 }) }) : null
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-icon", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: data.groupKind === "finished" ? "check" : KIND_ICON[data.kind], size: compact ? 16 : 19 }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-title", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(StatusDot, { status: data.status, live: data.live }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "t", title: data.title, children: data.title })
       ] }),
-      data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-sub", title: data.subtitle, children: data.subtitle }) : null,
-      data.details?.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-details", children: data.details.slice(0, compact ? 1 : 3).map((d) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: `af-node-detail ${d.mono ? "mono" : ""}`, title: d.title ?? d.text, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: d.icon === "agent" ? "bot" : d.icon, size: 12 }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: d.text })
+      data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-sub", title: data.subtitle, children: data.subtitle }) : null,
+      data.details?.length ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-details", children: data.details.slice(0, compact ? 1 : 3).map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `af-node-detail ${d.mono ? "mono" : ""}`, title: d.title ?? d.text, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: d.icon === "agent" ? "bot" : d.icon, size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: d.text })
       ] }, d.icon + d.text)) }) : null,
-      data.chips.length && !compact ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-meta", children: data.chips.slice(0, 4).map((chip) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Chip, { tone: chip.tone, title: chip.title, children: chip.label }, chip.label)) }) : null,
-      data.error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-error", title: data.error, children: data.error }) : null,
-      data.progress ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-progress", title: `${data.progress.done} of ${data.progress.total} tasks finished`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("i", { style: { width: `${Math.round(data.progress.done / Math.max(1, data.progress.total) * 100)}%` } }) }) : null,
-      !compact ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-foot", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "status", children: STATUS_LABEL[data.status] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Duration, { since: data.since, until: data.until }),
-        tokens ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { title: "Tokens (Agent Session History)", children: [
+      data.chips.length && !compact ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-meta", children: data.chips.slice(0, 4).map((chip) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Chip, { tone: chip.tone, title: chip.title, children: chip.label }, chip.label)) }) : null,
+      data.error ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-error", title: data.error, children: data.error }) : null,
+      data.progress ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-progress", title: `${data.progress.done} of ${data.progress.total} tasks finished`, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("i", { style: { width: `${Math.round(data.progress.done / Math.max(1, data.progress.total) * 100)}%` } }) }) : null,
+      !compact ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-foot", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "status", children: STATUS_LABEL[data.status] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Duration, { since: data.since, until: data.until }),
+        tokens ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { title: "Tokens (Agent Session History)", children: [
           tokens,
           " tok"
         ] }) : null,
-        data.progress ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+        data.progress ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
           data.progress.done,
           "/",
           data.progress.total
         ] }) : null
       ] }) : null
     ] }),
-    data.collapsible && data.childCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    data.collapsible && data.childCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "button",
       {
         className: "af-node-toggle nodrag",
@@ -28366,15 +28380,15 @@ var NodeShell = (0, import_react10.memo)(function NodeShell2({ id: id2, data }) 
         children: data.collapsed ? `+${data.childCount}` : "\u2212"
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Handle, { type: "source", position: vertical ? Position.Bottom : Position.Right, isConnectable: false })
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Handle, { type: "source", position: vertical ? Position.Bottom : Position.Right, isConnectable: false })
   ] });
 });
 
 // src/ui/nodes/ProjectNode.tsx
-var import_react12 = __toESM(require_react(), 1);
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
-var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data, selected: selected2 }) {
-  const actions = (0, import_react12.useContext)(CanvasActionsContext);
+var import_react13 = __toESM(require_react(), 1);
+var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+var ProjectNode = (0, import_react13.memo)(function ProjectNode2({ id: id2, data, selected: selected2 }) {
+  const actions = (0, import_react13.useContext)(CanvasActionsContext);
   const color2 = typeof data.projectColor === "string" ? data.projectColor : null;
   const kinds = Array.isArray(data.agentKinds) ? data.agentKinds : [];
   const live = typeof data.liveAgents === "number" ? data.liveAgents : 0;
@@ -28382,24 +28396,24 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
   const tasks = typeof data.taskCount === "number" ? data.taskCount : 0;
   const countLabel = live ? `${live} live` : total ? `${total} agent${total === 1 ? "" : "s"}` : tasks ? `${tasks} task${tasks === 1 ? "" : "s"}` : "Empty";
   const key = typeof data.projectKey === "string" ? data.projectKey : id2;
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `af-project ${data.collapsed ? "collapsed" : ""}`, style: color2 ? { "--pc": color2 } : void 0, "data-status": data.status, children: [
-    !data.collapsed ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NodeResizer, { isVisible: Boolean(selected2), minWidth: 320, minHeight: 140, lineClassName: "af-project-resize", handleClassName: "af-project-handle", onResizeEnd: (_, size) => actions.resizeBox?.(key, { width: size.width, height: size.height }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-project-icon", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "folder", size: 16 }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-titles", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-title", title: data.title, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: `af-project ${data.collapsed ? "collapsed" : ""}`, style: color2 ? { "--pc": color2 } : void 0, "data-status": data.status, children: [
+    !data.collapsed ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeResizer, { isVisible: Boolean(selected2), minWidth: 320, minHeight: 140, lineClassName: "af-project-resize", handleClassName: "af-project-handle", onResizeEnd: (_, size) => actions.resizeBox?.(key, { width: size.width, height: size.height }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-project-icon", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "folder", size: 16 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-titles", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-title", title: data.title, children: [
           data.title,
-          data.projectSource === "rule" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-chip", title: "Grouped by your path rule", children: "rule" }) : null
+          data.projectSource === "rule" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-chip", title: "Grouped by your path rule", children: "rule" }) : null
         ] }),
-        data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-project-path", title: data.subtitle, children: data.subtitle }) : null
+        data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "af-project-path", title: data.subtitle, children: data.subtitle }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-meta", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-project-logos", children: kinds.slice(0, 5).map((kind) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AgentLogo, { agent: kind, size: 18, radius: 5 }, kind)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "af-project-count", title: `${live} live of ${total} agents${tasks ? `, ${tasks} tasks` : ""} shown`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(StatusDot, { status: live ? "running" : data.status, live: live > 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-project-logos", children: kinds.slice(0, 5).map((kind) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AgentLogo, { agent: kind, size: 18, radius: 5 }, kind)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "af-project-count", title: `${live} live of ${total} agents${tasks ? `, ${tasks} tasks` : ""} shown`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(StatusDot, { status: live ? "running" : data.status, live: live > 0 }),
           countLabel
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
           "button",
           {
             className: "af-btn ghost icon sm nodrag",
@@ -28409,7 +28423,7 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
               event.stopPropagation();
               actions.toggleCollapsed(id2, data.collapsed);
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: data.collapsed ? "chevron" : "down", size: 14 })
+            children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: data.collapsed ? "chevron" : "down", size: 14 })
           }
         )
       ] })
@@ -28418,16 +28432,16 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
 });
 
 // src/ui/nodes/index.tsx
-var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-var LeadNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TeamNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var AgentNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var SubagentNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TaskNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var ReviewNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TestNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var WorktreeNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var BlockerNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
+var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+var LeadNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TeamNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var AgentNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var SubagentNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TaskNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var ReviewNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TestNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var WorktreeNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var BlockerNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
 var nodeTypes = {
   lead: LeadNode,
   team: TeamNode,
@@ -28442,7 +28456,7 @@ var nodeTypes = {
 };
 
 // src/ui/canvas/SelectionBar.tsx
-var import_react15 = __toESM(require_react(), 1);
+var import_react16 = __toESM(require_react(), 1);
 
 // src/ui/actions/batch-actions.ts
 var RETRYABLE = ["FAILED", "CANCELLED", "BLOCKED", "DONE"];
@@ -28477,11 +28491,11 @@ function batchConfirm(action) {
 }
 
 // src/ui/actions/use-batch-runner.ts
-var import_react14 = __toESM(require_react(), 1);
+var import_react15 = __toESM(require_react(), 1);
 function useBatchRunner() {
   const { client, toast, confirmAction, showManual } = useApp();
-  const [busy, setBusy] = (0, import_react14.useState)(null);
-  const run = (0, import_react14.useCallback)(
+  const [busy, setBusy] = (0, import_react15.useState)(null);
+  const run = (0, import_react15.useCallback)(
     async (action) => {
       if (!action.commands.length || busy) return;
       if (!await confirmAction(batchConfirm(action))) return;
@@ -28512,29 +28526,29 @@ function useBatchRunner() {
 }
 
 // src/ui/canvas/SelectionBar.tsx
-var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
 function SelectionBar({ entities, onClear }) {
   const { client } = useApp();
   const flow = useFlowView();
   const viewOnly = client.transport.kind === "http" && flow.state.capabilities.dashboardControls !== true;
-  const actions = (0, import_react15.useMemo)(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === "replay"), [entities, flow.state, viewOnly, flow.mode]);
+  const actions = (0, import_react16.useMemo)(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === "replay"), [entities, flow.state, viewOnly, flow.mode]);
   const { run, busy } = useBatchRunner();
   if (entities.length < 2) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("b", { children: [
       entities.length,
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-sel-label", children: " selected" })
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "af-sel-label", children: " selected" })
     ] }),
     actions.map((action) => {
       const n = action.commands.length;
       const short = action.label.split(" ")[0];
-      const button = /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
-        n ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-count", children: n }) : null
+      const button = /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
+        n ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "af-count", children: n }) : null
       ] });
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
+      return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
     }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
   ] });
 }
 
@@ -28564,7 +28578,7 @@ function firstBox(boxes) {
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
 var ARROWS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 function canvasKeyTarget(target) {
   if (target === document.body || target === document.documentElement || target === null) return true;
@@ -28593,7 +28607,7 @@ function drawnByItself(graph, id2, state) {
   return true;
 }
 function FlowCanvas() {
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CanvasInner, {}) });
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CanvasInner, {}) });
 }
 function CanvasInner() {
   const { viewStore, client } = useApp();
@@ -28603,31 +28617,31 @@ function CanvasInner() {
   const rf = useReactFlow();
   const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
-  const [drag2, setDrag] = (0, import_react17.useState)({});
-  const [selection2, setSelection] = (0, import_react17.useState)(/* @__PURE__ */ new Set());
-  const selectionRef = (0, import_react17.useRef)(selection2);
+  const [drag2, setDrag] = (0, import_react18.useState)({});
+  const [selection2, setSelection] = (0, import_react18.useState)(/* @__PURE__ */ new Set());
+  const selectionRef = (0, import_react18.useRef)(selection2);
   selectionRef.current = selection2;
-  const [resizing, setResizing] = (0, import_react17.useState)({});
-  const [menu, setMenu] = (0, import_react17.useState)(null);
-  const reduced = (0, import_react17.useMemo)(prefersReducedMotion, []);
+  const [resizing, setResizing] = (0, import_react18.useState)({});
+  const [menu, setMenu] = (0, import_react18.useState)(null);
+  const reduced = (0, import_react18.useMemo)(prefersReducedMotion, []);
   const statusColor = useStatusColors();
-  const graphView = (0, import_react17.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
-  const held = (0, import_react17.useRef)(null);
+  const graphView = (0, import_react18.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
+  const held = (0, import_react18.useRef)(null);
   if (held.current !== view.selectedId) held.current = null;
   const keepId = held.current && hasStopped(held.current, flow.state) ? held.current : null;
   const foldFinished = flow.mode === "live";
-  const allNodes = (0, import_react17.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId]);
+  const allNodes = (0, import_react18.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId]);
   if (view.selectedId && !held.current && drawnByItself(allNodes, view.selectedId, flow.state)) held.current = view.selectedId;
-  const assignment = (0, import_react17.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
-  const raw = (0, import_react17.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
+  const assignment = (0, import_react18.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
+  const raw = (0, import_react18.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
   const grouped = graphView.groupByProject;
   const shape = structureKey(raw) + (grouped ? "#" + assignmentKey(assignment) : "");
   const manual = graphView.positions[layoutKey(graphView)] ?? EMPTY_POSITIONS;
-  const [layoutTick, setLayoutTick] = (0, import_react17.useState)(0);
-  (0, import_react17.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
-  const flatPositions = (0, import_react17.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
-  const boxLayout = (0, import_react17.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
-  const graph = (0, import_react17.useMemo)(() => {
+  const [layoutTick, setLayoutTick] = (0, import_react18.useState)(0);
+  (0, import_react18.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
+  const flatPositions = (0, import_react18.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
+  const boxLayout = (0, import_react18.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
+  const graph = (0, import_react18.useMemo)(() => {
     const sized = (n) => n.type === "project" ? n : { ...n, width: NODE_SIZE[n.data.kind].width, height: NODE_SIZE[n.data.kind].height };
     if (boxLayout) {
       const assembled = assembleProjectGraph(raw, assignment, boxLayout, flow.state);
@@ -28635,9 +28649,9 @@ function CanvasInner() {
     }
     return { nodes: raw.nodes.map((n) => sized({ ...n, position: flatPositions?.get(n.id) ?? n.position })), edges: raw.edges };
   }, [raw, assignment, boxLayout, flatPositions, flow.state]);
-  const nodeCache = (0, import_react17.useRef)(emptyCache());
-  const edgeCache = (0, import_react17.useRef)(emptyCache());
-  const nodes = (0, import_react17.useMemo)(
+  const nodeCache = (0, import_react18.useRef)(emptyCache());
+  const edgeCache = (0, import_react18.useRef)(emptyCache());
+  const nodes = (0, import_react18.useMemo)(
     () => stabilize(
       nodeCache.current,
       graph.nodes.map((node) => ({
@@ -28653,14 +28667,14 @@ function CanvasInner() {
     ),
     [graph.nodes, drag2, resizing, view.mode, selection2, view.selectedId]
   );
-  const nodesReadyAt = (0, import_react17.useRef)(0);
-  nodesReadyAt.current = (0, import_react17.useMemo)(() => now2(), [nodes]);
-  (0, import_react17.useEffect)(() => {
+  const nodesReadyAt = (0, import_react18.useRef)(0);
+  nodesReadyAt.current = (0, import_react18.useMemo)(() => now2(), [nodes]);
+  (0, import_react18.useEffect)(() => {
     const started = nodesReadyAt.current;
     const frame2 = requestAnimationFrame(() => mark("paint", now2() - started));
     return () => cancelAnimationFrame(frame2);
   }, [nodes]);
-  const edges = (0, import_react17.useMemo)(
+  const edges = (0, import_react18.useMemo)(
     () => stabilize(
       edgeCache.current,
       graph.edges.map((e) => ({
@@ -28671,11 +28685,11 @@ function CanvasInner() {
     [graph.edges, statusColor]
   );
   const activeKey = edges.filter((e) => e.data?.active).map((e) => e.id).join("|");
-  const motion = (0, import_react17.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
-  const fittedFor = (0, import_react17.useRef)("");
-  const userMoved = (0, import_react17.useRef)(false);
-  const containerRef = (0, import_react17.useRef)(null);
-  const fit = (0, import_react17.useCallback)(() => {
+  const motion = (0, import_react18.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
+  const fittedFor = (0, import_react18.useRef)("");
+  const userMoved = (0, import_react18.useRef)(false);
+  const containerRef = (0, import_react18.useRef)(null);
+  const fit = (0, import_react18.useCallback)(() => {
     const first = boxLayout && boxLayout.boxes.length > 1 && view.filters.projectKey === "all" ? boxLayout.boxes[0] : null;
     requestAnimationFrame(() => {
       const rect = containerRef.current?.getBoundingClientRect();
@@ -28689,14 +28703,14 @@ function CanvasInner() {
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`;
     if (fittedFor.current === key || !nodes.length) return;
     fittedFor.current = key;
     userMoved.current = false;
     fit();
   }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit]);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
@@ -28711,7 +28725,7 @@ function CanvasInner() {
       if (timer2) clearTimeout(timer2);
     };
   }, [fit]);
-  (0, import_react17.useEffect)(
+  (0, import_react18.useEffect)(
     () => onFocusRequest((id2) => {
       const attempt = (left) => {
         if (!rf.getNode(id2)) {
@@ -28725,7 +28739,7 @@ function CanvasInner() {
     }),
     [rf]
   );
-  const onNodesChange = (0, import_react17.useCallback)(
+  const onNodesChange = (0, import_react18.useCallback)(
     (changes) => {
       const moving = {};
       const done = {};
@@ -28766,7 +28780,7 @@ function CanvasInner() {
     },
     [viewStore]
   );
-  const onNodeDragStop = (0, import_react17.useCallback)(
+  const onNodeDragStop = (0, import_react18.useCallback)(
     (_, _node, dragged) => {
       const positions = {};
       for (const node of dragged) positions[node.id] = node.position;
@@ -28775,7 +28789,7 @@ function CanvasInner() {
     },
     [viewStore]
   );
-  const onNodeContextMenu = (0, import_react17.useCallback)(
+  const onNodeContextMenu = (0, import_react18.useCallback)(
     (event, node) => {
       event.preventDefault();
       viewStore.set({ selectedId: node.id });
@@ -28791,9 +28805,9 @@ function CanvasInner() {
     },
     [client, viewStore, runAction]
   );
-  const cardIds = (0, import_react17.useRef)([]);
+  const cardIds = (0, import_react18.useRef)([]);
   cardIds.current = nodes.filter((n) => n.type !== "project").map((n) => n.id);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const onKey = (event) => {
       if (event.defaultPrevented || isTypingTarget(event.target)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
@@ -28853,8 +28867,8 @@ function CanvasInner() {
     const from = boxes.find((b) => b.id === current) ?? boxes.find((b) => b.id === focused);
     selectCard(from ? nextInDirection(from, boxes, direction) : firstBox(boxes));
   };
-  const selectedEntities = (0, import_react17.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
-  const clearSelection = (0, import_react17.useCallback)(() => {
+  const selectedEntities = (0, import_react18.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
+  const clearSelection = (0, import_react18.useCallback)(() => {
     setSelection(/* @__PURE__ */ new Set());
     viewStore.set({ selectedId: null });
   }, [viewStore]);
@@ -28863,11 +28877,11 @@ function CanvasInner() {
     setMenu(null);
     focusCard(cardId);
   };
-  const canvasActions = (0, import_react17.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
+  const canvasActions = (0, import_react18.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
   if (!nodes.length) {
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(EmptyState, { title: !flow.loaded ? "Connecting to Orca\u2026" : "No agents to show yet", children: flow.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: flow.error }) : view.mode === "workflow" ? "The workflow view shows orchestration tasks. Start an orchestration run (orca orchestration) and its tasks appear here." : "Agents appear here as soon as Orca reports them: open an agent tab, or start an orchestration run." }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(EmptyState, { title: !flow.loaded ? "Connecting to Orca\u2026" : "No agents to show yet", children: flow.error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: flow.error }) : view.mode === "workflow" ? "The workflow view shows orchestration tasks. Start an orchestration run (orca orchestration) and its tasks appear here." : "Agents appear here as soon as Orca reports them: open an agent tab, or start an orchestration run." }) });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
     "div",
     {
       className: "af-canvas",
@@ -28887,7 +28901,7 @@ function CanvasInner() {
         }
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
           index,
           {
             nodes,
@@ -28915,8 +28929,8 @@ function CanvasInner() {
             proOptions: { hideAttribution: true },
             onlyRenderVisibleElements: nodes.length > 120,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
                 MiniMap,
                 {
                   pannable: true,
@@ -28928,7 +28942,7 @@ function CanvasInner() {
                   maskColor: "color-mix(in srgb, var(--af-bg) 60%, transparent)"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
                 Controls,
                 {
                   showInteractive: false,
@@ -28940,35 +28954,35 @@ function CanvasInner() {
             ]
           }
         ) }) }),
-        menu ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onClose: () => closeMenu(menu.cardId) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
+        menu ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onClose: () => closeMenu(menu.cardId) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
       ]
     }
   );
 }
 
 // src/ui/panels/ReplayBar.tsx
-var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
 function ReplayBar() {
   const { client, viewStore } = useApp();
   const flow = useFlowView();
   if (flow.mode !== "replay" || !flow.replay) return null;
   const { cursor, total, runId } = flow.replay;
   const current = flow.events[flow.events.length - 1];
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "af-replay-bar", role: "region", "aria-label": "Replay", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "Replay" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "af-muted", children: flow.state.runs[runId]?.objective.slice(0, 60) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(0), children: "Start" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { type: "range", min: 0, max: total, value: cursor, onChange: (e) => client.seekReplay(Number(e.target.value)), "aria-label": "Replay position" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "af-muted", style: { whiteSpace: "nowrap" }, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-replay-bar", role: "region", "aria-label": "Replay", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "Replay" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-muted", children: flow.state.runs[runId]?.objective.slice(0, 60) }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(0), children: "Start" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "range", min: 0, max: total, value: cursor, onChange: (e) => client.seekReplay(Number(e.target.value)), "aria-label": "Replay position" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "af-muted", style: { whiteSpace: "nowrap" }, children: [
       cursor,
       "/",
       total,
       current ? ` \xB7 ${clock(current.ts)}` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", variant: "primary", onClick: () => {
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", variant: "primary", onClick: () => {
       client.exitReplay();
       viewStore.setFilters({ runId: "all" });
     }, children: "Back to live" })
@@ -28976,7 +28990,7 @@ function ReplayBar() {
 }
 
 // src/ui/panels/explorer-data.ts
-var import_react18 = __toESM(require_react(), 1);
+var import_react19 = __toESM(require_react(), 1);
 var SECTIONS = [
   { id: "projects", title: "Projects", icon: "folder" },
   { id: "runs", title: "Runs", icon: "play" },
@@ -28990,10 +29004,10 @@ function useExplorerData() {
   const { state } = useFlowView();
   const view = useViewState();
   const projects = useProjectList();
-  const agents = (0, import_react18.useMemo)(() => Object.values(state.agents).filter((a) => a.role !== "lead" && (view.filters.runId === "all" || a.runId === view.filters.runId) && (!view.filters.activeOnly || isActiveAgent(a))), [state.agents, view.filters.runId, view.filters.activeOnly]);
+  const agents = (0, import_react19.useMemo)(() => Object.values(state.agents).filter((a) => a.role !== "lead" && (view.filters.runId === "all" || a.runId === view.filters.runId) && (!view.filters.activeOnly || isActiveAgent(a))), [state.agents, view.filters.runId, view.filters.activeOnly]);
   const live = agents.filter((a) => a.live);
   const subagents = agents.filter((a) => a.role === "subagent");
-  const teams = (0, import_react18.useMemo)(() => {
+  const teams = (0, import_react19.useMemo)(() => {
     const map = /* @__PURE__ */ new Map();
     for (const agent of agents) {
       if (agent.role === "subagent") continue;
@@ -29004,7 +29018,7 @@ function useExplorerData() {
   }, [agents, state.labels.accountTeams]);
   const tasks = visibleTasks(state, view.filters);
   const runs = Object.values(state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
-  const models = (0, import_react18.useMemo)(() => {
+  const models = (0, import_react19.useMemo)(() => {
     const map = /* @__PURE__ */ new Map();
     for (const agent of agents) if (agent.model) map.set(agent.model, (map.get(agent.model) ?? 0) + (agent.live ? 1 : 0));
     return [...map.entries()];
@@ -29026,7 +29040,7 @@ function revealSection(id2) {
 }
 
 // src/ui/panels/Explorer.tsx
-var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 function Explorer() {
   const { viewStore } = useApp();
   const { state } = useFlowView();
@@ -29036,30 +29050,30 @@ function Explorer() {
     requestFocus(id2);
   };
   const { projects, subagents, teams, tasks, runs, models, accounts, counts } = useExplorerData();
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-panel-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "grow", children: "Explorer" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "collapseLeft", title: "Collapse the sidebar to icons", "aria-label": "Collapse sidebar", onClick: () => viewStore.setPanels({ left: false }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-panel-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "grow", children: "Explorer" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "collapseLeft", title: "Collapse the sidebar to icons", "aria-label": "Collapse sidebar", onClick: () => viewStore.setPanels({ left: false }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(ScrollArea, { className: "af-scroll", label: "Explorer sections", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "projects", title: "Projects", count: counts.projects, children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.projectKey === p.key, onClick: () => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? "all" : p.key }), status: p.live ? "running" : "idle", live: p.live > 0, label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 }, p.key)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-muted", children: "No orchestration runs." }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: kindWorthPrinting(agent.agent) ?? void 0, agent: agent.agent }, agent.id)) }, team)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: subagentTypeWorthPrinting(agent) ?? void 0, agent: agent.agent }, agent.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "tasks", title: "Tasks", count: counts.tasks, children: tasks.slice(0, 200).map((task) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === task.id, onClick: () => select2(task.id), status: taskStatus(task), label: task.displayName ?? task.title, meta: task.state.toLowerCase() }, task.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "accounts", title: "Accounts", count: counts.accounts, children: accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, title: account.id, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "account", size: 13 }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(ScrollArea, { className: "af-scroll", label: "Explorer sections", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "projects", title: "Projects", count: counts.projects, children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { selected: view.filters.projectKey === p.key, onClick: () => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? "all" : p.key }), status: p.live ? "running" : "idle", live: p.live > 0, label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 }, p.key)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "af-muted", children: "No orchestration runs." }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: kindWorthPrinting(agent.agent) ?? void 0, agent: agent.agent }, agent.id)) }, team)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: subagentTypeWorthPrinting(agent) ?? void 0, agent: agent.agent }, agent.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "tasks", title: "Tasks", count: counts.tasks, children: tasks.slice(0, 200).map((task) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Row, { selected: view.selectedId === task.id, onClick: () => select2(task.id), status: taskStatus(task), label: task.displayName ?? task.title, meta: task.state.toLowerCase() }, task.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "accounts", title: "Accounts", count: counts.accounts, children: accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, title: account.id, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "account", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "label", children: [
           state.labels.accountTeams[account.id] ? `${state.labels.accountTeams[account.id]} \xB7 ` : "",
           account.email ?? account.id
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Chip, { children: account.provider }),
-        account.active ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Chip, { tone: "success", title: "Account Orca uses for new launches", children: "active" }) : null
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Chip, { children: account.provider }),
+        account.active ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Chip, { tone: "success", title: "Account Orca uses for new launches", children: "active" }) : null
       ] }, account.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "models", title: "Models in use", count: counts.models, children: models.map(([model, liveCount]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "cpu", size: 13 }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", title: model, children: shortModel(model) }),
-        liveCount ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Chip, { tone: "accent", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Section, { id: "models", title: "Models in use", count: counts.models, children: models.map(([model, liveCount]) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "cpu", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "label", title: model, children: shortModel(model) }),
+        liveCount ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Chip, { tone: "accent", children: [
           liveCount,
           " live"
         ] }) : null
@@ -29072,35 +29086,35 @@ function Section({ id: id2, title, count, children: children2 }) {
   const view = useViewState();
   const open = !view.panels.closedSections?.[id2];
   const setOpen = (next) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections ?? {}, [id2]: !next } });
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-section", id: `af-section-${id2}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("h4", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "af-btn ghost icon sm", onClick: () => setOpen(!open), "aria-expanded": open, "aria-label": `${open ? "Collapse" : "Expand"} ${title}`, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: open ? "down" : "chevron", size: 12 }) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-section", id: `af-section-${id2}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("h4", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { className: "af-btn ghost icon sm", onClick: () => setOpen(!open), "aria-expanded": open, "aria-label": `${open ? "Collapse" : "Expand"} ${title}`, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: open ? "down" : "chevron", size: 12 }) }),
       title,
-      count !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-chip", children: count }) : null
+      count !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-chip", children: count }) : null
     ] }),
     open ? children2 : null
   ] });
 }
 function Group({ title, children: children2 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { marginBottom: 6 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-muted af-small", style: { padding: "2px 6px", display: "flex", gap: 6, alignItems: "center" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "users", size: 12 }),
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { style: { marginBottom: 6 }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-muted af-small", style: { padding: "2px 6px", display: "flex", gap: 6, alignItems: "center" }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "users", size: 12 }),
       title
     ] }),
     children2
   ] });
 }
 function Row({ label, meta, status, live, selected: selected2, onClick, agent }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "af-tree-row", "aria-selected": selected2, onClick, title: agent ? `${label} \xB7 ${agentKindLabel(agent)}` : label, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StatusDot, { status, live }),
-    agent !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(AgentLogo, { agent, size: 16, radius: 4 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", children: label }),
-    meta ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-muted af-small", children: meta }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { className: "af-tree-row", "aria-selected": selected2, onClick, title: agent ? `${label} \xB7 ${agentKindLabel(agent)}` : label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(StatusDot, { status, live }),
+    agent !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(AgentLogo, { agent, size: 16, radius: 4 }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "label", children: label }),
+    meta ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-muted af-small", children: meta }) : null
   ] });
 }
 
 // src/ui/panels/ExplorerRail.tsx
-var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
 function ExplorerRail() {
   const { viewStore } = useApp();
   const { counts } = useExplorerData();
@@ -29110,37 +29124,37 @@ function ExplorerRail() {
     viewStore.setPanels({ left: true, closedSections: closed });
     if (sectionId) revealSection(sectionId);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => open() }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => open() }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
     SECTIONS.map((section) => {
       const count = counts[section.id];
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Tip, { content: `${section.title}: ${count}`, side: "right", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "af-btn ghost sm af-rail-item", "aria-label": `${section.title}, ${count}. Open in sidebar`, onClick: () => open(section.id), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: section.icon, size: 14 }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-rail-count", "aria-hidden": true, children: typeof count === "string" ? parseInt(count, 10) : count })
+      return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Tip, { content: `${section.title}: ${count}`, side: "right", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { type: "button", className: "af-btn ghost sm af-rail-item", "aria-label": `${section.title}, ${count}. Open in sidebar`, onClick: () => open(section.id), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: section.icon, size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-rail-count", "aria-hidden": true, children: typeof count === "string" ? parseInt(count, 10) : count })
       ] }) }, section.id);
     })
   ] });
 }
 
 // src/ui/panels/Inspector.tsx
-var import_react25 = __toESM(require_react(), 1);
+var import_react33 = __toESM(require_react(), 1);
 
 // src/ui/components/CostEstimate.tsx
-var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
 function CostEstimate({ tokens, model }) {
   const usd = estimateCostUsd(tokens, model);
   if (usd == null) return null;
   const hint = `Estimated from ${tokens.toLocaleString("en-US")} tokens at a blended public list price for ${model}. Orca does not report cost.`;
-  return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Tip, { content: hint, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "af-cost-estimate", tabIndex: 0, "aria-label": hint, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Tip, { content: hint, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "af-cost-estimate", tabIndex: 0, "aria-label": hint, children: [
     formatCostUsd(usd),
     " ",
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-muted", children: "est." })
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "af-muted", children: "est." })
   ] }) });
 }
 
 // src/ui/panels/inspector/OutputPanel.tsx
-var import_react22 = __toESM(require_react(), 1);
+var import_react30 = __toESM(require_react(), 1);
 
 // src/ui/panels/inspector/PromptComposer.tsx
 var confirmedChats = /* @__PURE__ */ new Set();
@@ -29170,9 +29184,418 @@ function usePromptSender(agent) {
   return { route, send: mode === "replay" || !route.canSend ? null : send };
 }
 
+// src/ui/chat/ChatComposer.tsx
+var import_react25 = __toESM(require_react(), 1);
+
+// src/ui/chat/pending/PendingRequestCard.tsx
+var import_react21 = __toESM(require_react(), 1);
+
+// src/ui/chat/pending/QuestionPicker.tsx
+var import_react20 = __toESM(require_react(), 1);
+var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
+  const [picked, setPicked] = (0, import_react20.useState)({});
+  (0, import_react20.useEffect)(() => setPicked({}), [resetKey]);
+  const oneTap = questions.length === 1 && !questions[0].multiSelect;
+  const keyOf = (q, i) => q.id ?? `q${i}`;
+  const labelOf = (id2) => questions.flatMap((q) => q.options).find((o) => o.id === id2)?.label ?? id2;
+  const complete = questions.every((q, i) => (picked[keyOf(q, i)] ?? []).length > 0);
+  const toggle = (q, i, optionId) => {
+    if (oneTap) return onSubmit([optionId], [labelOf(optionId)]);
+    const key = keyOf(q, i);
+    const current = picked[key] ?? [];
+    const next = q.multiSelect ? current.includes(optionId) ? current.filter((id2) => id2 !== optionId) : [...current, optionId] : [optionId];
+    setPicked({ ...picked, [key]: next });
+  };
+  const all = Object.values(picked).flat();
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "af-pending-questions", children: [
+    questions.map((q, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("fieldset", { className: "af-pending-question", disabled, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("legend", { children: [
+        q.header ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-chip", children: q.header }) : null,
+        " ",
+        q.question,
+        q.multiSelect ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", children: " (choose any)" }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "af-pending-options", role: q.multiSelect ? "group" : "radiogroup", "aria-label": q.question, children: q.options.map(
+        (o) => o.id ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "af-pending-option",
+            role: q.multiSelect ? "checkbox" : "radio",
+            "aria-checked": (picked[keyOf(q, i)] ?? []).includes(o.id),
+            onClick: () => toggle(q, i, o.id),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-pending-mark", "aria-hidden": true, children: (picked[keyOf(q, i)] ?? []).includes(o.id) ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "check", size: 12 }) : null }),
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("b", { children: o.label }),
+                o.description ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("small", { children: o.description }) : null
+              ] })
+            ]
+          },
+          o.id
+        ) : null
+      ) })
+    ] }, keyOf(q, i))),
+    oneTap ? null : /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "af-pending-choices", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", variant: "primary", icon: "send", disabled: disabled || !complete, onClick: () => onSubmit(all, all.map(labelOf)), children: "Send answer" }),
+      complete ? null : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", children: "Answer every question to send." })
+    ] })
+  ] });
+}
+
+// src/ui/chat/pending/PendingRequestCard.tsx
+var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
+  const { runCommand, toast } = useApp();
+  const [busy, setBusy] = (0, import_react21.useState)(false);
+  const target = pending2.target;
+  const targetKey = target ? target.kind === "chat" ? `${target.itemId}@${target.revision}` : target.fingerprint : "";
+  (0, import_react21.useEffect)(() => setBusy(false), [targetKey]);
+  const send = async (answer, label, risky) => {
+    if (!target) return;
+    setBusy(true);
+    try {
+      const where = target.kind === "chat" ? { itemId: target.itemId, revision: String(target.revision), optionIds: answer.optionIds } : { key: answer.key, fingerprint: target.fingerprint };
+      const confirm = risky ? { title: "Allow from now on?", message: `\u201C${label}\u201D keeps allowing similar actions for ${agent.title ?? "this agent"} without asking you again.`, label: "Choose it", danger: true } : void 0;
+      const response = await runCommand("agent.answer", { agentId: agent.id, ...where }, confirm);
+      if (response?.ok) {
+        const result = response.result;
+        if (!result.answered) toast(result.message, "blocked");
+      }
+      onAnswered();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const choose = (choice) => send(target?.kind === "chat" ? { optionIds: [choice.key] } : { key: choice.key }, choice.label, choice.risky);
+  const canAnswer = pending2.answer.can && Boolean(target);
+  const pickQuestions = target?.kind === "chat" && pending2.questions.length > 0;
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("section", { className: "af-pending", "aria-label": "Needs your answer", role: "region", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("header", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "alert", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("b", { children: pending2.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-pending-tag", children: "Needs your answer" })
+    ] }),
+    pending2.detail ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("pre", { className: "af-pre af-pending-detail", children: pending2.detail }) : null,
+    pickQuestions ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(QuestionPicker, { questions: pending2.questions, disabled: !canAnswer || busy, resetKey: targetKey, onSubmit: (optionIds, labels) => void send({ optionIds }, labels.join(", "), false) }) : pending2.questions.map((q, i) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-pending-question", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("p", { children: [
+        q.header ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-chip", children: q.header }) : null,
+        " ",
+        q.question
+      ] }),
+      pending2.choices.length ? null : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ul", { children: q.options.map((o) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("b", { children: o.label }),
+        o.description ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+          " \u2014 ",
+          o.description
+        ] }) : null
+      ] }, o.label)) })
+    ] }, i)),
+    pending2.choices.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pending-choices", role: "group", "aria-label": "Choices", children: pending2.choices.map((choice, i) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Button, { size: "sm", variant: i === 0 ? "primary" : choice.risky ? "ghost" : "default", disabled: !canAnswer || busy, title: target?.kind === "terminal" ? `Presses ${choice.key} in the agent\u2019s terminal` : void 0, onClick: () => void choose(choice), children: [
+      target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-pending-key", children: choice.key }) : null,
+      choice.label
+    ] }, choice.key)) }) : null,
+    pending2.answer.can ? null : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-pending-note", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { children: pending2.answer.why }),
+      agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "terminal", onClick: () => void runCommand("terminal.focus", { terminalId: agent.terminalId }), children: "Open terminal" }) : null
+    ] })
+  ] });
+}
+
+// src/ui/chat/pending/use-pending-request.ts
+var import_react22 = __toESM(require_react(), 1);
+var POLL_MS = 3e3;
+function usePendingRequest(agent) {
+  const { client } = useApp();
+  const [pending2, setPending] = (0, import_react22.useState)(null);
+  const waiting = agent.live && (agent.state === "blocked" || agent.state === "waiting");
+  const current = (0, import_react22.useRef)(agent.id);
+  current.current = agent.id;
+  const load = (0, import_react22.useCallback)(async () => {
+    const forAgent = agent.id;
+    const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.pending", params: { agentId: forAgent } }).catch(() => null);
+    if (current.current !== forAgent) return;
+    setPending(response?.ok ? response.result.pending ?? null : null);
+  }, [client, agent.id]);
+  (0, import_react22.useEffect)(() => {
+    setPending(null);
+    if (!waiting) return;
+    void load();
+    const timer2 = setInterval(() => {
+      if (!document.hidden) void load();
+    }, POLL_MS);
+    return () => clearInterval(timer2);
+  }, [waiting, load, agent.version]);
+  return { pending: waiting ? pending2 : null, reload: () => void load() };
+}
+
+// src/ui/chat/PromptActions.tsx
+var import_react23 = __toESM(require_react(), 1);
+var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
+function usePromptAction(agent) {
+  const [on, setOn] = (0, import_react23.useState)(false);
+  const reset = (0, import_react23.useCallback)(() => setOn(false), []);
+  const parallelBlocked = agent.agent === "claude" ? null : `${agentKindLabel(agent.agent)} is not known to have subagents. Use an agent team instead.`;
+  return { parallel: on && !parallelBlocked, parallelBlocked, setParallel: setOn, reset };
+}
+function PromptActions({ agent, action, text, hasImages, onTeamLaunched }) {
+  const { openDialog } = useApp();
+  const launchBlocked = useLaunchBlocked();
+  const teamBlocked = launchBlocked ?? (hasImages ? "An agent team cannot take attached images yet. Remove them first." : null);
+  const openTeam = () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(LaunchRunDialog, { prompt: text, workspaceId: agent.workspaceId, onClose: close, onLaunched: onTeamLaunched }));
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { className: "af-prompt-chips", role: "group", "aria-label": "Improve this prompt", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(ToggleGroup, { className: "af-prompt-toggle", type: "multiple", value: action.parallel ? ["parallel"] : [], onValueChange: (values) => action.setParallel(values.includes("parallel")), children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Tip, { side: "top", content: `Parallel subagents: ${action.parallelBlocked ?? "adds instructions to split the work and run its parts as subagents at the same time"}`, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(ToggleGroupItem, { value: "parallel", className: "af-prompt-chip", "aria-label": "Parallel subagents", "aria-disabled": Boolean(action.parallelBlocked), onClick: (e) => action.parallelBlocked && e.preventDefault(), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "parallel", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: "Parallel subagents" })
+    ] }) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Tip, { side: "top", content: `Agent team: ${teamBlocked ?? "start a new run, choose agents and which one leads"}`, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "af-prompt-chip", "aria-label": "Agent team\u2026", "aria-disabled": Boolean(teamBlocked), onClick: () => !teamBlocked && openTeam(), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "users", size: 13 }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: "Agent team\u2026" })
+    ] }) })
+  ] });
+}
+function PromptPreview({ preview }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("details", { className: "af-prompt-preview", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("summary", { children: "See the prompt that will be sent" }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("pre", { className: "af-pre", children: preview })
+  ] });
+}
+
+// src/ui/chat/use-image-attachments.ts
+var import_react24 = __toESM(require_react(), 1);
+var IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+var MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+var MAX_IMAGES = 5;
+var CHUNK = 48e3;
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+    reader.onerror = () => reject(reader.error ?? new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+}
+function useImageAttachments() {
+  const { client } = useApp();
+  const [items, setItems] = (0, import_react24.useState)([]);
+  const urls = (0, import_react24.useRef)(/* @__PURE__ */ new Set());
+  const patch = (key, change) => setItems((list) => list.map((item2) => item2.key === key ? { ...item2, ...change } : item2));
+  const upload = (0, import_react24.useCallback)(
+    async (key, file) => {
+      try {
+        const data = await readBase64(file);
+        const uploadId = crypto.randomUUID();
+        for (let offset = 0; ; offset += CHUNK) {
+          const chunk = data.slice(offset, offset + CHUNK);
+          const done = offset + CHUNK >= data.length;
+          const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.attach", params: { uploadId, mediaType: file.type, chunk, offset: String(offset), done } });
+          if (!response.ok) throw new Error(response.error.message);
+          if (done) {
+            patch(key, { state: "ready", attachmentId: response.result.attachmentId });
+            return;
+          }
+        }
+      } catch (error) {
+        patch(key, { state: "error", error: error.message });
+      }
+    },
+    [client]
+  );
+  const add = (0, import_react24.useCallback)(
+    (files) => {
+      const problems = [];
+      const accepted = [];
+      let room = MAX_IMAGES - items.length;
+      for (const file of files) {
+        if (!IMAGE_TYPES.includes(file.type)) problems.push(`${file.name || "That file"} is not a PNG, JPEG, WebP or GIF image.`);
+        else if (file.size > MAX_IMAGE_BYTES) problems.push(`${file.name || "That image"} is larger than 10 MB.`);
+        else if (room <= 0) problems.push(`At most ${MAX_IMAGES} images per message.`);
+        else {
+          room--;
+          const url = URL.createObjectURL(file);
+          urls.current.add(url);
+          const item2 = { key: crypto.randomUUID(), name: file.name || "Pasted image", url, state: "uploading" };
+          accepted.push(item2);
+          void upload(item2.key, file);
+        }
+      }
+      if (accepted.length) setItems((list) => [...list, ...accepted]);
+      return problems.length ? [...new Set(problems)].join(" ") : null;
+    },
+    [items.length, upload]
+  );
+  const remove2 = (0, import_react24.useCallback)((key) => {
+    setItems((list) => {
+      const item2 = list.find((i) => i.key === key);
+      if (item2) {
+        URL.revokeObjectURL(item2.url);
+        urls.current.delete(item2.url);
+      }
+      return list.filter((i) => i.key !== key);
+    });
+  }, []);
+  const clear = (0, import_react24.useCallback)(() => {
+    setItems((list) => {
+      for (const item2 of list) {
+        URL.revokeObjectURL(item2.url);
+        urls.current.delete(item2.url);
+      }
+      return [];
+    });
+  }, []);
+  (0, import_react24.useEffect)(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  return {
+    items,
+    add,
+    remove: remove2,
+    clear,
+    readyIds: items.filter((i) => i.state === "ready").map((i) => i.attachmentId),
+    uploading: items.some((i) => i.state === "uploading"),
+    failed: items.some((i) => i.state === "error")
+  };
+}
+
+// src/ui/chat/ChatComposer.tsx
+var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
+function routeLabel(agent) {
+  if (agent.terminalId) return "Terminal";
+  if (agent.paneKey?.startsWith("structured-agent-session-")) return "Chat session";
+  if (agent.dispatchId) return "Orchestration";
+  return "No route";
+}
+var imagesOf = (list) => [...list ?? []].filter((file) => file.type.startsWith("image/"));
+function ChatComposer({ agent, send, note }) {
+  const [text, setText] = (0, import_react25.useState)("");
+  const [state, setState] = (0, import_react25.useState)({ sending: false, error: null });
+  const [dragging, setDragging] = (0, import_react25.useState)(false);
+  const images = useImageAttachments();
+  const fileInput = (0, import_react25.useRef)(null);
+  const action = usePromptAction(agent);
+  const request = usePendingRequest(agent);
+  const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim();
+  const name = agent.title ?? "this agent";
+  const resetAction = action.reset;
+  (0, import_react25.useEffect)(() => resetAction(), [agent.id, resetAction]);
+  const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length);
+  const addImages = (files) => {
+    const problem = images.add(files);
+    setState((s) => ({ ...s, error: problem }));
+  };
+  const submit = async () => {
+    if (!send || !canSend) return;
+    if (outgoing.length > MAX_PROMPT) return setState({ sending: false, error: `Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.` });
+    setState({ sending: true, error: null });
+    try {
+      const ok = await send(outgoing, images.readyIds);
+      if (ok) {
+        setText("");
+        images.clear();
+        action.reset();
+      }
+      setState({ sending: false, error: ok ? null : "Not sent. The reason is in the notification; your message is kept." });
+    } catch (error) {
+      setState({ sending: false, error: error.message });
+    }
+  };
+  const onDrop = (event) => {
+    setDragging(false);
+    const files = imagesOf(event.dataTransfer?.files);
+    if (!send || !files.length) return;
+    event.preventDefault();
+    addImages(files);
+  };
+  const model = shortModel(agent.model);
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-chat-composer", children: [
+    request.pending ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PendingRequestCard, { agent, pending: request.pending, onAnswered: request.reload }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+      "div",
+      {
+        className: `af-chat-composer-card ${send ? "" : "disabled"} ${state.sending ? "sending" : ""} ${dragging ? "dragging" : ""}`,
+        onDragOver: (e) => {
+          if (!send || ![...e.dataTransfer?.types ?? []].includes("Files")) return;
+          e.preventDefault();
+          setDragging(true);
+        },
+        onDragLeave: () => setDragging(false),
+        onDrop,
+        children: [
+          images.items.length ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "af-chat-attachments", "aria-label": "Attached images", children: images.items.map((item2) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: `af-chat-attachment ${item2.state}`, title: item2.state === "error" ? `Not attached: ${item2.error}` : item2.name, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("img", { src: item2.url, alt: item2.name }),
+            item2.state === "uploading" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-attachment-busy", "aria-label": "Uploading", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-spinner dark" }) }) : null,
+            item2.state === "error" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-attachment-busy", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "alert", size: 16 }) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "af-chat-attachment-remove", "aria-label": `Remove ${item2.name}`, onClick: () => images.remove(item2.key), children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "close", size: 11 }) })
+          ] }, item2.key)) }) : null,
+          send ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            "textarea",
+            {
+              className: "af-chat-input",
+              rows: 2,
+              maxLength: 2e4,
+              value: text,
+              placeholder: `Message ${name}`,
+              onChange: (e) => setText(e.target.value),
+              onPaste: (e) => {
+                const files = imagesOf(e.clipboardData?.files);
+                if (!files.length) return;
+                e.preventDefault();
+                addImages(files);
+              },
+              onKeyDown: (e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void submit();
+                }
+              },
+              "aria-label": `Message ${name}`
+            }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "af-chat-input af-chat-cannot", role: "note", children: note }),
+          send && action.parallel && text.trim() ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PromptPreview, { preview: outgoing }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-chat-toolbar", children: [
+            send ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Tip, { content: "Attach images (or paste / drop them): PNG, JPEG, WebP, GIF, up to 10 MB, 5 per message", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "af-chat-icon-btn big", "aria-label": "Attach images", onClick: () => fileInput.current?.click(), children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "paperclip", size: 16 }) }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                "input",
+                {
+                  ref: fileInput,
+                  type: "file",
+                  accept: IMAGE_TYPES.join(","),
+                  multiple: true,
+                  hidden: true,
+                  onChange: (e) => {
+                    addImages(imagesOf(e.currentTarget.files));
+                    e.currentTarget.value = "";
+                  }
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PromptActions, { agent, action, text, hasImages: images.items.length > 0, onTeamLaunched: () => setText("") })
+            ] }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Tip, { content: note, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-chat-pill", tabIndex: 0, "aria-label": `Delivery: ${routeLabel(agent)}. ${note}`, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: agent.terminalId ? "terminal" : "message", size: 13 }),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-route", children: routeLabel(agent) })
+            ] }) }),
+            model ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Tip, { content: "The agent's model and effort, as its session reports them. Orca has no API to change them from here.", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-chat-pill model", tabIndex: 0, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: model }),
+              agent.effort ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: agent.effort }) : null
+            ] }) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-toolbar-end", children: send ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Tip, { content: images.uploading ? "Waiting for images to upload\u2026" : "Enter to send \xB7 Shift+Enter for a new line", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "af-chat-send", onClick: () => void submit(), disabled: !canSend, "aria-label": "Send message", children: state.sending ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-chat-spinner", "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "arrowUp", size: 16 }) }) }) : null })
+          ] })
+        ]
+      }
+    ),
+    state.error ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "af-chat-composer-error", role: "alert", children: state.error }) : null,
+    images.items.filter((item2) => item2.state === "error").map((item2) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-chat-composer-error", role: "alert", children: [
+      item2.name,
+      " could not be attached: ",
+      item2.error,
+      " Remove it to send the rest."
+    ] }, item2.key))
+  ] });
+}
+
 // src/ui/chat/ChatBoundary.tsx
-var import_react19 = __toESM(require_react(), 1);
-var ChatBoundary = class extends import_react19.Component {
+var import_react26 = __toESM(require_react(), 1);
+var ChatBoundary = class extends import_react26.Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -29185,15 +29608,36 @@ var ChatBoundary = class extends import_react19.Component {
   }
 };
 
+// src/ui/chat/ChatLoading.tsx
+var import_react27 = __toESM(require_react(), 1);
+var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
+var QUICK_MS = 300;
+var SLOW_MS = 5e3;
+function ChatLoading() {
+  const [stage, setStage] = (0, import_react27.useState)("quick");
+  (0, import_react27.useEffect)(() => {
+    const timers = [setTimeout(() => setStage("loading"), QUICK_MS), setTimeout(() => setStage("slow"), SLOW_MS)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-chat-loading", "aria-busy": "true", children: [
+    stage === "quick" ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", { className: "from-person" }),
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", { className: "long" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-muted af-small", role: "status", children: stage === "quick" ? "" : stage === "loading" ? "Loading chat\u2026" : "Still loading. Long chats take a few seconds." })
+  ] });
+}
+
 // src/ui/chat/LazyAgentChat.tsx
-var import_react20 = __toESM(require_react(), 1);
-var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-EXH5MYSQ.js").then((m) => ({ default: m.AgentChat })));
+var import_react28 = __toESM(require_react(), 1);
+var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
+var AgentChatImpl = (0, import_react28.lazy)(() => import("./chunks/AgentChat-ICDGKUJY.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(import_react28.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-EXH5MYSQ.js");
+  void import("./chunks/AgentChat-ICDGKUJY.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -29261,7 +29705,7 @@ function searchConversation(messages, query) {
 }
 
 // src/ui/components/use-text-highlight.ts
-var import_react21 = __toESM(require_react(), 1);
+var import_react29 = __toESM(require_react(), 1);
 var NAME = "af-find";
 var MAX_RANGES = 1e3;
 function registry() {
@@ -29270,7 +29714,7 @@ function registry() {
   return css?.highlights && Highlight ? { highlights: css.highlights, Highlight } : null;
 }
 function useTextHighlight(container, query) {
-  (0, import_react21.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     const api = registry();
     const root2 = container.current;
     const needle = query.trim().toLowerCase();
@@ -29311,27 +29755,27 @@ function useTextHighlight(container, query) {
 }
 
 // src/ui/panels/inspector/OutputPanel.tsx
-var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
 var WINDOW = 600;
 var lastOutputs = new LastOutputs();
 function OutputPanel({ agent }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AgentOutput, { agent }, agent.id);
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(AgentOutput, { agent }, agent.id);
 }
 function AgentOutput({ agent }) {
   const { client } = useApp();
-  const [output, setOutput] = (0, import_react22.useState)(() => lastOutputs.get(agent.id)?.output ?? null);
-  const [error, setError] = (0, import_react22.useState)(null);
-  const [follow, setFollow] = (0, import_react22.useState)(true);
+  const [output, setOutput] = (0, import_react30.useState)(() => lastOutputs.get(agent.id)?.output ?? null);
+  const [error, setError] = (0, import_react30.useState)(null);
+  const [follow, setFollow] = (0, import_react30.useState)(true);
   const { route, send } = usePromptSender(agent);
-  const [earlier, setEarlier] = (0, import_react22.useState)({ messages: [], hasMore: true, loading: false });
-  const ref = (0, import_react22.useRef)(null);
-  const bodyRef = (0, import_react22.useRef)(null);
-  const [find2, setFind] = (0, import_react22.useState)(null);
+  const [earlier, setEarlier] = (0, import_react30.useState)({ messages: [], hasMore: true, loading: false });
+  const ref = (0, import_react30.useRef)(null);
+  const bodyRef = (0, import_react30.useRef)(null);
+  const [find2, setFind] = (0, import_react30.useState)(null);
   useTextHighlight(bodyRef, find2 ?? "");
-  const inFlight = (0, import_react22.useRef)(false);
-  const again = (0, import_react22.useRef)(false);
-  const version = (0, import_react22.useRef)(lastOutputs.get(agent.id)?.version ?? null);
-  const load = (0, import_react22.useCallback)(async () => {
+  const inFlight = (0, import_react30.useRef)(false);
+  const again = (0, import_react30.useRef)(false);
+  const version = (0, import_react30.useRef)(lastOutputs.get(agent.id)?.version ?? null);
+  const load = (0, import_react30.useCallback)(async () => {
     if (inFlight.current) {
       again.current = true;
       return;
@@ -29349,7 +29793,7 @@ function AgentOutput({ agent }) {
         version.current = result.version ?? null;
         lastOutputs.set(agent.id, { output: result, version: version.current });
         setOutput(result);
-      } else setError(response.error.message);
+      } else setError(response.error);
     } finally {
       inFlight.current = false;
     }
@@ -29358,18 +29802,18 @@ function AgentOutput({ agent }) {
       void loadRef.current();
     }
   }, [client, agent.id]);
-  const loadRef = (0, import_react22.useRef)(load);
+  const loadRef = (0, import_react30.useRef)(load);
   loadRef.current = load;
   const push2 = output?.kind === "conversation" && output.push === true;
   const announced = !push2 && output !== null && "events" in output && output.events === true;
   const pollMs = !agent.live ? 0 : push2 ? agent.state === "working" ? 15e3 : 3e4 : announced ? agent.state === "working" ? 5e3 : 2e4 : agent.state === "working" ? 2500 : 8e3;
-  (0, import_react22.useEffect)(
+  (0, import_react30.useEffect)(
     () => client.onOutput((agentId) => {
       if (agentId === agent.id && !document.hidden) void load();
     }),
     [client, load, agent.id]
   );
-  (0, import_react22.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     void load();
     if (!pollMs) {
       const last = setTimeout(() => void load(), 3e3);
@@ -29387,7 +29831,7 @@ function AgentOutput({ agent }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [load, pollMs]);
-  (0, import_react22.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     if (follow && ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [output, follow]);
   const chatSend = send ? async (text, attachments) => {
@@ -29395,11 +29839,20 @@ function AgentOutput({ agent }) {
     if (ok && !push2) setTimeout(() => void load(), 1500);
     return ok;
   } : null;
-  if (error || !output)
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { flex: 1 }, children: error ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(EmptyState, { icon: "terminal", title: "No output", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "af-empty", children: "Loading\u2026" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
-    ] });
+  const frame2 = (content) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: content }),
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
+  ] });
+  const tryAgain = /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", icon: "retry", onClick: () => void load(), children: "Try again" });
+  if (!output)
+    return frame2(
+      !error ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ChatLoading, {}) : error.code === "unavailable" ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(EmptyState, { icon: "terminal", title: "No output", children: error.message }) : /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "af-empty", role: "alert", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "alert", size: 28 }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("h3", { children: "Couldn\u2019t load this chat." }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { children: error.message }),
+        tryAgain
+      ] })
+    );
   const needle = (find2 ?? "").trim().toLowerCase();
   const allLines = output.kind === "lines" ? output.lines.slice(-WINDOW) : [];
   const lines = needle ? allLines.filter((line) => line.toLowerCase().includes(needle)) : allLines;
@@ -29421,55 +29874,61 @@ function AgentOutput({ agent }) {
     setEarlier((e) => ({ messages: mergeMessages(older.messages, e.messages), hasMore: older.messages.length > 0 && older.truncated, loading: false }));
   };
   const status = agent.live ? agent.state === "working" ? "Working" : agent.state === "waiting" ? "Waiting for input" : agent.state === "blocked" ? "Needs attention" : "Idle" : "Not running";
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "center", padding: "6px 10px", borderBottom: "1px solid var(--af-border)", fontSize: "var(--af-text-xs)", flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: `af-chat-status ${agent.live && agent.state === "working" ? "working" : ""}`, "data-status": agent.live ? agent.state === "working" ? "running" : agent.state === "blocked" ? "blocked" : "waiting" : "idle", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-dot" }),
-        status
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", title: output.kind === "conversation" ? output.source : "terminal", children: output.kind === "conversation" ? needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages` : `Terminal${output.lines.length > WINDOW ? ` \xB7 last ${WINDOW} lines` : ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: { flex: 1 } }),
-      find2 === null ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: "Find in output", onClick: () => setFind("") }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: "af-find", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "search", size: 12 }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-          "input",
-          {
-            className: "af-input",
-            autoFocus: true,
-            placeholder: output.kind === "conversation" ? "Find in conversation" : "Find in output",
-            "aria-label": "Find in output",
-            value: find2,
-            onChange: (e) => setFind(e.target.value),
-            onKeyDown: (e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setFind(null);
+  return frame2(
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(import_jsx_runtime20.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "center", padding: "6px 10px", borderBottom: "1px solid var(--af-border)", fontSize: "var(--af-text-xs)", flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: `af-chat-status ${agent.live && agent.state === "working" ? "working" : ""}`, "data-status": agent.live ? agent.state === "working" ? "running" : agent.state === "blocked" ? "blocked" : "waiting" : "idle", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-dot" }),
+          status
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-muted", title: output.kind === "conversation" ? output.source : "terminal", children: output.kind === "conversation" ? needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages` : `Terminal${output.lines.length > WINDOW ? ` \xB7 last ${WINDOW} lines` : ""}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { style: { flex: 1 } }),
+        find2 === null ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: "Find in output", onClick: () => setFind("") }) : /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "af-find", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "search", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+            "input",
+            {
+              className: "af-input",
+              autoFocus: true,
+              placeholder: output.kind === "conversation" ? "Find in conversation" : "Find in output",
+              "aria-label": "Find in output",
+              value: find2,
+              onChange: (e) => setFind(e.target.value),
+              onKeyDown: (e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setFind(null);
+                }
               }
             }
-          }
-        ),
-        needle ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", "aria-live": "polite", children: matchCount ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "No matches" }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", iconOnly: true, icon: "close", title: "Close find (Esc)", onClick: () => setFind(null) })
+          ),
+          needle ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-muted", "aria-live": "polite", children: matchCount ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "No matches" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", iconOnly: true, icon: "close", title: "Close find (Esc)", onClick: () => setFind(null) })
+        ] }),
+        output.kind === "lines" ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Switch, { checked: follow, onChange: setFollow, label: "Follow", title: "Keep scrolled to the newest output" }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", icon: "retry", iconOnly: find2 !== null, title: "Refresh", onClick: () => void load(), children: find2 === null ? "Refresh" : null }),
+        agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", icon: "terminal", iconOnly: find2 !== null, title: "Open the agent\u2019s terminal", onClick: () => void client.transport.command({ requestId: newRequestId(), kind: "terminal.focus", params: { terminalId: agent.terminalId } }), children: find2 === null ? "Open" : null }) : null
       ] }),
-      output.kind === "lines" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Switch, { checked: follow, onChange: setFollow, label: "Follow", title: "Keep scrolled to the newest output" }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", icon: "retry", iconOnly: find2 !== null, title: "Refresh", onClick: () => void load(), children: find2 === null ? "Refresh" : null }),
-      agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", icon: "terminal", iconOnly: find2 !== null, title: "Open the agent\u2019s terminal", onClick: () => void client.transport.command({ requestId: newRequestId(), kind: "terminal.focus", params: { terminalId: agent.terminalId } }), children: find2 === null ? "Open" : null }) : null
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { ref: bodyRef, style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: output.kind === "conversation" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatBoundary, { fallback: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(EmptyState, { icon: "alert", title: "This conversation could not be shown", children: "Refresh to try again; the agent itself is not affected." }), children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-      AgentChat,
-      {
-        agent,
-        messages: conversation,
-        truncated: false,
-        onLoadEarlier: canLoadEarlier && !needle ? loadEarlier : null,
-        loadingEarlier: earlier.loading,
-        send: chatSend,
-        sendNote: route.canSend ? route.how : route.why,
-        working: agent.live && agent.state === "working"
-      }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ScrollArea, { ref, style: { flex: 1, minHeight: 200 }, label: "Agent output", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "af-log", children: lines.length ? lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "line", children: line || " " }, i)) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", children: needle ? "No lines match." : "No output yet." }) }) }) }),
-    output.kind === "conversation" ? null : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
-  ] });
+      error ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "af-note warn af-chat-stale", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { children: [
+          "Couldn\u2019t update this chat. ",
+          error.message
+        ] }),
+        tryAgain
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { ref: bodyRef, style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: output.kind === "conversation" ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ChatBoundary, { fallback: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(EmptyState, { icon: "alert", title: "This conversation could not be shown", children: "Refresh to try again; the agent itself is not affected." }), children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+        AgentChat,
+        {
+          agent,
+          messages: conversation,
+          truncated: false,
+          onLoadEarlier: canLoadEarlier && !needle ? loadEarlier : null,
+          loadingEarlier: earlier.loading,
+          working: agent.live && agent.state === "working"
+        }
+      ) }) : /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ScrollArea, { ref, style: { flex: 1, minHeight: 200 }, label: "Agent output", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "af-log", children: lines.length ? lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "line", children: line || " " }, i)) : /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-muted", children: needle ? "No lines match." : "No output yet." }) }) }) })
+    ] })
+  );
 }
 function mergeMessages(older, newer) {
   if (!older.length) return newer;
@@ -29478,7 +29937,7 @@ function mergeMessages(older, newer) {
 }
 
 // src/ui/panels/FinishedCardPanel.tsx
-var import_react24 = __toESM(require_react(), 1);
+var import_react32 = __toESM(require_react(), 1);
 
 // src/ui/graph/finished-items.ts
 function agentItems(agents, finished, state) {
@@ -29534,7 +29993,7 @@ function startOfDay(ts) {
 }
 
 // src/ui/panels/FinishedList.tsx
-var import_react23 = __toESM(require_react(), 1);
+var import_react31 = __toESM(require_react(), 1);
 
 // src/shared/retention.ts
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -29544,38 +30003,38 @@ var STANDALONE_RETENTION_DAYS = 7;
 var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 
 // src/ui/components/ListRow.tsx
-var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
 function ListRow({ id: id2, name, detail, agentKind, status, end, endTitle: endTitle2, current, onOpen }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("button", { type: "button", className: "af-list-row", "data-row": id2, "aria-current": current || void 0, onClick: () => onOpen(id2), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "af-list-logo", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-dot", "data-status": status })
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("button", { type: "button", className: "af-list-row", "data-row": id2, "aria-current": current || void 0, onClick: () => onOpen(id2), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "af-list-logo", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-dot", "data-status": status })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-list-name", title: name, children: name }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-list-detail", title: detail, children: detail }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-list-end", title: endTitle2, children: end })
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-list-name", title: name, children: name }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-list-detail", title: detail, children: detail }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-list-end", title: endTitle2, children: end })
   ] });
 }
 
 // src/ui/panels/FinishedList.tsx
-var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
 var FIRST_ROWS = 10;
 var MORE_ROWS = 20;
 function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", onQuery, projectKey = "all", onProject, onHistory }) {
   const now3 = useNow(true, 6e4);
-  const [time, setTime] = (0, import_react23.useState)("any");
-  const [result, setResult] = (0, import_react23.useState)("any");
+  const [time, setTime] = (0, import_react31.useState)("any");
+  const [result, setResult] = (0, import_react31.useState)("any");
   const filterKey = [query, projectKey, time, result].join("\n");
-  const [page, setPage] = (0, import_react23.useState)({ filterKey, rows: FIRST_ROWS });
+  const [page, setPage] = (0, import_react31.useState)({ filterKey, rows: FIRST_ROWS });
   const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS;
-  const list = (0, import_react23.useRef)(null);
-  const focusRow = (0, import_react23.useRef)(null);
-  (0, import_react23.useEffect)(() => {
+  const list = (0, import_react31.useRef)(null);
+  const focusRow = (0, import_react31.useRef)(null);
+  (0, import_react31.useEffect)(() => {
     if (focusRow.current === null) return;
     list.current?.querySelectorAll(".af-list-row")[focusRow.current]?.focus();
     focusRow.current = null;
   }, [limit]);
-  if (!items.length) return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "af-section af-muted", children: noun === "tasks" ? "No finished tasks yet." : "Nothing has finished yet. Agents move here when their work is over." });
+  if (!items.length) return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-section af-muted", children: noun === "tasks" ? "No finished tasks yet." : "Nothing has finished yet. Agents move here when their work is over." });
   const found = filterFinished(items, { query, projectKey, time, result }, now3);
   const left = found.length - limit;
   const filtered = Boolean(query.trim()) || projectKey !== "all" || time !== "any" || result !== "any";
@@ -29585,25 +30044,25 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
     onQuery?.("");
     onProject?.("all");
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "af-finished", ref: list, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "af-section af-finished-filters", children: [
-      onQuery ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "af-search", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "search", size: 13 }),
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("input", { className: "af-input", type: "search", placeholder: `Find in finished ${noun}`, "aria-label": `Find in finished ${noun}`, value: query, onChange: (e) => onQuery(e.target.value) })
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-finished", ref: list, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-section af-finished-filters", children: [
+      onQuery ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-search", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "search", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { className: "af-input", type: "search", placeholder: `Find in finished ${noun}`, "aria-label": `Find in finished ${noun}`, value: query, onChange: (e) => onQuery(e.target.value) })
       ] }) : null,
-      onProject ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Select, { ariaLabel: "Project", value: projectKey, onChange: onProject, options: [{ value: "all", label: "All projects" }, ...projectOptions(items)] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Select, { ariaLabel: "Finished when", value: time, onChange: (v) => setTime(v), options: TIMES }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Select, { ariaLabel: "Result", value: result, onChange: (v) => setResult(v), options: RESULTS }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "af-muted af-small", role: "status", children: filtered && found.length ? `${found.length} of ${items.length} ${noun}` : "" })
+      onProject ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Select, { ariaLabel: "Project", value: projectKey, onChange: onProject, options: [{ value: "all", label: "All projects" }, ...projectOptions(items)] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Select, { ariaLabel: "Finished when", value: time, onChange: (v) => setTime(v), options: TIMES }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Select, { ariaLabel: "Result", value: result, onChange: (v) => setResult(v), options: RESULTS }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-muted af-small", role: "status", children: filtered && found.length ? `${found.length} of ${items.length} ${noun}` : "" })
     ] }),
-    found.length ? groupByTime(found.slice(0, limit), now3).map((group) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { "aria-label": group.title, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h4", { className: "af-list-head", children: group.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("ul", { className: "af-list", children: group.items.map((row) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(ListRow, { id: row.id, name: row.name, detail: row.detail, agentKind: row.agentKind, status: statusOf(row), end: endText(row, now3), endTitle: endTitle(row), current: row.id === currentId, onOpen }) }, row.id)) })
-    ] }, group.title)) : /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "af-list-none", children: query.trim() ? `No finished ${noun} match \u201C${query.trim()}\u201D${projectKey !== "all" || time !== "any" || result !== "any" ? " and these filters" : ""}.` : `No finished ${noun} match these filters.` }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { size: "sm", onClick: clear, children: "Clear filters" })
+    found.length ? groupByTime(found.slice(0, limit), now3).map((group) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { "aria-label": group.title, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h4", { className: "af-list-head", children: group.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: "af-list", children: group.items.map((row) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ListRow, { id: row.id, name: row.name, detail: row.detail, agentKind: row.agentKind, status: statusOf(row), end: endText(row, now3), endTitle: endTitle(row), current: row.id === currentId, onOpen }) }, row.id)) })
+    ] }, group.title)) : /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: "af-list-none", children: query.trim() ? `No finished ${noun} match \u201C${query.trim()}\u201D${projectKey !== "all" || time !== "any" || result !== "any" ? " and these filters" : ""}.` : `No finished ${noun} match these filters.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Button, { size: "sm", onClick: clear, children: "Clear filters" })
     ] }),
-    left > 0 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+    left > 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
       Button,
       {
         variant: "ghost",
@@ -29620,17 +30079,17 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query = "", o
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Kept, { oldest: items[items.length - 1].at, now: now3, noun, onHistory })
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Kept, { oldest: items[items.length - 1].at, now: now3, noun, onHistory })
   ] });
 }
 function Kept({ oldest, now: now3, noun, onHistory }) {
-  const history2 = onHistory ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+  const history2 = onHistory ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
     "Runs stay in",
     " ",
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "af-link", onClick: onHistory, children: "History" }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "button", className: "af-link", onClick: onHistory, children: "History" }),
     "."
   ] }) : "Runs stay in History on the full board.";
-  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("p", { className: "af-finished-kept", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { className: "af-finished-kept", children: [
     "Goes back to ",
     dayAndTime(oldest, now3),
     ". ",
@@ -29672,16 +30131,16 @@ function dayAndTime(ts, now3) {
 }
 
 // src/ui/panels/FinishedCardPanel.tsx
-var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
 function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }) {
   const { viewStore } = useApp();
   const { state } = useFlowView();
   const { filters, mode } = useViewState();
   const now3 = useNow(!hidden, 2e3);
-  const [query, setQuery] = (0, import_react24.useState)(filters.search);
+  const [query, setQuery] = (0, import_react32.useState)(filters.search);
   const parentId = cardId.slice(FINISHED_CARD.length);
   const noun = mode === "workflow" ? "tasks" : "agents";
-  const items = (0, import_react24.useMemo)(() => {
+  const items = (0, import_react32.useMemo)(() => {
     const all = { ...filters, activeOnly: false };
     if (noun === "tasks") {
       const tasks = visibleTasks(state, all).filter((task) => `lead:${task.runId}` === parentId);
@@ -29690,27 +30149,27 @@ function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }) {
     const members = boardMembers(state, all, now3);
     return agentItems(finishedMembers(members, parentId), members.finished, state);
   }, [state, filters, now3, noun, parentId]);
-  const panel = (0, import_react24.useRef)(null);
-  (0, import_react24.useEffect)(() => {
+  const panel = (0, import_react32.useRef)(null);
+  (0, import_react32.useEffect)(() => {
     if (!hidden && openedId) panel.current?.querySelector(`[data-row="${CSS.escape(openedId)}"]`)?.focus();
   }, [hidden, openedId]);
-  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-finished-panel", hidden, ref: panel, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-panel-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "grow", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-finished-panel", hidden, ref: panel, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-panel-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { className: "grow", children: [
         "Finished",
         noun === "tasks" ? " tasks" : "",
         " (",
         items.length,
         ")"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => viewStore.set({ selectedId: null }) })
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => viewStore.set({ selectedId: null }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(ScrollArea, { className: "af-scroll", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-section", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("strong", { children: parentTitle(parentId, state) }),
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "af-muted af-small", children: outcomeSummary(items) })
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(ScrollArea, { className: "af-scroll", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-section", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("strong", { children: parentTitle(parentId, state) }),
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("div", { className: "af-muted af-small", children: outcomeSummary(items) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
         FinishedList,
         {
           items,
@@ -29734,17 +30193,17 @@ function parentTitle(id2, state) {
 }
 
 // src/ui/panels/Inspector.tsx
-var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
 function Inspector({ compact = false }) {
   const { viewStore } = useApp();
   const { mode } = useFlowView();
   const { selectedId } = useViewState();
-  const [list, setList] = (0, import_react25.useState)(null);
+  const [list, setList] = (0, import_react33.useState)(null);
   const isCard = mode === "live" && Boolean(selectedId?.startsWith(FINISHED_CARD));
   const current = isCard ? list?.cardId === selectedId ? list : { cardId: selectedId, openedId: null } : list && list.openedId === selectedId && selectedId ? list : null;
   if (current !== list) setList(current);
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    current ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    current ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
       FinishedCardPanel,
       {
         cardId: current.cardId,
@@ -29758,23 +30217,23 @@ function Inspector({ compact = false }) {
       },
       current.cardId
     ) : null,
-    isCard ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(EntityInspector, { onBack: current ? () => viewStore.set({ selectedId: current.cardId }) : void 0 })
+    isCard ? null : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(EntityInspector, { onBack: current ? () => viewStore.set({ selectedId: current.cardId }) : void 0 })
   ] });
 }
 function EntityInspector({ onBack }) {
   const { viewStore } = useApp();
   const { state, events } = useFlowView();
   const view = useViewState();
-  const [tab, setTab] = (0, import_react25.useState)("overview");
-  const entity = (0, import_react25.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
-  (0, import_react25.useEffect)(() => setTab((t) => t === "output" || t === "git" ? t : "overview"), [view.selectedId]);
-  (0, import_react25.useEffect)(() => {
+  const [tab, setTab] = (0, import_react33.useState)("overview");
+  const entity = (0, import_react33.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
+  (0, import_react33.useEffect)(() => setTab((t) => t === "output" || t === "git" ? t : "overview"), [view.selectedId]);
+  (0, import_react33.useEffect)(() => {
     if (view.selectedId) preloadChat();
   }, [view.selectedId]);
   if (!entity) {
-    return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-panel-head", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "grow", children: "Inspector" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(EmptyState, { icon: "eye", title: "Nothing selected", children: "Click a node to see its task, output, activity, worktree and controls. Right-click a node for quick actions." })
+    return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-panel-head", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "grow", children: "Inspector" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(EmptyState, { icon: "eye", title: "Nothing selected", children: "Click a node to see its task, output, activity, worktree and controls. Right-click a node for quick actions." })
     ] });
   }
   const agent = entity.type === "agent" ? state.agents[entity.id] : void 0;
@@ -29784,13 +30243,13 @@ function EntityInspector({ onBack }) {
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision gate" : entity.id;
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean));
   const relatedEvents = events.filter((event) => related.has(event.entityId) || event.targetId && related.has(event.targetId));
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-panel-head", children: [
-      onBack ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "grow", title, children: title }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => viewStore.set({ selectedId: null }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-panel-head", children: [
+      onBack ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "grow", title, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => viewStore.set({ selectedId: null }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
       Tabs,
       {
         fill: true,
@@ -29805,11 +30264,11 @@ function EntityInspector({ onBack }) {
         ]
       }
     ),
-    tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(ScrollArea, { className: "af-scroll", children: [
-      tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Overview, { entity, state }) : null,
-      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Activity, { events: relatedEvents, agent, state }) : null,
-      tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
-      tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Controls2, { entity, state }) : null
+    tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(ScrollArea, { className: "af-scroll", children: [
+      tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Overview, { entity, state }) : null,
+      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Activity, { events: relatedEvents, agent, state }) : null,
+      tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
+      tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Controls2, { entity, state }) : null
     ] })
   ] });
 }
@@ -29827,35 +30286,35 @@ function resolveEntity(id2, state) {
   return null;
 }
 function Overview({ entity, state }) {
-  if (entity.type === "agent") return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(AgentOverview, { agent: state.agents[entity.id], state });
-  if (entity.type === "task") return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(TaskOverview, { task: state.tasks[entity.id], state });
+  if (entity.type === "agent") return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(AgentOverview, { agent: state.agents[entity.id], state });
+  if (entity.type === "task") return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(TaskOverview, { task: state.tasks[entity.id], state });
   if (entity.type === "gate") {
     const gate = state.gates[entity.id];
-    return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dl", { className: "af-kv", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Status" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: gate.status }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Task" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: gate.taskId ? state.tasks[gate.taskId]?.title ?? gate.taskId : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Question" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: gate.question ?? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Resolution" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { unavailable: "Pending", children: gate.resolution }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dl", { className: "af-kv", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Status" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: gate.status }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Task" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: gate.taskId ? state.tasks[gate.taskId]?.title ?? gate.taskId : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Question" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: gate.question ?? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Resolution" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { unavailable: "Pending", children: gate.resolution }) })
     ] }) });
   }
   const wt = state.worktrees[entity.id] ?? Object.values(state.worktrees).find((w) => w.path === entity.id);
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dl", { className: "af-kv", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Name" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: wt?.name ?? entity.id }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Path" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: wt?.path ?? entity.id }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Branch" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: wt?.branch }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Project" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: wt?.project }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Host" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: wt?.hostId }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Terminals" }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: wt?.terminalCount }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dl", { className: "af-kv", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Name" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: wt?.name ?? entity.id }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Path" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: wt?.path ?? entity.id }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Branch" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: wt?.branch }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Project" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: wt?.project }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Host" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: wt?.hostId }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Terminals" }),
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: wt?.terminalCount }) })
   ] }) });
 }
 function AgentOverview({ agent, state }) {
@@ -29869,153 +30328,153 @@ function AgentOverview({ agent, state }) {
     viewStore.set({ selectedId: agent.parentId });
     requestFocus(agent.parentId);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dl", { className: "af-kv", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Status" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(StatusText, { status: agentStatus(agent) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dl", { className: "af-kv", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Status" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(StatusText, { status: agentStatus(agent) }),
         " ",
-        agent.live ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
+        agent.live ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Role" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Role" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { children: [
         agent.role,
         agent.subagentType ? ` \xB7 ${agent.subagentType}` : ""
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Agent" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.agent ? agentKindLabel(agent.agent) : null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Model" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.model }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Effort" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.effort }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Account" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agent.account ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Agent" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.agent ? agentKindLabel(agent.agent) : null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Model" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.model }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Effort" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.effort }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Account" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agent.account ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
         agent.account.label ?? agent.account.accountId,
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: "af-muted", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-muted", children: [
           "(",
           agent.account.source === "session-file" ? "from session file" : agent.account.source === "launch-capture" ? "captured at launch" : agent.account.source,
           ")"
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { unavailable: "Unknown: no session or launch evidence", children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Duration" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Tokens" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { unavailable: "Not in Agent Session History", children: formatTokens(agent.tokens) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Cost" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: estimateCostUsd(agent.tokens, agent.model) != null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-unavailable", children: agent.tokens == null ? "Orca does not report cost" : "Orca does not report cost; no list price for this model" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Messages" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.messageCount }) }),
-      run ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Run" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: run.objective })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { unavailable: "Unknown: no session or launch evidence", children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Duration" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Tokens" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { unavailable: "Not in Agent Session History", children: formatTokens(agent.tokens) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Cost" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: estimateCostUsd(agent.tokens, agent.model) != null ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-unavailable", children: agent.tokens == null ? "Orca does not report cost" : "Orca does not report cost; no list price for this model" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Messages" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.messageCount }) }),
+      run ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Run" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: run.objective })
       ] }) : null,
-      parent ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Parent" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agentName(parent, state) })
+      parent ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Parent" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agentName(parent, state) })
       ] }) : null,
-      isSubagent && agent.workflowId ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Workflow" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", title: agent.workflowId, children: agent.workflowId.slice(0, 8) })
+      isSubagent && agent.workflowId ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Workflow" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", title: agent.workflowId, children: agent.workflowId.slice(0, 8) })
       ] }) : null,
-      isSubagent && agent.workflowPhase ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Phase" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agent.workflowPhase })
+      isSubagent && agent.workflowPhase ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Phase" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agent.workflowPhase })
       ] }) : null,
-      isSubagent && typeof agent.spawnDepth === "number" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Depth" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agent.spawnDepth })
+      isSubagent && typeof agent.spawnDepth === "number" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Depth" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agent.spawnDepth })
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Worktree" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.worktreePath }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Branch" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.branch }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Session" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: agent.sessionId }) }),
-      agent.dispatchId ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Dispatch" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { className: "af-mono", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Worktree" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.worktreePath }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Branch" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.branch }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Session" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: agent.sessionId }) }),
+      agent.dispatchId ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Dispatch" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { className: "af-mono", children: [
           agent.dispatchId,
           agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ""
         ] })
       ] }) : null,
-      agent.failureCount ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Failures" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agent.failureCount })
+      agent.failureCount ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Failures" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agent.failureCount })
       ] }) : null,
-      agent.outcome ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Outcome" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: agent.outcome })
+      agent.outcome ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Outcome" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: agent.outcome })
       ] }) : null
     ] }) }),
-    agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { children: "Brief" }),
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-pre", children: agent.description })
+    agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { children: "Brief" }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-pre", children: agent.description })
     ] }) : null,
-    task ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(TaskOverview, { task, state, heading: "Current task" }) : null
+    task ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(TaskOverview, { task, state, heading: "Current task" }) : null
   ] });
 }
 function TaskOverview({ task, state, heading }) {
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      heading ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { children: heading }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dl", { className: "af-kv", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Title" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: task.title }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Status" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(StatusText, { status: taskStatus(task) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      heading ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { children: heading }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dl", { className: "af-kv", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Title" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: task.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Status" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(StatusText, { status: taskStatus(task) }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: "af-muted", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-muted", children: [
             "(Orca: ",
             task.orcaStatus,
             ")"
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Kind" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Kind" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { children: [
           task.kind,
           " ",
-          task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
+          task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Owner" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Depends on" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Attempts" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Owner" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Depends on" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Attempts" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("dd", { children: [
           task.dispatchIds.length,
           task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? "ies" : "y"})` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Created" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { children: task.createdAt ? new Date(task.createdAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Completed" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Value, { unavailable: "Not yet", children: task.completedAt ? new Date(task.completedAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dt", { children: "Run" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("dd", { className: "af-mono", children: task.runId })
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Created" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { children: task.createdAt ? new Date(task.createdAt).toLocaleString() : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Completed" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Value, { unavailable: "Not yet", children: task.completedAt ? new Date(task.completedAt).toLocaleString() : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dt", { children: "Run" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("dd", { className: "af-mono", children: task.runId })
       ] })
     ] }),
-    task.result ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("h4", { children: [
+    task.result ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("h4", { children: [
         "Result ",
-        task.result.outcome ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Chip, { tone: task.result.outcome === "succeeded" ? "success" : "danger", children: task.result.outcome }) : null
+        task.result.outcome ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Chip, { tone: task.result.outcome === "succeeded" ? "success" : "danger", children: task.result.outcome }) : null
       ] }),
-      task.result.message ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }) : null,
-      task.result.filesModified.length ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { style: { marginTop: 8 }, children: "Files modified" }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-pre", children: task.result.filesModified.join("\n") })
+      task.result.message ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }) : null,
+      task.result.filesModified.length ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { style: { marginTop: 8 }, children: "Files modified" }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-pre", children: task.result.filesModified.join("\n") })
       ] }) : null
     ] }) : null,
-    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }) : null
+    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }) : null
   ] });
 }
 function FullText({ title, preview, detailKey, bare }) {
   const { client } = useApp();
-  const [full, setFull] = (0, import_react25.useState)(null);
-  const [error, setError] = (0, import_react25.useState)(null);
-  (0, import_react25.useEffect)(() => {
+  const [full, setFull] = (0, import_react33.useState)(null);
+  const [error, setError] = (0, import_react33.useState)(null);
+  (0, import_react33.useEffect)(() => {
     setFull(null);
     setError(null);
   }, [detailKey]);
@@ -30025,53 +30484,53 @@ function FullText({ title, preview, detailKey, bare }) {
     if (response.ok) setFull(response.result.text);
     else setError(response.error.message);
   };
-  const body = /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-pre", style: full ? { maxHeight: 640 } : void 0, children: full ?? preview }),
-    truncated && !full ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginTop: 6 }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Button, { size: "sm", icon: "down", onClick: () => void load(), children: "Show full text" }),
-      error ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted af-small", style: { marginLeft: 8 }, children: error }) : null
+  const body = /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-pre", style: full ? { maxHeight: 640 } : void 0, children: full ?? preview }),
+    truncated && !full ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { style: { marginTop: 6 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", icon: "down", onClick: () => void load(), children: "Show full text" }),
+      error ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted af-small", style: { marginLeft: 8 }, children: error }) : null
     ] }) : null
   ] });
   if (bare) return body;
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-    title ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { children: title }) : null,
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+    title ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { children: title }) : null,
     body
   ] });
 }
 function Activity({ events, agent, state }) {
   const tools = agent ? state.toolCalls.filter((call) => call.agentId === agent.id).slice(-60).reverse() : [];
   const messages = agent ? state.messages.filter((m) => m.fromAgentId === agent.id || m.toAgentId === agent.id).slice(-40).reverse() : [];
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { children: "Events" }),
-      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "auto 1fr", padding: "2px 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted", children: clock(event.ts) }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "sum", title: event.summary, children: event.summary })
-      ] }, event.id)) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-muted", children: "No events recorded yet." })
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { children: "Events" }),
+      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "auto 1fr", padding: "2px 0" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted", children: clock(event.ts) }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "sum", title: event.summary, children: event.summary })
+      ] }, event.id)) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-muted", children: "No events recorded yet." })
     ] }),
-    agent ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("h4", { children: [
+    agent ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("h4", { children: [
         "Tool calls ",
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted", children: "(Orca hooks)" })
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted", children: "(Orca hooks)" })
       ] }),
-      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "flex", gap: 6, padding: "2px 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted af-small", children: clock(call.at) }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Chip, { tone: call.phase === "started" ? "accent" : "muted", children: call.tool }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: call.summary, children: call.summary })
-      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-muted", children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
+      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { style: { display: "flex", gap: 6, padding: "2px 0" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted af-small", children: clock(call.at) }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Chip, { tone: call.phase === "started" ? "accent" : "muted", children: call.tool }),
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: call.summary, children: call.summary })
+      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-muted", children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
     ] }) : null,
-    messages.length ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h4", { children: "Messages" }),
-      messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { marginBottom: 8 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Icon, { name: "message", size: 12 }),
+    messages.length ? /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("h4", { children: "Messages" }),
+      messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { style: { marginBottom: 8 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: "message", size: 12 }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("b", { children: m.type }),
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("b", { children: m.type }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted af-small", children: clock(m.createdAt) })
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-muted af-small", children: clock(m.createdAt) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { children: m.subject }),
-        m.body ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-pre", style: { maxHeight: 140 }, children: m.body }) : null
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { children: m.subject }),
+        m.body ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-pre", style: { maxHeight: 140 }, children: m.body }) : null
       ] }, m.id))
     ] }) : null
   ] });
@@ -30080,28 +30539,28 @@ function Controls2({ entity, state }) {
   const runAction = useActionRunner();
   const { client } = useApp();
   const actions = actionsFor(entity, state, client.transport.kind === "http" && state.capabilities.dashboardControls !== true);
-  if (!actions.length) return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(EmptyState, { icon: "settings", title: "No controls", children: "Orca offers no plugin controls for this item." });
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-section", style: { display: "grid", gap: 10 }, children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { style: { display: "grid", gap: 4 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(Button, { icon: action.icon, variant: action.danger ? "danger" : "default", disabled: action.disabled, onClick: () => runAction(action), style: { justifyContent: "flex-start" }, children: [
+  if (!actions.length) return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(EmptyState, { icon: "settings", title: "No controls", children: "Orca offers no plugin controls for this item." });
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-section", style: { display: "grid", gap: 10 }, children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { style: { display: "grid", gap: 4 }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(Button, { icon: action.icon, variant: action.danger ? "danger" : "default", disabled: action.disabled, onClick: () => runAction(action), style: { justifyContent: "flex-start" }, children: [
       action.label,
-      action.viaCoordinator && !action.disabled ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Chip, { tone: "warning", children: "coordinator" }) : null
+      action.viaCoordinator && !action.disabled ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Chip, { tone: "warning", children: "coordinator" }) : null
     ] }),
-    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "af-muted af-small", children: action.reason }) : null
+    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-muted af-small", children: action.reason }) : null
   ] }, action.id)) });
 }
 
 // src/ui/panels/AttentionButton.tsx
-var import_react26 = __toESM(require_react(), 1);
-var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
+var import_react34 = __toESM(require_react(), 1);
+var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 var ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
 var TONE = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
-var AttentionTrigger = (0, import_react26.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
+var AttentionTrigger = (0, import_react34.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
   return (
     // The visible "need you" text is hidden on narrow toolbars; the accessible name always says it.
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Icon, { name: "alert", size: 13 }),
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: count }),
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "af-attention-label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Icon, { name: "alert", size: 13 }),
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { children: count }),
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("span", { className: "af-attention-label", children: [
         "need",
         count > 1 ? "" : "s",
         " you"
@@ -30113,15 +30572,15 @@ function AttentionButton() {
   const { viewStore } = useApp();
   const flow = useFlowView();
   const now3 = useNow(true, 3e4);
-  const items = (0, import_react26.useMemo)(() => flow.mode === "live" ? attentionItems(flow.state, now3) : [], [flow.state, flow.mode, now3]);
+  const items = (0, import_react34.useMemo)(() => flow.mode === "live" ? attentionItems(flow.state, now3) : [], [flow.state, flow.mode, now3]);
   if (!items.length) return null;
   const urgent = items.some((item2) => item2.kind === "blocked" || item2.kind === "gate");
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
     Menu,
     {
       wide: true,
       label: "Needs your attention",
-      trigger: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(AttentionTrigger, { count: items.length, urgent }),
+      trigger: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(AttentionTrigger, { count: items.length, urgent }),
       items: items.slice(0, 30).map((item2) => ({
         label: item2.title,
         description: item2.detail,
@@ -30139,7 +30598,7 @@ function AttentionButton() {
 }
 
 // src/ui/panels/RunSummaryChip.tsx
-var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 function runHint(state, summary2) {
   if (!summary2) return state;
   const parts = [state];
@@ -30162,50 +30621,50 @@ function RunSummaryChip({ runId }) {
   const tokens = formatTokens(summary2.tokens);
   const cost = summary2.costUsd != null ? formatCostUsd(summary2.costUsd) : null;
   const pct = summary2.total ? Math.round(summary2.done / summary2.total * 100) : 0;
-  const details = /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "af-run-summary-tip", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("b", { children: summary2.done }),
+  const details = /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-run-summary-tip", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("b", { children: summary2.done }),
       " of ",
       summary2.total,
       " tasks done",
       summary2.running ? `, ${summary2.running} running` : "",
       summary2.failed ? `, ${summary2.failed} failed` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { children: [
       "Time: ",
       elapsed ?? "not reported"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { children: [
       "Tokens: ",
       tokens ? `${tokens}${summary2.tokensPartial ? " (some agents did not report a count)" : ""}` : "not reported by Orca"
     ] }),
-    cost ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { children: [
+    cost ? /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { children: [
       "Cost: ",
       cost,
       " estimated from tokens at blended public list prices. Orca does not report cost."
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { children: [
       summary2.agents,
       " agents",
       summary2.accounts.length ? ` \xB7 accounts: ${summary2.accounts.join(", ")}` : ""
     ] })
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Tip, { content: details, children: /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "af-run-summary", tabIndex: 0, "aria-label": `Run progress: ${summary2.done} of ${summary2.total} tasks done`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "af-run-progress", "aria-hidden": true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { style: { width: `${pct}%` } }),
-      summary2.failed ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "failed", style: { width: `${summary2.total ? summary2.failed / summary2.total * 100 : 0}%` } }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Tip, { content: details, children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { className: "af-run-summary", tabIndex: 0, "aria-label": `Run progress: ${summary2.done} of ${summary2.total} tasks done`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { className: "af-run-progress", "aria-hidden": true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { style: { width: `${pct}%` } }),
+      summary2.failed ? /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { className: "failed", style: { width: `${summary2.total ? summary2.failed / summary2.total * 100 : 0}%` } }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { children: [
       summary2.done,
       "/",
       summary2.total
     ] }),
-    elapsed ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-muted", children: elapsed }) : null,
-    tokens ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "af-muted", children: [
+    elapsed ? /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { className: "af-muted", children: elapsed }) : null,
+    tokens ? /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { className: "af-muted", children: [
       summary2.tokensPartial ? "\u2265" : "",
       tokens
     ] }) : null,
-    tokens && cost ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "af-muted af-cost-estimate", children: [
+    tokens && cost ? /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { className: "af-muted af-cost-estimate", children: [
       cost,
       " est."
     ] }) : null
@@ -30213,8 +30672,8 @@ function RunSummaryChip({ runId }) {
 }
 
 // src/ui/panels/toolbar/MoreMenu.tsx
-var import_react27 = __toESM(require_react(), 1);
-var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
+var import_react35 = __toESM(require_react(), 1);
+var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 function MoreMenu({ level, actions }) {
   const { viewStore } = useApp();
   const view = useViewState();
@@ -30242,22 +30701,22 @@ function MoreMenu({ level, actions }) {
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ]);
   groups.push(actions.map(({ title, icon, onClick, pressed }) => ({ label: title, icon: pressed ? "check" : icon, onSelect: onClick })));
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
-var MoreTrigger = (0, import_react27.forwardRef)(function MoreTrigger2(props, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "more", size: 15 }) });
+var MoreTrigger = (0, import_react35.forwardRef)(function MoreTrigger2(props, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Icon, { name: "more", size: 15 }) });
 });
 
 // src/ui/panels/toolbar/ToolbarSearch.tsx
-var import_react28 = __toESM(require_react(), 1);
-var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
+var import_react36 = __toESM(require_react(), 1);
+var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
 function ToolbarSearch({ collapsed }) {
   const { viewStore } = useApp();
   const { filters } = useViewState();
-  const [open, setOpen] = (0, import_react28.useState)(false);
-  const input = (0, import_react28.useRef)(null);
-  const wantFocus = (0, import_react28.useRef)(false);
-  (0, import_react28.useEffect)(() => {
+  const [open, setOpen] = (0, import_react36.useState)(false);
+  const input = (0, import_react36.useRef)(null);
+  const wantFocus = (0, import_react36.useRef)(false);
+  (0, import_react36.useEffect)(() => {
     const onKey = (event) => {
       if (event.key !== "/" || isTypingTarget(event.target)) return;
       event.preventDefault();
@@ -30268,13 +30727,13 @@ function ToolbarSearch({ collapsed }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  (0, import_react28.useEffect)(() => {
+  (0, import_react36.useEffect)(() => {
     if (!open || !wantFocus.current) return;
     wantFocus.current = false;
     input.current?.focus();
   }, [open]);
   if (collapsed && !open)
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
       Button,
       {
         size: "sm",
@@ -30288,9 +30747,9 @@ function ToolbarSearch({ collapsed }) {
         }
       }
     );
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: `af-search ${collapsed ? "over" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "search", size: 13 }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: `af-search ${collapsed ? "over" : ""}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Icon, { name: "search", size: 13 }),
+    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
       "input",
       {
         ref: input,
@@ -30309,7 +30768,7 @@ function ToolbarSearch({ collapsed }) {
 }
 
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
-var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
 function useOpenDashboard() {
   const { client, runCommand, toast } = useApp();
   return async () => {
@@ -30340,21 +30799,21 @@ function useToolbarActions(onFit) {
     actions.push({ title: "Toggle timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
     actions.push({ title: "Toggle inspector", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right });
   }
-  actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ProjectsDialog, { onClose: close })) });
-  actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(LabelsDialog, { onClose: close })) });
+  actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ProjectsDialog, { onClose: close })) });
+  actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(LabelsDialog, { onClose: close })) });
   if (surface === "canvas") actions.push({ title: "Open full board in the browser", icon: "external", onClick: () => void openDashboard() });
   return actions;
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
-var import_react29 = __toESM(require_react(), 1);
+var import_react37 = __toESM(require_react(), 1);
 var MAX_FIT = 6;
 function useToolbarFit(content) {
-  const ref = (0, import_react29.useRef)(null);
-  const [width, setWidth] = (0, import_react29.useState)(0);
-  const [fit, setFit] = (0, import_react29.useState)({ key: "", level: 0 });
+  const ref = (0, import_react37.useRef)(null);
+  const [width, setWidth] = (0, import_react37.useState)(0);
+  const [fit, setFit] = (0, import_react37.useState)({ key: "", level: 0 });
   const key = `${width}|${content}`;
-  (0, import_react29.useLayoutEffect)(() => {
+  (0, import_react37.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth));
@@ -30362,7 +30821,7 @@ function useToolbarFit(content) {
     setWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
-  (0, import_react29.useLayoutEffect)(() => {
+  (0, import_react37.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element || !width) return;
     if (fit.key !== key) setFit({ key, level: 0 });
@@ -30372,7 +30831,7 @@ function useToolbarFit(content) {
 }
 
 // src/ui/panels/Toolbar.tsx
-var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
 function Toolbar({ onFit }) {
   const { viewStore, surface, openDialog } = useApp();
   const flow = useFlowView();
@@ -30386,12 +30845,12 @@ function Toolbar({ onFit }) {
   const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.status === "offline" ? "Offline" : "Connecting\u2026";
   const attention = flow.mode === "live" ? attentionItems(flow.state, Date.now()).length : 0;
   const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary].join("|"));
-  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { ref, className: "af-toolbar", "data-fit": level, role: "toolbar", "aria-label": "Agent Flow", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-brand", title: "Agent Flow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: "flow", size: 18 }),
-      level < 1 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { children: "Agent Flow" }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { ref, className: "af-toolbar", "data-fit": level, role: "toolbar", "aria-label": "Agent Flow", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "af-brand", title: "Agent Flow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Icon, { name: "flow", size: 18 }),
+      level < 1 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "Agent Flow" }) : null
     ] }),
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
+    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
       Segmented,
       {
         ariaLabel: "View",
@@ -30403,7 +30862,7 @@ function Toolbar({ onFit }) {
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
       Select,
       {
         ariaLabel: "Orchestration run",
@@ -30416,11 +30875,11 @@ function Toolbar({ onFit }) {
         ]
       }
     ),
-    showSummary && level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
-    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ProjectSelect, {}) : null,
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(GroupingToggle, {}) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ToolbarSearch, { collapsed: level >= 4 }),
-    level < 5 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
+    showSummary && level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
+    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ProjectSelect, {}) : null,
+    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(GroupingToggle, {}) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ToolbarSearch, { collapsed: level >= 4 }),
+    level < 5 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
       Segmented,
       {
         ariaLabel: "Which agents",
@@ -30432,20 +30891,20 @@ function Toolbar({ onFit }) {
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(AttentionButton, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "grow" }),
-    surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly: level >= 1, disabled: Boolean(launchBlocked), title: launchBlocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(AttentionButton, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "grow" }),
+    surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly: level >= 1, disabled: Boolean(launchBlocked), title: launchBlocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" }),
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
     ] }),
-    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, onClick: a.onClick }, a.title))
+    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, onClick: a.onClick }, a.title))
   ] });
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react30 = __toESM(require_react(), 1);
+var import_react38 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -30481,16 +30940,16 @@ function summarize(items, max = 3) {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react30.useRef)(null);
-  const queue = (0, import_react30.useRef)([]);
-  const timer2 = (0, import_react30.useRef)(null);
-  const [polite, setPolite] = (0, import_react30.useState)("");
-  const [urgent, setUrgent] = (0, import_react30.useState)("");
-  (0, import_react30.useEffect)(() => {
+  const previous = (0, import_react38.useRef)(null);
+  const queue = (0, import_react38.useRef)([]);
+  const timer2 = (0, import_react38.useRef)(null);
+  const [polite, setPolite] = (0, import_react38.useState)("");
+  const [urgent, setUrgent] = (0, import_react38.useState)("");
+  (0, import_react38.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -30507,8 +30966,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react30.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react30.useEffect)(() => {
+  (0, import_react38.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react38.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -30516,20 +30975,20 @@ function LiveAnnouncer() {
     }, 8e3);
     return () => clearTimeout(clear);
   }, [polite, urgent]);
-  return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(import_jsx_runtime25.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
+  return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
   ] });
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react31 = __toESM(require_react(), 1);
-var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
+var import_react39 = __toESM(require_react(), 1);
+var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react31.useState)(null);
-  (0, import_react31.useEffect)(() => {
+  const [url, setUrl] = (0, import_react39.useState)(null);
+  (0, import_react39.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -30550,27 +31009,27 @@ function StarPrompt() {
     else window.open(url, "_blank", "noopener,noreferrer");
     answer("starred");
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "starFilled", size: 18 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-star-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
-      /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-star-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "starFilled", size: 13 }),
+  return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Icon, { name: "starFilled", size: 18 }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-star-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-star-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Icon, { name: "starFilled", size: 13 }),
           " Star on GitHub"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
-        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
+        /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
+        /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "close", size: 13 }) })
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Icon, { name: "close", size: 13 }) })
   ] });
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react32 = __toESM(require_react(), 1);
-var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
+var import_react40 = __toESM(require_react(), 1);
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
 function snoozed(version) {
@@ -30582,9 +31041,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react32.useState)(null);
-  const [busy, setBusy] = (0, import_react32.useState)(false);
-  (0, import_react32.useEffect)(() => {
+  const [info, setInfo] = (0, import_react40.useState)(null);
+  const [busy, setBusy] = (0, import_react40.useState)(false);
+  (0, import_react40.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -30625,14 +31084,14 @@ function UpdateNotice() {
     }
     if (!result.approveCommand) return toast(`Update: ${result.reason}`, "failed");
     const command = result.approveCommand;
-    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
+    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(
       Dialog,
       {
         title: `Approve Agent Flow ${latest}`,
         onClose: close,
-        footer: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { onClick: close, children: "Close" }),
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+        footer: /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(import_jsx_runtime33.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Button, { onClick: close, children: "Close" }),
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
             Button,
             {
               variant: "primary",
@@ -30647,46 +31106,46 @@ function UpdateNotice() {
           )
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-note warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "af-note warn", children: [
             result.reason,
             " Run this in a terminal inside Orca (on Linux outside Orca, use ",
-            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("code", { children: "orca-ide" }),
+            /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("code", { children: "orca-ide" }),
             " instead of ",
-            /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("code", { children: "orca" }),
+            /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("code", { children: "orca" }),
             "). Orca lists the new access before you approve."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
         ]
       }
     ));
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("b", { children: [
         "Agent Flow ",
         latest
       ] }),
       " is available ",
-      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "af-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("span", { className: "af-muted", children: [
         "(you have ",
         info.current,
         ")"
       ] })
     ] }),
-    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
+    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
   ] });
 }
 
 // src/ui/App.tsx
-var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
 var NARROW_PX = 900;
 var RAIL_PX = 44;
 var BOTTOM_BAR_PX = 36;
 function useWindowWidth() {
-  const [width, setWidth] = (0, import_react33.useState)(() => window.innerWidth);
-  (0, import_react33.useEffect)(() => {
+  const [width, setWidth] = (0, import_react41.useState)(() => window.innerWidth);
+  (0, import_react41.useEffect)(() => {
     const onResize = () => setWidth(window.innerWidth);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -30702,31 +31161,31 @@ function App() {
   const { panels } = view;
   const showRight = panels.right || compact && Boolean(view.selectedId);
   const caps = flow.state.capabilities;
-  return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(LiveAnnouncer, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(StarPrompt, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Toolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ReplayBar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(UpdateNotice, {}),
-      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(LiveAnnouncer, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(StarPrompt, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Toolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ReplayBar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(UpdateNotice, {}),
+      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "1fr" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${panels.rightWidth}px` : ""}`.trim() }, children: [
-      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Explorer, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "1fr" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${panels.rightWidth}px` : ""}`.trim() }, children: [
+      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Explorer, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
       ] }) : null,
-      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ExplorerRail, {}) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "af-center", style: { gridTemplateRows: compact ? "1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(FlowCanvas, {}),
-        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
-        compact ? null : /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(BottomPanel, {}) })
+      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ExplorerRail, {}) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "af-center", style: { gridTemplateRows: compact ? "1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(FlowCanvas, {}),
+        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
+        compact ? null : /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(BottomPanel, {}) })
       ] }),
-      showRight && !compact ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => viewStore.get().panels.rightWidth, onResize: (rightWidth) => viewStore.setPanels({ rightWidth }), min: 280, max: 760 }),
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Inspector, {}) })
+      showRight && !compact ? /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(import_jsx_runtime34.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => viewStore.get().panels.rightWidth, onResize: (rightWidth) => viewStore.setPanels({ rightWidth }), min: 280, max: 760 }),
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Inspector, {}) })
       ] }) : null,
-      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", style: { position: "absolute", inset: 0, zIndex: 20, borderLeft: 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Inspector, { compact: true }) }) : null
+      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", style: { position: "absolute", inset: 0, zIndex: 20, borderLeft: 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Inspector, { compact: true }) }) : null
     ] })
   ] });
 }
@@ -31166,7 +31625,7 @@ function createOrcaTransport(frame2) {
 }
 
 // src/ui/main.tsx
-var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 setAsyncLayouter(createWorkerLayouter());
 async function boot() {
   const root2 = document.getElementById("root");
@@ -31189,7 +31648,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react34.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(import_react42.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(App, {}) }) })
   );
 }
 void boot();

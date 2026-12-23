@@ -1,11 +1,10 @@
 // The agent's conversation, styled like Orca's chat tab and built on assistant-ui: a centered
-// column of messages (the person's as bubbles, the agent's as plain text), tool calls as quiet
-// grouped rows, and a composer that sends through whatever route Orca allows for this agent.
-import { AssistantRuntimeProvider, ThreadPrimitive, useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from '@assistant-ui/react'
-import { useCallback, useMemo } from 'react'
+// column of messages (the person's as bubbles, the agent's as plain text), and tool calls as quiet
+// grouped rows.
+import { AssistantRuntimeProvider, ThreadPrimitive, useExternalStoreRuntime, type ThreadMessageLike } from '@assistant-ui/react'
+import { useMemo } from 'react'
 import type { AgentRecord } from '../../shared/model.ts'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
-import { ChatComposer, type SendFn } from './ChatComposer.tsx'
 import { ChatAgentContext } from './ChatImage.tsx'
 import { AssistantMessage, UserMessage } from './ChatMessages.tsx'
 import { WorkingIndicator } from './ChatParts.tsx'
@@ -15,9 +14,6 @@ type Props = {
   agent: AgentRecord
   messages: ConversationMessage[]
   truncated: boolean
-  /** null when sending is not possible; the string explains why. */
-  send: SendFn | null
-  sendNote: string
   working: boolean
   onLoadEarlier?: (() => void) | null
   loadingEarlier?: boolean
@@ -25,23 +21,16 @@ type Props = {
 
 const MESSAGE_COMPONENTS = { UserMessage, AssistantMessage }
 
-export function AgentChat({ agent, messages, truncated, send, sendNote, working, onLoadEarlier, loadingEarlier }: Props) {
+export function AgentChat({ agent, messages, truncated, working, onLoadEarlier, loadingEarlier }: Props) {
   const activity = working ? 'working' : agent.live ? 'paused' : 'ended'
   const thread = useMemo(() => toThread(messages, activity), [messages, activity])
-  const onNew = useCallback(
-    async (message: AppendMessage) => {
-      const text = message.content.map((part) => (part.type === 'text' ? part.text : '')).join('\n').trim()
-      if (text && send) await send(text, [])
-    },
-    [send]
-  )
   const runtime = useExternalStoreRuntime<ThreadMessageLike>({
     messages: thread as unknown as ThreadMessageLike[],
     convertMessage: (m) => m,
     isRunning: working,
-    // The transcript is read-only here; sending goes through our composer.
+    // The transcript is read-only here; the message box next to it sends.
     isDisabled: true,
-    onNew
+    onNew: async () => {}
   })
   return (
     <ChatAgentContext.Provider value={agent.id}>
@@ -65,7 +54,6 @@ export function AgentChat({ agent, messages, truncated, send, sendNote, working,
               </div>
             </ThreadPrimitive.Viewport>
           </ScrollArea>
-          <ChatComposer agent={agent} send={send} note={sendNote} />
         </ThreadPrimitive.Root>
       </AssistantRuntimeProvider>
     </ChatAgentContext.Provider>

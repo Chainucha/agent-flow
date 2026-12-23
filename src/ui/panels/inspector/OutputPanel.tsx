@@ -1,6 +1,6 @@
 // Live output of an agent: its recorded conversation (orchestration transcript) when Orca has
 // one, otherwise terminal output. Refreshes while the agent is live; bounded rendering.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { newRequestId } from '../../../shared/commands.ts'
 import type { AgentRecord } from '../../../shared/model.ts'
 import { Button, EmptyState } from '../../components/primitives.tsx'
@@ -9,6 +9,7 @@ import { useApp } from '../../state/app-context.tsx'
 import { usePromptSender } from './PromptComposer.tsx'
 import { ChatComposer } from '../../chat/ChatComposer.tsx'
 import { ChatBoundary } from '../../chat/ChatBoundary.tsx'
+import { ChatLoading } from '../../chat/ChatLoading.tsx'
 import { AgentChat } from '../../chat/LazyAgentChat.tsx'
 import type { ConversationMessage } from '../../chat/conversation-to-thread.ts'
 import { LastOutputs, type Output } from '../../chat/last-output.ts'
@@ -29,7 +30,7 @@ export function OutputPanel({ agent }: { agent: AgentRecord }) {
 function AgentOutput({ agent }: { agent: AgentRecord }) {
   const { client } = useApp()
   const [output, setOutput] = useState<Output | null>(() => lastOutputs.get(agent.id)?.output ?? null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ code: string; message: string } | null>(null)
   const [follow, setFollow] = useState(true)
   const { route, send } = usePromptSender(agent)
   const [earlier, setEarlier] = useState<{ messages: ConversationMessage[]; hasMore: boolean; loading: boolean }>({ messages: [], hasMore: true, loading: false })
@@ -61,7 +62,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
         version.current = result.version ?? null
         lastOutputs.set(agent.id, { output: result, version: version.current })
         setOutput(result)
-      } else setError(response.error.message)
+      } else setError(response.error)
     } finally {
       inFlight.current = false
     }
@@ -113,12 +114,28 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
 
   // After sending, look again soon so the new message shows up (unless changes are pushed).
   const chatSend = send ? async (text: string, attachments: string[]) => { const ok = await send(text, attachments); if (ok && !push) setTimeout(() => void load(), 1500); return ok } : null
-  if (error || !output)
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <div style={{ flex: 1 }}>{error ? <EmptyState icon="terminal" title="No output">{error}</EmptyState> : <div className="af-empty">Loading…</div>}</div>
-        <ChatComposer agent={agent} send={chatSend} note={route.canSend ? route.how : route.why} />
-      </div>
+  // The same message box before and after loading, so a message typed meanwhile is kept.
+  const frame = (content: ReactNode) => (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{content}</div>
+      <ChatComposer agent={agent} send={chatSend} note={route.canSend ? route.how : route.why} />
+    </div>
+  )
+  const tryAgain = <Button size="sm" icon="retry" onClick={() => void load()}>Try again</Button>
+  if (!output)
+    return frame(
+      !error ? (
+        <ChatLoading />
+      ) : error.code === 'unavailable' ? (
+        <EmptyState icon="terminal" title="No output">{error.message}</EmptyState>
+      ) : (
+        <div className="af-empty" role="alert">
+          <Icon name="alert" size={28} />
+          <h3>Couldn’t load this chat.</h3>
+          <div>{error.message}</div>
+          {tryAgain}
+        </div>
+      )
     )
   const needle = (find ?? '').trim().toLowerCase()
   const allLines = output.kind === 'lines' ? output.lines.slice(-WINDOW) : []
@@ -141,8 +158,8 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
     setEarlier((e) => ({ messages: mergeMessages(older.messages, e.messages), hasMore: older.messages.length > 0 && older.truncated, loading: false }))
   }
   const status = agent.live ? (agent.state === 'working' ? 'Working' : agent.state === 'waiting' ? 'Waiting for input' : agent.state === 'blocked' ? 'Needs attention' : 'Idle') : 'Not running'
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+  return frame(
+    <>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid var(--af-border)', fontSize: 'var(--af-text-xs)', flexWrap: 'wrap' }}>
         <span className={`af-chat-status ${agent.live && agent.state === 'working' ? 'working' : ''}`} data-status={agent.live ? (agent.state === 'working' ? 'running' : agent.state === 'blocked' ? 'blocked' : 'waiting') : 'idle'}>
           <span className="af-dot" />
@@ -186,6 +203,12 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
           </Button>
         ) : null}
       </div>
+      {error ? (
+        <div className="af-note warn af-chat-stale" role="status">
+          <span>Couldn’t update this chat. {error.message}</span>
+          {tryAgain}
+        </div>
+      ) : null}
       <div ref={bodyRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       {output.kind === 'conversation' ? (
         <ChatBoundary fallback={<EmptyState icon="alert" title="This conversation could not be shown">Refresh to try again; the agent itself is not affected.</EmptyState>}>
@@ -195,8 +218,6 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
             truncated={false}
             onLoadEarlier={canLoadEarlier && !needle ? loadEarlier : null}
             loadingEarlier={earlier.loading}
-            send={chatSend}
-            sendNote={route.canSend ? route.how : route.why}
             working={agent.live && agent.state === 'working'}
           />
         </ChatBoundary>
@@ -206,8 +227,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
         </ScrollArea>
       )}
       </div>
-      {output.kind === 'conversation' ? null : <ChatComposer agent={agent} send={chatSend} note={route.canSend ? route.how : route.why} />}
-    </div>
+    </>
   )
 }
 
