@@ -13,7 +13,8 @@ const worktree = (hostId: string | null) => ({ id: 'ws 1', name: 'wt', path: '/r
 
 async function setup(hostId: string | null = 'local') {
   const tmp = await tempDir()
-  for (const name of ['claude', 'agy']) {
+  for (const binary of ['claude', 'agy']) {
+    const name = process.platform === 'win32' ? `${binary}.cmd` : binary
     await writeFile(join(tmp.dir, name), '')
     await chmod(join(tmp.dir, name), 0o755)
   }

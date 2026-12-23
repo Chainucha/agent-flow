@@ -4,7 +4,7 @@
 //  3. fallback: the agent.launch.before hook records which account profile a terminal launched with.
 // Tokens and credentials are never read or stored.
 import { readdir, readFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import type { AccountRecord, AccountRef } from '../../shared/model.ts'
 import { maskEmail } from '../../shared/mask-email.ts'
 import { str, type WorkerContext } from '../context.ts'
@@ -135,7 +135,7 @@ export class AccountsAdapter {
     const target = resolve(dir)
     for (const [home, { accountId }] of this.homes) {
       // Exact profile dir, its home, or inside it. Never a broad ancestor folder.
-      if (target === home || target === dirname(home) || target.startsWith(home + '/')) return accountId
+      if (target === home || target === dirname(home) || target.startsWith(home + sep)) return accountId
     }
     return null
   }

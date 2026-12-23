@@ -50,7 +50,8 @@ describe('loadOrCreateToken', () => {
       assert.match(first, /^[0-9a-f]{64}$/)
       assert.equal(await loadOrCreateToken(undefined, 'none', sub), first)
       assert.equal((await readFile(join(sub, 'dashboard-token'), 'utf8')).trim(), first)
-      assert.equal((await stat(join(sub, 'dashboard-token'))).mode & 0o777, 0o600)
+      // Windows has no POSIX modes; the user profile folder's own access rules apply there.
+      if (process.platform !== 'win32') assert.equal((await stat(join(sub, 'dashboard-token'))).mode & 0o777, 0o600)
     } finally {
       await cleanup()
     }
@@ -67,7 +68,8 @@ describe('rotateToken', () => {
       assert.match(rotated, /^[0-9a-f]{64}$/)
       assert.notEqual(rotated, original)
       assert.equal((await readFile(join(sub, 'dashboard-token'), 'utf8')).trim(), rotated)
-      assert.equal((await stat(join(sub, 'dashboard-token'))).mode & 0o777, 0o600)
+      // Windows has no POSIX modes; the user profile folder's own access rules apply there.
+      if (process.platform !== 'win32') assert.equal((await stat(join(sub, 'dashboard-token'))).mode & 0o777, 0o600)
       assert.equal(await loadOrCreateToken(undefined, 'unavailable', sub), rotated)
       const again = await rotateToken(undefined, 'unavailable', sub)
       assert.notEqual(again, rotated)

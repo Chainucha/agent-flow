@@ -20,6 +20,11 @@ describe('normalizeMessage', () => {
     assert.deepEqual(m.blocks[3], { type: 'tool-result', output: 'a\nb', isError: true })
   })
 
+  it('keeps the id that ties a result to its call', () => {
+    const m = normalizeMessage(msg('m1', [{ type: 'tool-call', name: 'Bash', input: {}, callId: 'c1' }, { type: 'tool-result', output: 'x', callId: 'c1' }], 'tool'))!
+    assert.deepEqual(m.blocks.map((b) => 'callId' in b && b.callId), ['c1', 'c1'])
+  })
+
   it('drops messages with nothing to show', () => {
     assert.equal(normalizeMessage(msg('m2', [{ type: 'image' }])), null)
     assert.equal(normalizeMessage(null), null)

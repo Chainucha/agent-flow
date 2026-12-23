@@ -19,9 +19,9 @@ test('saves a chunked image under agent-session-attachments/<uuid>/ and only its
     const done = await store.append(id(1), 'image/png', b64.slice(half), half, true)
     assert.ok('attachmentId' in done)
     const path = store.pathFor(done.attachmentId)!
-    assert.match(path, /agent-session-attachments\/[0-9a-f-]{36}\/agent-flow-paste-\d+\.png$/)
+    assert.match(path, /agent-session-attachments[\\/][0-9a-f-]{36}[\\/]agent-flow-paste-\d+\.png$/)
     assert.deepEqual(await readFile(path), PNG)
-    assert.equal((await stat(path)).mode & 0o777, 0o600)
+    if (process.platform !== 'win32') assert.equal((await stat(path)).mode & 0o777, 0o600)
     assert.equal(store.pathFor(id(99)), null, 'unknown ids are not files')
   } finally {
     await tmp.cleanup()

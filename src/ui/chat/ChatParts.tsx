@@ -8,6 +8,8 @@ import { useState, type ReactNode } from 'react'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { copyText } from './copy-text.ts'
 import { describeTool, summarizeTools, type ToolKind } from './tool-labels.ts'
+import { TOOL_STATE_LABEL, type ToolState } from './tool-state.ts'
+import type { ToolArtifact } from './conversation-to-thread.ts'
 
 const TOOL_ICON: Record<ToolKind, IconName> = { command: 'terminal', read: 'file', edit: 'pencil', search: 'search', other: 'settings' }
 
@@ -61,12 +63,16 @@ export function Thinking({ text }: { text: string }) {
   )
 }
 
+const stateOf = (part: { artifact?: unknown }): ToolState => (part.artifact as ToolArtifact | undefined)?.state ?? 'pending'
+
 /** One tool call: icon, verb, target; opens to show the input and output. */
-export function ToolLine({ toolName, argsText, result, isError }: { toolName: string; argsText?: string; result?: unknown; isError?: boolean }) {
+export function ToolLine({ toolName, argsText, result, isError, artifact }: { toolName: string; argsText?: string; result?: unknown; isError?: boolean; artifact?: unknown }) {
   const [open, setOpen] = useState(false)
   const output = typeof result === 'string' ? result : result === undefined ? '' : JSON.stringify(result, null, 2)
-  const running = result === undefined
-  const { kind, verb, target } = describeTool(toolName, argsText ?? '', isError)
+  const state = stateOf({ artifact })
+  const running = state === 'running'
+  const label = TOOL_STATE_LABEL[state]
+  const { kind, verb, target } = describeTool(toolName, argsText ?? '', state)
   return (
     <div className={`af-chat-tool-line ${isError ? 'error' : ''}`}>
       <button type="button" className="af-chat-tool-row" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -76,7 +82,7 @@ export function ToolLine({ toolName, argsText, result, isError }: { toolName: st
         <span className="af-chat-tool-verb">{verb}</span>
         <span className="af-chat-tool-target" title={target}>{target}</span>
         <span className="af-chat-tool-end">
-          {isError ? <span className="af-chat-tool-failed">failed</span> : null}
+          {label ? <span className={isError ? 'af-chat-tool-failed' : 'af-chat-tool-note'}>{label}</span> : null}
           <span className={`af-chat-chevron ${open ? 'open' : ''}`} aria-hidden>
             <Icon name="chevron" size={14} />
           </span>
@@ -85,7 +91,7 @@ export function ToolLine({ toolName, argsText, result, isError }: { toolName: st
       {open ? (
         <div className="af-chat-tool-detail">
           {argsText ? <pre className="af-chat-pre">{pretty(argsText)}</pre> : null}
-          {output ? <pre className={`af-chat-pre ${isError ? 'error' : ''}`}>{output}</pre> : running ? <div className="af-chat-faint">Still running…</div> : null}
+          {output ? <pre className={`af-chat-pre ${isError ? 'error' : ''}`}>{output}</pre> : <div className="af-chat-faint">{running ? 'Still running…' : state === 'pending' ? 'No result yet.' : state === 'no-result' ? 'The agent stopped before a result was recorded.' : 'No output.'}</div>}
         </div>
       ) : null}
     </div>
@@ -96,8 +102,11 @@ export function ToolLine({ toolName, argsText, result, isError }: { toolName: st
 export function ToolGroup({ startIndex, endIndex, children }: { startIndex: number; endIndex: number; children?: ReactNode }) {
   // Primitive values only: a new array from the selector would re-render forever.
   const names = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => (p.type === 'tool-call' ? p.toolName : '')).join('|'))
-  const running = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === 'tool-call' && p.result === undefined))
-  const failed = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === 'tool-call' && p.isError === true))
+  const states = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => (p.type === 'tool-call' ? stateOf(p) : '')).join('|')).split('|')
+  const running = states.includes('running')
+  const failed = states.filter((s) => s === 'failed').length
+  const stopped = states.filter((s) => s === 'stopped').length
+  const unresolved = states.filter((s) => s === 'pending' || s === 'no-result').length
   const [open, setOpen] = useState(false)
   const list = names.split('|').filter(Boolean)
   if (list.length < 2) return <>{children}</>
@@ -108,8 +117,10 @@ export function ToolGroup({ startIndex, endIndex, children }: { startIndex: numb
           <Icon name={running ? 'loader' : 'terminal'} size={15} />
         </span>
         <span className={running ? 'af-chat-live' : ''}>{summarizeTools(list, running)}</span>
-        {!running && !failed ? <Icon name="check" size={12} /> : null}
-        {failed ? <span className="af-chat-tool-failed">some failed</span> : null}
+        {!running && !failed && !stopped && !unresolved ? <Icon name="check" size={12} /> : null}
+        {failed ? <span className="af-chat-tool-failed">{failed} failed</span> : null}
+        {stopped ? <span className="af-chat-tool-failed">{stopped} stopped</span> : null}
+        {unresolved ? <span className="af-chat-tool-note">{unresolved} without a result</span> : null}
         <span className={`af-chat-chevron ${open ? 'open' : ''}`} aria-hidden>
           <Icon name="chevron" size={14} />
         </span>

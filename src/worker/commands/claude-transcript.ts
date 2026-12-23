@@ -2,7 +2,7 @@
 // of large files is read; every text is redacted before it leaves the worker.
 import { open, stat } from 'node:fs/promises'
 import { redactAndTruncate } from '../../shared/redact.ts'
-import type { AgentOutput, ConversationBlock, ConversationMessage, ImageRef } from './transcript.ts'
+import { callId, type AgentOutput, type ConversationBlock, type ConversationMessage, type ImageRef } from './transcript.ts'
 
 /** Growing read windows from the end of the transcript. */
 const READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024]
@@ -141,14 +141,14 @@ export function toMessage(entry: Record<string, unknown>): ConversationMessage |
           if (typeof raw.thinking === 'string' && raw.thinking.trim()) blocks.push({ type: 'thinking', text: redactAndTruncate(raw.thinking, TEXT_LIMIT) })
           break
         case 'tool_use':
-          blocks.push({ type: 'tool-call', name: String(raw.name ?? 'tool'), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT) })
+          blocks.push({ type: 'tool-call', name: String(raw.name ?? 'tool'), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT), ...callId(raw.id) })
           break
         case 'tool_result': {
           const parts = Array.isArray(raw.content) ? (raw.content as Record<string, unknown>[]) : null
           const out = typeof raw.content === 'string' ? raw.content : parts ? parts.map((c) => (typeof c?.text === 'string' ? c.text : '')).filter(Boolean).join('\n') : JSON.stringify(raw.content ?? '')
           // Screenshots and other images a tool returned.
           const images = parts ? parts.map((c, j) => (c?.type === 'image' ? imageRef(c, `${entry.uuid}|${index}|${j}`) : null)).filter((x): x is ImageRef => Boolean(x)) : []
-          blocks.push({ type: 'tool-result', output: redactAndTruncate(out, TOOL_LIMIT), isError: raw.is_error === true, ...(images.length ? { images } : {}) })
+          blocks.push({ type: 'tool-result', output: redactAndTruncate(out, TOOL_LIMIT), isError: raw.is_error === true, ...callId(raw.tool_use_id), ...(images.length ? { images } : {}) })
           break
         }
       }

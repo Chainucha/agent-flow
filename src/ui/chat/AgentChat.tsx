@@ -26,7 +26,8 @@ type Props = {
 const MESSAGE_COMPONENTS = { UserMessage, AssistantMessage }
 
 export function AgentChat({ agent, messages, truncated, send, sendNote, working, onLoadEarlier, loadingEarlier }: Props) {
-  const thread = useMemo(() => toThread(messages), [messages])
+  const activity = working ? 'working' : agent.live ? 'paused' : 'ended'
+  const thread = useMemo(() => toThread(messages, activity), [messages, activity])
   const onNew = useCallback(
     async (message: AppendMessage) => {
       const text = message.content.map((part) => (part.type === 'text' ? part.text : '')).join('\n').trim()

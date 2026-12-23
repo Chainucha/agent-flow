@@ -29,19 +29,26 @@ export function countMatches(text: string, needle: string): number {
   return count
 }
 
-const resultsOnly = (m: ConversationMessage) => m.role === 'user' && m.blocks.length > 0 && m.blocks.every((b) => b.type === 'tool-result')
+const resultsOnly = (m: ConversationMessage) => (m.role === 'user' || m.role === 'tool') && m.blocks.length > 0 && m.blocks.every((b) => b.type === 'tool-result')
 const hasToolCall = (m: ConversationMessage) => m.role === 'assistant' && m.blocks.some((b) => b.type === 'tool-call')
 
 export function searchConversation(messages: ConversationMessage[], query: string): { messages: ConversationMessage[]; matches: number } {
   const needle = query.trim().toLowerCase()
   if (!needle) return { messages, matches: 0 }
   const keep = new Set<number>()
+  /** Where each call and its result are: parallel calls put other messages between them. */
+  const byCall = new Map<string, number[]>()
+  const idsOf = (m: ConversationMessage) => m.blocks.flatMap((b) => ((b.type === 'tool-call' || b.type === 'tool-result') && b.callId ? [b.callId] : []))
+  messages.forEach((message, i) => idsOf(message).forEach((id) => byCall.set(id, [...(byCall.get(id) ?? []), i])))
   let matches = 0
   messages.forEach((message, i) => {
     const n = countMatches(messageText(message), needle)
     if (!n) return
     matches += n
     keep.add(i)
+    const ids = idsOf(message)
+    for (const id of ids) for (const at of byCall.get(id) ?? []) keep.add(at)
+    if (ids.length) return
     if (resultsOnly(message) && i > 0 && hasToolCall(messages[i - 1])) keep.add(i - 1)
     if (hasToolCall(message) && i + 1 < messages.length && resultsOnly(messages[i + 1])) keep.add(i + 1)
   })

@@ -5,7 +5,9 @@ import { describeTool, summarizeTools } from '../src/ui/chat/tool-labels.ts'
 test('one line per call, in Orca wording', () => {
   assert.deepEqual(describeTool('Bash', '{"command":"npm test\\nmore"}'), { kind: 'command', verb: 'Ran', target: 'npm test' })
   assert.deepEqual(describeTool('Read', '{"file_path":"/repo/src/app.ts"}'), { kind: 'read', verb: 'Read', target: '/repo/src/app.ts' })
-  assert.equal(describeTool('Edit', '{"file_path":"a.ts"}', true).verb, 'Tried to edit')
+  assert.equal(describeTool('Edit', '{"file_path":"a.ts"}', 'failed').verb, 'Tried to edit')
+  assert.equal(describeTool('Bash', '{"command":"npm test"}', 'running').verb, 'Running')
+  assert.equal(describeTool('Bash', '{"command":"npm test"}', 'no-result').verb, 'Tried to run')
   assert.deepEqual(describeTool('Grep', '{"pattern":"login"}'), { kind: 'search', verb: 'Searched', target: 'login' })
   assert.deepEqual(describeTool('Task', '{"description":"Review the diff"}'), { kind: 'other', verb: 'Used', target: 'Task: Review the diff' })
   assert.equal(describeTool('Bash', 'not json').target, 'Bash')

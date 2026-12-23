@@ -28,3 +28,14 @@ test('countMatches does not overlap', () => {
   assert.equal(countMatches('aaaa', 'aa'), 2)
   assert.equal(countMatches('abc', ''), 0)
 })
+
+test('a call and its result stay together even with other messages between them', () => {
+  const parallel = [
+    msg('1', 'assistant', [{ type: 'tool-call', name: 'Bash', input: 'alpha', callId: 'A' }]),
+    msg('2', 'assistant', [{ type: 'tool-call', name: 'Bash', input: 'beta', callId: 'B' }]),
+    msg('3', 'tool', [{ type: 'tool-result', output: 'two', isError: false, callId: 'B' }]),
+    msg('4', 'tool', [{ type: 'tool-result', output: 'one', isError: false, callId: 'A' }])
+  ]
+  assert.deepEqual(searchConversation(parallel, 'alpha').messages.map((m) => m.id), ['1', '4'])
+  assert.deepEqual(searchConversation(parallel, 'two').messages.map((m) => m.id), ['2', '3'])
+})

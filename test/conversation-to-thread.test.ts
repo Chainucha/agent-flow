@@ -48,3 +48,53 @@ describe('toThread: user messages never carry tool parts', () => {
     assert.ok(thread[0].content.some((p) => p.type === 'data-image'))
   })
 })
+
+type Call = { type: string; toolName: string; result?: string; isError?: boolean; artifact?: { state: string } }
+const callsIn = (thread: ReturnType<typeof toThread>) => thread.flatMap((m) => m.content).filter((p) => p.type === 'tool-call') as Call[]
+const use = (callId: string, name = callId) => ({ type: 'tool-call' as const, name, input: '{}', callId })
+const res = (callId: string, output = `out ${callId}`, isError = false) => ({ type: 'tool-result' as const, output, isError, callId })
+
+describe('toThread: tool states are facts', () => {
+  it('parallel calls that finish out of order keep their own output', () => {
+    const calls = callsIn(toThread([msg('a1', 'assistant', [use('A')]), msg('a2', 'assistant', [use('B')]), msg('u1', 'user', [res('B')]), msg('u2', 'user', [res('A')])], 'working'))
+    assert.deepEqual(calls.map((c) => [c.toolName, c.result, c.artifact?.state]), [['A', 'out A', 'done'], ['B', 'out B', 'done']])
+  })
+
+  it('Orca workers: results arrive as role "tool" and leave no extra rows', () => {
+    const thread = toThread([msg('a1', 'assistant', [use('A')]), msg('t1', 'tool', [res('A')]), msg('a2', 'assistant', [use('B')]), msg('t2', 'tool', [res('B')])], 'ended')
+    assert.equal(thread.length, 1)
+    assert.deepEqual(callsIn(thread).map((c) => [c.toolName, c.artifact?.state]), [['A', 'done'], ['B', 'done']])
+  })
+
+  it('a message between a call and its result does not lose the result', () => {
+    const thread = toThread([msg('a1', 'assistant', [use('A')]), msg('u1', 'user', [{ type: 'text', text: 'also do this' }]), msg('u2', 'user', [res('A'), { type: 'text', text: 'note' }])], 'working')
+    assert.deepEqual(callsIn(thread).map((c) => c.artifact?.state), ['done'])
+    assert.deepEqual(thread.map((m) => m.role), ['assistant', 'user', 'user'])
+    assert.ok(!JSON.stringify(thread.slice(1)).includes('out A'), 'the output is not repeated as a user message')
+  })
+
+  it('a later reply ends the spinner without claiming success, and a late result still lands', () => {
+    const start = [msg('a1', 'assistant', [use('slow')]), msg('a2', 'assistant', [{ type: 'text', text: 'Meanwhile…' }, use('next')])]
+    assert.deepEqual(callsIn(toThread(start, 'working')).map((c) => c.artifact?.state), ['pending', 'running'])
+    assert.deepEqual(callsIn(toThread([...start, msg('u1', 'user', [res('slow')])], 'working')).map((c) => c.artifact?.state), ['done', 'running'])
+  })
+
+  it('without a result: running only while the agent works, "no result" once it is gone', () => {
+    const states = (['working', 'paused', 'ended'] as const).map((activity) => callsIn(toThread([msg('a1', 'assistant', [use('A')])], activity))[0].artifact?.state)
+    assert.deepEqual(states, ['running', 'pending', 'no-result'])
+  })
+
+  it('the real result of a resumed call replaces the "interrupted" note, in either order', () => {
+    const note = '[Tool call interrupted: the session ended before this result was recorded]'
+    for (const outputs of [[note, note, 'real'], ['real', note]]) {
+      const calls = callsIn(toThread([msg('a1', 'assistant', [use('A')]), ...outputs.map((o, i) => msg(`u${i}`, 'user', [res('A', o, o === note)]))]))
+      assert.deepEqual(calls.map((c) => [c.result, c.artifact?.state, c.isError]), [['real', 'done', false]])
+    }
+  })
+
+  it('failed and stopped calls say so, also when the source does not flag them', () => {
+    const outputs: [string, boolean][] = [['denied', true], ['Exit code 1\nboom', false], ['Exit code 0', false], ['[Tool call interrupted: the session ended]', true]]
+    const thread = toThread(outputs.flatMap(([output, isError], i) => [msg(`a${i}`, 'assistant', [use(`c${i}`)]), msg(`t${i}`, 'tool', [res(`c${i}`, output, isError)])]))
+    assert.deepEqual(callsIn(thread).map((c) => [c.artifact?.state, c.isError]), [['failed', true], ['failed', true], ['done', false], ['stopped', true]])
+  })
+})

@@ -35,7 +35,7 @@ describe('Persistence', () => {
     assert.equal(loaded?.state.tasks.t1.title, 'Task t1')
     assert.equal(loaded?.events[0].id, 'e1')
     const mode = (await stat(join(dir, 'snapshot.json'))).mode & 0o777
-    assert.equal(mode, 0o600)
+    if (process.platform !== 'win32') assert.equal(mode, 0o600)
     assert.ok(!(await readdir(dir)).some((name) => name.endsWith('.tmp')), 'no temp file left behind')
   })
 

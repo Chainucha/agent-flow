@@ -6,8 +6,8 @@ import type { CliRunner } from '../cli/orca-cli.ts'
 export type ConversationBlock =
   | { type: 'text'; text: string }
   | { type: 'thinking'; text: string }
-  | { type: 'tool-call'; name: string; input: string }
-  | { type: 'tool-result'; output: string; isError: boolean; images?: ImageRef[] }
+  | { type: 'tool-call'; name: string; input: string; callId?: string }
+  | { type: 'tool-result'; output: string; isError: boolean; callId?: string; images?: ImageRef[] }
   | { type: 'image'; image: ImageRef }
 
 /** An image kept in the transcript; its bytes are fetched on demand with `agent.image`. */
@@ -78,11 +78,16 @@ export function normalizeMessage(raw: unknown): ConversationMessage | null {
     const type = String(b?.type ?? '')
     if (type === 'text' && typeof b.text === 'string') blocks.push({ type: 'text', text: clean(b.text, TEXT_LIMIT) })
     else if ((type === 'thinking' || type === 'reasoning') && typeof b.text === 'string') blocks.push({ type: 'thinking', text: clean(b.text, TEXT_LIMIT) })
-    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: clean(typeof b.input === 'string' ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT) })
-    else if (type === 'tool-result') blocks.push({ type: 'tool-result', output: clean(typeof b.output === 'string' ? b.output : JSON.stringify(b.output ?? ''), TOOL_LIMIT), isError: b.isError === true || b.is_error === true })
+    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: clean(typeof b.input === 'string' ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) })
+    else if (type === 'tool-result') blocks.push({ type: 'tool-result', output: clean(typeof b.output === 'string' ? b.output : JSON.stringify(b.output ?? ''), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) })
   }
   if (!blocks.length) return null
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? 'assistant'), ts: typeof m.timestamp === 'number' ? m.timestamp : null, blocks }
+}
+
+/** The id that ties a result to its call; left out when the source has none. */
+export function callId(value: unknown): { callId?: string } {
+  return typeof value === 'string' && value ? { callId: value } : {}
 }
 
 export function flattenLines(result: RawRead): string[] {

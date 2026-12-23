@@ -96,7 +96,11 @@ export function OutputPanel({ agent }: { agent: AgentRecord }) {
   }, [agent.id])
   useEffect(() => {
     void load()
-    if (!pollMs) return
+    if (!pollMs) {
+      // The agent just ended: the answer above may be a few seconds old, so read its last words once more.
+      const last = setTimeout(() => void load(), 3000)
+      return () => clearTimeout(last)
+    }
     const timer = setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) void load()
     }, pollMs)

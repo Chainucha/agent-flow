@@ -76,7 +76,7 @@ describe('createCliRunner', () => {
     assert.equal(!result.ok && result.code, 'cli_unavailable')
   })
 
-  it('runs an executable with --json and parses its output', async () => {
+  it('runs an executable with --json and parses its output', { skip: process.platform === 'win32' && 'needs a shell script' }, async () => {
     const { dir, cleanup } = await tempDir()
     try {
       const path = join(dir, 'fake-orca')
