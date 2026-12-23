@@ -46,7 +46,7 @@ import {
   useRowKeys,
   visibleAgents,
   visibleTasks
-} from "./chunks/chunk-TJS47QDV.js";
+} from "./chunks/chunk-P5XJ2KWO.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -26945,7 +26945,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-7UCSMS7T.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-VBEKGC6K.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-7TNZB2O2.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-GA4AOAQH.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-2KATDIBG.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BUWZ26V6.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);

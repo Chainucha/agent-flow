@@ -556,6 +556,114 @@ async function processAlive(pid, procStart) {
   return true;
 }
 
+// src/shared/redact.ts
+var REDACTED = "[redacted]";
+var PATTERNS = [
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted-private-key]"],
+  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
+  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
+  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
+  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
+  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
+  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
+  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
+  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
+  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
+  // URL credentials: keep the user name, hide the password.
+  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
+];
+var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
+var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
+function segments(key) {
+  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
+}
+function isSensitiveKey(key) {
+  const segs = segments(key);
+  if (segs.length === 0) return false;
+  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
+  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
+  const last = segs[segs.length - 1];
+  if (last === "token") return true;
+  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
+  if (last === "pass") return upper;
+  return false;
+}
+function alreadyRedacted(value) {
+  return value.startsWith("[redacted");
+}
+var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
+var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
+var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
+function replaceEach(text, pattern, handler) {
+  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+  let out = "";
+  let copied = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const replacement = handler(m.slice(1));
+    if (replacement === null) {
+      re.lastIndex = m.index + 1;
+      continue;
+    }
+    out += text.slice(copied, m.index) + replacement;
+    copied = m.index + m[0].length;
+    re.lastIndex = copied;
+  }
+  return out + text.slice(copied);
+}
+var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
+function redactQuotedKeys(text) {
+  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
+    const value = dq ?? sq ?? "";
+    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
+    const vq = dq !== void 0 ? '"' : "'";
+    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
+  });
+}
+var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
+function redactCliFlags(text) {
+  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
+    const value = dq ?? sq ?? bare ?? "";
+    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
+    return `${flag2}${sep4}${REDACTED}`;
+  });
+}
+var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
+var MIN_BARE_VALUE = 6;
+function redactAssignments(text) {
+  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
+    if (!isSensitiveKey(key)) return null;
+    if (bare !== void 0) {
+      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
+    } else {
+      const value = dq ?? sq ?? "";
+      if (!value || alreadyRedacted(value)) return null;
+    }
+    return `${key}${sep4}${REDACTED}`;
+  });
+}
+function redact(text) {
+  let out = text;
+  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
+  out = redactQuotedKeys(out);
+  out = redactCliFlags(out);
+  out = redactAssignments(out);
+  return out;
+}
+function redactNullable(text) {
+  return text == null ? null : redact(text);
+}
+function redactAndTruncate(text, max) {
+  return truncate(redact(text), max);
+}
+function stripAnsi(text) {
+  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
+}
+function truncate(text, max) {
+  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
+}
+
 // src/worker/state/identity-index.ts
 var IdentityIndex = class {
   byKey = /* @__PURE__ */ new Map();
@@ -730,18 +838,19 @@ var AgentsAdapter = class {
     if (!id) return;
     const previous = this.ctx.store.read().agents[id];
     const state = mapState(row.state);
+    const title = redactNullable(row.title);
     this.ctx.store.upsertAgent(
       id,
       row.stateStartedAt || now,
       {
         agent: row.agent ?? void 0,
-        title: row.title ?? void 0,
+        title: title ?? void 0,
         terminalId: row.terminalId ?? void 0,
         sessionId: row.sessionId ?? void 0,
         workspaceId: workspace?.id,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
-        description: row.task?.title ?? void 0,
+        description: redactNullable(row.task?.title) ?? void 0,
         state,
         stateSince: row.stateStartedAt || void 0,
         live: state !== "done",
@@ -752,7 +861,7 @@ var AgentsAdapter = class {
     );
     this.ctx.identity.link(id, { terminalId: row.terminalId, sessionId: row.sessionId ?? null });
     dedupeAgent(this.ctx.store, this.ctx.identity, id);
-    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${row.title ?? ""} found (${row.state})`.trim() });
+    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${title ?? ""} found (${row.state})`.trim() });
   }
   /** agent.status.changed: the most precise live signal Orca gives. */
   onStatus(event) {
@@ -770,7 +879,7 @@ var AgentsAdapter = class {
         paneKey: event.paneKey,
         terminalId: event.terminalId,
         sessionId: event.sessionId,
-        title: event.title,
+        title: redactNullable(event.title) ?? void 0,
         workspaceId: event.workspaceListId ?? event.workspaceId ?? void 0,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
@@ -808,114 +917,6 @@ function mapState(state, outcome) {
 import { open as open3, readdir as readdir3, stat as stat2 } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
 import { join as join3 } from "node:path";
-
-// src/shared/redact.ts
-var REDACTED = "[redacted]";
-var PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted-private-key]"],
-  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
-  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
-  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
-  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
-  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
-  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
-  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
-  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
-  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
-  // URL credentials: keep the user name, hide the password.
-  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
-];
-var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
-var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
-function segments(key) {
-  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
-}
-function isSensitiveKey(key) {
-  const segs = segments(key);
-  if (segs.length === 0) return false;
-  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
-  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
-  const last = segs[segs.length - 1];
-  if (last === "token") return true;
-  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
-  if (last === "pass") return upper;
-  return false;
-}
-function alreadyRedacted(value) {
-  return value.startsWith("[redacted");
-}
-var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
-var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
-var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
-function replaceEach(text, pattern, handler) {
-  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
-  let out = "";
-  let copied = 0;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const replacement = handler(m.slice(1));
-    if (replacement === null) {
-      re.lastIndex = m.index + 1;
-      continue;
-    }
-    out += text.slice(copied, m.index) + replacement;
-    copied = m.index + m[0].length;
-    re.lastIndex = copied;
-  }
-  return out + text.slice(copied);
-}
-var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
-function redactQuotedKeys(text) {
-  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
-    const value = dq ?? sq ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
-    const vq = dq !== void 0 ? '"' : "'";
-    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
-  });
-}
-var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
-function redactCliFlags(text) {
-  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
-    const value = dq ?? sq ?? bare ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
-    return `${flag2}${sep4}${REDACTED}`;
-  });
-}
-var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
-var MIN_BARE_VALUE = 6;
-function redactAssignments(text) {
-  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
-    if (!isSensitiveKey(key)) return null;
-    if (bare !== void 0) {
-      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
-    } else {
-      const value = dq ?? sq ?? "";
-      if (!value || alreadyRedacted(value)) return null;
-    }
-    return `${key}${sep4}${REDACTED}`;
-  });
-}
-function redact(text) {
-  let out = text;
-  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
-  out = redactQuotedKeys(out);
-  out = redactCliFlags(out);
-  out = redactAssignments(out);
-  return out;
-}
-function redactNullable(text) {
-  return text == null ? null : redact(text);
-}
-function redactAndTruncate(text, max) {
-  return truncate(redact(text), max);
-}
-function stripAnsi(text) {
-  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
-}
-function truncate(text, max) {
-  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
-}
 
 // src/worker/adapters/subagent-files-adapter.ts
 import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
@@ -1092,7 +1093,7 @@ var SubagentFilesAdapter = class {
     if (cached && cached.mtime === mtime) return cached.meta;
     let meta;
     try {
-      meta = JSON.parse(await readFile2(path, "utf8"));
+      meta = withoutSecrets(JSON.parse(await readFile2(path, "utf8")));
     } catch {
       return null;
     }
@@ -1134,8 +1135,8 @@ var SubagentFilesAdapter = class {
           parentId: existing?.parentId ?? parent.id,
           callId: meta.toolUseId ?? null,
           subagentType: meta.agentType ?? existing?.subagentType ?? "general-purpose",
-          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
-          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
+          description: meta.description ? truncate(meta.description, 300) : existing?.description ?? null,
+          title: meta.description ? truncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
           model: meta.model ?? existing?.model ?? null,
           workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
           workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
@@ -1164,6 +1165,10 @@ var SubagentFilesAdapter = class {
     }
   }
 };
+function withoutSecrets(meta) {
+  const clean3 = (text) => text ? redact(text) : text;
+  return { ...meta, description: clean3(meta.description), agentType: clean3(meta.agentType), workflowPhase: clean3(meta.workflowPhase) };
+}
 async function metaBases(dir) {
   const names = await readdir2(dir).catch(() => []);
   return names.filter((name) => name.endsWith(".meta.json")).map((name) => name.slice(0, -".meta.json".length));
@@ -1299,7 +1304,7 @@ var CodexSubagentsAdapter = class {
     if (this.seenMtime.get(id) === mtime && existing && existing.live === live) return existing;
     this.seenMtime.set(id, mtime);
     const label = meta.taskName ?? meta.nickname ?? "Codex subagent";
-    const title = redactAndTruncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
+    const title = truncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
     const node = this.ctx.store.upsertAgent(
       id,
       mtime,
@@ -1309,7 +1314,7 @@ var CodexSubagentsAdapter = class {
         parentId: existing?.parentId ?? parent.id,
         sessionId: meta.threadId,
         subagentType: meta.role ?? existing?.subagentType ?? "codex",
-        description: redactAndTruncate(label, 300),
+        description: truncate(label, 300),
         title,
         spawnDepth: meta.depth ?? existing?.spawnDepth ?? null,
         runId: parent.runId,
@@ -1381,9 +1386,9 @@ async function readChildMeta(path) {
   return {
     threadId,
     parentThreadId,
-    taskName: agentPath ? agentPath.split("/").filter(Boolean).pop() ?? null : null,
-    nickname: str2(p.agent_nickname) ?? str2(spawn?.agent_nickname),
-    role: str2(spawn?.agent_role) ?? str2(sub?.other),
+    taskName: redactNullable(agentPath?.split("/").filter(Boolean).pop()),
+    nickname: redactNullable(str2(p.agent_nickname) ?? str2(spawn?.agent_nickname)),
+    role: redactNullable(str2(spawn?.agent_role) ?? str2(sub?.other)),
     depth: typeof spawn?.depth === "number" ? spawn.depth : null,
     startedAt: Number.isFinite(startedAt) ? startedAt : null
   };
@@ -1553,7 +1558,8 @@ var OrchestrationAdapter = class {
     const out = [];
     for (const raw of result.result.runs.filter((run) => !run.legacy).slice(0, MAX_RUNS)) {
       const previous = this.ctx.store.read().runs[raw.id];
-      const record = previous ? { ...previous, objective: raw.objective ?? previous.objective } : { id: raw.id, objective: raw.objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
+      const objective = redactNullable(raw.objective);
+      const record = previous ? { ...previous, objective: objective ?? previous.objective } : { id: raw.id, objective: objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
       this.ctx.store.put({ entity: "run", id: raw.id, value: record });
       this.ensureLead(record);
       if (!previous) this.ctx.store.emit({ id: `run:${raw.id}`, ts: this.ctx.now(), kind: "orchestration.started", source: "cli-poll", entityId: raw.id, runId: raw.id, summary: `Run: ${truncate(record.objective, 120)}` });
@@ -1635,7 +1641,7 @@ var OrchestrationAdapter = class {
       parentId: str(raw.parent_id),
       title: redact(title),
       displayName: redactNullable(str(raw.display_name)),
-      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redact(truncate(String(raw.spec), SPEC_LIMIT)), SPEC_PREVIEW) : null,
+      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redactAndTruncate(String(raw.spec), SPEC_LIMIT), SPEC_PREVIEW) : null,
       kind,
       orcaStatus: str(raw.status) ?? "pending",
       state: taskState,
@@ -1681,7 +1687,7 @@ var OrchestrationAdapter = class {
     const priority = (row) => isLiveWorker(row) ? 0 : mapWorkerState(row) === "failed" ? 1 : 2;
     for (const row of [...known].sort((a, b) => priority(a) - priority(b))) {
       if (detailBudget <= 0) break;
-      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.terminal ?? ""}`;
+      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.outcome ?? ""}|${row.terminal ?? ""}`;
       if (this.detailed.get(row.dispatchId) === fingerprint && !isLiveWorker(row)) continue;
       detailBudget--;
       await this.pollWorkerDetail(row.dispatchId);
@@ -1695,7 +1701,7 @@ var OrchestrationAdapter = class {
     const previous = this.ctx.store.read().agents[id];
     const [projectId, worktreePath] = splitWorkspace(row.workspace);
     const polled = mapWorkerState(row);
-    const hostDriven = previous?.evidence.includes("host-event") && polled !== "done" && polled !== "failed";
+    const hostDriven = previous?.evidence.includes("host-event") && previous.state !== "unknown" && !isSettled(mapWorkerState({ ...row, outcome: void 0 }));
     const state = hostDriven ? previous.state : polled;
     const record = this.ctx.store.upsertAgent(
       id,
@@ -1714,6 +1720,9 @@ var OrchestrationAdapter = class {
         title: previous?.title ?? task?.displayName ?? task?.title ?? "Worker",
         state,
         live: hostDriven ? previous.live : isLiveWorker(row),
+        // The poll carries no time of its own, so the change happened when it was first seen.
+        stateSince: previous && previous.state !== state ? now : void 0,
+        attempt: polled === "failed" ? "failed" : polled === "done" || hasExited(row) ? "over" : "open",
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? "cancellation" : void 0,
         evidence: ["cli-poll"]
@@ -1804,7 +1813,7 @@ var OrchestrationAdapter = class {
         toAgentId,
         type: str(raw.type) ?? "message",
         subject: redactNullable(str(raw.subject)),
-        body: raw.body ? this.keepFull(`message:${raw.id}`, redact(truncate(String(raw.body), SPEC_LIMIT)), BODY_PREVIEW) : null,
+        body: raw.body ? this.keepFull(`message:${raw.id}`, redactAndTruncate(String(raw.body), SPEC_LIMIT), BODY_PREVIEW) : null,
         taskId: str(payload.taskId),
         createdAt: parseTime(raw.created_at) ?? this.ctx.now()
       };
@@ -1864,15 +1873,23 @@ function mapWorkerState(row) {
   const state = row.state.toLowerCase();
   if (state === "succeeded" || state === "completed" || state === "settled") return "done";
   if (state === "failed" || state === "outcome_unknown") return "failed";
-  if (state === "stopped" || state === "abandoned" || state === "fenced" || state === "cancelled") return "done";
+  if (STOPPED_STATES.has(state)) return "done";
+  const outcome = isLiveWorker(row) ? void 0 : row.outcome?.toLowerCase();
+  if (outcome === "succeeded") return "done";
+  if (outcome === "failed") return "failed";
   if (state === "blocked" || state === "permission") return "blocked";
   if (state === "ready") return isLiveWorker(row) ? "waiting" : "idle";
   if (state === "starting" || state === "running" || state === "working" || state === "dispatched") return "working";
   return "unknown";
 }
+var isSettled = (state) => state === "done" || state === "failed";
+function hasExited(row) {
+  const liveness = row.liveness?.toLowerCase();
+  return liveness === "exited" || liveness === "stopped";
+}
 function isLiveWorker(row) {
+  if (hasExited(row)) return false;
   const liveness = (row.liveness ?? "").toLowerCase();
-  if (liveness === "exited" || liveness === "stopped") return false;
   if (liveness === "alive" || liveness === "running" || liveness === "live") return true;
   const state = row.state.toLowerCase();
   return liveness !== "unverifiable" && (state === "starting" || state === "running" || state === "working");
@@ -1905,12 +1922,12 @@ function parseResult(value) {
   if (!Object.keys(parsed).length) {
     const text = String(value).trim();
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? "cancelled" : null;
-    return { outcome, message: redact(truncate(text, 4e3)), filesModified: [], raw: null };
+    return { outcome, message: redactAndTruncate(text, 4e3), filesModified: [], raw: null };
   }
   const files2 = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
   return {
     outcome: str(parsed.outcome),
-    message: parsed.message ? redact(truncate(String(parsed.message), 4e3)) : null,
+    message: parsed.message ? redactAndTruncate(String(parsed.message), 4e3) : null,
     filesModified: files2,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null
@@ -1973,7 +1990,7 @@ var SessionsAdapter = class {
             tokens: session.totalTokens,
             messageCount: session.messageCount,
             agent: agent.agent ?? session.agent,
-            title: agent.title ?? session.title,
+            title: agent.title ?? redactNullable(session.title),
             branch: agent.branch ?? session.branch ?? void 0,
             evidence: ["host-call"]
           },
@@ -2003,7 +2020,10 @@ var SubagentAdapter = class {
     const input = asRecord2(event.input);
     const id = `sub:${callKey}`;
     const parent = parentId ? this.ctx.store.read().agents[parentId] : void 0;
-    const description = str3(input.description) ?? str3(input.prompt)?.slice(0, 120) ?? null;
+    const named = redactNullable(str3(input.description));
+    const subagentType = redactNullable(str3(input.subagent_type));
+    const prompt = str3(input.prompt);
+    const description = named ?? (prompt && redactAndTruncate(prompt, 120));
     this.ctx.store.upsertAgent(
       id,
       now,
@@ -2012,9 +2032,9 @@ var SubagentAdapter = class {
         agent: event.agent,
         parentId,
         callId: event.callId ?? null,
-        subagentType: str3(input.subagent_type) ?? "general-purpose",
-        description: description ? redact(description) : null,
-        title: str3(input.description) ?? str3(input.subagent_type) ?? "Subagent",
+        subagentType: subagentType ?? "general-purpose",
+        description,
+        title: named ?? subagentType ?? "Subagent",
         model: str3(input.model),
         workspaceId: event.workspaceId ?? parent?.workspaceId ?? null,
         worktreePath: parent?.worktreePath ?? null,
@@ -2080,7 +2100,7 @@ var SubagentAdapter = class {
 function summarizeInput(tool, input) {
   const record = asRecord2(input);
   const pick = str3(record.description) ?? str3(record.command) ?? str3(record.file_path) ?? str3(record.pattern) ?? str3(record.url) ?? str3(record.prompt);
-  return redact(truncate(pick ?? tool, 160));
+  return redactAndTruncate(pick ?? tool, 160);
 }
 function looksFailed(output) {
   const record = asRecord2(output);

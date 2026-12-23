@@ -35,7 +35,7 @@ export function finishedAgents(state: FlowState, now: number, keepId: string | n
   const finished = new Map<string, Finished>()
   const open: (string | null)[] = [keepId]
   for (const agent of Object.values(state.agents)) {
-    const info = ended(agent, now)
+    const info = ended(agent, state, now)
     if (info) finished.set(agent.id, info)
     else if (agent.role !== 'lead') open.push(agent.id)
   }
@@ -52,21 +52,38 @@ export function finishedAgents(state: FlowState, now: number, keepId: string | n
 }
 
 /** The agent's own side of the rule; its helpers are looked at above. A lead follows its run. */
-function ended(agent: AgentRecord, now: number): Finished | null {
+function ended(agent: AgentRecord, state: FlowState, now: number): Finished | null {
   if (agent.role === 'lead' || agent.live) return null
-  const at = lastChangeAt(agent)
+  const at = workEndedAt(agent, state)
+  if (at === null) return null
   const quiet = now - at
   if (agent.role === 'subagent') {
     // A subagent never comes back, and its parent deals with a failed one.
     if (agent.state === 'unknown' && quiet < LOST_SUBAGENT_MS) return null
-  } else if (quiet < REPLY_PAUSE_MS || (agent.state === 'failed' && quiet <= RECENT_FAILURE_MS)) return null
+  } else if (quiet < REPLY_PAUSE_MS || (hasFailed(agent) && quiet <= RECENT_FAILURE_MS)) return null
   if ((agent.state === 'blocked' || agent.state === 'waiting') && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null
   return { at, outcome: agentOutcome(agent) }
 }
 
+/**
+ * Null: a worker still has its task, so silence says nothing about it. Orca cannot check on a worker
+ * started with `orchestration dispatch`, however busy it is, and calls any worker "done" after a reply.
+ */
+function workEndedAt(agent: AgentRecord, state: FlowState): number | null {
+  const at = lastChangeAt(agent)
+  const task = agent.role === 'worker' && (agent.attempt ?? 'open') === 'open' ? state.tasks[agent.taskId ?? ''] : undefined
+  if (!task) return at
+  const run = state.runs[task.runId]
+  if (isFinished(taskStatus(task)) || run?.state === 'completed' || run?.state === 'failed') return Math.max(at, task.completedAt ?? 0)
+  return null
+}
+
+/** A worker that reports a failure and then ends its turn is "done" by its status events. */
+const hasFailed = (agent: AgentRecord) => agent.state === 'failed' || agent.attempt === 'failed'
+
 /** Not only "done": subagents often stop without a last line, and those are the ones that pile up. */
 function agentOutcome(agent: AgentRecord): FinishedOutcome {
-  if (agent.state === 'failed') return 'failed'
+  if (hasFailed(agent)) return 'failed'
   if (agent.outcome === 'cancellation' || agent.outcome === 'aborted') return 'stopped'
   return agent.state === 'done' ? 'done' : 'ended'
 }

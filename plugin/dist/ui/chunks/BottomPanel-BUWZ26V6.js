@@ -7,7 +7,7 @@ import {
   formatElapsed,
   openSection,
   useRowKeys
-} from "./chunk-TJS47QDV.js";
+} from "./chunk-P5XJ2KWO.js";
 import "./chunk-J3YNQIU4.js";
 import "./chunk-7UGZMZQZ.js";
 import "./chunk-Z65NKEJY.js";
@@ -649,7 +649,7 @@ function BottomPanel() {
   const [resultsOnly, setResultsOnly] = (0, import_react4.useState)(false);
   const body = (0, import_react4.useRef)(null);
   const field = (0, import_react4.useRef)(null);
-  const inReading = open && live.mode === "live" && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean));
+  const inReading = open && tab !== "history" && live.mode === "live" && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean));
   const [kept, setKept] = (0, import_react4.useState)(null);
   const held = inReading && kept?.list === list ? kept : null;
   if (inReading && !held) setKept({ list, flow: live, now });

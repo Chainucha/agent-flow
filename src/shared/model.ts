@@ -48,6 +48,11 @@ export type AgentRecord = {
   lastSeenAt: number
   /** True only when live evidence (status event, running dispatch, live session) says it runs. */
   live: boolean
+  /**
+   * Worker only: how this attempt at the task stands in Orca's own records. `over` means it ended without a
+   * failure: reported, stopped, or its process gone. `state` cannot say this: it is "done" after every reply.
+   */
+  attempt?: 'open' | 'over' | 'failed'
   tokens: number | null
   messageCount: number | null
   failureCount: number

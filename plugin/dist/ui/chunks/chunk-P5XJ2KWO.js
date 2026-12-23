@@ -160,7 +160,7 @@ function finishedAgents(state, now, keepId = null) {
   const finished = /* @__PURE__ */ new Map();
   const open = [keepId];
   for (const agent of Object.values(state.agents)) {
-    const info = ended(agent, now);
+    const info = ended(agent, state, now);
     if (info) finished.set(agent.id, info);
     else if (agent.role !== "lead") open.push(agent.id);
   }
@@ -175,18 +175,28 @@ function finishedAgents(state, now, keepId = null) {
   }
   return finished;
 }
-function ended(agent, now) {
+function ended(agent, state, now) {
   if (agent.role === "lead" || agent.live) return null;
-  const at = lastChangeAt(agent);
+  const at = workEndedAt(agent, state);
+  if (at === null) return null;
   const quiet = now - at;
   if (agent.role === "subagent") {
     if (agent.state === "unknown" && quiet < LOST_SUBAGENT_MS) return null;
-  } else if (quiet < REPLY_PAUSE_MS || agent.state === "failed" && quiet <= RECENT_FAILURE_MS) return null;
+  } else if (quiet < REPLY_PAUSE_MS || hasFailed(agent) && quiet <= RECENT_FAILURE_MS) return null;
   if ((agent.state === "blocked" || agent.state === "waiting") && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null;
   return { at, outcome: agentOutcome(agent) };
 }
+function workEndedAt(agent, state) {
+  const at = lastChangeAt(agent);
+  const task = agent.role === "worker" && (agent.attempt ?? "open") === "open" ? state.tasks[agent.taskId ?? ""] : void 0;
+  if (!task) return at;
+  const run = state.runs[task.runId];
+  if (isFinished(taskStatus(task)) || run?.state === "completed" || run?.state === "failed") return Math.max(at, task.completedAt ?? 0);
+  return null;
+}
+var hasFailed = (agent) => agent.state === "failed" || agent.attempt === "failed";
 function agentOutcome(agent) {
-  if (agent.state === "failed") return "failed";
+  if (hasFailed(agent)) return "failed";
   if (agent.outcome === "cancellation" || agent.outcome === "aborted") return "stopped";
   return agent.state === "done" ? "done" : "ended";
 }
