@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
-import { EmptyState, isTypingTarget, useNow } from '../components/primitives.tsx'
+import { isTypingTarget, useNow } from '../components/primitives.tsx'
 import { emptyCache, stabilize } from '../graph/stabilize.ts'
 import { planViewport, READABLE_ZOOM, readableCluster } from '../graph/fit.ts'
 import { edgeTypes } from '../edges/FlowEdge.tsx'
@@ -25,6 +25,7 @@ import { createMotion, MotionContext, prefersReducedMotion } from '../state/moti
 import { layoutKey } from '../state/view-store.ts'
 import { onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
+import { EmptyBoard } from './EmptyBoard.tsx'
 import { SelectionBar } from './SelectionBar.tsx'
 import { firstBox, nextInDirection, type Box, type Direction } from '../graph/spatial-nav.ts'
 import { cardLabel, isFinished, taskStatus } from '../graph/status.ts'
@@ -228,7 +229,8 @@ function CanvasInner() {
             return
           }
           userMoved.current = true
-          requestAnimationFrame(() => rf.fitView({ nodes: [{ id }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 }))
+          // The second frame knows the board's new width, when the Inspector has just taken a column.
+          requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })))
         }
         attempt(6)
       }),
@@ -392,26 +394,12 @@ function CanvasInner() {
   const focusCard = (id: string) => containerRef.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
   const closeMenu = (cardId: string) => {
     setMenu(null)
-    // At once, so a dialog that the chosen entry opens finds the card as its opener.
-    focusCard(cardId)
+    // A dialog that the chosen entry opened may have focus already.
+    if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest('[role=menu]')) focusCard(cardId)
   }
   const canvasActions = useMemo(() => ({ toggleCollapsed: (id: string, current?: boolean) => viewStore.toggleCollapsed(id, current), resizeBox: (key: string, size: { width: number; height: number }) => viewStore.saveBoxSize(key, size) }), [viewStore])
 
-  if (!nodes.length) {
-    return (
-      <div className="af-canvas" style={{ display: 'grid', placeItems: 'center' }}>
-        <EmptyState title={!flow.loaded ? 'Connecting to Orca…' : 'No agents to show yet'}>
-          {flow.error ? (
-            <span>{flow.error}</span>
-          ) : view.mode === 'workflow' ? (
-            'The workflow view shows orchestration tasks. Start an orchestration run (orca orchestration) and its tasks appear here.'
-          ) : (
-            'Agents appear here as soon as Orca reports them: open an agent tab, or start an orchestration run.'
-          )}
-        </EmptyState>
-      </div>
-    )
-  }
+  if (!nodes.length) return <EmptyBoard />
 
   return (
     <div
@@ -483,7 +471,7 @@ function CanvasInner() {
           </ReactFlow>
         </CanvasActionsContext.Provider>
       </MotionContext.Provider>
-      {menu ? <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => closeMenu(menu.cardId)} /> : null}
+      {menu ? <ContextMenu x={menu.x} y={menu.y} items={menu.items} onChoose={() => focusCard(menu.cardId)} onClose={() => closeMenu(menu.cardId)} /> : null}
       <SelectionBar entities={selectedEntities} onClear={clearSelection} />
     </div>
   )

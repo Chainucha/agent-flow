@@ -38,11 +38,11 @@ export function NothingMatches({ query, onClearFilter }: { query: string; onClea
   )
 }
 
-export function LoadingRows({ label }: { label: string }) {
+export function LoadingRows({ label, rows = 4 }: { label: string; rows?: number }) {
   return (
     <div className="af-list-loading" aria-busy="true">
       <span className="af-sr-only">{label}</span>
-      {[62, 48, 70, 54].map((width) => (
+      {[62, 48, 70, 54, 66, 44].slice(0, rows).map((width) => (
         <i key={width} style={{ width: `${width}%` }} />
       ))}
     </div>

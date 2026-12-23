@@ -130,6 +130,14 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(h / 24)}d ${h % 24}h`
 }
 
+/** How long something has been going on, for a list that is redrawn each minute: "40m", and in words for screen readers. */
+export function roughDuration(ms: number): { text: string; spoken: string } {
+  const text = formatDuration(Math.max(ms, 60_000)).split(' ')[0]
+  const n = parseInt(text, 10)
+  const unit = { m: 'minute', h: 'hour', d: 'day' }[text.slice(-1)]
+  return { text, spoken: `${n} ${unit}${n === 1 ? '' : 's'}` }
+}
+
 export function formatTokens(tokens: number | null): string | null {
   if (tokens == null) return null
   if (tokens < 1000) return `${tokens}`

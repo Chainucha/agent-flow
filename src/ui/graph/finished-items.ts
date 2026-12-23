@@ -1,9 +1,9 @@
 // Rows for the Finished list, from agents or from tasks, and the filters over them.
 import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
+import { matchesWords, placeAndModel, searchText } from './agent-facts.ts'
 import { agentName } from './agent-name.ts'
 import type { Finished, FinishedOutcome } from './finished.ts'
 import { ProjectResolver } from './projects.ts'
-import { agentKindLabel, kindWorthPrinting, shortModel } from './status.ts'
 
 export type FinishedItem = {
   /** The agent or task to open. */
@@ -14,6 +14,8 @@ export type FinishedItem = {
   /** Which AI it was, for the logo. */
   agentKind: string | null
   project: { key: string; name: string }
+  /** Whose subagent it was. */
+  parent: { id: string; name: string; agentKind: string | null } | null
   outcome: FinishedOutcome
   at: number
   /** Everything a person may type to find it, in lower case. */
@@ -39,18 +41,18 @@ export function taskItems(tasks: ReadonlyMap<TaskRecord, Finished>, state: FlowS
 }
 
 function item(id: string, name: string, agent: AgentRecord | undefined, info: Finished, state: FlowState, resolver: ProjectResolver, more: (string | null)[]): FinishedItem {
-  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent
-  const project = resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId)
-  const model = shortModel(agent?.model ?? null)
+  const { project, print } = placeAndModel(agent, state, resolver)
+  const parent = agent?.role === 'subagent' && agent.parentId ? state.agents[agent.parentId] : undefined
   return {
     id,
     name,
-    detail: [kindWorthPrinting(agent?.agent ?? null), project.path || project.source === 'rule' ? project.name : null, model].filter(Boolean).join(' · '),
+    detail: [print.kind, print.project, print.model].filter(Boolean).join(' · '),
     agentKind: agent?.agent ?? null,
-    project: { key: project.key, name: project.name },
+    project,
+    parent: parent ? { id: parent.id, name: agentName(parent, state), agentKind: parent.agent } : null,
     outcome: info.outcome,
     at: info.at,
-    text: [name, ...more, project.name, agent?.branch, agent?.model, model, agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join('\n').toLowerCase()
+    text: searchText(agent, state, resolver, [name, ...more])
   }
 }
 
@@ -60,26 +62,39 @@ export type FinishedFilter = { query?: string; projectKey?: string | 'all'; time
 
 const HOUR_MS = 60 * 60 * 1000
 
-/** Every word of the query must appear somewhere in the row's text. */
 export function filterFinished(items: FinishedItem[], { query = '', projectKey = 'all', time = 'any', result = 'any' }: FinishedFilter, now: number): FinishedItem[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const since = time === 'hour' ? now - HOUR_MS : time === 'today' ? startOfDay(now) : time === '3days' ? now - 72 * HOUR_MS : -Infinity
   return items.filter(
     (row) =>
       row.at >= since &&
       (projectKey === 'all' || row.project.key === projectKey) &&
       (result === 'any' || (result === 'other' ? row.outcome === 'stopped' || row.outcome === 'ended' : row.outcome === result)) &&
-      words.every((word) => row.text.includes(word))
+      matchesWords(row.text, query)
   )
 }
 
-export type FinishedGroup = { title: 'Last hour' | 'Earlier today' | 'Yesterday' | 'Older'; items: FinishedItem[] }
+/** Two or more finished subagents of one parent, shown as one row that opens in place. */
+export type FinishedBundle = { id: string; parent: NonNullable<FinishedItem['parent']>; at: number; items: FinishedItem[] }
+export const isBundle = (row: FinishedItem | FinishedBundle): row is FinishedBundle => 'items' in row
+
+/** Newest first; a bundle stands where its newest subagent was. */
+export function bundleSubagents(items: FinishedItem[]): (FinishedItem | FinishedBundle)[] {
+  const byParent = new Map<string, FinishedItem[]>()
+  for (const row of items) if (row.parent) byParent.set(row.parent.id, [...(byParent.get(row.parent.id) ?? []), row])
+  return items.flatMap((row): (FinishedItem | FinishedBundle)[] => {
+    const siblings = row.parent ? byParent.get(row.parent.id)! : []
+    if (siblings.length < 2) return [row]
+    return siblings[0] === row ? [{ id: `subagents-of:${row.parent!.id}`, parent: row.parent!, at: row.at, items: siblings }] : []
+  })
+}
+
+export type FinishedGroup<Row> = { title: 'Last hour' | 'Earlier today' | 'Yesterday' | 'Older'; items: Row[] }
 
 /** Rows under the time they ended, by the person's own calendar days. Expects them newest first. */
-export function groupByTime(items: FinishedItem[], now: number): FinishedGroup[] {
+export function groupByTime<Row extends { at: number }>(items: Row[], now: number): FinishedGroup<Row>[] {
   const today = startOfDay(now)
   const yesterday = startOfDay(today - 1)
-  const groups: FinishedGroup[] = []
+  const groups: FinishedGroup<Row>[] = []
   for (const row of items) {
     const title = row.at > now - HOUR_MS ? 'Last hour' : row.at >= today ? 'Earlier today' : row.at >= yesterday ? 'Yesterday' : 'Older'
     const last = groups[groups.length - 1]

@@ -4,12 +4,21 @@ import { forwardRef, useMemo, type ComponentPropsWithoutRef } from 'react'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { timeAgo, useNow } from '../components/primitives.tsx'
 import { Menu } from '../components/ui/Menu.tsx'
-import { attentionItems, type AttentionKind } from '../graph/attention.ts'
+import { attentionItems, type AttentionItem, type AttentionKind } from '../graph/attention.ts'
+import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
+import type { ViewStore } from '../state/view-store.ts'
 
-const ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
-const TONE: Record<AttentionKind, string> = { blocked: 'blocked', gate: 'review', 'failed-task': 'failed', 'failed-agent': 'failed' }
+export const ATTENTION_ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
+export const ATTENTION_STATUS: Record<AttentionKind, VisualStatus> = { blocked: 'blocked', gate: 'review', 'failed-task': 'failed', 'failed-agent': 'failed' }
+
+export function openAttention(viewStore: ViewStore, item: AttentionItem): void {
+  // Failures are not "active": show everything so the card is on the canvas.
+  if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
+  viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }))
+  requestFocus(item.selectId)
+}
 
 const AttentionTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'> & { count: number; urgent: boolean }>(function AttentionTrigger({ count, urgent, ...rest }, ref) {
   return (
@@ -38,14 +47,9 @@ export function AttentionButton() {
         label: item.title,
         description: item.detail,
         meta: item.since ? timeAgo(item.since, now) : undefined,
-        icon: ICON[item.kind],
-        status: TONE[item.kind],
-        onSelect: () => {
-          // Failures are not "active": show everything so the card is on the canvas.
-          if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
-          viewStore.set({ selectedId: item.selectId, panels: { ...viewStore.get().panels, right: true } })
-          requestFocus(item.selectId)
-        }
+        icon: ATTENTION_ICON[item.kind],
+        status: ATTENTION_STATUS[item.kind],
+        onSelect: () => openAttention(viewStore, item)
       }))}
     />
   )

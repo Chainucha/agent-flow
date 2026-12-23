@@ -2,7 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { emptyState, type AgentRecord, type FlowState } from '../src/shared/model.ts'
 import { buildRawGraph } from '../src/ui/graph/build-graph.ts'
-import { agentItems, filterFinished, groupByTime, type FinishedItem } from '../src/ui/graph/finished-items.ts'
+import { agentItems, bundleSubagents, filterFinished, groupByTime, isBundle, type FinishedItem } from '../src/ui/graph/finished-items.ts'
 import { finishedAgents, finishedTask, outcomeSummary } from '../src/ui/graph/finished.ts'
 import { assignProjects } from '../src/ui/graph/group-projects.ts'
 import { boardMembers, finishedMembers } from '../src/ui/graph/members.ts'
@@ -179,7 +179,7 @@ describe('the Finished card', () => {
 })
 
 describe('the Finished list', () => {
-  const row = (id: string, ago: number, extra: Partial<FinishedItem> = {}): FinishedItem => ({ id, name: id, detail: '', agentKind: 'claude', project: { key: 'shop', name: 'shop' }, outcome: 'done', at: NOW - ago, text: id, ...extra })
+  const row = (id: string, ago: number, extra: Partial<FinishedItem> = {}): FinishedItem => ({ id, name: id, detail: '', agentKind: 'claude', project: { key: 'shop', name: 'shop' }, parent: null, outcome: 'done', at: NOW - ago, text: id, ...extra })
 
   it('is newest first and found by any word a person knows about it', () => {
     const state = board()
@@ -202,6 +202,12 @@ describe('the Finished list', () => {
     assert.deepEqual(pick({ result: 'other' }), ['yesterday', 'old'])
     assert.deepEqual(pick({ projectKey: 'api' }), ['old'])
     assert.deepEqual(pick({ projectKey: 'api', result: 'done' }), [])
+  })
+
+  it('puts two or more subagents of one parent in one row, where the newest of them was', () => {
+    const of = (id: string) => ({ parent: { id, name: id, agentKind: 'claude' } })
+    const rows = bundleSubagents([row('a', 1 * MIN), row('b', 2 * MIN, of('p')), row('c', 3 * MIN, of('q')), row('d', 4 * MIN, of('p'))])
+    assert.deepEqual(rows.map((r) => (isBundle(r) ? [r.parent.id, ...r.items.map((i) => i.id)] : r.id)), ['a', ['p', 'b', 'd'], 'c'])
   })
 
   it('groups by the calendar day of the person', () => {

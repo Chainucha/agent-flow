@@ -2369,6 +2369,12 @@ function formatDuration(ms) {
   if (h < 48) return `${h}h ${m % 60}m`;
   return `${Math.floor(h / 24)}d ${h % 24}h`;
 }
+function roughDuration(ms) {
+  const text = formatDuration(Math.max(ms, 6e4)).split(" ")[0];
+  const n = parseInt(text, 10);
+  const unit = { m: "minute", h: "hour", d: "day" }[text.slice(-1)];
+  return { text, spoken: `${n} ${unit}${n === 1 ? "" : "s"}` };
+}
 function formatTokens(tokens) {
   if (tokens == null) return null;
   if (tokens < 1e3) return `${tokens}`;
@@ -10013,16 +10019,30 @@ var DropdownMenuSeparator = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ _
 
 // src/ui/components/ui/Menu.tsx
 var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
-function Entries({ items }) {
+function Entries({ items, onChoose }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_jsx_runtime24.Fragment, { children: items.map(
-    (item, index2) => item === "separator" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`) : /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenuItem, { className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`, disabled: item.disabled, title: item.title, onSelect: () => item.onSelect?.(), "data-status": item.status, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: item.icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: item.icon, size: 14 }) : null }),
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
-        item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
-      ] }),
-      item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
-    ] }, `${item.label}-${index2}`)
+    (item, index2) => item === "separator" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`) : /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
+      DropdownMenuItem,
+      {
+        className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`,
+        disabled: item.disabled,
+        title: item.title,
+        onSelect: () => {
+          onChoose?.();
+          item.onSelect?.();
+        },
+        "data-status": item.status,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: item.icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: item.icon, size: 14 }) : null }),
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
+            item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
+          ] }),
+          item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
+        ]
+      },
+      `${item.label}-${index2}`
+    )
   ) });
 }
 function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wide }) {
@@ -10034,10 +10054,10 @@ function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wid
     ] }) })
   ] });
 }
-function MenuAt({ x, y, items, onClose }) {
+function MenuAt({ x, y, items, onChoose, onClose }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenu, { open: true, modal: false, onOpenChange: (open) => !open && onClose(), children: [
     /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { "aria-hidden": true, style: { position: "fixed", left: x, top: y, width: 0, height: 0 } }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuContent, { className: "af-ui-popover af-ui-menu", align: "start", side: "bottom", sideOffset: 2, collisionPadding: 8, onCloseAutoFocus: (e) => e.preventDefault(), children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items }) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuContent, { className: "af-ui-popover af-ui-menu", align: "start", side: "bottom", sideOffset: 2, collisionPadding: 8, onCloseAutoFocus: (e) => e.preventDefault(), children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items, onChoose }) }) })
   ] });
 }
 function MultiSelect({ values, onChange, options, ariaLabel, placeholder }) {
@@ -10530,8 +10550,8 @@ function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCanc
     }
   );
 }
-function ContextMenu({ x, y, items, onClose }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(MenuAt, { x, y, items, onClose });
+function ContextMenu(props) {
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(MenuAt, { ...props });
 }
 function Toasts({ toasts, onDismiss }) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toasts", "aria-live": "polite", children: toasts.map((toast) => /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toast", "data-status": toast.tone === "running" ? "running" : toast.tone, role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "start" }, children: [
@@ -10742,7 +10762,7 @@ export {
   AGENT_BRAND,
   kindWorthPrinting,
   shortModel,
-  formatDuration,
+  roughDuration,
   formatTokens,
   KIND_LABEL,
   cardLabel,

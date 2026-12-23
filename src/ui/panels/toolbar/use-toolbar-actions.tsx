@@ -2,6 +2,7 @@
 import type { IconName } from '../../components/Icon.tsx'
 import { LabelsDialog, ProjectsDialog } from '../../lazy.tsx'
 import { useApp, useViewState } from '../../state/app-context.tsx'
+import { useLayout } from '../../state/use-layout.ts'
 
 export type ToolbarAction = { title: string; icon: IconName; onClick: () => void; pressed?: boolean }
 
@@ -29,14 +30,16 @@ export function useOpenDashboard(): () => Promise<void> {
 
 export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
   const { viewStore, surface, openDialog } = useApp()
-  const { panels } = useViewState()
+  const { panels, selectedId } = useViewState()
+  const layout = useLayout()
   const openDashboard = useOpenDashboard()
 
   const actions: ToolbarAction[] = [{ title: 'Auto-layout (l)', icon: 'layout', onClick: () => viewStore.resetLayout() }]
   if (onFit) actions.push({ title: 'Fit to view (f)', icon: 'fit', onClick: onFit })
   if (surface !== 'panel') {
     actions.push({ title: 'Toggle timeline', icon: 'bottom', onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom })
-    actions.push({ title: 'Toggle inspector', icon: 'right', onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right })
+    // In a medium window an empty Inspector is never shown, so there is nothing to toggle.
+    if (layout !== 'medium' || selectedId) actions.push({ title: 'Toggle inspector', icon: 'right', onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right })
   }
   actions.push({ title: 'Project boxes: names, colors and path rules', icon: 'folder', onClick: () => openDialog((close) => <ProjectsDialog onClose={close} />) })
   actions.push({ title: 'Team and role labels', icon: 'users', onClick: () => openDialog((close) => <LabelsDialog onClose={close} />) })

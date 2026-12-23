@@ -9,7 +9,7 @@ import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
-import { requestFocus } from '../state/focus.ts'
+import { closeInspector, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
@@ -91,7 +91,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
       <div className="af-panel-head">
         {onBack ? <Button size="sm" variant="ghost" icon="collapseLeft" aria-label="Back to the finished list" autoFocus onClick={onBack}>Back</Button> : null}
         <span className="grow" title={title}>{title}</span>
-        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => viewStore.set({ selectedId: null })} />
+        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => closeInspector(viewStore)} />
       </div>
       <Tabs<Tab>
         fill

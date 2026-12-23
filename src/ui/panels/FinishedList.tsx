@@ -1,14 +1,15 @@
-// Finished agents (or tasks) to look things up in: newest first, by day, with filters. It is shown in
-// the Inspector for one Finished card, and takes any list of items, so other places can show it too.
+// Finished agents (or tasks) to look things up in: newest first, by day, with filters. The Inspector
+// shows it for one Finished card, the sidebar for the whole board.
 import { useState, type ReactNode } from 'react'
 import { STANDALONE_RETENTION_DAYS, SUBAGENT_RETENTION_DAYS } from '../../shared/retention.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
+import { NestedRows, useNested } from '../components/NestedRows.tsx'
 import { Button, useNow } from '../components/primitives.tsx'
 import { Select } from '../components/ui/Select.tsx'
-import { filterFinished, groupByTime, type FinishedItem, type ResultFilter, type TimeFilter } from '../graph/finished-items.ts'
-import { OUTCOMES } from '../graph/finished.ts'
-import { formatDuration } from '../graph/status.ts'
+import { bundleSubagents, filterFinished, groupByTime, isBundle, type FinishedBundle, type FinishedItem, type ResultFilter, type TimeFilter } from '../graph/finished-items.ts'
+import { OUTCOMES, outcomeSummary } from '../graph/finished.ts'
+import { roughDuration } from '../graph/status.ts'
 import { useRowKeys } from '../state/use-row-keys.ts'
 
 const FIRST_ROWS = 10
@@ -21,52 +22,91 @@ type FinishedListProps = {
   noun?: 'agents' | 'tasks'
   onOpen: (id: string) => void
   currentId?: string | null
-  /** Text to look for. With `onQuery` the list shows its own search field for it. */
-  query?: string
-  onQuery?: (query: string) => void
-  /** One project box, or all. With `onProject` the list shows its own project filter for it. */
-  projectKey?: string | 'all'
-  onProject?: (key: string | 'all') => void
+  /** Text to look for. */
+  query: string
+  onQuery: (query: string) => void
+  /** Shows a search field for the query here. */
+  searchable?: boolean
+  /** Puts the subagents of one parent in one row, while nothing is filtered. */
+  bundle?: boolean
   /** Opens the History tab. Without it, the footer names the full board instead. */
   onHistory?: () => void
 }
 
-export function FinishedList({ items, noun = 'agents', onOpen, currentId, query = '', onQuery, projectKey = 'all', onProject, onHistory }: FinishedListProps) {
+export function FinishedList({ items, noun = 'agents', onOpen, currentId, query, onQuery, searchable, bundle, onHistory }: FinishedListProps) {
   const now = useNow(true, 60_000)
   const [time, setTime] = useState<TimeFilter>('any')
   const [result, setResult] = useState<ResultFilter>('any')
   // A changed filter starts at the first page again.
-  const filterKey = [query, projectKey, time, result].join('\n')
+  const filterKey = [query, time, result].join('\n')
   const [page, setPage] = useState({ filterKey, rows: FIRST_ROWS })
   const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS
-  const found = filterFinished(items, { query, projectKey, time, result }, now)
-  const shown = found.slice(0, limit)
-  const keys = useRowKeys(shown.map((row) => row.id))
+  const nested = useNested()
+  const found = filterFinished(items, { query, time, result }, now)
+  const filtered = Boolean(query.trim()) || time !== 'any' || result !== 'any'
+  const rows = bundle && !filtered ? bundleSubagents(found) : found
+  const shown = rows.slice(0, limit)
+  const keys = useRowKeys(shown.flatMap((row) => [row.id, ...(isBundle(row) ? nested.keys(row.id, row.items) : [])]))
 
-  if (!items.length) return <div className="af-section af-muted">{noun === 'tasks' ? 'No finished tasks yet.' : 'Nothing has finished yet. Agents move here when their work is over.'}</div>
+  if (!items.length && !filtered) return <div className="af-side-note">{noun === 'tasks' ? 'No finished tasks yet.' : 'Nothing has finished yet. Agents move here when their work is over.'}</div>
 
-  const left = found.length - limit
-  const filtered = Boolean(query.trim()) || projectKey !== 'all' || time !== 'any' || result !== 'any'
+  const left = rows.length - limit
   const clear = () => {
     setTime('any')
     setResult('any')
-    onQuery?.('')
-    onProject?.('all')
+    onQuery('')
+  }
+  const single = (row: FinishedItem) => (
+    <ListRow
+      control={keys.control(row.id)}
+      name={row.name}
+      detail={row.detail}
+      agentKind={row.agentKind}
+      status={outcomeOf(row).status}
+      end={`${outcomeWord(row)} · ${roughDuration(now - row.at).text}`}
+      endTitle={endTitle(row)}
+      spoken={[outcomeWord(row), row.detail.replaceAll(' · ', ', '), `${roughDuration(now - row.at).spoken} ago`]}
+      current={row.id === currentId}
+      onOpen={() => onOpen(row.id)}
+    />
+  )
+  const bundled = (row: FinishedBundle) => {
+    const open = nested.isOpen(row.id)
+    const name = `${row.items.length} subagents of ${row.parent.name}`
+    return (
+      <>
+        <button type="button" className="af-list-row af-list-bundle" {...keys.control(row.id)} aria-expanded={open} aria-label={`${name}, ${outcomeSummary(row.items).replaceAll(' · ', ', ')}`} onClick={() => nested.toggle(row.id)}>
+          <span className="af-list-logo">
+            <Icon name="users" size={16} />
+          </span>
+          <span className="af-list-name" title={name}>
+            {row.items.length} subagents
+          </span>
+          <span className="af-list-detail" title={row.parent.name}>
+            of {row.parent.name}
+          </span>
+          <span className="af-list-end">{roughDuration(now - row.at).text}</span>
+          <Icon name={open ? 'down' : 'chevron'} size={14} />
+        </button>
+        <NestedRows id={row.id} rows={row.items} nested={nested} keys={keys}>
+          {single}
+        </NestedRows>
+      </>
+    )
   }
   return (
     <div className="af-finished">
       <div className="af-section af-finished-filters">
-        {onQuery ? (
+        {searchable ? (
           <div className="af-search">
             <Icon name="search" size={13} />
             <input className="af-input" type="search" placeholder={`Find in finished ${noun}`} aria-label={`Find in finished ${noun}`} value={query} onChange={(e) => onQuery(e.target.value)} />
           </div>
         ) : null}
-        {onProject ? <Select ariaLabel="Project" value={projectKey} onChange={onProject} options={[{ value: 'all', label: 'All projects' }, ...projectOptions(items)]} /> : null}
         <Select ariaLabel="Finished when" value={time} onChange={(v) => setTime(v as TimeFilter)} options={TIMES} />
         <Select ariaLabel="Result" value={result} onChange={(v) => setResult(v as ResultFilter)} options={RESULTS} />
         <div className="af-muted af-small" role="status">
-          {filtered && found.length ? `${found.length} of ${items.length} ${noun}` : ''}
+          {filtered && found.length && found.length < items.length ? `${found.length} of ${items.length} ${noun}` : ''}
         </div>
       </div>
       {found.length ? (
@@ -76,9 +116,7 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
               <h4 className="af-list-head">{group.title}</h4>
               <ul className="af-list">
                 {group.items.map((row) => (
-                  <li key={row.id}>
-                    <ListRow id={row.id} control={keys.control(row.id)} name={row.name} detail={row.detail} agentKind={row.agentKind} status={statusOf(row)} end={endText(row, now)} endTitle={endTitle(row)} current={row.id === currentId} onOpen={onOpen} />
-                  </li>
+                  <li key={row.id}>{isBundle(row) ? bundled(row) : single(row)}</li>
                 ))}
               </ul>
             </section>
@@ -86,7 +124,7 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
         </div>
       ) : (
         <div className="af-section">
-          <p className="af-list-none">{query.trim() ? `No finished ${noun} match “${query.trim()}”${projectKey !== 'all' || time !== 'any' || result !== 'any' ? ' and these filters' : ''}.` : `No finished ${noun} match these filters.`}</p>
+          <p className="af-list-none">{query.trim() ? `No finished ${noun} match “${query.trim()}”${time !== 'any' || result !== 'any' ? ' and these filters' : ''}.` : `No finished ${noun} match these filters.`}</p>
           <Button size="sm" onClick={clear}>Clear filters</Button>
         </div>
       )}
@@ -96,14 +134,14 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query 
           size="sm"
           className="af-list-more"
           onClick={() => {
-            keys.focusRow(found[limit].id)
+            keys.focusRow(rows[limit].id)
             setPage({ filterKey, rows: limit + MORE_ROWS })
           }}
         >
           Show {Math.min(MORE_ROWS, left)} more
         </Button>
       ) : null}
-      <Kept oldest={items[items.length - 1].at} now={now} noun={noun} onHistory={onHistory} />
+      {items.length ? <Kept oldest={items[items.length - 1].at} now={now} noun={noun} onHistory={onHistory} /> : null}
     </div>
   )
 }
@@ -143,19 +181,8 @@ const RESULTS: { value: ResultFilter; label: string }[] = [
   { value: 'other', label: 'Stopped or ended' }
 ]
 
-function projectOptions(items: FinishedItem[]) {
-  const names = new Map(items.map((row) => [row.project.key, row.project.name]))
-  return [...names].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
-}
-
 const outcomeOf = (row: FinishedItem) => OUTCOMES.find((outcome) => outcome.id === row.outcome)!
-const statusOf = (row: FinishedItem) => outcomeOf(row).status
-
-/** "Done · 7m": the largest unit is enough here, and it matches the minute the list updates by. */
-function endText(row: FinishedItem, now: number): string {
-  const { word } = outcomeOf(row)
-  return `${word[0].toUpperCase()}${word.slice(1)} · ${formatDuration(Math.max(now - row.at, 60_000)).split(' ')[0]}`
-}
+const outcomeWord = (row: FinishedItem) => outcomeOf(row).word.replace(/^./, (c) => c.toUpperCase())
 
 function endTitle(row: FinishedItem): string {
   const when = new Date(row.at).toLocaleString()

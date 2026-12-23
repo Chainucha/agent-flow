@@ -28,9 +28,16 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Collapse the sidebar («)', act: () => b.click('button', 'Collapse sidebar'), expect: `!!T.css('.af-rail') && !T.css('.af-side.left:not(.rail)') && T.css('.af-side.left.rail').getBoundingClientRect().width <= 48` },
     { name: 'Hover a rail icon (tooltip)', act: async () => { b.hover('button', /^Tasks, /); await sleep(700) }, expect: `T.open('tooltip') && /Tasks: \\d+/.test(T.text())` },
     { name: 'Click “Tasks” in the rail', act: () => b.click('button', /^Tasks, /), expect: `!T.css('.af-rail') && !!document.getElementById('af-section-tasks')` },
-    { name: 'Fold the “Projects” section', act: () => b.click('button', 'Collapse Projects'), expect: `!!T.btn('Expand Projects')` },
-    { name: 'Reload: fold is remembered', act: () => b.reload(), expect: `!!T.btn('Expand Projects') && !!T.css('.react-flow__node')`, settle: 6000 },
-    { name: 'Unfold “Projects” again', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
+    { name: 'Open the “Projects” section (closed at first)', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
+    { name: 'Reload: it is still open', act: () => b.reload(), expect: `!!T.btn('Collapse Projects') && !!T.css('.react-flow__node')`, settle: 6000 },
+    { name: 'Fold “Projects” again', act: () => b.click('button', 'Collapse Projects'), expect: `!!T.btn('Expand Projects')` },
+    // The agents by how they stand. "Needs you" is the toolbar's number.
+    { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]` },
+    { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
+    { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
+    { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
+    { name: 'Tab to the first row, ↓ to the next, Enter opens it', act: () => { b.click('button', 'Collapse Working'); b.click('button', 'Expand Working'); b.key('Tab'); b.key('ArrowDown'); b.key('Enter') }, expect: `document.activeElement.getAttribute('aria-current') === 'true' && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText === document.activeElement.querySelector('.af-list-name').innerText` },
+    { name: 'Closing the inspector goes back to the row', act: () => b.click('button', 'Close inspector'), expect: `document.activeElement.classList.contains('af-list-row') && T.text().includes('Nothing selected')` },
     // Keyboard: arrow keys move between cards by position; focus follows (with a visible ring).
     { name: 'Press → (first card)', act: () => { b.evaluate('(document.activeElement.blur(), true)'); b.key('ArrowRight') }, expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Lead ')` },
     { name: 'Press → (next card to the right)', act: () => b.key('ArrowRight'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Team ')` },
@@ -129,7 +136,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Star prompt appears (after real use)', act: async () => { await server.starOn(); await b.reload() }, expect: `!!T.css('.af-star') && T.text().includes('Enjoying Agent Flow?')`, settle: 6000 },
     { name: 'Click “Later” (asks again in 30 days)', act: () => b.click('button', 'Later'), expect: `!T.css('.af-star')`, check: async () => (await sent('star.answer', (c) => c.params.answer === 'later')).length === 1 },
     // Library scrollbars (Radix Scroll Area): the long sidebar shows a thin themed scrollbar on hover.
-    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.hover('button', 'Collapse Subagents'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` }
+    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` }
   ]
 }
 

@@ -67,8 +67,8 @@ export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm,
 export type MenuItem = MenuEntry
 
 /** Right-click menu at a pointer position (Radix DropdownMenu anchored to that point). */
-export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
-  return <MenuAt x={x} y={y} items={items} onClose={onClose} />
+export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; onChoose: () => void; onClose: () => void }) {
+  return <MenuAt {...props} />
 }
 
 export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string }

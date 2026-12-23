@@ -5,6 +5,7 @@ import { Button, EmptyState } from '../../components/primitives.tsx'
 import { CompareRunsDialog } from '../../dialogs/CompareRunsDialog.tsx'
 import { useApp, useFlowView } from '../../state/app-context.tsx'
 import type { ReplayRecord } from '../../state/flow-client.ts'
+import { openSection } from '../explorer-data.ts'
 import { useRowKeys } from '../../state/use-row-keys.ts'
 import { LoadingRows, MoreButton, NothingMatches, type ListProps } from './ListParts.tsx'
 
@@ -102,7 +103,13 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
         ))}
       </ul>
       <MoreButton total={rows.length} limit={limit} onMore={onMore} next={() => keys.focusRow(rows[limit].id)} />
-      <p className="af-list-note">Agent Flow keeps the last 60 runs.</p>
+      <p className="af-list-note">
+        Agent Flow keeps the last 60 runs. Agents outside a run are in{' '}
+        <button type="button" className="af-link" onClick={() => openSection(viewStore, 'finished')}>
+          Finished
+        </button>
+        , in the sidebar.
+      </p>
     </>
   )
 }

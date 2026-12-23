@@ -10,6 +10,7 @@ import { FINISHED_CARD, outcomeSummary } from '../graph/finished.ts'
 import { boardMembers, finishedMembers } from '../graph/members.ts'
 import { visibleTasks } from '../graph/visibility.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import { closeInspector } from '../state/focus.ts'
 import { FinishedList } from './FinishedList.tsx'
 
 export function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }: { cardId: string; hidden: boolean; openedId: string | null; compact: boolean; onOpen: (id: string) => void }) {
@@ -44,7 +45,7 @@ export function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }:
         <span className="grow">
           Finished{noun === 'tasks' ? ' tasks' : ''} ({items.length})
         </span>
-        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => viewStore.set({ selectedId: null })} />
+        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => closeInspector(viewStore)} />
       </div>
       <ScrollArea className="af-scroll">
         <div className="af-section">
@@ -56,6 +57,7 @@ export function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }:
           noun={noun}
           currentId={openedId}
           query={query}
+          searchable
           onQuery={setQuery}
           onOpen={onOpen}
           onHistory={compact ? undefined : () => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))}

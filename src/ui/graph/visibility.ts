@@ -1,6 +1,7 @@
 // Which records a view shows, given the filters. Search only highlights; it never hides.
 import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
 import type { Filters } from '../state/view-store.ts'
+import { matchesWords } from './agent-facts.ts'
 import type { Finished } from './finished.ts'
 import { agentStatus, isFinished, taskStatus } from './status.ts'
 
@@ -83,7 +84,5 @@ export function visibleTasks(state: FlowState, filters: Filters, keepId: string 
 }
 
 export function matchesSearch(search: string, ...values: (string | null | undefined)[]): boolean {
-  const q = search.trim().toLowerCase()
-  if (!q) return false
-  return values.some((value) => value?.toLowerCase().includes(q))
+  return search.trim() !== '' && matchesWords(values.filter(Boolean).join('\n').toLowerCase(), search)
 }

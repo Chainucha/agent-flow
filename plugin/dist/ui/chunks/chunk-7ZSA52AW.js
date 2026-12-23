@@ -1,7 +1,7 @@
 import {
   useApp,
   useFlowView
-} from "./chunk-V5FA3QE5.js";
+} from "./chunk-F7IR66B5.js";
 
 // src/shared/prompt-actions/templates.ts
 var PARALLEL_SUBAGENTS_TEMPLATE = `Handle the request below using your own subagents in parallel wherever that genuinely helps.
@@ -97,6 +97,17 @@ function onFocusRequest(listener) {
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
 }
+function closeInspector(viewStore) {
+  const id = viewStore.get().selectedId;
+  viewStore.set({ selectedId: null });
+  if (!id) return;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== document.body) return;
+    const name = CSS.escape(id);
+    const from = document.querySelector(`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`) ?? document.querySelector(`.react-flow__node[data-id="${name}"]`);
+    from?.focus({ preventScroll: true });
+  });
+}
 
 export {
   MAX_PROMPT,
@@ -105,5 +116,6 @@ export {
   buildTeamPrompt,
   requestFocus,
   onFocusRequest,
+  closeInspector,
   useLaunchBlocked
 };

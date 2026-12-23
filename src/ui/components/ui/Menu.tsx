@@ -21,14 +21,18 @@ export type MenuEntry =
     }
   | 'separator'
 
-function Entries({ items }: { items: MenuEntry[] }) {
+function Entries({ items, onChoose }: { items: MenuEntry[]; onChoose?: () => void }) {
   return (
     <>
       {items.map((item, index) =>
         item === 'separator' ? (
           <DM.Separator key={`sep-${index}`} className="af-ui-separator" />
         ) : (
-          <DM.Item key={`${item.label}-${index}`} className={`af-ui-item ${item.danger ? 'danger' : ''} ${item.description ? 'rich' : ''}`} disabled={item.disabled} title={item.title} onSelect={() => item.onSelect?.()} data-status={item.status}>
+          <DM.Item key={`${item.label}-${index}`} className={`af-ui-item ${item.danger ? 'danger' : ''} ${item.description ? 'rich' : ''}`} disabled={item.disabled} title={item.title} onSelect={() => {
+              onChoose?.()
+              item.onSelect?.()
+            }}
+            data-status={item.status}>
             <span className="af-ui-item-lead">{item.icon ? <Icon name={item.icon} size={14} /> : null}</span>
             <span className="af-ui-item-text">
               <span className="af-ui-item-label">{item.label}</span>
@@ -56,8 +60,11 @@ export function Menu({ trigger, items, label, align = 'start', open, onOpenChang
   )
 }
 
-/** A menu that opens at a pointer position (right-click), anchored to an invisible point. */
-export function MenuAt({ x, y, items, onClose }: { x: number; y: number; items: MenuEntry[]; onClose: () => void }) {
+/**
+ * A menu that opens at a pointer position (right-click), anchored to an invisible point. `onChoose` runs
+ * before the chosen entry: put focus there on what the menu belongs to, so a dialog can give it back.
+ */
+export function MenuAt({ x, y, items, onChoose, onClose }: { x: number; y: number; items: MenuEntry[]; onChoose: () => void; onClose: () => void }) {
   return (
     <DM.Root open modal={false} onOpenChange={(open) => !open && onClose()}>
       <DM.Trigger asChild>
@@ -65,7 +72,7 @@ export function MenuAt({ x, y, items, onClose }: { x: number; y: number; items: 
       </DM.Trigger>
       <DM.Portal>
         <DM.Content className="af-ui-popover af-ui-menu" align="start" side="bottom" sideOffset={2} collisionPadding={8} onCloseAutoFocus={(e) => e.preventDefault()}>
-          <Entries items={items} />
+          <Entries items={items} onChoose={onChoose} />
         </DM.Content>
       </DM.Portal>
     </DM.Root>
