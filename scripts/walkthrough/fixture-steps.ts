@@ -150,7 +150,17 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Star prompt appears (after real use)', act: async () => { await server.starOn(); await b.reload() }, expect: `!!T.css('.af-star') && T.text().includes('Enjoying Agent Flow?')`, settle: 6000 },
     { name: 'Click “Later” (asks again in 30 days)', act: () => b.click('button', 'Later'), expect: `!T.css('.af-star')`, check: async () => (await sent('star.answer', (c) => c.params.answer === 'later')).length === 1 },
     // Library scrollbars (Radix Scroll Area): the long sidebar shows a thin themed scrollbar on hover.
-    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` }
+    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` },
+    {
+      name: 'A search typed further down starts at its first match',
+      act: () => {
+        const scroller = `T.css('.af-side.left .af-ui-scroll-viewport')`
+        b.evaluate(`(${scroller}.scrollTop = 9999, window.__was = ${scroller}.scrollTop, true)`)
+        b.click('searchbox', 'Find an agent')
+        b.type('fixture')
+      },
+      expect: `window.__was > 0 && T.css('.af-side.left .af-ui-scroll-viewport').scrollTop === 0 && T.all('.af-side.left .af-list-row').length > 5`
+    }
   ]
 }
 

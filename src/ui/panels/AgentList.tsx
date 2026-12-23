@@ -1,6 +1,6 @@
 // Who needs the person, who is working, who waits, and who has finished, with one search over them.
 // The board's sidebar shows it above its other sections; Orca's side panel shows it by itself.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
 import { useNested } from '../components/NestedRows.tsx'
@@ -26,6 +26,20 @@ export function AgentSearch() {
       <input className="af-input" type="search" placeholder="Find an agent" aria-label="Find an agent" value={search} onChange={(e) => viewStore.setFilters({ search: e.target.value })} />
     </div>
   )
+}
+
+/** For the scroll area around the list: a changed search starts at the top, where its best matches are. */
+export function useTopOnSearch(): RefObject<HTMLDivElement | null> {
+  const viewport = useRef<HTMLDivElement>(null)
+  const search = useViewState().filters.search.trim()
+  const shown = useRef(search)
+  useLayoutEffect(() => {
+    // A hidden list (the panel shows the board) cannot scroll; it does when it is back.
+    if (shown.current === search || !viewport.current?.clientHeight) return
+    shown.current = search
+    viewport.current.scrollTop = 0
+  })
+  return viewport
 }
 
 /** Without `onHistory` the Finished section names the full board instead of linking to History. */

@@ -7,13 +7,14 @@ import type { AgentGroups } from '../graph/agent-groups.ts'
 import { useApp, useViewState } from '../state/app-context.tsx'
 import { closeInspector } from '../state/focus.ts'
 import type { ViewState } from '../state/view-store.ts'
-import { AgentSearch, AgentSections } from './AgentList.tsx'
+import { AgentSearch, AgentSections, useTopOnSearch } from './AgentList.tsx'
 import { useAgentGroups } from './explorer-data.ts'
 import { Inspector } from './Inspector.tsx'
 
 /** The switch and the list. The list stays mounted under the board, so going back finds its scroll and open rows. */
 export function CompactAgents() {
   const groups = useAgentGroups()
+  const viewport = useTopOnSearch()
   const { compactView } = useViewState()
   return (
     <>
@@ -23,7 +24,7 @@ export function CompactAgents() {
         <div className="af-side-find">
           <AgentSearch />
         </div>
-        <ScrollArea className="af-scroll">
+        <ScrollArea className="af-scroll" ref={viewport}>
           <AgentSections groups={groups} />
         </ScrollArea>
       </section>

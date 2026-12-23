@@ -8,7 +8,7 @@ import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
 import { isSectionClosed } from '../state/view-store.ts'
-import { AgentSearch, AgentSections } from './AgentList.tsx'
+import { AgentSearch, AgentSections, useTopOnSearch } from './AgentList.tsx'
 import { sectionCounts, setSidebarOpen, useAgentGroups, useBoardLists, type SectionId } from './explorer-data.ts'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
@@ -17,6 +17,7 @@ export function Explorer() {
   const { state, loaded } = useFlowView()
   const view = useViewState()
   const groups = useAgentGroups()
+  const viewport = useTopOnSearch()
   const lists = useBoardLists()
   const counts = sectionCounts(groups, lists)
 
@@ -37,7 +38,7 @@ export function Explorer() {
         <AgentSearch />
         <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => setSidebarOpen(viewStore, false)} />
       </div>
-      <ScrollArea className="af-scroll">
+      <ScrollArea className="af-scroll" ref={viewport}>
         <AgentSections groups={groups} onHistory={() => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))} />
         {loaded ? (
           <>
