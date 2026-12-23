@@ -75,9 +75,9 @@ minute after they are sent. Animation respects `prefers-reduced-motion` and is c
 
 | Surface | How |
 | --- | --- |
-| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or click **Agent Flow** in the status bar |
-| Full canvas | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
-| Browser dashboard | Toolbar ↗ button → **Turn on**, or the command **Agent Flow: Show browser dashboard link**. Opens `http://127.0.0.1:<port>/#token=…` |
+| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or the command **Agent Flow: Show panel** |
+| Full board (browser) | Click **Agent Flow** in the status bar, the ↗ button in the sidebar panel, or run **Agent Flow: Open full board**. It opens `http://127.0.0.1:<port>/#token=…` in your default browser. **Agent Flow: Show browser dashboard link** shows the link instead. |
+| Canvas in an Orca tab | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
 
 Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout, `/` search, `Enter` inspect,
 `Esc` clear selection. Right-click a node for its actions; Shift-drag to select several.

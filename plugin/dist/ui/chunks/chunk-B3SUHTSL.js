@@ -10658,6 +10658,8 @@ var LABELS = {
   "gate.resolve": "Resolve gate",
   "worktree.create": "Create worktree",
   "worktree.open": "Open worktree",
+  "dashboard.info": "Open full board",
+  "dashboard.enable": "Turn on browser dashboard",
   "message.send": "Send message",
   "labels.update": "Save labels"
 };
