@@ -8,7 +8,7 @@ import {
   require_react,
   timeAgo,
   useApp
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-D2AE4Z2T.js";
 
 // src/ui/panels/inspector/GitPanel.tsx
 var import_react = __toESM(require_react(), 1);

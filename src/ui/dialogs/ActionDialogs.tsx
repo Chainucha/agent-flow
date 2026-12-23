@@ -161,38 +161,3 @@ export function GateDialog({ gateId, runId, onClose }: { gateId: string; runId: 
     </Dialog>
   )
 }
-
-export function LabelsDialog({ onClose }: { onClose: () => void }) {
-  const { runCommand } = useApp()
-  const { state } = useFlowView()
-  const [teams, setTeams] = useState<Record<string, string>>(() => ({ ...state.labels.accountTeams }))
-  const [roles, setRoles] = useState(() => Object.entries(state.labels.agentRoles).map(([k, v]) => `${k} = ${v}`).join('\n'))
-  const accounts = Object.values(state.accounts)
-  const submit = async () => {
-    const agentRoles: Record<string, string> = {}
-    for (const line of roles.split('\n')) {
-      const [key, ...rest] = line.split('=')
-      if (key?.trim() && rest.join('=').trim()) agentRoles[key.trim()] = rest.join('=').trim()
-    }
-    const accountTeams = Object.fromEntries(Object.entries(teams).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]))
-    const response = await runCommand('labels.update', { accountTeams, agentRoles })
-    if (response?.ok) onClose()
-  }
-  return (
-    <Dialog title="Team and role labels" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Save" />}>
-      <div className="af-note">Optional names shown on the graph. Accounts come from Orca’s account list; nothing is required for the graph to work.</div>
-      {accounts.length ? (
-        accounts.map((account) => (
-          <Field key={account.id} label={`${account.provider} · ${account.email ?? account.id}${account.active ? ' (active)' : ''}`}>
-            <input className="af-input" placeholder="Team name, e.g. Team A" value={teams[account.id] ?? ''} maxLength={60} onChange={(e) => setTeams({ ...teams, [account.id]: e.target.value })} />
-          </Field>
-        ))
-      ) : (
-        <div className="af-muted">No managed accounts reported by Orca.</div>
-      )}
-      <Field label="Role labels: one per line, “model id, agent kind or worker name = label” (e.g. gpt-6.1-sol = Plan reviewer)">
-        <textarea className="af-textarea" rows={4} value={roles} onChange={(e) => setRoles(e.target.value)} />
-      </Field>
-    </Dialog>
-  )
-}

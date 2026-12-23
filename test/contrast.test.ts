@@ -24,6 +24,15 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+/** Same as CSS color-mix(in srgb, a <share>, b). */
+function mix(a: string, b: string, share: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
+  return '#' + [1, 3, 5].map((i) => Math.round(channel(a, i) * share + channel(b, i) * (1 - share)).toString(16).padStart(2, '0')).join('')
+}
+
+const tailwind = readFileSync(new URL('../src/ui/styles/tailwind.css', import.meta.url), 'utf8')
+const ringMix = tailwind.match(/--color-ring: color-mix\(in srgb, var\(--(af-[a-z-]+)\) (\d+)%, var\(--(af-[a-z-]+)\)\);/)
+
 const STATUSES = ['running', 'review', 'blocked', 'failed', 'done', 'ready', 'cancelled', 'waiting']
 
 for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
@@ -46,5 +55,12 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
       assert.ok(contrast(theme['af-fg'], theme[bg]) >= 4.5, `fg on ${bg}`)
       assert.ok(contrast(theme['af-muted-fg'], theme[bg]) >= 4.5, `muted on ${bg}: ${contrast(theme['af-muted-fg'], theme[bg]).toFixed(2)}`)
     }
+  })
+  test(`${name}: keyboard focus on shadcn controls stands out on dialogs (3:1)`, () => {
+    assert.match(tailwind, /\[data-slot\]:focus-visible \{ outline: 2px solid var\(--color-ring\);/)
+    assert.ok(ringMix, 'missing --color-ring mix in tailwind.css')
+    const ring = mix(theme[ringMix[1]], theme[ringMix[3]], Number(ringMix[2]) / 100)
+    const ratio = contrast(ring, theme['af-popover'])
+    assert.ok(ratio >= 3, `${name} focus ring ${ring} on ${theme['af-popover']}: ${ratio.toFixed(2)}`)
   })
 }

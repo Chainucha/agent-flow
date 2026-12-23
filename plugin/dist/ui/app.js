@@ -4,17 +4,17 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-IOKB2KA6.js";
+} from "./chunks/chunk-UWRJS4YQ.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-LB6CDZZ4.js";
+} from "./chunks/chunk-ALNKVEYY.js";
 import {
   Select
-} from "./chunks/chunk-QZXKV5LH.js";
+} from "./chunks/chunk-VMEH6HJM.js";
 import {
   estimateCostUsd,
   formatCostUsd,
@@ -33,11 +33,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-ERJ3LIT6.js";
+} from "./chunks/chunk-22T6IGZP.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-V4Q2FQH5.js";
-import "./chunks/chunk-QBEC5Q5F.js";
+} from "./chunks/chunk-TBJ7YYCW.js";
+import "./chunks/chunk-CWQDGUH4.js";
 import {
   AppProvider,
   Button,
@@ -80,7 +80,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-PMFXYHQG.js";
+} from "./chunks/chunk-D2AE4Z2T.js";
 
 // node_modules/react-dom/client.js
 var require_client = __commonJS({
@@ -15164,12 +15164,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-WHDQMPBA.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-P5AOFSLD.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-WHDQMPBA.js");
+  void import("./chunks/AgentChat-P5AOFSLD.js");
 }
 
 // src/ui/chat/search-conversation.ts

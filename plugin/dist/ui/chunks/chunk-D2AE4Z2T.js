@@ -15830,6 +15830,27 @@ function MultiSelect({ values, onChange, options, ariaLabel, placeholder }) {
 }
 
 // node_modules/@radix-ui/react-dialog/dist/index.mjs
+var dist_exports12 = {};
+__export(dist_exports12, {
+  Close: () => DialogClose,
+  Content: () => DialogContent,
+  Description: () => DialogDescription,
+  Dialog: () => Dialog,
+  DialogClose: () => DialogClose,
+  DialogContent: () => DialogContent,
+  DialogDescription: () => DialogDescription,
+  DialogOverlay: () => DialogOverlay,
+  DialogPortal: () => DialogPortal,
+  DialogTitle: () => DialogTitle,
+  DialogTrigger: () => DialogTrigger,
+  Overlay: () => DialogOverlay,
+  Portal: () => DialogPortal,
+  Root: () => Dialog,
+  Title: () => DialogTitle,
+  Trigger: () => DialogTrigger,
+  WarningProvider: () => WarningProvider,
+  createDialogScope: () => createDialogScope
+});
 var React43 = __toESM(require_react(), 1);
 var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 var __defProp32 = Object.defineProperty;
@@ -15880,6 +15901,27 @@ var Dialog = /* @__PURE__ */ __name31((props) => {
     }
   );
 }, "Dialog");
+var TRIGGER_NAME5 = "DialogTrigger";
+var DialogTrigger = /* @__PURE__ */ React43.forwardRef(
+  /* @__PURE__ */ __name31(function DialogTrigger2(props, forwardedRef) {
+    const { __scopeDialog, ...triggerProps } = props;
+    const context = useDialogContext(TRIGGER_NAME5, __scopeDialog);
+    const composedTriggerRef = useComposedRefs(forwardedRef, context.triggerRef);
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+      Primitive.button,
+      {
+        type: "button",
+        "aria-haspopup": "dialog",
+        "aria-expanded": context.open,
+        "aria-controls": context.open ? context.contentId : void 0,
+        "data-state": getState2(context.open),
+        ...triggerProps,
+        ref: composedTriggerRef,
+        onClick: composeEventHandlers(props.onClick, context.onOpenToggle)
+      }
+    );
+  }, "DialogTrigger")
+);
 var PORTAL_NAME3 = "DialogPortal";
 var [PortalProvider3, usePortalContext3] = createDialogContext(PORTAL_NAME3, {
   forceMount: void 0
@@ -16073,6 +16115,19 @@ var DialogTitle = /* @__PURE__ */ React43.forwardRef(
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Primitive.h2, { id: context.titleId, ...titleProps, ref: forwardedRef });
   }, "DialogTitle")
 );
+var DialogDescription = /* @__PURE__ */ React43.forwardRef(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name31(function DialogDescription2(props, forwardedRef) {
+    const { __scopeDialog, ...descriptionProps } = props;
+    const context = useDialogContext("DialogDescription", __scopeDialog);
+    const { setDescriptionCount } = context;
+    useLayoutEffect2(() => {
+      setDescriptionCount((count3) => count3 + 1);
+      return () => setDescriptionCount((count3) => count3 - 1);
+    }, [setDescriptionCount]);
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Primitive.p, { id: context.descriptionId, ...descriptionProps, ref: forwardedRef });
+  }, "DialogDescription")
+);
 var CLOSE_NAME = "DialogClose";
 var DialogClose = /* @__PURE__ */ React43.forwardRef(
   /* @__PURE__ */ __name31(function DialogClose2(props, forwardedRef) {
@@ -16089,6 +16144,9 @@ var DialogClose = /* @__PURE__ */ React43.forwardRef(
     );
   }, "DialogClose")
 );
+var WarningProvider = /* @__PURE__ */ __name31((props) => {
+  return props.children;
+}, "WarningProvider");
 function concatAriaDescribedby3(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
@@ -16344,6 +16402,7 @@ export {
   useFocusGuards,
   Combination_default,
   hideOthers,
+  dist_exports12 as dist_exports2,
   useDirection,
   clamp,
   ScrollArea3 as ScrollArea,

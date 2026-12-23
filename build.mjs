@@ -4,6 +4,8 @@
 import { build, context } from 'esbuild'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import tailwindcss from '@tailwindcss/postcss'
+import postcss from 'postcss'
 
 const watch = process.argv.includes('--watch')
 // --local: a build for your own machine only (.local/plugin), with the chat-session driver that
@@ -20,6 +22,21 @@ const withoutLocalChat = {
   name: 'without-local-chat',
   setup(build) {
     build.onResolve({ filter: /local-chat\/index\.ts$/ }, (args) => (local ? undefined : { path: resolve('src/worker/local-chat/none.ts') }))
+  }
+}
+
+/** Only styles/tailwind.css goes through Tailwind; every other stylesheet stays as written. */
+const tailwind = {
+  name: 'tailwind',
+  setup(build) {
+    const processor = postcss([tailwindcss({ optimize: false })])
+    build.onLoad({ filter: /[\\/]styles[\\/]tailwind\.css$/ }, async ({ path }) => {
+      const { css, messages } = await processor.process(await readFile(path, 'utf8'), { from: path })
+      // The scanned components decide which utilities exist, so --watch follows them too.
+      const watchFiles = [path, ...messages.filter((m) => m.type === 'dependency').map((m) => m.file)]
+      const watchDirs = messages.filter((m) => m.type === 'dir-dependency').map((m) => m.dir)
+      return { contents: css, loader: 'css', watchFiles, watchDirs }
+    })
   }
 }
 
@@ -53,6 +70,7 @@ const ui = {
   sourcemap: watch ? 'inline' : false,
   define: { 'process.env.NODE_ENV': JSON.stringify(watch || process.env.AF_DEV_UI ? 'development' : 'production') },
   loader: { '.svg': 'file' },
+  plugins: [tailwind],
   logLevel: 'info'
 }
 

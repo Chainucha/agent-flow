@@ -4,6 +4,8 @@ import './styles/app.css'
 import './styles/canvas.css'
 import './styles/chat.css'
 import './styles/ui.css'
+// Last: its utilities are unlayered and win over the app's rules by order.
+import './styles/tailwind.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'

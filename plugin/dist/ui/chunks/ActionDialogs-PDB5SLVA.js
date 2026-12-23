@@ -1,10 +1,10 @@
 import {
   AgentLogo
-} from "./chunk-LB6CDZZ4.js";
+} from "./chunk-ALNKVEYY.js";
 import {
   Select
-} from "./chunk-QZXKV5LH.js";
-import "./chunk-QBEC5Q5F.js";
+} from "./chunk-VMEH6HJM.js";
+import "./chunk-CWQDGUH4.js";
 import {
   Button,
   Dialog,
@@ -16,7 +16,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-D2AE4Z2T.js";
 
 // src/ui/dialogs/ActionDialogs.tsx
 var import_react = __toESM(require_react(), 1);
@@ -130,31 +130,8 @@ function GateDialog({ gateId, runId, onClose }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Resolution", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { className: "af-textarea", rows: 4, value: resolution, onChange: (e) => setResolution(e.target.value) }) })
   ] });
 }
-function LabelsDialog({ onClose }) {
-  const { runCommand } = useApp();
-  const { state } = useFlowView();
-  const [teams, setTeams] = (0, import_react.useState)(() => ({ ...state.labels.accountTeams }));
-  const [roles, setRoles] = (0, import_react.useState)(() => Object.entries(state.labels.agentRoles).map(([k, v]) => `${k} = ${v}`).join("\n"));
-  const accounts = Object.values(state.accounts);
-  const submit = async () => {
-    const agentRoles = {};
-    for (const line of roles.split("\n")) {
-      const [key, ...rest] = line.split("=");
-      if (key?.trim() && rest.join("=").trim()) agentRoles[key.trim()] = rest.join("=").trim();
-    }
-    const accountTeams = Object.fromEntries(Object.entries(teams).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
-    const response = await runCommand("labels.update", { accountTeams, agentRoles });
-    if (response?.ok) onClose();
-  };
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: "Team and role labels", onClose, footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, { onClose, onSubmit: submit, label: "Save" }), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-note", children: "Optional names shown on the graph. Accounts come from Orca\u2019s account list; nothing is required for the graph to work." }),
-    accounts.length ? accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: `${account.provider} \xB7 ${account.email ?? account.id}${account.active ? " (active)" : ""}`, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input", placeholder: "Team name, e.g. Team A", value: teams[account.id] ?? "", maxLength: 60, onChange: (e) => setTeams({ ...teams, [account.id]: e.target.value }) }) }, account.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: "No managed accounts reported by Orca." }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Role labels: one per line, \u201Cmodel id, agent kind or worker name = label\u201D (e.g. gpt-6.1-sol = Plan reviewer)", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { className: "af-textarea", rows: 4, value: roles, onChange: (e) => setRoles(e.target.value) }) })
-  ] });
-}
 export {
   GateDialog,
-  LabelsDialog,
   LaunchDialog,
   MessageDialog,
   RetryDialog,

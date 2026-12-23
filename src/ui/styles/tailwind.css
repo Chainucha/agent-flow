@@ -1,0 +1,64 @@
+/* Tailwind for the shadcn components only. Everything else keeps its handwritten CSS, so there is
+   no preflight, and only the files listed under @source can add a utility class. */
+@import 'tailwindcss/theme.css' layer(theme);
+/* Not in a layer: the app's own rules are unlayered and would beat layered utilities. */
+@import 'tailwindcss/utilities.css' source(none);
+@import 'tw-animate-css';
+
+@source '../components/shadcn';
+@source '../dialogs/LabelsDialog.tsx';
+
+/* When app.css switches to its dark colours, or when Orca marks the page dark. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light) *) { @slot; }
+  }
+  &:where(:root.dark *) { @slot; }
+}
+
+/* shadcn's names for the app's tokens. app.css stays the only place with colour values. */
+@theme inline {
+  --color-background: var(--af-bg);
+  --color-foreground: var(--af-fg);
+  --color-card: var(--af-card);
+  --color-card-foreground: var(--af-card-fg);
+  --color-popover: var(--af-popover);
+  --color-popover-foreground: var(--af-fg);
+  --color-primary: var(--af-primary);
+  --color-primary-foreground: var(--af-primary-fg);
+  --color-secondary: var(--af-muted);
+  --color-secondary-foreground: var(--af-fg);
+  --color-muted: var(--af-muted);
+  --color-muted-foreground: var(--af-muted-fg);
+  --color-accent: var(--af-accent);
+  --color-accent-foreground: var(--af-accent-fg);
+  --color-destructive: var(--af-destructive);
+  --color-border: var(--af-border);
+  --color-input: var(--af-input);
+  /* --af-ring alone is about 2.6:1 on the light popover; half text colour keeps focus above 3:1. */
+  --color-ring: color-mix(in srgb, var(--af-ring) 50%, var(--af-fg));
+
+  --radius-sm: calc(var(--af-radius) - 4px);
+  --radius-md: calc(var(--af-radius) - 2px);
+  --radius-lg: var(--af-radius);
+  --radius-xl: calc(var(--af-radius) + 4px);
+
+  --font-sans: var(--af-font);
+  --font-mono: var(--af-mono);
+  --text-sm: 13px;
+  --text-sm--line-height: 1.4;
+}
+
+/* What preflight would reset, for shadcn elements only. Zero specificity: any utility wins. */
+:where([data-slot]) { border: 0 solid var(--af-border); }
+:where(button, input, textarea, h2, p):where([data-slot]) { margin: 0; padding: 0; background: transparent; }
+:where(textarea[data-slot]) { resize: vertical; }
+:where(button[data-slot]:not(:disabled)) { cursor: pointer; }
+
+/* shadcn's own ring is half transparent, so controls also get the app's 2px outline, in the stronger
+   ring colour. Specific enough to beat outline-none and focus:outline-hidden. */
+:is(button, input, textarea)[data-slot]:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='dialog-overlay'][data-state], [data-slot='dialog-content'][data-state] { animation: none; }
+}

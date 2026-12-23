@@ -1,9 +1,9 @@
 import {
   globToRegExp,
   useProjectList
-} from "./chunk-IOKB2KA6.js";
-import "./chunk-QZXKV5LH.js";
-import "./chunk-QBEC5Q5F.js";
+} from "./chunk-UWRJS4YQ.js";
+import "./chunk-VMEH6HJM.js";
+import "./chunk-CWQDGUH4.js";
 import {
   Button,
   Dialog,
@@ -13,7 +13,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-D2AE4Z2T.js";
 
 // src/ui/dialogs/ProjectsDialog.tsx
 var import_react = __toESM(require_react(), 1);
