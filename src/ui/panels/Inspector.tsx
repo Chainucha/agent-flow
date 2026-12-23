@@ -60,7 +60,12 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   const view = useViewState()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
-  useEffect(() => setTab((t) => (t === 'output' || t === 'git' ? t : 'overview')), [view.selectedId])
+  // A blocked agent opens on its question. Only a new selection moves the tab, never a change of state.
+  useEffect(() => {
+    const agent = view.selectedId ? state.agents[view.selectedId] : undefined
+    const asking = agent?.live && agent.state === 'blocked'
+    setTab((t) => (asking || t === 'output' ? 'output' : t === 'git' ? t : 'overview'))
+  }, [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
   // Selecting something usually leads to its chat: fetch the chat code in the background.
   useEffect(() => {
     if (view.selectedId) preloadChat()
