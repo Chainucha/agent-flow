@@ -32,17 +32,43 @@ describe('normalizeMessage', () => {
 })
 
 describe('readWorkerOutput', () => {
-  it('pages forward through the transcript and returns a conversation', async () => {
-    const cli = new FakeCli({
+  /** Orca's answer for a worker with `total` messages: at most 50 a page, and always a cursor. */
+  const orca = (total: number, options: { archived?: boolean; fromStart?: boolean } = {}) =>
+    new FakeCli({
       'orchestration worker-read': (args: string[]) => {
-        const second = args.includes('--cursor')
-        return { ok: true, result: { source: 'transcript', provider: 'claude', transcript: { messages: [msg(second ? 'b' : 'a', [{ type: 'text', text: second ? 'two' : 'one' }])], nextCursor: second ? null : 'c1' } } }
+        const cursor = args.includes('--cursor') ? Number(args[args.indexOf('--cursor') + 1]) : null
+        const from = cursor ?? (options.fromStart ? 0 : Math.max(0, total - 50))
+        const to = Math.min(total, from + 50)
+        const limited = options.fromStart || cursor !== null ? to < total : from > 0
+        const messages = Array.from({ length: to - from }, (_, i) => msg(`m${from + i}`, [{ type: 'text', text: 'hi' }]))
+        return { ok: true, result: { source: 'transcript', provider: 'claude', transcript: { messages, nextCursor: String(to), limited }, archived: options.archived, ...(limited ? { clipping: ['message_limit'] } : {}) } }
       }
     })
+  const read = async (cli: FakeCli) => {
     const out = await readWorkerOutput(cli, 'ctx_1')
     assert.equal(out?.kind, 'conversation')
-    assert.deepEqual(out?.kind === 'conversation' && out.messages.map((m) => m.id), ['a', 'b'])
-    assert.equal(cli.callsTo('orchestration worker-read').length, 2)
+    return out?.kind === 'conversation' ? { ids: out.messages.map((m) => m.id), truncated: out.truncated } : null!
+  }
+
+  it('shows a running worker\'s newest messages with a single call to the CLI', async () => {
+    const cli = orca(120)
+    const { ids, truncated } = await read(cli)
+    assert.deepEqual([ids.length, ids[0], ids.at(-1), truncated], [50, 'm70', 'm119', true])
+    assert.equal(cli.callsTo('orchestration worker-read').length, 1)
+  })
+
+  it('says nothing was left out of a short conversation', async () => {
+    assert.deepEqual(await read(orca(3)), { ids: ['m0', 'm1', 'm2'], truncated: false })
+  })
+
+  it('reads on to the newest messages of a saved copy that older Orca versions page from the start', async () => {
+    const { ids, truncated } = await read(orca(120, { archived: true, fromStart: true }))
+    assert.deepEqual([ids.length, ids[0], ids.at(-1), truncated], [120, 'm0', 'm119', false])
+  })
+
+  it('keeps the note that older messages exist when a saved copy starts with its newest page', async () => {
+    const { ids, truncated } = await read(orca(120, { archived: true }))
+    assert.deepEqual([ids.length, ids.at(-1), truncated], [50, 'm119', true])
   })
 
   it('falls back to labelled terminal lines when Orca has no transcript', async () => {

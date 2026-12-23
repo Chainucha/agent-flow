@@ -11,6 +11,7 @@ import { ChatComposer } from '../../chat/ChatComposer.tsx'
 import { ChatBoundary } from '../../chat/ChatBoundary.tsx'
 import { AgentChat } from '../../chat/LazyAgentChat.tsx'
 import type { ConversationMessage } from '../../chat/conversation-to-thread.ts'
+import { LastOutputs, type Output } from '../../chat/last-output.ts'
 import { countMatches, searchConversation } from '../../chat/search-conversation.ts'
 import { useTextHighlight } from '../../components/use-text-highlight.ts'
 import { Icon } from '../../components/Icon.tsx'
@@ -18,13 +19,16 @@ import { ScrollArea } from '../../components/ui/ScrollArea.tsx'
 
 const WINDOW = 600
 
-type Output =
-  | { kind: 'conversation'; source: string; provider: string | null; messages: ConversationMessage[]; truncated: boolean; push?: boolean }
-  | { kind: 'lines'; source: string; lines: string[]; truncated: boolean; events?: boolean }
+const lastOutputs = new LastOutputs()
 
+/** Its own instance per agent: nothing read for one agent can end up under another. */
 export function OutputPanel({ agent }: { agent: AgentRecord }) {
+  return <AgentOutput key={agent.id} agent={agent} />
+}
+
+function AgentOutput({ agent }: { agent: AgentRecord }) {
   const { client } = useApp()
-  const [output, setOutput] = useState<Output | null>(null)
+  const [output, setOutput] = useState<Output | null>(() => lastOutputs.get(agent.id)?.output ?? null)
   const [error, setError] = useState<string | null>(null)
   const [follow, setFollow] = useState(true)
   const { route, send } = usePromptSender(agent)
@@ -34,38 +38,34 @@ export function OutputPanel({ agent }: { agent: AgentRecord }) {
   const [find, setFind] = useState<string | null>(null)
   useTextHighlight(bodyRef, find ?? '')
 
-  const inFlight = useRef<string | null>(null)
+  const inFlight = useRef(false)
   const again = useRef(false)
-  const current = useRef(agent.id)
-  current.current = agent.id
   /** The version on screen; the worker answers `unchanged` instead of resending it. */
-  const version = useRef<string | null>(null)
+  const version = useRef(lastOutputs.get(agent.id)?.version ?? null)
   const load = useCallback(async () => {
-    // One request at a time, and never show an answer meant for a previously selected agent.
-    const forAgent = agent.id
-    if (inFlight.current === forAgent) {
+    if (inFlight.current) {
       // A change notice during a read: read once more afterwards so the last change is not missed.
       again.current = true
       return
     }
-    inFlight.current = forAgent
+    inFlight.current = true
     again.current = false
     try {
-      const params: Record<string, unknown> = { agentId: forAgent }
+      const params: Record<string, unknown> = { agentId: agent.id }
       if (version.current) params.since = version.current
       const response = await client.transport.command({ requestId: newRequestId(), kind: 'agent.readOutput', params })
-      if (current.current !== forAgent) return
       if (response.ok) {
         const result = response.result as (Output & { version?: string }) | { unchanged: true; version: string }
         setError(null)
         if ('unchanged' in result) return
         version.current = result.version ?? null
+        lastOutputs.set(agent.id, { output: result, version: version.current })
         setOutput(result)
       } else setError(response.error.message)
     } finally {
-      if (inFlight.current === forAgent) inFlight.current = null
+      inFlight.current = false
     }
-    if (again.current && current.current === forAgent) {
+    if (again.current) {
       again.current = false
       void loadRef.current()
     }
@@ -83,17 +83,10 @@ export function OutputPanel({ agent }: { agent: AgentRecord }) {
   useEffect(
     () =>
       client.onOutput((agentId) => {
-        if (agentId === current.current && !document.hidden) void load()
+        if (agentId === agent.id && !document.hidden) void load()
       }),
-    [client, load]
+    [client, load, agent.id]
   )
-  useEffect(() => {
-    version.current = null
-    setOutput(null)
-    setError(null)
-    setEarlier({ messages: [], hasMore: true, loading: false })
-    setFind(null)
-  }, [agent.id])
   useEffect(() => {
     void load()
     if (!pollMs) {
@@ -140,7 +133,6 @@ export function OutputPanel({ agent }: { agent: AgentRecord }) {
     if (!first || earlier.loading) return
     setEarlier((e) => ({ ...e, loading: true }))
     const response = await client.transport.command({ requestId: newRequestId(), kind: 'agent.readOutput', params: { agentId: agent.id, before: first } })
-    if (current.current !== agent.id) return
     if (!response.ok) {
       setEarlier((e) => ({ ...e, loading: false }))
       return

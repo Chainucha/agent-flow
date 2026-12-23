@@ -1871,11 +1871,11 @@ function parseResult(value) {
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? "cancelled" : null;
     return { outcome, message: redact(truncate(text, 4e3)), filesModified: [], raw: null };
   }
-  const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
+  const files2 = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
   return {
     outcome: str(parsed.outcome),
     message: parsed.message ? redact(truncate(String(parsed.message), 4e3)) : null,
-    filesModified: files,
+    filesModified: files2,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null
   };
@@ -2827,21 +2827,17 @@ async function readWorkerOutput(cli, dispatchId) {
     }
     first ??= result.result;
     const transcript = result.result.transcript;
-    if (!transcript?.messages) break;
+    if (!transcript?.messages?.length) break;
     for (const raw of transcript.messages) {
       const message = normalizeMessage(raw);
       if (message) messages.push(message);
     }
-    if (messages.length > KEEP_MESSAGES) {
-      messages.splice(0, messages.length - KEEP_MESSAGES);
-      truncated = true;
-    }
+    truncated = transcript.limited === true;
     cursor = transcript.nextCursor ?? null;
-    if (!cursor) break;
-    if (page === MAX_PAGES - 1) truncated = true;
+    if (!cursor || !result.result.archived || !result.result.clipping?.includes("message_limit")) break;
   }
   if (!first) return null;
-  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages, truncated };
+  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages: messages.slice(-KEEP_MESSAGES), truncated: truncated || messages.length > KEEP_MESSAGES };
   return { kind: "lines", source: first.source ?? "terminal", lines: flattenLines(first), truncated: false };
 }
 function normalizeMessage(raw) {
@@ -2882,18 +2878,30 @@ function clean2(text, max) {
 
 // src/worker/commands/claude-transcript.ts
 import { open as open5, stat as stat4 } from "node:fs/promises";
-var READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024];
-var IMAGE_SCAN_BYTES = 24 * 1024 * 1024;
+var READ_CHUNK = 1024 * 1024;
+var MAX_SCAN_BYTES = 48 * 1024 * 1024;
 var KEEP_MESSAGES2 = 160;
 var TEXT_LIMIT2 = 4e3;
 var TOOL_LIMIT2 = 1500;
-var tails = /* @__PURE__ */ new Map();
-var MAX_TAILS = 24;
-function remember(path, tail2) {
-  tails.delete(path);
-  tails.set(path, tail2);
-  if (tails.size > MAX_TAILS) tails.delete(tails.keys().next().value);
-  return tail2.output;
+var files = /* @__PURE__ */ new Map();
+var MAX_FILES = 24;
+var MAX_STARTS = 2e3;
+function stateOf(path) {
+  const state = files.get(path) ?? { tail: null, starts: /* @__PURE__ */ new Map() };
+  files.delete(path);
+  files.set(path, state);
+  if (files.size > MAX_FILES) files.delete(files.keys().next().value);
+  return state;
+}
+function rememberStarts(starts, batch) {
+  batch.messages.forEach((message, i) => {
+    starts.delete(message.id);
+    starts.set(message.id, batch.starts[i]);
+  });
+  for (const id of starts.keys()) {
+    if (starts.size <= MAX_STARTS) break;
+    starts.delete(id);
+  }
 }
 function conversation(messages, truncated) {
   return { kind: "conversation", source: "claude transcript", provider: "claude", messages, truncated };
@@ -2903,70 +2911,106 @@ async function readClaudeTranscript(path, options = {}) {
   try {
     info = await stat4(path);
   } catch {
-    tails.delete(path);
+    files.delete(path);
     return null;
   }
   const { size, mtimeMs } = info;
-  if (!options.beforeId) {
-    const tail2 = tails.get(path);
-    if (tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
-    if (tail2 && size > tail2.size && size >= tail2.end) {
-      const read2 = await readMessages(path, tail2.end, size, false);
-      if (!read2.messages.length) return remember(path, { ...tail2, size, mtimeMs, end: read2.end });
-      const all = [...tail2.messages, ...read2.messages];
-      const messages = all.slice(-KEEP_MESSAGES2);
-      const truncated = tail2.truncated || all.length > messages.length;
-      return remember(path, { size, mtimeMs, end: read2.end, messages, truncated, output: conversation(messages, truncated) });
-    }
-  }
-  for (const window of READ_WINDOWS) {
-    const start = Math.max(0, size - window);
-    const read2 = await readMessages(path, start, size, start > 0);
-    const messages = read2.messages;
-    let end = messages.length;
-    if (options.beforeId) {
-      end = messages.findIndex((m) => m.id === options.beforeId);
-      if (end < 0) {
-        if (start === 0) return conversation([], false);
-        continue;
-      }
-    }
-    const from = Math.max(0, end - KEEP_MESSAGES2);
-    if (from === 0 && start > 0 && end < KEEP_MESSAGES2 && window !== READ_WINDOWS[READ_WINDOWS.length - 1]) continue;
-    const kept = messages.slice(from, end);
-    const truncated = from > 0 || start > 0;
-    if (options.beforeId) return conversation(kept, truncated);
-    return remember(path, { size, mtimeMs, end: read2.end, messages: kept, truncated, output: conversation(kept, truncated) });
-  }
-  return null;
-}
-async function readMessages(path, start, size, firstLineCut) {
+  const state = stateOf(path);
+  const { tail: tail2 } = state;
+  if (!options.beforeId && tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
+  if (tail2 && size < tail2.size) state.starts.clear();
   const handle = await open5(path, "r");
-  const buffer = Buffer.alloc(size - start);
   try {
-    await handle.read(buffer, 0, buffer.length, start);
+    if (options.beforeId) {
+      const start = state.starts.get(options.beforeId);
+      const batch2 = start !== void 0 && start <= size && await isLineStart(handle, start) ? await readBack(handle, start) : await readBack(handle, size, { beforeId: options.beforeId });
+      if (!batch2) return null;
+      rememberStarts(state.starts, batch2);
+      return conversation(batch2.messages, batch2.more);
+    }
+    const appended = tail2 && size > tail2.size && size - tail2.end <= MAX_SCAN_BYTES ? tail2 : null;
+    const batch = await readBack(handle, size, { from: appended?.end });
+    if (!batch) return null;
+    rememberStarts(state.starts, batch);
+    if (appended && !batch.messages.length) {
+      state.tail = { ...appended, size, mtimeMs, end: batch.end };
+      return appended.output;
+    }
+    const all = appended && !batch.more ? [...appended.messages, ...batch.messages] : batch.messages;
+    const messages = all.slice(-KEEP_MESSAGES2);
+    const truncated = batch.more || all.length > messages.length || Boolean(appended?.truncated);
+    const output = conversation(messages, truncated);
+    state.tail = { size, mtimeMs, end: batch.end, messages, truncated, output };
+    return output;
   } finally {
     await handle.close();
   }
-  const lastNewline = buffer.lastIndexOf(10);
-  const lines = buffer.toString("utf8", 0, lastNewline + 1).split("\n");
-  if (firstLineCut) lines.shift();
-  const messages = [];
-  const take = (line) => {
-    if (!line.trim()) return true;
-    try {
-      const message = toMessage(JSON.parse(line));
-      if (message) messages.push(message);
-      return true;
-    } catch {
+}
+async function readBack(handle, end, options = {}) {
+  const floor = options.from ?? Math.max(0, end - MAX_SCAN_BYTES);
+  const batch = { messages: [], starts: [], more: options.from === void 0 && floor > 0, end };
+  let skipTo = options.beforeId;
+  await eachLineBack(handle, end, floor, options.from !== void 0 || floor === 0, (line, start) => {
+    if (start + line.length === end) {
+      const entry2 = parseLine(line);
+      if (!entry2) {
+        batch.end = start;
+        return false;
+      }
+    }
+    if (skipTo) {
+      if (line.includes(skipTo) && parseLine(line)?.uuid === skipTo) skipTo = void 0;
       return false;
     }
-  };
-  for (const line of lines) take(line);
-  let end = start + lastNewline + 1;
-  const rest = buffer.toString("utf8", lastNewline + 1);
-  if (rest.trim() && !(firstLineCut && lastNewline < 0) && take(rest)) end = size;
-  return { messages, end };
+    if (!line.includes('"user"') && !line.includes('"assistant"')) return false;
+    const entry = parseLine(line);
+    const message = entry ? toMessage(entry) : null;
+    if (!message) return false;
+    if (batch.messages.length === KEEP_MESSAGES2) {
+      batch.more = true;
+      return true;
+    }
+    batch.messages.push(message);
+    batch.starts.push(start);
+    return false;
+  });
+  if (skipTo) return floor === 0 ? { messages: [], starts: [], more: false, end } : null;
+  batch.messages.reverse();
+  batch.starts.reverse();
+  return batch;
+}
+function parseLine(line) {
+  try {
+    return JSON.parse(line.toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+async function eachLineBack(handle, end, floor, floorIsLineStart, visit) {
+  let pieces = [];
+  for (let at = end; at > floor; ) {
+    const start = Math.max(floor, at - READ_CHUNK);
+    const chunk = Buffer.alloc(at - start);
+    await handle.read(chunk, 0, chunk.length, start);
+    let lineEnd = chunk.length;
+    while (lineEnd > 0) {
+      const newline = chunk.lastIndexOf(10, lineEnd - 1);
+      if (newline < 0) break;
+      const piece = chunk.subarray(newline + 1, lineEnd);
+      const line = pieces.length ? Buffer.concat([piece, ...pieces]) : piece;
+      pieces = [];
+      if (line.length && visit(line, start + newline + 1)) return;
+      lineEnd = newline;
+    }
+    if (lineEnd > 0) pieces.unshift(chunk.subarray(0, lineEnd));
+    at = start;
+  }
+  if (pieces.length && floorIsLineStart) visit(Buffer.concat(pieces), floor);
+}
+async function isLineStart(handle, offset) {
+  if (offset === 0) return true;
+  const { buffer, bytesRead } = await handle.read(Buffer.alloc(1), 0, 1, offset - 1);
+  return bytesRead === 1 && buffer[0] === 10;
 }
 function toMessage(entry) {
   if (entry.type !== "user" && entry.type !== "assistant") return null;
@@ -3035,36 +3079,43 @@ async function readClaudeImage(path, ref) {
   const cached = images.get(key);
   if (cached) return cached;
   const handle = await open5(path, "r");
-  let buffer;
+  let entry = null;
   try {
-    const size = (await handle.stat()).size;
-    const start = Math.max(0, size - IMAGE_SCAN_BYTES);
-    buffer = Buffer.alloc(size - start);
-    await handle.read(buffer, 0, buffer.length, start);
+    const start = files.get(path)?.starts.get(uuid);
+    if (start !== void 0) entry = parseLine(await lineAt(handle, start));
+    if (entry?.uuid !== uuid) {
+      entry = null;
+      const { size } = await handle.stat();
+      const floor = Math.max(0, size - MAX_SCAN_BYTES);
+      await eachLineBack(handle, size, floor, floor === 0, (line) => {
+        if (!line.includes(uuid)) return false;
+        const candidate = parseLine(line);
+        if (candidate?.uuid !== uuid) return false;
+        entry = candidate;
+        return true;
+      });
+    }
   } finally {
     await handle.close();
   }
-  const needle = Buffer.from(uuid);
-  for (let at = buffer.indexOf(needle); at >= 0; at = buffer.indexOf(needle, at + needle.length)) {
-    const lineStart = buffer.lastIndexOf(10, at) + 1;
-    const newline = buffer.indexOf(10, at);
-    const lineEnd = newline < 0 ? buffer.length : newline;
-    try {
-      const entry = JSON.parse(buffer.toString("utf8", lineStart, lineEnd));
-      if (entry.uuid !== uuid || !Array.isArray(entry.message?.content)) continue;
-      let block = entry.message.content[Number(blockText)];
-      if (partText !== void 0) block = (Array.isArray(block?.content) ? block.content : [])[Number(partText)];
-      const source = block?.source;
-      if (source?.type === "base64" && typeof source.data === "string" && IMAGE_TYPES.has(source.media_type ?? "")) {
-        const image = { mediaType: source.media_type, data: source.data };
-        cacheImage(key, image);
-        return image;
-      }
-    } catch {
-    }
-    at = Math.max(at, lineEnd - needle.length);
+  const content = entry?.message?.content;
+  let block = Array.isArray(content) ? content[Number(blockText)] : void 0;
+  if (partText !== void 0) block = Array.isArray(block?.content) ? block.content[Number(partText)] : void 0;
+  const source = block?.source;
+  if (source?.type !== "base64" || typeof source.data !== "string" || !IMAGE_TYPES.has(source.media_type ?? "")) return null;
+  const image = { mediaType: source.media_type, data: source.data };
+  cacheImage(key, image);
+  return image;
+}
+async function lineAt(handle, start) {
+  const pieces = [];
+  for (let at = start; ; ) {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(READ_CHUNK), 0, READ_CHUNK, at);
+    const newline = buffer.subarray(0, bytesRead).indexOf(10);
+    pieces.push(buffer.subarray(0, newline < 0 ? bytesRead : newline));
+    if (newline >= 0 || bytesRead === 0) return Buffer.concat(pieces);
+    at += bytesRead;
   }
-  return null;
 }
 
 // src/worker/commands/router.ts

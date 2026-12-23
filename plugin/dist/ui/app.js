@@ -29042,6 +29042,22 @@ function preloadChat() {
   void import("./chunks/AgentChat-E65WPNPN.js");
 }
 
+// src/ui/chat/last-output.ts
+var LastOutputs = class {
+  constructor(max = 12) {
+    this.max = max;
+  }
+  byAgent = /* @__PURE__ */ new Map();
+  get(agentId) {
+    return this.byAgent.get(agentId) ?? null;
+  }
+  set(agentId, shown) {
+    this.byAgent.delete(agentId);
+    this.byAgent.set(agentId, shown);
+    if (this.byAgent.size > this.max) this.byAgent.delete(this.byAgent.keys().next().value);
+  }
+};
+
 // src/ui/chat/search-conversation.ts
 function blockText(block) {
   switch (block.type) {
@@ -29143,9 +29159,13 @@ function useTextHighlight(container, query) {
 // src/ui/panels/inspector/OutputPanel.tsx
 var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
 var WINDOW = 600;
+var lastOutputs = new LastOutputs();
 function OutputPanel({ agent }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AgentOutput, { agent }, agent.id);
+}
+function AgentOutput({ agent }) {
   const { client } = useApp();
-  const [output, setOutput] = (0, import_react22.useState)(null);
+  const [output, setOutput] = (0, import_react22.useState)(() => lastOutputs.get(agent.id)?.output ?? null);
   const [error, setError] = (0, import_react22.useState)(null);
   const [follow, setFollow] = (0, import_react22.useState)(true);
   const { route, send } = usePromptSender(agent);
@@ -29154,35 +29174,32 @@ function OutputPanel({ agent }) {
   const bodyRef = (0, import_react22.useRef)(null);
   const [find2, setFind] = (0, import_react22.useState)(null);
   useTextHighlight(bodyRef, find2 ?? "");
-  const inFlight = (0, import_react22.useRef)(null);
+  const inFlight = (0, import_react22.useRef)(false);
   const again = (0, import_react22.useRef)(false);
-  const current = (0, import_react22.useRef)(agent.id);
-  current.current = agent.id;
-  const version = (0, import_react22.useRef)(null);
+  const version = (0, import_react22.useRef)(lastOutputs.get(agent.id)?.version ?? null);
   const load = (0, import_react22.useCallback)(async () => {
-    const forAgent = agent.id;
-    if (inFlight.current === forAgent) {
+    if (inFlight.current) {
       again.current = true;
       return;
     }
-    inFlight.current = forAgent;
+    inFlight.current = true;
     again.current = false;
     try {
-      const params = { agentId: forAgent };
+      const params = { agentId: agent.id };
       if (version.current) params.since = version.current;
       const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.readOutput", params });
-      if (current.current !== forAgent) return;
       if (response.ok) {
         const result = response.result;
         setError(null);
         if ("unchanged" in result) return;
         version.current = result.version ?? null;
+        lastOutputs.set(agent.id, { output: result, version: version.current });
         setOutput(result);
       } else setError(response.error.message);
     } finally {
-      if (inFlight.current === forAgent) inFlight.current = null;
+      inFlight.current = false;
     }
-    if (again.current && current.current === forAgent) {
+    if (again.current) {
       again.current = false;
       void loadRef.current();
     }
@@ -29194,17 +29211,10 @@ function OutputPanel({ agent }) {
   const pollMs = !agent.live ? 0 : push2 ? agent.state === "working" ? 15e3 : 3e4 : announced ? agent.state === "working" ? 5e3 : 2e4 : agent.state === "working" ? 2500 : 8e3;
   (0, import_react22.useEffect)(
     () => client.onOutput((agentId) => {
-      if (agentId === current.current && !document.hidden) void load();
+      if (agentId === agent.id && !document.hidden) void load();
     }),
-    [client, load]
+    [client, load, agent.id]
   );
-  (0, import_react22.useEffect)(() => {
-    version.current = null;
-    setOutput(null);
-    setError(null);
-    setEarlier({ messages: [], hasMore: true, loading: false });
-    setFind(null);
-  }, [agent.id]);
   (0, import_react22.useEffect)(() => {
     void load();
     if (!pollMs) {
@@ -29249,7 +29259,6 @@ function OutputPanel({ agent }) {
     if (!first || earlier.loading) return;
     setEarlier((e) => ({ ...e, loading: true }));
     const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.readOutput", params: { agentId: agent.id, before: first } });
-    if (current.current !== agent.id) return;
     if (!response.ok) {
       setEarlier((e) => ({ ...e, loading: false }));
       return;
