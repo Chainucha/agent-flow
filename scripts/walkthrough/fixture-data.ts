@@ -102,7 +102,7 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
       const failed = i === 6 && r % 2 === 1
       const ended = start + (10 + i * 8) * MIN
       const codex = i % 3 === 2
-      state.agents[id] = makeAgent(id, { role: 'worker', agent: codex ? 'codex' : 'claude', runId, taskId, dispatchId: `d_${id}`, parentId: `lead_${r}`, title: jobs[(i + r) % jobs.length], model: codex ? 'gpt-5.5-codex' : i % 2 ? 'claude-opus-5-6' : 'claude-sonnet-5-6', branch: `fx/${taskId}`, account: accounts[codex ? 1 : 0], state: failed ? 'failed' : 'done', live: false, tokens: 20_000 * (i + 1), startedAt: start + i * 4 * MIN, endedAt: ended, lastSeenAt: ended })
+      state.agents[id] = makeAgent(id, { role: 'worker', agent: codex ? 'codex' : 'claude', runId, taskId, dispatchId: `d_${id}`, parentId: `lead_${r}`, title: jobs[(i + r) % jobs.length], model: codex ? 'gpt-5.5-codex' : i % 2 ? 'claude-opus-5-6' : 'claude-sonnet-5-6', branch: `fx/${taskId}`, projectId: `p_${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, worktreePath: `/fx/${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, account: accounts[codex ? 1 : 0], state: failed ? 'failed' : 'done', live: false, tokens: 20_000 * (i + 1), startedAt: start + i * 4 * MIN, endedAt: ended, lastSeenAt: ended })
       state.tasks[taskId] = makeTask(taskId, { runId, title: jobs[(i + r) % jobs.length], state: failed ? 'FAILED' : 'DONE', orcaStatus: failed ? 'failed' : 'completed', assigneeAgentId: id, createdAt: start, completedAt: ended })
       log('task.assigned', taskId, start + i * 4 * MIN, `${jobs[(i + r) % jobs.length]} assigned`, runId)
       log('agent.started', id, start + i * 4 * MIN + 1000, `${jobs[(i + r) % jobs.length]} started`, runId)
@@ -114,12 +114,13 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
   const projects = ['shop-web', 'shop-api', 'mobile-app', 'design-system']
   projects.forEach((name, p) => {
     const path = `/fx/${name}`
+    state.projects[`p_${name}`] = { id: `p_${name}`, name, path, kind: 'git', hostId: 'local', hidden: false }
     state.worktrees[`ws_${name}`] = { id: `ws_${name}`, name, path, branch: 'main', project: name, projectId: null, hostId: 'local', kind: 'worktree', status: null, terminalCount: 2, lastActivityAt: now, version: 1 }
     for (let i = 0; i < 5; i++) {
       const id = `solo_${p}_${i}`
       const live = i < 2
       const seen = now - (live ? 1 : i * 20) * MIN
-      state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
+      state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, projectId: `p_${name}`, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
       if (i === 0) for (let k = 0; k < 8; k++) {
         const sub = `sub_${id}_${k}`
         const working = k < 2
