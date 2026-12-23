@@ -1,11 +1,13 @@
-// Reads a Claude Code transcript (.jsonl) into the inspector's conversation shape. Only the tail
-// of large files is read; every text is redacted before it leaves the worker.
-import { open, stat } from 'node:fs/promises'
+// Reads a Claude Code transcript (.jsonl) into the inspector's conversation shape. Files can be
+// huge, so they are read backwards, only as far as the messages asked for; every text is redacted
+// before it leaves the worker.
+import { open, stat, type FileHandle } from 'node:fs/promises'
 import { redactAndTruncate } from '../../shared/redact.ts'
 import { callId, type AgentOutput, type ConversationBlock, type ConversationMessage, type ImageRef } from './transcript.ts'
 
-/** Growing read windows from the end of the transcript. */
-const READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024]
+const READ_CHUNK = 1024 * 1024
+/** How far back one call looks for messages. */
+const MAX_SCAN_BYTES = 48 * 1024 * 1024
 const IMAGE_SCAN_BYTES = 24 * 1024 * 1024
 const KEEP_MESSAGES = 160
 const TEXT_LIMIT = 4000
@@ -13,14 +15,29 @@ const TOOL_LIMIT = 1500
 
 /** What was last read from a transcript's tail, so the next poll reads only what was appended. */
 type Tail = { size: number; mtimeMs: number; end: number; messages: ConversationMessage[]; truncated: boolean; output: AgentOutput }
-const tails = new Map<string, Tail>()
-const MAX_TAILS = 24
+/** `starts`: where each message handed out begins in the file, so "load earlier" goes straight there. */
+type FileState = { tail: Tail | null; starts: Map<string, number> }
+const files = new Map<string, FileState>()
+const MAX_FILES = 24
+const MAX_STARTS = 2000
 
-function remember(path: string, tail: Tail): AgentOutput {
-  tails.delete(path)
-  tails.set(path, tail)
-  if (tails.size > MAX_TAILS) tails.delete(tails.keys().next().value as string)
-  return tail.output
+function stateOf(path: string): FileState {
+  const state = files.get(path) ?? { tail: null, starts: new Map() }
+  files.delete(path)
+  files.set(path, state)
+  if (files.size > MAX_FILES) files.delete(files.keys().next().value as string)
+  return state
+}
+
+function rememberStarts(starts: Map<string, number>, batch: Batch): void {
+  batch.messages.forEach((message, i) => {
+    starts.delete(message.id)
+    starts.set(message.id, batch.starts[i])
+  })
+  for (const id of starts.keys()) {
+    if (starts.size <= MAX_STARTS) break
+    starts.delete(id)
+  }
 }
 
 function conversation(messages: ConversationMessage[], truncated: boolean): AgentOutput {
@@ -29,94 +46,142 @@ function conversation(messages: ConversationMessage[], truncated: boolean): Agen
 
 /** Forgets cached tails (tests). */
 export function clearTranscriptCache(): void {
-  tails.clear()
+  files.clear()
   images.clear()
   imageBytes = 0
 }
 
 /**
- * The newest messages, or with `beforeId` the batch just before that message. Reads a growing
- * window from the end of the file only as far back as needed (the file can be huge). Polling the
- * newest messages again reads only the bytes appended since the last call, and nothing at all
- * (the same answer object) when the file did not change.
+ * The newest messages, or with `beforeId` the batch just before that message. Polling the newest
+ * messages again reads only the bytes appended since the last call, and nothing at all (the same
+ * answer object) when the file did not change.
  */
 export async function readClaudeTranscript(path: string, options: { beforeId?: string } = {}): Promise<AgentOutput | null> {
   let info: { size: number; mtimeMs: number }
   try {
     info = await stat(path)
   } catch {
-    tails.delete(path)
+    files.delete(path)
     return null
   }
   const { size, mtimeMs } = info
-  if (!options.beforeId) {
-    const tail = tails.get(path)
-    if (tail && tail.size === size && tail.mtimeMs === mtimeMs) return tail.output
-    if (tail && size > tail.size && size >= tail.end) {
-      const read = await readMessages(path, tail.end, size, false)
-      if (!read.messages.length) return remember(path, { ...tail, size, mtimeMs, end: read.end })
-      const all = [...tail.messages, ...read.messages]
-      const messages = all.slice(-KEEP_MESSAGES)
-      const truncated = tail.truncated || all.length > messages.length
-      return remember(path, { size, mtimeMs, end: read.end, messages, truncated, output: conversation(messages, truncated) })
-    }
-  }
-  for (const window of READ_WINDOWS) {
-    const start = Math.max(0, size - window)
-    const read = await readMessages(path, start, size, start > 0)
-    const messages = read.messages
-    let end = messages.length
-    if (options.beforeId) {
-      end = messages.findIndex((m) => m.id === options.beforeId)
-      // Not in this window yet (or the cut line hid it): read further back.
-      if (end < 0) {
-        if (start === 0) return conversation([], false)
-        continue
-      }
-    }
-    const from = Math.max(0, end - KEEP_MESSAGES)
-    // Not enough older messages in this window and the file goes further back: widen it.
-    if (from === 0 && start > 0 && end < KEEP_MESSAGES && window !== READ_WINDOWS[READ_WINDOWS.length - 1]) continue
-    const kept = messages.slice(from, end)
-    const truncated = from > 0 || start > 0
-    if (options.beforeId) return conversation(kept, truncated)
-    return remember(path, { size, mtimeMs, end: read.end, messages: kept, truncated, output: conversation(kept, truncated) })
-  }
-  return null
-}
+  const state = stateOf(path)
+  const { tail } = state
+  if (!options.beforeId && tail && tail.size === size && tail.mtimeMs === mtimeMs) return tail.output
+  // Replaced by a shorter file: what was known about it no longer holds.
+  if (tail && size < tail.size) state.starts.clear()
 
-/**
- * Messages in [start, size). `end` is where the next incremental read must start: just after the
- * last complete line (a trailing line that is not valid JSON yet is read again next time).
- */
-async function readMessages(path: string, start: number, size: number, firstLineCut: boolean): Promise<{ messages: ConversationMessage[]; end: number }> {
   const handle = await open(path, 'r')
-  const buffer = Buffer.alloc(size - start)
   try {
-    await handle.read(buffer, 0, buffer.length, start)
+    if (options.beforeId) {
+      const start = state.starts.get(options.beforeId)
+      const batch = start !== undefined && start <= size && (await isLineStart(handle, start)) ? await readBack(handle, start) : await readBack(handle, size, { beforeId: options.beforeId })
+      if (!batch) return null
+      rememberStarts(state.starts, batch)
+      return conversation(batch.messages, batch.more)
+    }
+    const appended = tail && size > tail.size && size - tail.end <= MAX_SCAN_BYTES ? tail : null
+    const batch = await readBack(handle, size, { from: appended?.end })
+    if (!batch) return null
+    rememberStarts(state.starts, batch)
+    if (appended && !batch.messages.length) {
+      state.tail = { ...appended, size, mtimeMs, end: batch.end }
+      return appended.output
+    }
+    const all = appended && !batch.more ? [...appended.messages, ...batch.messages] : batch.messages
+    const messages = all.slice(-KEEP_MESSAGES)
+    const truncated = batch.more || all.length > messages.length || Boolean(appended?.truncated)
+    const output = conversation(messages, truncated)
+    state.tail = { size, mtimeMs, end: batch.end, messages, truncated, output }
+    return output
   } finally {
     await handle.close()
   }
-  const lastNewline = buffer.lastIndexOf(0x0a)
-  const lines = buffer.toString('utf8', 0, lastNewline + 1).split('\n')
-  if (firstLineCut) lines.shift() // the first line may be cut
-  const messages: ConversationMessage[] = []
-  const take = (line: string): boolean => {
-    if (!line.trim()) return true
-    try {
-      const message = toMessage(JSON.parse(line) as Record<string, unknown>)
-      if (message) messages.push(message)
-      return true
-    } catch {
-      return false // partial line
+}
+
+/**
+ * Messages in file order with where each starts. `more`: older ones exist (or were too far back to
+ * look for). `end` is where the next incremental read must start: just after the last complete
+ * line (a trailing line that is not valid JSON yet is read again next time).
+ */
+type Batch = { messages: ConversationMessage[]; starts: number[]; more: boolean; end: number }
+
+/**
+ * The newest messages that end before `end`: at most KEEP_MESSAGES, none that start before `from` (a
+ * line start). With `beforeId`, the ones before that message; null when it was not found in reach.
+ */
+async function readBack(handle: FileHandle, end: number, options: { from?: number; beforeId?: string } = {}): Promise<Batch | null> {
+  const floor = options.from ?? Math.max(0, end - MAX_SCAN_BYTES)
+  const batch: Batch = { messages: [], starts: [], more: options.from === undefined && floor > 0, end }
+  let skipTo = options.beforeId
+  await eachLineBack(handle, end, floor, options.from !== undefined || floor === 0, (line, start) => {
+    if (start + line.length === end) {
+      // No newline after it: still being written, unless it is complete already.
+      const entry = parseLine(line)
+      if (!entry) {
+        batch.end = start
+        return false
+      }
     }
+    if (skipTo) {
+      if (line.includes(skipTo) && parseLine(line)?.uuid === skipTo) skipTo = undefined
+      return false
+    }
+    // Most bytes belong to entries that are not messages: rule those out without parsing them.
+    if (!line.includes('"user"') && !line.includes('"assistant"')) return false
+    const entry = parseLine(line)
+    const message = entry ? toMessage(entry) : null
+    if (!message) return false
+    if (batch.messages.length === KEEP_MESSAGES) {
+      batch.more = true
+      return true
+    }
+    batch.messages.push(message)
+    batch.starts.push(start)
+    return false
+  })
+  if (skipTo) return floor === 0 ? { messages: [], starts: [], more: false, end } : null
+  batch.messages.reverse()
+  batch.starts.reverse()
+  return batch
+}
+
+function parseLine(line: Buffer): Record<string, unknown> | null {
+  try {
+    return JSON.parse(line.toString('utf8')) as Record<string, unknown>
+  } catch {
+    return null
   }
-  for (const line of lines) take(line)
-  let end = start + lastNewline + 1
-  // A complete last entry without its newline yet still counts.
-  const rest = buffer.toString('utf8', lastNewline + 1)
-  if (rest.trim() && !(firstLineCut && lastNewline < 0) && take(rest)) end = size
-  return { messages, end }
+}
+
+/** Calls `visit` with every line in [floor, end), last one first, until it returns true. */
+async function eachLineBack(handle: FileHandle, end: number, floor: number, floorIsLineStart: boolean, visit: (line: Buffer, start: number) => boolean): Promise<void> {
+  /** The pieces read so far of a line whose start is further back. */
+  let pieces: Buffer[] = []
+  for (let at = end; at > floor; ) {
+    const start = Math.max(floor, at - READ_CHUNK)
+    const chunk = Buffer.alloc(at - start)
+    await handle.read(chunk, 0, chunk.length, start)
+    let lineEnd = chunk.length
+    while (lineEnd > 0) {
+      const newline = chunk.lastIndexOf(0x0a, lineEnd - 1)
+      if (newline < 0) break
+      const piece = chunk.subarray(newline + 1, lineEnd)
+      const line = pieces.length ? Buffer.concat([piece, ...pieces]) : piece
+      pieces = []
+      if (line.length && visit(line, start + newline + 1)) return
+      lineEnd = newline
+    }
+    if (lineEnd > 0) pieces.unshift(chunk.subarray(0, lineEnd))
+    at = start
+  }
+  if (pieces.length && floorIsLineStart) visit(Buffer.concat(pieces), floor)
+}
+
+async function isLineStart(handle: FileHandle, offset: number): Promise<boolean> {
+  if (offset === 0) return true
+  const { buffer, bytesRead } = await handle.read(Buffer.alloc(1), 0, 1, offset - 1)
+  return bytesRead === 1 && buffer[0] === 0x0a
 }
 
 export function toMessage(entry: Record<string, unknown>): ConversationMessage | null {
