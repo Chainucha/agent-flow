@@ -6,7 +6,7 @@
 // Usage: npm run test:ui:fixture [-- --keep]   (--keep: leave the server running to explore)
 import { join } from 'node:path'
 import { createBrowser, orcaCli, prepare, sleep } from './walkthrough/browser.mjs'
-import { compactSteps, fixtureSteps } from './walkthrough/fixture-steps.ts'
+import { compactSteps, fixtureSteps, PANEL, panelSteps } from './walkthrough/fixture-steps.ts'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import type { Recorded } from './walkthrough/fixture-server.ts'
@@ -75,6 +75,13 @@ try {
     writeReport(dir, `Agent Flow — compact layout, ${label} ${width}×${height} (test data)`, result)
     failed += result.failed
   }
+  // Orca's side panel itself: its own page, which starts on the list of agents.
+  console.log('\n— side panel (420×860)')
+  orca(['goto', '--page', page, '--url', server.url.replace('/#', '/panel.html#')])
+  const dir = join(OUT, 'side-panel')
+  const result = await runSteps(browser, panelSteps(browser, server), dir)
+  writeReport(dir, 'Agent Flow — side panel (test data)', result)
+  failed += result.failed
 } finally {
   // Close only the tab this run opened, by its page id (`--index` is not the position in `tab list`).
   if (orca(['tab', 'list']).tabs.some((t: { browserPageId: string }) => t.browserPageId === page)) orca(['tab', 'close', '--page', page])

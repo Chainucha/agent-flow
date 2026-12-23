@@ -60,7 +60,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, fill, label,
 }
 
 /** One-of-N toggle (view mode, Active/All…). */
-export function Segmented<T extends string>({ value, onChange, options, ariaLabel }: { value: T; onChange: (value: T) => void; options: { value: T; label: string; title?: string }[]; ariaLabel: string }) {
+export function Segmented<T extends string>({ value, onChange, options, ariaLabel }: { value: T; onChange: (value: T) => void; options: { value: T; label: ReactNode; title?: string }[]; ariaLabel: string }) {
   return (
     <RToggle.Root type="single" className="af-seg" aria-label={ariaLabel} value={value} onValueChange={(v) => v && onChange(v as T)}>
       {options.map((option) => (

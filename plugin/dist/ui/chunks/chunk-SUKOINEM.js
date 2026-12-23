@@ -97,6 +97,8 @@ function onFocusRequest(listener) {
   window.addEventListener(EVENT, handler);
   return () => window.removeEventListener(EVENT, handler);
 }
+var givingBack = false;
+var isGivingFocusBack = () => givingBack;
 function closeInspector(viewStore) {
   const id = viewStore.get().selectedId;
   viewStore.set({ selectedId: null });
@@ -104,8 +106,10 @@ function closeInspector(viewStore) {
   requestAnimationFrame(() => {
     if (document.activeElement !== document.body) return;
     const name = CSS.escape(id);
-    const from = document.querySelector(`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`) ?? document.querySelector(`.react-flow__node[data-id="${name}"]`);
-    from?.focus({ preventScroll: true });
+    const from = [`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`, `.react-flow__node[data-id="${name}"]`];
+    givingBack = true;
+    from.flatMap((selector) => [...document.querySelectorAll(selector)]).find((el) => el.getClientRects().length)?.focus({ preventScroll: true });
+    givingBack = false;
   });
 }
 
@@ -116,6 +120,7 @@ export {
   buildTeamPrompt,
   requestFocus,
   onFocusRequest,
+  isGivingFocusBack,
   closeInspector,
   useLaunchBlocked
 };

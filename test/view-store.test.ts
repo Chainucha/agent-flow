@@ -46,3 +46,10 @@ test('a search is not restored, the other filters are', async () => {
   const { filters } = await open({ ...v03, filters: { search: 'upload', runId: 'run_1', activeOnly: false } })
   assert.deepEqual([filters.search, filters.runId, filters.activeOnly], ['', 'run_1', false])
 })
+
+test('the side panel starts on the list, a narrow browser window on the board, and a choice is kept', async () => {
+  assert.equal((await open(null, true)).compactView, 'agents')
+  assert.equal((await open(v03)).compactView, 'board')
+  assert.equal((await open({ ...v03, compactView: 'board' }, true)).compactView, 'board')
+  assert.equal((await open({ ...v03, compactView: 'timeline' }, true)).compactView, 'agents', 'a value from a newer version')
+})

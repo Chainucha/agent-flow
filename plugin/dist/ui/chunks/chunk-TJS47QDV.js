@@ -271,8 +271,9 @@ function startOfDay(ts) {
 // src/ui/graph/agent-groups.ts
 function agentGroups(state, { search, runId, projectKey, now, replay = false }) {
   const resolver = new ProjectResolver(state);
-  const attention = replay ? [] : attentionRows(state, resolver, now, search);
-  const inAttention = new Set(replay ? [] : attentionItems(state, now).map((item2) => item2.selectId));
+  const needed = replay ? [] : attentionItems(state, now);
+  const attention = attentionRows(needed, state, resolver, search);
+  const inAttention = new Set(needed.map((item2) => item2.selectId));
   const finished = finishedAgents(state, replay ? Infinity : now);
   const shown = Object.values(state.agents).filter((agent) => !inAttention.has(agent.id) && (runId === "all" || (agent.runId ?? rootOf(agent, state).runId) === runId));
   const facts = new Map(shown.map((agent) => [agent.id, agentFacts(agent, state, resolver)]));
@@ -302,11 +303,11 @@ function agentGroups(state, { search, runId, projectKey, now, replay = false }) 
   const working = top.filter((row) => row.status === "running");
   const waiting = top.filter((row) => row.status !== "running");
   const done = agentItems(matching, finished, state);
-  return { attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } };
+  return { needYou: needed.length, attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } };
 }
-function attentionRows(state, resolver, now, search) {
+function attentionRows(items, state, resolver, search) {
   const seen = /* @__PURE__ */ new Map();
-  return attentionItems(state, now).flatMap((item2) => {
+  return items.flatMap((item2) => {
     const agent = state.agents[item2.selectId] ?? state.agents[state.tasks[item2.selectId]?.assigneeAgentId ?? ""];
     if (!matchesWords(searchText(agent, state, resolver, [item2.title, item2.detail]), search)) return [];
     const n = seen.get(item2.selectId) ?? 0;

@@ -92,8 +92,8 @@ export function createBrowser(orca, page) {
   return api
 }
 
-/** Reloads the tab, sets the window size at the screen's own pixel ratio, waits for the canvas. */
-export async function prepare(orca, browser, { width = 1400, height = 860, reload = true } = {}) {
+/** Reloads the tab, sets the window size at the screen's own pixel ratio, waits for `ready` (a card on the canvas). */
+export async function prepare(orca, browser, { width = 1400, height = 860, reload = true, ready = '.react-flow__node' } = {}) {
   for (let i = 0; reload; i++) {
     try {
       orca(['reload', ...browser.P])
@@ -109,10 +109,11 @@ export async function prepare(orca, browser, { width = 1400, height = 860, reloa
   orca(['wait', ...browser.P, '--selector', '#root'])
   const nativeScale = Number(orca(['eval', ...browser.P, '--expression', 'String(devicePixelRatio)']).result) || 1
   orca(['viewport', ...browser.P, '--width', String(width), '--height', String(height), '--scale', String(nativeScale)])
-  orca(['wait', ...browser.P, '--selector', '.react-flow__node'])
+  orca(['wait', ...browser.P, '--selector', ready])
   await sleep(1500)
   // Main-thread freezes: every long task (over 50 ms) the browser reports, in milliseconds.
   browser.evaluate(`(window.__afLong = [], (() => { try { new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__afLong.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: false }) } catch {} })(), true)`)
   // Uncaught errors, plus React's console errors (they carry the component stack in development builds).
-  browser.evaluate(`(window.__afErrors = [], window.addEventListener('error', (e) => window.__afErrors.push(String(e.message))), (() => { const original = console.error; console.error = (...args) => { window.__afErrors.push(args.map(String).join(' ').slice(0, 1500)); original(...args) } })(), true)`)
+  // Not the browser's note that a resize was handled one frame later: it comes when the inspector opens over the board.
+  browser.evaluate(`(window.__afErrors = [], window.addEventListener('error', (e) => { if (!String(e.message).startsWith('ResizeObserver loop')) window.__afErrors.push(String(e.message)) }), (() => { const original = console.error; console.error = (...args) => { window.__afErrors.push(args.map(String).join(' ').slice(0, 1500)); original(...args) } })(), true)`)
 }

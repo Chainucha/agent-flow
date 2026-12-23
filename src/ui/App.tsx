@@ -2,6 +2,7 @@
 import { FlowCanvas } from './canvas/FlowCanvas.tsx'
 import { ResizeHandle } from './components/overlays.tsx'
 import { BottomPanel } from './lazy.tsx'
+import { CompactAgents, CompactInspector } from './panels/CompactSwitch.tsx'
 import { ReplayBar } from './panels/ReplayBar.tsx'
 import { Explorer } from './panels/Explorer.tsx'
 import { ExplorerRail } from './panels/ExplorerRail.tsx'
@@ -56,8 +57,9 @@ export function App() {
             <ExplorerRail />
           </aside>
         ) : null}
-        <div className="af-center" style={{ gridTemplateRows: compact ? '1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
-          <FlowCanvas />
+        <div className="af-center" inert={compact && Boolean(view.selectedId)} style={{ gridTemplateRows: compact ? 'auto 1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
+          {compact ? <CompactAgents /> : null}
+          {compact && view.compactView === 'agents' ? null : <FlowCanvas />}
           {!compact && panels.bottom ? <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
           {compact ? null : (
             <section className="af-bottom" aria-label="Activity" data-open={panels.bottom}>
@@ -73,11 +75,7 @@ export function App() {
             </aside>
           </>
         ) : null}
-        {compact && view.selectedId ? (
-          <aside className="af-side right" aria-label="Inspector" style={{ position: 'absolute', inset: 0, zIndex: 20, borderLeft: 0 }}>
-            <Inspector compact />
-          </aside>
-        ) : null}
+        {compact && view.selectedId ? <CompactInspector /> : null}
       </div>
     </div>
   )

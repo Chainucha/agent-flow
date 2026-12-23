@@ -159,3 +159,24 @@ export function compactSteps(b: Browser) {
     { name: 'Esc clears it', act: () => b.key('Escape'), expect: `!T.css('.af-selection-bar')` }
   ]
 }
+
+export const PANEL = { width: 420, height: 860, ready: '[data-row]' }
+
+/** Orca's side panel (panel.html): the agents as a list, with the board one press away. */
+export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
+  const row = `document.activeElement.closest('[data-row]')`
+  return [
+    { name: 'A new person starts on the list', act: async () => { await sleep(800); b.evaluate('(localStorage.clear(), true)'); await b.reload(PANEL) }, expect: `document.documentElement.dataset.surface === 'panel' && T.btn('Board').getAttribute('data-state') === 'off' && !T.css('.react-flow') && !!T.btn('Collapse Working')`, settle: 6000 },
+    { name: 'The switch says how many need you', act: () => {}, expect: `T.css('.af-compact-count').innerText === T.css('#af-section-count-attention').innerText + (T.css('#af-section-count-attention').innerText === '1' ? ' needs you' : ' need you')` },
+    { name: 'Nothing scrolls sideways', act: () => {}, expect: `document.documentElement.scrollWidth <= innerWidth && T.all('.af-ui-scroll-viewport').every((v) => v.scrollWidth <= v.clientWidth)` },
+    { name: 'Rows are 44 px and every button is at least 24 px', act: () => {}, expect: `T.all('.af-list-row').every((r) => r.offsetHeight >= 44) && T.all('button, input').every((e) => { const r = e.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 })` },
+    { name: 'Type “docs” in “Find an agent”', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-list-row').length === 1` },
+    { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
+    { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },
+    { name: 'Show the board', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },
+    { name: 'Tap a card: the inspector covers the board', act: () => b.clickCard('Worker: docs'), expect: `!!T.tab('Chat')` },
+    { name: 'Esc closes it, and the keyboard is on the card', act: () => b.key('Escape'), expect: `!T.tab('Chat') && (document.activeElement.getAttribute('aria-label') || '').includes('Worker: docs')` },
+    { name: 'Back to the list: the search is still there', act: () => b.click('radio', /^Agents/), expect: `T.label('Find an agent').value === 'docs' && T.all('.af-list-row').length === 1 && !T.css('.react-flow')` },
+    { name: 'The focused agent is answered: focus moves on', act: async () => { b.evaluate(`(T.css('.af-list-row').focus(), true)`); await server.setAgentState('w_block', 'working') }, expect: `!T.css('#af-section-attention') && document.activeElement.closest('.af-side-section') && T.css('#af-section-working').innerText.includes('Worker: docs')`, settle: 3000 }
+  ]
+}

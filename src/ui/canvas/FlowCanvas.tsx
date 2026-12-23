@@ -23,7 +23,7 @@ import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
 import { createMotion, MotionContext, prefersReducedMotion } from '../state/motion.ts'
 import { layoutKey } from '../state/view-store.ts'
-import { onFocusRequest } from '../state/focus.ts'
+import { isGivingFocusBack, onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { EmptyBoard } from './EmptyBoard.tsx'
 import { SelectionBar } from './SelectionBar.tsx'
@@ -415,7 +415,7 @@ function CanvasInner() {
         if (!target.matches?.('.react-flow__node:focus-visible') || target.matches('.react-flow__node-project')) return
         const id = target.getAttribute('data-id')
         if (containerRef.current) containerRef.current.dataset.kbd = '1'
-        if (id && id !== viewStore.get().selectedId) {
+        if (id && id !== viewStore.get().selectedId && !isGivingFocusBack()) {
           setSelection(new Set())
           viewStore.set({ selectedId: id })
         }

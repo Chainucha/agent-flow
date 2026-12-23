@@ -13,6 +13,10 @@ export function onFocusRequest(listener: (nodeId: string) => void): () => void {
   return () => window.removeEventListener(EVENT, handler)
 }
 
+let givingBack = false
+/** True while focus returns to a card. Reaching a card by keyboard selects it, which would open the Inspector again. */
+export const isGivingFocusBack = () => givingBack
+
 /** Closes the Inspector; the keyboard goes back to the list row, or else the card, it was opened from. */
 export function closeInspector(viewStore: ViewStore): void {
   const id = viewStore.get().selectedId
@@ -22,7 +26,9 @@ export function closeInspector(viewStore: ViewStore): void {
     if (document.activeElement !== document.body) return
     const name = CSS.escape(id)
     // An item under "Needs you" has a number after its id: one task can have two.
-    const from = document.querySelector<HTMLElement>(`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`) ?? document.querySelector<HTMLElement>(`.react-flow__node[data-id="${name}"]`)
-    from?.focus({ preventScroll: true })
+    const from = [`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`, `.react-flow__node[data-id="${name}"]`]
+    givingBack = true
+    from.flatMap((selector) => [...document.querySelectorAll<HTMLElement>(selector)]).find((el) => el.getClientRects().length)?.focus({ preventScroll: true })
+    givingBack = false
   })
 }

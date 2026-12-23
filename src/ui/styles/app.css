@@ -434,6 +434,16 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-attention-text span { font-size: var(--af-text-xs); color: var(--af-muted-fg); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .af-attention-age { font-size: var(--af-text-xs); color: var(--af-muted-fg); white-space: nowrap; flex: none; }
 .af-compact .af-attention-label { display: none; }
+
+/* ── Compact layout: the agents as a list, or the board ────── */
+.af-compact-switch { display: flex; align-items: center; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--af-border); background: var(--af-card); }
+.af-compact-switch .af-seg { flex: 1; }
+.af-compact-switch .af-seg button { flex: 1; min-height: 24px; }
+.af-compact-count { margin-left: 4px; font-size: var(--af-text-xs); color: var(--af-blocked-text); }
+.af-compact .af-side.left { border-right: 0; }
+.af-side[hidden] { display: none; }
+.af-compact-inspector { position: absolute; inset: 0; z-index: 20; }
+.af-compact .af-compact-inspector { border-left: 0; outline: none; }
 @keyframes af-attention-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .af-attention-btn.urgent svg { animation: none; } }
 

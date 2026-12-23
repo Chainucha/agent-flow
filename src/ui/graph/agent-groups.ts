@@ -29,6 +29,8 @@ export type AgentGroups = {
   working: AgentRow[]
   waiting: AgentRow[]
   finished: FinishedItem[]
+  /** Everything that needs the person, also what a search hides. */
+  needYou: number
   /** Agents in each group, subagents included. */
   counts: { attention: number; working: number; waiting: number; finished: number }
 }
@@ -38,8 +40,9 @@ type Options = Pick<Filters, 'search' | 'runId' | 'projectKey'> & { now: number;
 export function agentGroups(state: FlowState, { search, runId, projectKey, now, replay = false }: Options): AgentGroups {
   const resolver = new ProjectResolver(state)
   // Not narrowed by run or project: it always equals the number in the toolbar.
-  const attention = replay ? [] : attentionRows(state, resolver, now, search)
-  const inAttention = new Set(replay ? [] : attentionItems(state, now).map((item) => item.selectId))
+  const needed = replay ? [] : attentionItems(state, now)
+  const attention = attentionRows(needed, state, resolver, search)
+  const inAttention = new Set(needed.map((item) => item.selectId))
   // In a replay nothing is live, and how long ago it ended says nothing.
   const finished = finishedAgents(state, replay ? Infinity : now)
 
@@ -72,12 +75,12 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
   const working = top.filter((row) => row.status === 'running')
   const waiting = top.filter((row) => row.status !== 'running')
   const done = agentItems(matching, finished, state)
-  return { attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } }
+  return { needYou: needed.length, attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } }
 }
 
-function attentionRows(state: FlowState, resolver: ProjectResolver, now: number, search: string): AttentionRow[] {
+function attentionRows(items: AttentionItem[], state: FlowState, resolver: ProjectResolver, search: string): AttentionRow[] {
   const seen = new Map<string, number>()
-  return attentionItems(state, now).flatMap((item) => {
+  return items.flatMap((item) => {
     const agent = state.agents[item.selectId] ?? state.agents[state.tasks[item.selectId]?.assigneeAgentId ?? '']
     if (!matchesWords(searchText(agent, state, resolver, [item.title, item.detail]), search)) return []
     // Two open decisions can belong to one task.

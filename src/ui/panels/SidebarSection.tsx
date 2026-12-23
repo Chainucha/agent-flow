@@ -17,7 +17,11 @@ export function Section({ id, count, open, onOpen, children }: SectionProps) {
   useLayoutEffect(() => {
     const section = element.current!
     return () => {
-      if (section.contains(document.activeElement)) (section.nextElementSibling ?? section.previousElementSibling)?.querySelector('button')?.focus()
+      if (!section.contains(document.activeElement)) return
+      const header = (section.nextElementSibling ?? section.previousElementSibling)?.querySelector('button')
+      if (header) return header.focus()
+      // It was the only one, as in a search: the group its row went to is drawn in this same update.
+      requestAnimationFrame(() => document.activeElement === document.body && document.querySelector<HTMLElement>('.af-side-section > h3 button')?.focus())
     }
   }, [])
   return (
