@@ -1343,7 +1343,6 @@ strong {
 }
 .af-bottom .af-ui-scroll-viewport {
   scroll-padding-top: 24px;
-  color: var(--af-fg);
 }
 @container (max-width: 700px) {
   .af-bottom-tools {
@@ -3471,7 +3470,7 @@ strong {
   background: var(--af-border);
   margin: 4px -4px;
 }
-.af-ui-scroll {
+.af-ui-scroll-arrow {
   display: flex;
   justify-content: center;
   padding: 2px;

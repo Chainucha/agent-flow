@@ -178,15 +178,15 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./ActionDialogs-AGHZTOYE.js");
+var dialogs = () => import("./ActionDialogs-N5ZBAX3Q.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
 var LabelsDialog = lazyNamed(() => import("./LabelsDialog-Q2IS7MWK.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-CFMDT6LG.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-3RRN4PD6.js"), "LaunchRunDialog");
+var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-G74SZB2V.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-UDRJKDTV.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./GitPanel-I6VA6ITK.js"), "GitPanel");
 var BottomPanel = lazyNamed(() => import("./BottomPanel-FRXN4ZPL.js"), "BottomPanel");
 

@@ -32,7 +32,7 @@ function Select2({ value, onChange, options, ariaLabel, disabled, style, placeho
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectIcon, { className: "af-ui-select-chevron", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "down", size: 14 }) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectContent, { className: "af-ui-popover af-ui-select-content", position: "popper", sideOffset: 4, collisionPadding: 8, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectScrollUpButton, { className: "af-ui-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "down", size: 12, style: { transform: "rotate(180deg)" } }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectScrollUpButton, { className: "af-ui-scroll-arrow", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "down", size: 12, style: { transform: "rotate(180deg)" } }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectViewport, { className: "af-ui-select-viewport", children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(SelectItem, { value: encode(option.value), className: "af-ui-item", textValue: option.label, children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-ui-item-lead", children: option.dot ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `af-ui-dot ${option.dot}` }) : option.icon ?? null }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "af-ui-item-text", children: [
@@ -41,7 +41,7 @@ function Select2({ value, onChange, options, ariaLabel, disabled, style, placeho
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectItemIndicator, { className: "af-ui-item-check", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "task", size: 13 }) })
       ] }, option.value)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectScrollDownButton, { className: "af-ui-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "down", size: 12 }) })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectScrollDownButton, { className: "af-ui-scroll-arrow", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "down", size: 12 }) })
     ] }) })
   ] });
 }

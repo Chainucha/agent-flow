@@ -265,8 +265,7 @@ b, strong { font-weight: 600; }
 .af-bottom-toggle { margin-left: auto; }
 .af-bottom[data-open='false'] .af-bottom-toggle svg { transform: rotate(180deg); }
 .af-bottom-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-/* The scroll area's class also styles a menu's scroll arrows, in muted text. */
-.af-bottom .af-ui-scroll-viewport { scroll-padding-top: 24px; color: var(--af-fg); }
+.af-bottom .af-ui-scroll-viewport { scroll-padding-top: 24px; }
 /* A narrow middle column: the filter gets a line of its own under the tabs. */
 @container (max-width: 700px) {
   .af-bottom-tools { order: 1; flex-basis: 100%; padding: 0 0 6px 10px; }

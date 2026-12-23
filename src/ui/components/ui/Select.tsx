@@ -26,7 +26,7 @@ export function Select({ value, onChange, options, ariaLabel, disabled, style, p
       </RS.Trigger>
       <RS.Portal>
         <RS.Content className="af-ui-popover af-ui-select-content" position="popper" sideOffset={4} collisionPadding={8}>
-          <RS.ScrollUpButton className="af-ui-scroll">
+          <RS.ScrollUpButton className="af-ui-scroll-arrow">
             <Icon name="down" size={12} style={{ transform: 'rotate(180deg)' }} />
           </RS.ScrollUpButton>
           <RS.Viewport className="af-ui-select-viewport">
@@ -43,7 +43,7 @@ export function Select({ value, onChange, options, ariaLabel, disabled, style, p
               </RS.Item>
             ))}
           </RS.Viewport>
-          <RS.ScrollDownButton className="af-ui-scroll">
+          <RS.ScrollDownButton className="af-ui-scroll-arrow">
             <Icon name="down" size={12} />
           </RS.ScrollDownButton>
         </RS.Content>

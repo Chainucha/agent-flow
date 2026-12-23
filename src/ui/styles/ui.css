@@ -27,7 +27,7 @@
 .af-ui-menu.wide { width: min(380px, calc(100vw - 16px)); max-height: min(60vh, var(--radix-dropdown-menu-content-available-height)); overflow-y: auto; }
 .af-ui-label { padding: 6px 8px 4px; font-size: var(--af-text-xs); font-weight: 600; color: var(--af-muted-fg); }
 .af-ui-separator { height: 1px; background: var(--af-border); margin: 4px -4px; }
-.af-ui-scroll { display: flex; justify-content: center; padding: 2px; color: var(--af-muted-fg); cursor: default; }
+.af-ui-scroll-arrow { display: flex; justify-content: center; padding: 2px; color: var(--af-muted-fg); cursor: default; }
 .af-ui-empty { padding: 8px; color: var(--af-muted-fg); }
 
 /* ── Items ──────────────────────────────────────────────────── */

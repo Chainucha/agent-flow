@@ -4,7 +4,7 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-Z4JVVOEJ.js";
+} from "./chunks/chunk-DT4GQ54R.js";
 import {
   onFocusRequest,
   requestFocus
@@ -14,7 +14,7 @@ import {
 } from "./chunks/chunk-5FX2I6YC.js";
 import {
   Select
-} from "./chunks/chunk-IBEPZWZV.js";
+} from "./chunks/chunk-BK2CHSWZ.js";
 import {
   agentName,
   cardTitle,
@@ -37,7 +37,7 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-X62WURUA.js";
+} from "./chunks/chunk-UUYT5DVN.js";
 import {
   useLaunchBlocked
 } from "./chunks/chunk-PGT3AC6N.js";
@@ -29188,12 +29188,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-ULIW3QXN.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-EXH5MYSQ.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-ULIW3QXN.js");
+  void import("./chunks/AgentChat-EXH5MYSQ.js");
 }
 
 // src/ui/chat/last-output.ts
