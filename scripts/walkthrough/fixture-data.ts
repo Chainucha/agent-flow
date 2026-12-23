@@ -121,7 +121,8 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
       const live = i < 2
       const seen = now - (live ? 1 : i * 20) * MIN
       state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, projectId: `p_${name}`, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
-      if (i === 0) for (let k = 0; k < 8; k++) {
+      // One agent with many finished subagents, as in real sessions.
+      if (i === 0) for (let k = 0; k < (p === 0 ? 30 : 8); k++) {
         const sub = `sub_${id}_${k}`
         const working = k < 2
         state.agents[sub] = makeAgent(sub, { role: 'subagent', agent: 'claude', parentId: id, title: `${['Find callers', 'Check types', 'Read docs', 'Run tests'][k % 4]} ${k + 1}`, subagentType: k % 2 ? 'general-purpose' : 'Explore', spawnDepth: 1, state: working ? 'working' : 'done', live: working, startedAt: now - (k + 2) * 5 * MIN, stateSince: now - (k + 1) * 4 * MIN, endedAt: working ? null : now - (k + 1) * 4 * MIN, lastSeenAt: now - (working ? 0 : (k + 1) * 4) * MIN })
