@@ -49,8 +49,8 @@ same dialog.
 ## Two views, one state
 
 - **Hierarchy**: who works for whom. Lead orchestrator → teams (by account) → workers → subagents.
-  Agents outside an orchestration run are grouped by worktree. Finished workers fold into a
-  collapsible "Finished (N)" group.
+  Agents outside an orchestration run are grouped by worktree. Finished agents fold into one
+  "Finished (N)" card: select it for a list you can search, or press **+N** to put them on the board.
 - **Workflow**: how work flows. Run → tasks as a dependency DAG → worktrees, with decision gates as
   blocker nodes. Finished tasks that nothing waits on fold away.
 
@@ -71,11 +71,22 @@ Edges are coloured by status and animate only with verified activity:
 Agent-to-agent messages (handoffs, `worker_done`, questions) appear as animated message edges for a
 minute after they are sent. Animation respects `prefers-reduced-motion` and is capped at 150 edges.
 
+## Sidebar
+
+The left sidebar lists every agent by how it stands: **Needs you** (blocked agents, open decisions,
+recent failures), **Working**, **Waiting** and **Finished**. An agent's subagents are behind the arrow
+on its row. The search box covers all four groups. Under them are projects, runs, tasks, accounts and
+models.
+
+**Finished** is newest first, by day, with filters for time and result. The subagents of one agent
+share a row; in a search each one says whose it was. Finished subagents are kept for 3 days, other
+agents for 7.
+
 ## Where to open it
 
 | Surface | How |
 | --- | --- |
-| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or the command **Agent Flow: Show panel** |
+| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or the command **Agent Flow: Show panel**. It opens on the list of agents; **Board** shows the canvas. |
 | Full board (browser) | Click **Agent Flow** in the status bar, the ↗ button in the sidebar panel, or run **Agent Flow: Open full board**. It opens `http://127.0.0.1:<port>/#token=…` in your default browser. **Agent Flow: Show browser dashboard link** shows the link instead. |
 | Canvas in an Orca tab | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
 
@@ -85,7 +96,7 @@ Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout, `/` search, `En
 ## Subagents
 
 Claude subagents appear under the agent that spawned them, for **every** Claude session (chat
-tabs and terminals), live while they run, with their own conversation in the Output tab. Agent
+tabs and terminals), live while they run, with their own conversation in the Chat tab. Agent
 Flow reads the files Claude Code itself writes
 (`~/.claude/projects/<project>/<session>/subagents/*.meta.json` and `.jsonl`, also inside each
 Orca-managed account profile), locally and read-only. Orca's tool hooks add instant detection for
@@ -108,7 +119,7 @@ each, 5 per message). Claude in a terminal reads them as attached files; other a
 path. Images are saved in Agent Flow's own state folder (`attachments/<id>/`), never inside Orca's
 data folder, and only files Agent Flow saved itself can be sent.
 
-The inspector's **Output & prompt** tab shows the agent's conversation as a chat, built on
+The inspector's **Chat** tab shows the agent's conversation as a chat, built on
 [assistant-ui](https://www.assistant-ui.com): your messages and the agent's replies as bubbles,
 markdown and code, collapsible thinking and tool-call cards (each tool's input and output), the
 model and effort of each reply, and images inline: screenshots tools returned and images you
@@ -127,8 +138,9 @@ Model and effort come from the agent's own session files (Claude: each reply's `
 
 ## Answer agents from the chat
 
-When an agent waits for you, its Chat tab shows a **Needs your answer** card above the message box:
-what it wants to do (the command, the file) or the question it asks, with a button per choice.
+When an agent is blocked on you, selecting it opens its Chat tab, with a **Needs your answer** card
+above the message box: what it wants to do (the command, the file) or the question it asks, with a
+button per choice.
 
 - **Terminal agents**: the numbered menu on the agent's screen (e.g. `1. Yes  2. Yes, and don't ask
   again  3. No`) becomes buttons; a button re-reads the screen and presses that key only if the same
@@ -148,18 +160,19 @@ team launch asks for confirmation first; if Orca refuses it, the reason from Orc
 
 ## Inspector
 
-For the selected node: overview (agent, model, effort, account and how it was identified, duration,
+For the selected node: **Info** (agent, model, effort, account and how it was identified, duration,
 tokens, worktree, branch, session, dispatch, outcome), the current task (spec, acceptance criteria,
-result, files modified, dependencies, attempts), **Output** (the agent's recorded conversation with
+result, files modified, dependencies, attempts), **Chat** (the agent's recorded conversation with
 collapsible tool calls: from Orca's orchestration transcript for workers, from Claude Code's own
 session file for Claude sessions and subagents, otherwise terminal output) with a **prompt
-composer**, **Activity**
+composer**, **Log**
 (events, tool calls, messages), **Git** (read-only: branch, changed files, diff stat, recent commits,
-conflicts) and **Controls**.
+conflicts) and **Actions**.
 
-The bottom panel has the live timeline, agent messages, errors and blockers, and **History**: every
-orchestration run is saved, can be **replayed** step by step (purely visual, nothing re-runs) and
-**exported** as a Markdown summary.
+The bottom panel starts closed, as a bar with its tabs: **Timeline**, **Messages**, **Errors** and
+**History**. The timeline puts an agent's status changes in one row and stands still while you read.
+In History every orchestration run is saved, can be **replayed** step by step (purely visual, nothing
+re-runs) and **exported** as a Markdown summary.
 
 ## Controls, and what each one really does
 
