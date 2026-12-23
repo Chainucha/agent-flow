@@ -113,7 +113,12 @@ async function runBench() {
     await sleep(ANSWER_MS + 100)
     await timed(() => show('b'), () => shown('b'))
     await sleep(ANSWER_MS + 100)
-    keep('back', await timed(() => show('a'), () => shown('a') && !shown('b')))
+    let mixed = 0
+    keep('back', await timed(() => show('a'), () => {
+      if (shown('b')) mixed++
+      return shown('a') && !shown('b')
+    }))
+    if (mixed) notes.back = `the other agent's messages were still shown ${mixed} time(s)`
     await sleep(ANSWER_MS + 100)
 
     const text = `Fresh reply ${++replies}.`
