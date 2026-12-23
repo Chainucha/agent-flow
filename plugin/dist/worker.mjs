@@ -985,7 +985,7 @@ var SubagentFilesAdapter = class {
   }
   /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
   async transcriptPathFor(agent) {
-    if (agent.role === "subagent") return this.transcriptFor(agent.id);
+    if (agent.role === "subagent") return this.transcriptFor(agent.id) ?? this.findTranscript(agent);
     if (!agent.sessionId || agent.agent !== "claude" && agent.agent !== null) return null;
     const cached = this.sessionFiles.get(agent.sessionId);
     if (cached !== void 0) return cached;
@@ -1011,6 +1011,29 @@ var SubagentFilesAdapter = class {
     }
     if (found) this.sessionFiles.set(agent.sessionId, found);
     return found;
+  }
+  /**
+   * Scans only look at sessions of the last hours, so after a worker restart an older subagent has no
+   * known file. Then its parent's session folder is searched for it, once.
+   */
+  async findTranscript(agent) {
+    const agents = this.ctx.store.read().agents;
+    let parent = agent.parentId ? agents[agent.parentId] : void 0;
+    for (let depth = 0; parent?.role === "subagent" && depth < 20; depth++) parent = parent.parentId ? agents[parent.parentId] : void 0;
+    if (!parent?.sessionId || parent.role === "subagent" || parent.agent !== "claude" && parent.agent !== null) return null;
+    const dir = await this.subagentDir(await this.projectRoots(), parent.sessionId, this.ctx.now());
+    if (!dir) return null;
+    for (const folder of [dir, ...await workflowRunDirs(dir)]) {
+      for (const base of await metaBases(folder)) {
+        const metaPath = join2(folder, `${base}.meta.json`);
+        const meta = await stat(metaPath).then((s) => this.metaOf(metaPath, s.mtimeMs)).catch(() => null);
+        if (!meta || nodeId(meta, base) !== agent.id) continue;
+        const path = join2(folder, `${base}.jsonl`);
+        this.transcripts.set(agent.id, path);
+        return path;
+      }
+    }
+    return null;
   }
   async scan() {
     const now = this.ctx.now();
@@ -1063,16 +1086,23 @@ var SubagentFilesAdapter = class {
     if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
     return isOpen;
   }
-  async scanDir(dir, parent, now) {
-    let names;
+  /** A meta file rarely changes (once at spawn, once at finish): parsed only when it does. Null: not readable yet. */
+  async metaOf(path, mtime) {
+    const cached = this.metaCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.meta;
+    let meta;
     try {
-      names = (await readdir2(dir)).filter((name) => name.endsWith(".meta.json"));
+      meta = JSON.parse(await readFile2(path, "utf8"));
     } catch {
-      return;
+      return null;
     }
-    for (const name of names) {
-      const base = name.slice(0, -".meta.json".length);
-      const metaPath = join2(dir, name);
+    this.metaCache.set(path, { mtime, meta });
+    if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
+    return meta;
+  }
+  async scanDir(dir, parent, now) {
+    for (const base of await metaBases(dir)) {
+      const metaPath = join2(dir, `${base}.meta.json`);
       const transcriptPath = join2(dir, `${base}.jsonl`);
       let metaMtime = 0;
       let mtime = 0;
@@ -1082,19 +1112,9 @@ var SubagentFilesAdapter = class {
       } catch {
         continue;
       }
-      let meta;
-      const cachedMeta = this.metaCache.get(metaPath);
-      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta;
-      else {
-        try {
-          meta = JSON.parse(await readFile2(metaPath, "utf8"));
-        } catch {
-          continue;
-        }
-        this.metaCache.set(metaPath, { mtime: metaMtime, meta });
-        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
-      }
-      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+      const meta = await this.metaOf(metaPath, metaMtime);
+      if (!meta) continue;
+      const id = nodeId(meta, base);
       this.transcripts.set(id, transcriptPath);
       const existing = this.ctx.store.read().agents[id];
       if (!existing && now - mtime > SUBAGENT_RETENTION_MS) continue;
@@ -1144,6 +1164,13 @@ var SubagentFilesAdapter = class {
     }
   }
 };
+async function metaBases(dir) {
+  const names = await readdir2(dir).catch(() => []);
+  return names.filter((name) => name.endsWith(".meta.json")).map((name) => name.slice(0, -".meta.json".length));
+}
+function nodeId(meta, base) {
+  return meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+}
 async function findSessionFolder(roots, sessionId) {
   for (const root of roots) {
     let projects;
@@ -3354,6 +3381,7 @@ var CommandRouter = class {
       this.deps.noteOutputInterest?.(agentId);
       return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
     }
+    if (agent.role === "subagent" && agent.agent === "claude" && !agent.live) return fail("unavailable", "This chat was not found on disk.");
     return fail("unavailable", "Orca exposes no output for this agent.");
   }
   /**

@@ -296,6 +296,8 @@ export class CommandRouter {
       // `events`: status changes and tool calls announce new output; polling can be slower.
       return ok({ kind: 'lines', source: 'terminal', lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) })
     }
+    // A Claude subagent's chat is only ever a file, and Claude Code clears old ones.
+    if (agent.role === 'subagent' && agent.agent === 'claude' && !agent.live) return fail('unavailable', 'This chat was not found on disk.')
     return fail('unavailable', 'Orca exposes no output for this agent.')
   }
 

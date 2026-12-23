@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { SubagentFilesAdapter } from '../src/worker/adapters/subagent-files-adapter.ts'
 import { readClaudeTranscript, toMessage } from '../src/worker/commands/claude-transcript.ts'
 import { makeContext } from './helpers/fake-context.ts'
@@ -115,6 +115,33 @@ describe('SubagentFilesAdapter', () => {
       assert.ok(!JSON.stringify(messages).includes('sk-abcdefghijklmnopqrstuvwx'), 'secrets never leave the worker')
       assert.deepEqual(messages[1].blocks[0], { type: 'tool-call', name: 'Bash', input: '{"command":"ls"}' })
       assert.deepEqual(messages[3].blocks[0], { type: 'text', text: '2 files' })
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it('finds the chat of an older subagent after a restart, when no scan has seen its session', async () => {
+    const { adapter, fake, cleanup, transcript } = await setup({ description: 'Old one', toolUseId: 'toolu_old', finished: true })
+    try {
+      // The parent was last seen yesterday, so scans leave its session alone; nothing was scanned before.
+      const parent = makeAgent('term:p', { sessionId: 'sess-1', agent: 'claude', lastSeenAt: Date.now() - 24 * 60 * 60 * 1000 })
+      fake.ctx.store.removeAgent('term:p')
+      fake.ctx.store.upsertAgent(parent.id, parent.lastSeenAt, parent, () => parent)
+      const sub = (id: string, parentId = 'term:p') => makeAgent(id, { role: 'subagent', agent: 'claude', parentId })
+      const nested = sub('sub:toolu_mid')
+      fake.ctx.store.upsertAgent(nested.id, 1, nested, () => nested)
+      await adapter.scan()
+      assert.equal(adapter.transcriptFor('sub:toolu_old'), null)
+      assert.equal(await adapter.transcriptPathFor(sub('sub:toolu_old')), transcript)
+      assert.equal(await adapter.transcriptPathFor(sub('sub:toolu_old', 'sub:toolu_mid')), transcript, 'through a subagent in between')
+      assert.equal(await adapter.transcriptPathFor(sub('sub:toolu_gone')), null)
+      assert.equal(await adapter.transcriptPathFor(sub('sub:toolu_other', 'nobody')), null)
+      // A subagent of a Workflow run, known by its file name only.
+      const run = join(dirname(transcript), 'workflows', 'wf_1')
+      await mkdir(run, { recursive: true })
+      await writeFile(join(run, 'agent-y2.meta.json'), JSON.stringify({ description: 'Step' }))
+      await writeFile(join(run, 'agent-y2.jsonl'), '')
+      assert.equal(await adapter.transcriptPathFor(sub('sub:file:agent-y2')), join(run, 'agent-y2.jsonl'))
     } finally {
       await cleanup()
     }

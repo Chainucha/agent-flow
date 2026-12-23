@@ -96,6 +96,12 @@ describe('CommandRouter: execution', () => {
     assert.deepEqual(interest, ['term_agent'])
   })
 
+  it('says so when the chat of a finished Claude subagent is gone', async () => {
+    const { router, ctx } = makeRouter({})
+    ctx.store.upsertAgent('sub:x', 1, { agent: 'claude' }, () => newAgent('sub:x', 'subagent', 1))
+    assert.equal(errorOf(await router.handle(command('agent.readOutput', { agentId: 'sub:x' }))).error.message, 'This chat was not found on disk.')
+  })
+
   it('sends attached images as @"path" mentions, only files Agent Flow saved', async () => {
     const tmp = await tempDir()
     try {

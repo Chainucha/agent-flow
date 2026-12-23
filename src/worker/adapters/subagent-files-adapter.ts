@@ -53,7 +53,7 @@ export class SubagentFilesAdapter {
 
   /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
   async transcriptPathFor(agent: AgentRecord): Promise<string | null> {
-    if (agent.role === 'subagent') return this.transcriptFor(agent.id)
+    if (agent.role === 'subagent') return this.transcriptFor(agent.id) ?? this.findTranscript(agent)
     if (!agent.sessionId || (agent.agent !== 'claude' && agent.agent !== null)) return null
     const cached = this.sessionFiles.get(agent.sessionId)
     if (cached !== undefined) return cached
@@ -80,6 +80,30 @@ export class SubagentFilesAdapter {
     }
     if (found) this.sessionFiles.set(agent.sessionId, found)
     return found
+  }
+
+  /**
+   * Scans only look at sessions of the last hours, so after a worker restart an older subagent has no
+   * known file. Then its parent's session folder is searched for it, once.
+   */
+  private async findTranscript(agent: AgentRecord): Promise<string | null> {
+    const agents = this.ctx.store.read().agents
+    let parent = agent.parentId ? agents[agent.parentId] : undefined
+    for (let depth = 0; parent?.role === 'subagent' && depth < 20; depth++) parent = parent.parentId ? agents[parent.parentId] : undefined
+    if (!parent?.sessionId || parent.role === 'subagent' || (parent.agent !== 'claude' && parent.agent !== null)) return null
+    const dir = await this.subagentDir(await this.projectRoots(), parent.sessionId, this.ctx.now())
+    if (!dir) return null
+    for (const folder of [dir, ...(await workflowRunDirs(dir))]) {
+      for (const base of await metaBases(folder)) {
+        const metaPath = join(folder, `${base}.meta.json`)
+        const meta = await stat(metaPath).then((s) => this.metaOf(metaPath, s.mtimeMs)).catch(() => null)
+        if (!meta || nodeId(meta, base) !== agent.id) continue
+        const path = join(folder, `${base}.jsonl`)
+        this.transcripts.set(agent.id, path)
+        return path
+      }
+    }
+    return null
   }
 
   async scan(): Promise<void> {
@@ -141,16 +165,24 @@ export class SubagentFilesAdapter {
     return isOpen
   }
 
-  private async scanDir(dir: string, parent: AgentRecord, now: number): Promise<void> {
-    let names: string[]
+  /** A meta file rarely changes (once at spawn, once at finish): parsed only when it does. Null: not readable yet. */
+  private async metaOf(path: string, mtime: number): Promise<Meta | null> {
+    const cached = this.metaCache.get(path)
+    if (cached && cached.mtime === mtime) return cached.meta
+    let meta: Meta
     try {
-      names = (await readdir(dir)).filter((name) => name.endsWith('.meta.json'))
+      meta = JSON.parse(await readFile(path, 'utf8')) as Meta
     } catch {
-      return
+      return null
     }
-    for (const name of names) {
-      const base = name.slice(0, -'.meta.json'.length)
-      const metaPath = join(dir, name)
+    this.metaCache.set(path, { mtime, meta })
+    if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value!)
+    return meta
+  }
+
+  private async scanDir(dir: string, parent: AgentRecord, now: number): Promise<void> {
+    for (const base of await metaBases(dir)) {
+      const metaPath = join(dir, `${base}.meta.json`)
       const transcriptPath = join(dir, `${base}.jsonl`)
       let metaMtime = 0
       let mtime = 0
@@ -160,20 +192,9 @@ export class SubagentFilesAdapter {
       } catch {
         continue
       }
-      // The meta file rarely changes (once at spawn, once at finish): parse it only when it does.
-      let meta: Meta
-      const cachedMeta = this.metaCache.get(metaPath)
-      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta
-      else {
-        try {
-          meta = JSON.parse(await readFile(metaPath, 'utf8')) as Meta
-        } catch {
-          continue
-        }
-        this.metaCache.set(metaPath, { mtime: metaMtime, meta })
-        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value!)
-      }
-      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`
+      const meta = await this.metaOf(metaPath, metaMtime)
+      if (!meta) continue
+      const id = nodeId(meta, base)
       this.transcripts.set(id, transcriptPath)
       const existing = this.ctx.store.read().agents[id]
       // Older than subagents are kept: it would be dropped again at once, and come back on every scan.
@@ -224,6 +245,17 @@ export class SubagentFilesAdapter {
       }
     }
   }
+}
+
+/** The names in a folder that have a meta file, without its ending. */
+async function metaBases(dir: string): Promise<string[]> {
+  const names = await readdir(dir).catch(() => [] as string[])
+  return names.filter((name) => name.endsWith('.meta.json')).map((name) => name.slice(0, -'.meta.json'.length))
+}
+
+/** The spawning call's id when the file names it (Orca's hook reports the same one), else the file's own name. */
+function nodeId(meta: Meta, base: string): string {
+  return meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`
 }
 
 /** The project folder holding a session: its transcript (<id>.jsonl) or its own folder (<id>/). */
