@@ -502,57 +502,6 @@ var require_react = __commonJS({
   }
 });
 
-// node_modules/react/cjs/react-jsx-runtime.production.js
-var require_react_jsx_runtime_production = __commonJS({
-  "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
-    "use strict";
-    /**
-     * @license React
-     * react-jsx-runtime.production.js
-     *
-     * Copyright (c) Meta Platforms, Inc. and affiliates.
-     *
-     * This source code is licensed under the MIT license found in the
-     * LICENSE file in the root directory of this source tree.
-     */
-    var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-    var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-    function jsxProd(type, config, maybeKey) {
-      var key = null;
-      void 0 !== maybeKey && (key = "" + maybeKey);
-      void 0 !== config.key && (key = "" + config.key);
-      if ("key" in config) {
-        maybeKey = {};
-        for (var propName in config)
-          "key" !== propName && (maybeKey[propName] = config[propName]);
-      } else maybeKey = config;
-      config = maybeKey.ref;
-      return {
-        $$typeof: REACT_ELEMENT_TYPE,
-        type,
-        key,
-        ref: void 0 !== config ? config : null,
-        props: maybeKey
-      };
-    }
-    exports.Fragment = REACT_FRAGMENT_TYPE;
-    exports.jsx = jsxProd;
-    exports.jsxs = jsxProd;
-  }
-});
-
-// node_modules/react/jsx-runtime.js
-var require_jsx_runtime = __commonJS({
-  "node_modules/react/jsx-runtime.js"(exports, module) {
-    "use strict";
-    if (true) {
-      module.exports = require_react_jsx_runtime_production();
-    } else {
-      module.exports = null;
-    }
-  }
-});
-
 // node_modules/react-dom/cjs/react-dom.production.js
 var require_react_dom_production = __commonJS({
   "node_modules/react-dom/cjs/react-dom.production.js"(exports) {
@@ -739,6 +688,57 @@ var require_react_dom = __commonJS({
     if (true) {
       checkDCE();
       module.exports = require_react_dom_production();
+    } else {
+      module.exports = null;
+    }
+  }
+});
+
+// node_modules/react/cjs/react-jsx-runtime.production.js
+var require_react_jsx_runtime_production = __commonJS({
+  "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
+    "use strict";
+    /**
+     * @license React
+     * react-jsx-runtime.production.js
+     *
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
+     *
+     * This source code is licensed under the MIT license found in the
+     * LICENSE file in the root directory of this source tree.
+     */
+    var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+    var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+    function jsxProd(type, config, maybeKey) {
+      var key = null;
+      void 0 !== maybeKey && (key = "" + maybeKey);
+      void 0 !== config.key && (key = "" + config.key);
+      if ("key" in config) {
+        maybeKey = {};
+        for (var propName in config)
+          "key" !== propName && (maybeKey[propName] = config[propName]);
+      } else maybeKey = config;
+      config = maybeKey.ref;
+      return {
+        $$typeof: REACT_ELEMENT_TYPE,
+        type,
+        key,
+        ref: void 0 !== config ? config : null,
+        props: maybeKey
+      };
+    }
+    exports.Fragment = REACT_FRAGMENT_TYPE;
+    exports.jsx = jsxProd;
+    exports.jsxs = jsxProd;
+  }
+});
+
+// node_modules/react/jsx-runtime.js
+var require_jsx_runtime = __commonJS({
+  "node_modules/react/jsx-runtime.js"(exports, module) {
+    "use strict";
+    if (true) {
+      module.exports = require_react_jsx_runtime_production();
     } else {
       module.exports = null;
     }
@@ -2391,9 +2391,6 @@ function cardLabel(data) {
   if (data.groupKind === "finished") return `${data.title}: ${data.subtitle}`;
   return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
-
-// src/ui/components/primitives.tsx
-var import_react4 = __toESM(require_react(), 1);
 
 // src/ui/components/Icon.tsx
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
@@ -7875,8 +7872,8 @@ function Tip({ content, children, side = "bottom" }) {
     /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(TooltipPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(TooltipContent, { className: "af-ui-tooltip", side, sideOffset: 6, collisionPadding: 8, children: content }) })
   ] });
 }
-function TabStrip({ tabs, value, onChange, fill }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Tabs, { value, onValueChange: (v) => onChange(v), activationMode: "manual", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(TabsList, { className: `af-tabs ${fill ? "fill" : ""}`, children: tabs.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(TabsTrigger, { value: tab.id, title: tab.title ?? tab.label, children: [
+function TabStrip({ tabs, value, onChange, fill, label, panelId }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Tabs, { value: value ?? "", onValueChange: (v) => onChange(v), activationMode: "manual", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(TabsList, { className: `af-tabs ${fill ? "fill" : ""}`, "aria-label": label, children: tabs.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(TabsTrigger, { value: tab.id, title: tab.title ?? tab.label, "aria-controls": panelId, children: [
     tab.icon ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: tab.icon, size: 13 }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: tab.label }),
     tab.badge ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-chip", style: { marginLeft: 6 }, children: tab.badge }) : null
@@ -7893,6 +7890,7 @@ function Switch3({ checked, onChange, label, title }) {
 }
 
 // src/ui/components/primitives.tsx
+var import_react4 = __toESM(require_react(), 1);
 var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
 function Button({ variant = "default", size: size4 = "md", icon, iconOnly, className, children, title, ...rest }) {
   const classes = ["af-btn", variant !== "default" ? variant : "", size4 === "sm" ? "sm" : "", iconOnly ? "icon" : "", className ?? ""].filter(Boolean).join(" ");

@@ -4,17 +4,17 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-TUSEMA3H.js";
+} from "./chunks/chunk-LVWWNXKA.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-BBHGT55I.js";
+} from "./chunks/chunk-VG6SPEQ7.js";
 import {
   Select
-} from "./chunks/chunk-ZD3V2LG3.js";
+} from "./chunks/chunk-CLDXD6TT.js";
 import {
   agentName,
   cardTitle,
@@ -24,7 +24,7 @@ import {
   ownName,
   subagentTypeWorthPrinting,
   summarizeRun
-} from "./chunks/chunk-3TBWBQQD.js";
+} from "./chunks/chunk-QOFJOEVB.js";
 import {
   BottomPanel,
   ChatComposer,
@@ -37,11 +37,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-SVYUBMHN.js";
+} from "./chunks/chunk-LXYD3UBV.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-BUM4OWLZ.js";
-import "./chunks/chunk-2LGFFM3I.js";
+} from "./chunks/chunk-IAREKI7H.js";
+import "./chunks/chunk-B6ROSRZT.js";
 import {
   AppProvider,
   Button,
@@ -86,7 +86,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-RKTJQ5SX.js";
+} from "./chunks/chunk-ZX4XOOAA.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -27136,7 +27136,7 @@ function defaultView2(compact) {
     selectedId: null,
     collapsed: {},
     filters: { search: "", runId: "all", showFinished: true, showIdle: true, showToolCalls: false, activeOnly: true, projectKey: "all" },
-    panels: { left: !compact, right: !compact, bottom: !compact, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
+    panels: { left: !compact, right: !compact, bottom: false, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
     bottomTab: "timeline",
     positions: {},
     layoutRevision: 0,
@@ -29192,12 +29192,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-ZLZENIAI.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-NYVGOIW2.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-ZLZENIAI.js");
+  void import("./chunks/AgentChat-NYVGOIW2.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30687,6 +30687,7 @@ function UpdateNotice() {
 var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
 var NARROW_PX = 900;
 var RAIL_PX = 44;
+var BOTTOM_BAR_PX = 36;
 function useWindowWidth() {
   const [width, setWidth] = (0, import_react33.useState)(() => window.innerWidth);
   (0, import_react33.useEffect)(() => {
@@ -30720,12 +30721,15 @@ function App() {
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
       ] }) : null,
       !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ExplorerRail, {}) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "af-center", style: { gridTemplateRows: !compact && panels.bottom ? `1fr auto ${panels.bottomHeight}px` : "1fr" }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "af-center", style: { gridTemplateRows: compact ? "1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(FlowCanvas, {}),
-        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }),
-          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("section", { className: "af-bottom", "aria-label": "Timeline", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(BottomPanel, {}) })
-        ] }) : null
+        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
+        compact ? null : (
+          // The canvas takes Enter anywhere on the page while a card is selected, which would stop it from pressing a button here.
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, onKeyDown: (e) => {
+            if (e.key === "Enter") e.stopPropagation();
+          }, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(BottomPanel, {}) })
+        )
       ] }),
       showRight && !compact ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => viewStore.get().panels.rightWidth, onResize: (rightWidth) => viewStore.setPanels({ rightWidth }), min: 280, max: 760 }),

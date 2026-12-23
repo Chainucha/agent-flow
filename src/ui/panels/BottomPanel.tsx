@@ -1,173 +1,165 @@
-// Bottom panel: live timeline, agent messages, errors, and run history with replay/export.
-import { useEffect, useMemo, useState } from 'react'
-import { newRequestId } from '../../shared/commands.ts'
+// Bottom panel: the live timeline, agent messages, errors, and run history. Closed, it is one bar
+// with the tabs. While someone reads a list it stands still, and new rows wait behind a button.
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { FlowEvent } from '../../shared/events.ts'
-import { agentName } from '../graph/agent-name.ts'
-import { Button, Chip, clock, EmptyState, Tabs, timeAgo } from '../components/primitives.tsx'
-import type { ReplayRecord } from '../state/flow-client.ts'
-import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import type { MessageRecord } from '../../shared/model.ts'
+import { Icon } from '../components/Icon.tsx'
+import { Button, Tabs, useNow } from '../components/primitives.tsx'
+import { Segmented } from '../components/ui/Controls.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
-import { CompareRunsDialog } from '../dialogs/CompareRunsDialog.tsx'
+import { entryMatches, timelineEntries } from '../graph/timeline-groups.ts'
+import { isError } from '../graph/event-text.ts'
+import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import type { ViewState } from '../state/view-store.ts'
+import { History } from './bottom/History.tsx'
+import { LoadingRows, PAGE } from './bottom/ListParts.tsx'
+import { messageRows, Messages } from './bottom/Messages.tsx'
+import { Errors, Timeline } from './bottom/Timeline.tsx'
 
-const ROW_LIMIT = 400
-const ERROR_KINDS = new Set(['agent.failed', 'task.failed', 'task.blocked', 'command.failed'])
+type Tab = ViewState['bottomTab']
+const TAB_LABEL: Record<Tab, string> = { timeline: 'Timeline', messages: 'Messages', errors: 'Errors', history: 'History' }
+const PANEL_ID = 'af-bottom-list'
+
+/** Where the person is in the list on screen. Another tab, run or replay is another list, so it starts over. */
+type Reading = { list: string; query: string; limit: number; opened: Record<string, number>; scrolled: boolean; keyboard: boolean }
+const startOf = (list: string, query = ''): Reading => ({ list, query, limit: PAGE, opened: {}, scrolled: false, keyboard: false })
 
 export function BottomPanel() {
   const { viewStore } = useApp()
-  const { events, state } = useFlowView()
+  const live = useFlowView()
   const view = useViewState()
-  const errors = useMemo(() => events.filter((event) => ERROR_KINDS.has(event.kind)), [events])
+  const { bottomTab: tab, filters: { runId }, panels: { bottom: open } } = view
+  const now = useNow(true, 30_000)
+
+  const list = !open ? 'closed' : tab === 'history' ? tab : `${tab} ${runId} ${live.replay?.runId ?? ''}`
+  const [stored, setReading] = useState(() => startOf(list))
+  const reading = stored.list === list ? stored : startOf(list)
+  if (reading !== stored) setReading(reading)
+  const update = (change: Partial<Reading>) => setReading((r) => ({ ...r, ...change }))
+  const [resultsOnly, setResultsOnly] = useState(false)
+  const body = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+
+  /** Live rows would move the list under someone who scrolled, paged, opened a row, or is in it by keyboard. */
+  const inReading = open && live.mode === 'live' && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean))
+  const [kept, setKept] = useState<{ list: string; flow: typeof live; now: number } | null>(null)
+  const held = inReading && kept?.list === list ? kept : null
+  if (inReading && !held) setKept({ list, flow: live, now })
+  else if (!inReading && kept) setKept(null)
+  const shown = held ?? { flow: live, now }
+
+  // Events without a run (standalone agents) stay visible next to a chosen run; messages always have one.
+  const eventsIn = (flow: typeof live): FlowEvent[] => (runId === 'all' ? flow.events : flow.events.filter((event) => event.runId === runId || !event.runId))
+  const messagesIn = (flow: typeof live): MessageRecord[] => (runId === 'all' ? flow.state.messages : flow.state.messages.filter((message) => message.runId === runId))
+  const errors = eventsIn(live).filter(isError)
+  const waiting = held ? countNew() : 0
+
+  /** What would be added to the list on screen if it moved on to now. */
+  function countNew(): number {
+    if (tab === 'messages') {
+      const seen = new Set(shown.flow.state.messages.map((message) => message.id))
+      return messageRows(messagesIn(live).filter((message) => !seen.has(message.id)), live.state, reading.query).length
+    }
+    const seen = new Set(shown.flow.events.map((event) => event.id))
+    const added = (tab === 'errors' ? errors : eventsIn(live)).filter((event) => !seen.has(event.id))
+    return timelineEntries(added, live.state).filter((entry) => (tab === 'errors' || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length
+  }
+
+  /** Back to the top of the list as it is now. */
+  const restart = (query = reading.query) => {
+    setReading(startOf(list, query))
+    setKept(null)
+    body.current?.scrollTo({ top: 0 })
+  }
+  const showNew = () => {
+    // The button that had focus goes away: draw the new list first, then go to its first row.
+    flushSync(() => restart())
+    body.current?.querySelector<HTMLElement>('[data-row]')?.focus({ preventScroll: true })
+  }
+  const clearFilter = () => {
+    setResultsOnly(false)
+    restart('')
+    field.current?.focus()
+  }
+  const listProps = { query: reading.query, onClearFilter: clearFilter, limit: reading.limit, onMore: () => update({ limit: reading.limit + PAGE }) }
+  const openProps = { opened: reading.opened, onOpen: (key: string, rows: number) => setReading((r) => ({ ...r, opened: { ...r.opened, [key]: rows } })) }
+
   return (
     <>
-      <Tabs
-        value={view.bottomTab}
-        onChange={(bottomTab) => viewStore.set({ bottomTab })}
-        tabs={[
-          { id: 'timeline', label: 'Timeline' },
-          { id: 'messages', label: 'Messages', badge: state.messages.length || undefined },
-          { id: 'errors', label: 'Errors', badge: errors.length || undefined },
-          { id: 'history', label: 'History' }
-        ]}
-      />
-      <ScrollArea className="af-scroll">
-        {view.bottomTab === 'timeline' ? <Timeline events={events} /> : null}
-        {view.bottomTab === 'messages' ? <Messages /> : null}
-        {view.bottomTab === 'errors' ? (errors.length ? <Timeline events={errors} /> : <EmptyState icon="alert" title="No failures or blockers" />) : null}
-        {view.bottomTab === 'history' ? <History /> : null}
-      </ScrollArea>
+      <div className="af-bottom-bar">
+        <Tabs
+          label="What happened"
+          panelId={open ? PANEL_ID : undefined}
+          value={open ? tab : null}
+          onChange={(bottomTab) => viewStore.set((s) => ({ bottomTab, panels: { ...s.panels, bottom: true } }))}
+          tabs={[
+            { id: 'timeline', label: TAB_LABEL.timeline },
+            { id: 'messages', label: TAB_LABEL.messages, badge: messagesIn(live).length || undefined },
+            { id: 'errors', label: TAB_LABEL.errors, badge: errors.length || undefined },
+            { id: 'history', label: TAB_LABEL.history }
+          ]}
+        />
+        {open ? (
+          <div className="af-bottom-tools">
+            <div className="af-search">
+              <Icon name="search" size={13} />
+              <input ref={field} type="search" className="af-input" placeholder={`Filter ${TAB_LABEL[tab].toLowerCase()}`} aria-label={`Filter ${TAB_LABEL[tab].toLowerCase()}`} value={reading.query} onChange={(e) => restart(e.target.value)} />
+            </div>
+            {tab === 'timeline' ? (
+              <Segmented
+                ariaLabel="Which changes"
+                value={resultsOnly ? 'results' : 'all'}
+                onChange={(value) => {
+                  setResultsOnly(value === 'results')
+                  restart()
+                }}
+                options={[
+                  { value: 'all', label: 'All changes' },
+                  { value: 'results', label: 'Results only', title: 'Finished, failed, blocked, and review and test results' }
+                ]}
+              />
+            ) : null}
+            {waiting ? (
+              <Button size="sm" variant="primary" icon="arrowUp" title="Show what happened since you started reading" onClick={showNew}>
+                {waiting} new
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        <Button size="sm" iconOnly variant="ghost" icon="down" className="af-bottom-toggle" title={open ? 'Close panel' : 'Open panel'} onClick={() => viewStore.setPanels({ bottom: !open })} />
+      </div>
+      {open ? (
+        <div
+          key={list}
+          id={PANEL_ID}
+          role="tabpanel"
+          aria-label={TAB_LABEL[tab]}
+          className="af-bottom-body"
+          onScrollCapture={() => {
+            const scrolled = (body.current?.scrollTop ?? 0) > 0
+            if (scrolled !== reading.scrolled) update({ scrolled })
+          }}
+          onFocus={(e) => update({ keyboard: e.target.matches(':focus-visible') })}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) update({ keyboard: false })
+          }}
+        >
+          <ScrollArea ref={body} className="af-scroll">
+            {tab === 'history' ? (
+              <History {...listProps} />
+            ) : !live.loaded ? (
+              <LoadingRows label="Connecting to Orca…" />
+            ) : tab === 'messages' ? (
+              <Messages {...listProps} {...openProps} state={shown.flow.state} messages={messagesIn(shown.flow)} />
+            ) : tab === 'errors' ? (
+              <Errors {...listProps} flow={{ events: eventsIn(shown.flow), state: shown.flow.state }} now={shown.now} />
+            ) : (
+              <Timeline {...listProps} {...openProps} flow={{ events: eventsIn(shown.flow), state: shown.flow.state }} now={shown.now} held={held !== null} resultsOnly={resultsOnly} />
+            )}
+          </ScrollArea>
+        </div>
+      ) : null}
     </>
   )
-}
-
-function Timeline({ events }: { events: FlowEvent[] }) {
-  const { viewStore } = useApp()
-  const view = useViewState()
-  const filtered = view.filters.runId === 'all' ? events : events.filter((e) => e.runId === view.filters.runId || !e.runId)
-  // Newest first by when it happened, not when Agent Flow learned about it.
-  const rows = [...filtered].sort((a, b) => b.ts - a.ts || b.seq - a.seq).slice(0, ROW_LIMIT)
-  if (!rows.length) return <EmptyState icon="history" title="No events yet">Status changes, task updates, handoffs and subagent spawns appear here as Orca reports them.</EmptyState>
-  return (
-    <div role="list">
-      {rows.map((event) => (
-        <div key={event.id} role="listitem" className="af-timeline-row" onClick={() => viewStore.set({ selectedId: event.entityId })} title={`${event.summary}\nsource: ${event.source}`}>
-          <span className="af-muted">{clock(event.ts)}</span>
-          <span className="af-dot" data-status={statusOf(event.kind)} />
-          <span className="kind">{event.kind}</span>
-          <span className="sum">{event.summary}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function Messages() {
-  const { state } = useFlowView()
-  const view = useViewState()
-  const messages = state.messages.filter((m) => view.filters.runId === 'all' || m.runId === view.filters.runId).slice(-200).reverse()
-  if (!messages.length) return <EmptyState icon="message" title="No agent messages">Orchestration messages between the lead and workers (handoffs, worker_done, questions) appear here.</EmptyState>
-  const name = (id: string | null, handle: string | null) => (id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? 'Unknown agent')
-  return (
-    <div>
-      {messages.map((m) => (
-        <div key={m.id} className="af-section">
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <Chip tone={m.type === 'worker_done' ? 'success' : m.type === 'escalation' || m.type === 'question' ? 'warning' : 'accent'}>{m.type}</Chip>
-            <b>{name(m.fromAgentId, m.fromHandle)}</b> → <b>{name(m.toAgentId, m.toHandle)}</b>
-            <span className="af-muted af-small" style={{ marginLeft: 'auto' }}>{timeAgo(m.createdAt)}</span>
-          </div>
-          {m.subject ? <div style={{ marginTop: 4 }}>{m.subject}</div> : null}
-          {m.body ? <div className="af-muted" style={{ marginTop: 2, whiteSpace: 'pre-wrap', maxHeight: 80, overflow: 'hidden' }}>{m.body}</div> : null}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-type Summary = { id: string; objective: string; state: string; startedAt: number | null; endedAt: number | null; taskCount: number; savedAt: number }
-
-function History() {
-  const { client, toast, viewStore, openDialog } = useApp()
-  const flow = useFlowView()
-  const [runs, setRuns] = useState<Summary[] | null>(null)
-  /** Up to two runs picked for comparison, in the order picked (first is A). */
-  const [picked, setPicked] = useState<string[]>([])
-  const togglePick = (id: string) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list.slice(-1), id]))
-  const compare = async () => {
-    if (picked.length !== 2) return
-    const [a, b] = await Promise.all(picked.map(load))
-    if (a && b) openDialog((close) => <CompareRunsDialog a={a} b={b} onClose={close} />)
-  }
-  useEffect(() => {
-    void client.transport.command({ requestId: newRequestId(), kind: 'history.list', params: {} }).then((response) => setRuns(response.ok ? (response.result as Summary[]) : []))
-  }, [client])
-
-  const load = async (runId: string): Promise<ReplayRecord | null> => {
-    const response = await client.transport.command({ requestId: newRequestId(), kind: 'history.load', params: { runId } })
-    if (!response.ok) {
-      toast(response.error.message, 'failed')
-      return null
-    }
-    return response.result as ReplayRecord
-  }
-
-  const exportRun = async (runId: string) => {
-    const record = await load(runId)
-    if (!record) return
-    const summary = summarize(record)
-    const blob = new Blob([summary], { type: 'text/markdown' })
-    const name = `agent-flow-${runId}.md`
-    const frame = (globalThis as { orca?: { files?: { saveAs(o: { suggestedName: string; mimeType: string; data: string }): Promise<unknown> } } }).orca
-    if (frame?.files) await frame.files.saveAs({ suggestedName: name, mimeType: 'text/markdown', data: summary })
-    else {
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = name
-      a.click()
-      URL.revokeObjectURL(a.href)
-    }
-  }
-
-  if (!runs) return <div className="af-empty">Loading history…</div>
-  if (!runs.length) return <EmptyState icon="history" title="No saved runs yet">Agent Flow saves each orchestration run as it changes, so finished runs can be replayed later.</EmptyState>
-  return (
-    <div>
-      <div className="af-section af-compare-bar">
-        <span className="af-muted">{picked.length === 0 ? 'Pick two runs to compare them.' : picked.length === 1 ? 'Pick one more run.' : '2 runs picked.'}</span>
-        <Button size="sm" variant={picked.length === 2 ? 'primary' : undefined} disabled={picked.length !== 2} onClick={() => void compare()}>Compare</Button>
-        {picked.length ? <Button size="sm" variant="ghost" onClick={() => setPicked([])}>Clear</Button> : null}
-      </div>
-      {runs.map((run) => (
-        <div key={run.id} className="af-section" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <label className="af-compare-pick" title="Pick for comparison">
-            <input type="checkbox" checked={picked.includes(run.id)} onChange={() => togglePick(run.id)} aria-label={`Compare: ${run.objective}`} />
-            {picked.includes(run.id) ? <b>{picked.indexOf(run.id) === 0 ? 'A' : 'B'}</b> : null}
-          </label>
-          <span className="af-dot" data-status={run.state === 'completed' ? 'done' : run.state === 'failed' ? 'failed' : run.state === 'active' ? 'running' : 'idle'} />
-          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={run.objective}>{run.objective}</span>
-          <span className="af-muted af-small">{run.taskCount} tasks · {run.startedAt ? new Date(run.startedAt).toLocaleDateString() : '—'}</span>
-          <Button size="sm" icon="play" disabled={flow.mode === 'replay' && flow.replay?.runId === run.id} onClick={async () => { const r = await load(run.id); if (r) { client.enterReplay(r); viewStore.setFilters({ runId: run.id }) } }}>Replay</Button>
-          <Button size="sm" icon="download" onClick={() => void exportRun(run.id)}>Export</Button>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function statusOf(kind: string): string {
-  if (kind.endsWith('failed')) return 'failed'
-  if (kind.endsWith('blocked')) return 'blocked'
-  if (kind.endsWith('completed') || kind === 'command.executed') return 'done'
-  if (kind.startsWith('review') || kind.startsWith('test')) return 'review'
-  if (kind === 'message.sent' || kind.endsWith('spawned') || kind.endsWith('started') || kind.endsWith('assigned')) return 'running'
-  return 'ready'
-}
-
-function summarize(record: ReplayRecord): string {
-  const lines = [`# ${record.run.objective}`, '', `Run \`${record.run.id}\` · ${record.run.state} · saved ${new Date(record.savedAt).toLocaleString()}`, '', '## Tasks', '']
-  for (const task of record.tasks) lines.push(`- **${task.displayName ?? task.title}** — ${task.state}${task.result?.outcome ? ` (${task.result.outcome})` : ''}${task.retryCount ? `, ${task.retryCount} retries` : ''}`)
-  lines.push('', '## Agents', '')
-  for (const agent of record.agents) lines.push(`- ${agent.role}: ${agent.title ?? agent.id}${agent.agent ? ` · ${agent.agent}` : ''}${agent.model ? ` · ${agent.model}` : ''}${agent.effort ? ` (${agent.effort})` : ''} — ${agent.state}`)
-  lines.push('', '## Timeline', '')
-  for (const event of [...record.events].sort((a, b) => a.ts - b.ts)) lines.push(`- ${new Date(event.ts).toISOString()} \`${event.kind}\` ${event.summary}`)
-  return lines.join('\n') + '\n'
 }

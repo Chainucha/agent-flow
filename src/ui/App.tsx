@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-// Layout: toolbar, collapsible/resizable explorer · canvas · inspector, bottom timeline.
+// Layout: toolbar, collapsible/resizable explorer · canvas · inspector, bottom panel.
 import { FlowCanvas } from './canvas/FlowCanvas.tsx'
 import { ResizeHandle } from './components/overlays.tsx'
 import { BottomPanel } from './lazy.tsx'
@@ -16,6 +16,8 @@ import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
 const NARROW_PX = 900
 /** Width of the collapsed sidebar (icon rail). */
 const RAIL_PX = 44
+/** Height of the closed bottom panel: its tabs. */
+const BOTTOM_BAR_PX = 36
 
 function useWindowWidth(): number {
   const [width, setWidth] = useState(() => window.innerWidth)
@@ -64,16 +66,15 @@ export function App() {
             <ExplorerRail />
           </aside>
         ) : null}
-        <div className="af-center" style={{ gridTemplateRows: !compact && panels.bottom ? `1fr auto ${panels.bottomHeight}px` : '1fr' }}>
+        <div className="af-center" style={{ gridTemplateRows: compact ? '1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
           <FlowCanvas />
-          {!compact && panels.bottom ? (
-            <>
-              <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} />
-              <section className="af-bottom" aria-label="Timeline">
-                <BottomPanel />
-              </section>
-            </>
-          ) : null}
+          {!compact && panels.bottom ? <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
+          {compact ? null : (
+            // The canvas takes Enter anywhere on the page while a card is selected, which would stop it from pressing a button here.
+            <section className="af-bottom" aria-label="Activity" data-open={panels.bottom} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation() }}>
+              <BottomPanel />
+            </section>
+          )}
         </div>
         {showRight && !compact ? (
           <>

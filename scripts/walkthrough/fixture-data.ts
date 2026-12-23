@@ -130,7 +130,7 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
         state.agents[sub] = makeAgent(sub, { role: 'subagent', agent: 'claude', parentId: id, title: `${['Find callers', 'Check types', 'Read docs', 'Run tests'][k % 4]} ${k + 1}`, subagentType: k % 2 ? 'general-purpose' : 'Explore', spawnDepth: 1, state: working ? 'working' : 'done', live: working, startedAt: now - (k + 2) * 5 * MIN, stateSince: now - (k + 1) * 4 * MIN, endedAt: working ? null : now - (k + 1) * 4 * MIN, lastSeenAt: now - (working ? 0 : (k + 1) * 4) * MIN })
         log(working ? 'subagent.spawned' : 'subagent.completed', sub, now - (k + 1) * 4 * MIN, `Subagent ${k + 1} ${working ? 'started' : 'finished'}`)
       }
-      log('agent.status_changed', id, seen, `${name}: ${live ? 'active' : 'stopped'}`)
+      log('agent.status_changed', id, seen, `${name}: ${live ? 'idle' : 'working'} → ${state.agents[id].state}`)
     }
   })
   return { state, events }
