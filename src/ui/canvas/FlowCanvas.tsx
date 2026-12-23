@@ -92,7 +92,7 @@ function CanvasInner() {
   selectionRef.current = selection
   /** Box sizes while a project box is being resized (saved on resize end). */
   const [resizing, setResizing] = useState<Record<string, { width: number; height: number }>>({})
-  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[]; cardId: string } | null>(null)
   const reduced = useMemo(prefersReducedMotion, [])
   const statusColor = useStatusColors()
 
@@ -304,7 +304,7 @@ function CanvasInner() {
         ...(actions.length ? (['separator'] as MenuItem[]) : []),
         ...actions.map((action) => ({ label: action.label, icon: action.icon, disabled: action.disabled, title: action.reason ?? undefined, danger: action.danger, onSelect: () => runAction(action) }))
       ]
-      setMenu({ x: event.clientX, y: event.clientY, items })
+      setMenu({ x: event.clientX, y: event.clientY, items, cardId: node.id })
     },
     [client, viewStore, runAction]
   )
@@ -364,7 +364,7 @@ function CanvasInner() {
       }
     }
     // After the camera moves the card exists in the DOM (off-screen cards may not be rendered).
-    setTimeout(() => containerRef.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }), 220)
+    setTimeout(() => focusCard(id), 220)
   }
 
   const moveSelection = (direction: Direction) => {
@@ -388,7 +388,12 @@ function CanvasInner() {
     viewStore.set({ selectedId: null })
   }, [viewStore])
 
-  const closeMenu = useCallback(() => setMenu(null), [])
+  const focusCard = (id: string) => containerRef.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+  const closeMenu = (cardId: string) => {
+    setMenu(null)
+    // At once, so a dialog that the chosen entry opens finds the card as its opener.
+    focusCard(cardId)
+  }
   const canvasActions = useMemo(() => ({ toggleCollapsed: (id: string, current?: boolean) => viewStore.toggleCollapsed(id, current), resizeBox: (key: string, size: { width: number; height: number }) => viewStore.saveBoxSize(key, size) }), [viewStore])
 
   if (!nodes.length) {
@@ -472,7 +477,7 @@ function CanvasInner() {
           </ReactFlow>
         </CanvasActionsContext.Provider>
       </MotionContext.Provider>
-      {menu ? <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={closeMenu} /> : null}
+      {menu ? <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => closeMenu(menu.cardId)} /> : null}
       <SelectionBar entities={selectedEntities} onClear={clearSelection} />
     </div>
   )

@@ -10065,6 +10065,21 @@ function MultiSelect({ values, onChange, options, ariaLabel, placeholder }) {
   ] });
 }
 
+// src/ui/state/use-return-focus.ts
+var import_react6 = __toESM(require_react(), 1);
+function useReturnFocus() {
+  const [opener] = (0, import_react6.useState)(currentOpener);
+  return (event) => {
+    event.preventDefault();
+    opener?.focus({ preventScroll: true });
+  };
+}
+function currentOpener() {
+  const active = document.activeElement;
+  const menu = active?.closest("[role=menu]");
+  return menu ? document.getElementById(menu.getAttribute("aria-labelledby") ?? "") : active;
+}
+
 // node_modules/@radix-ui/react-dialog/dist/index.mjs
 var dist_exports12 = {};
 __export(dist_exports12, {
@@ -10470,9 +10485,10 @@ function toValidId(value) {
 __name35(toValidId, "toValidId");
 
 // src/ui/components/overlays.tsx
-var import_react6 = __toESM(require_react(), 1);
+var import_react7 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 function Dialog2({ title, children, footer, onClose, wide }) {
+  const returnFocus = useReturnFocus();
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Dialog, { open: true, onOpenChange: (open) => !open && onClose(), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(DialogPortal, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(DialogOverlay, { className: "af-overlay" }),
     /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(
@@ -10480,6 +10496,7 @@ function Dialog2({ title, children, footer, onClose, wide }) {
       {
         className: `af-dialog${wide ? " wide" : ""}`,
         "aria-describedby": void 0,
+        onCloseAutoFocus: returnFocus,
         onOpenAutoFocus: (event) => {
           const target = event.currentTarget.querySelector(".body input, .body textarea, .body button.af-ui-select, footer button.primary");
           if (target) {
@@ -10523,7 +10540,7 @@ function Toasts({ toasts, onDismiss }) {
   ] }) }, toast.id)) });
 }
 function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
-  const [dragging, setDragging] = (0, import_react6.useState)(false);
+  const [dragging, setDragging] = (0, import_react7.useState)(false);
   const onPointerDown = (event) => {
     event.preventDefault();
     const start = direction === "v" ? event.clientX : event.clientY;
@@ -10566,22 +10583,22 @@ function newRequestId() {
 }
 
 // src/ui/state/app-context.tsx
-var import_react7 = __toESM(require_react(), 1);
+var import_react8 = __toESM(require_react(), 1);
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
-var AppContext = (0, import_react7.createContext)(null);
+var AppContext = (0, import_react8.createContext)(null);
 function AppProvider({ client, viewStore, surface, children }) {
-  const [toasts, setToasts] = (0, import_react7.useState)([]);
-  const [confirm, setConfirm] = (0, import_react7.useState)(null);
-  const [manual, setManual] = (0, import_react7.useState)(null);
-  const [dialog, setDialog] = (0, import_react7.useState)(null);
-  const counter = (0, import_react7.useRef)(0);
-  const inFlight = (0, import_react7.useRef)(/* @__PURE__ */ new Set());
-  const toast = (0, import_react7.useCallback)((text, tone = "running") => {
+  const [toasts, setToasts] = (0, import_react8.useState)([]);
+  const [confirm, setConfirm] = (0, import_react8.useState)(null);
+  const [manual, setManual] = (0, import_react8.useState)(null);
+  const [dialog, setDialog] = (0, import_react8.useState)(null);
+  const counter = (0, import_react8.useRef)(0);
+  const inFlight = (0, import_react8.useRef)(/* @__PURE__ */ new Set());
+  const toast = (0, import_react8.useCallback)((text, tone = "running") => {
     const id = ++counter.current;
     setToasts((list) => [...list.slice(-4), { id, tone, text }]);
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), tone === "failed" ? 9e3 : 5e3);
   }, []);
-  const runCommand = (0, import_react7.useCallback)(
+  const runCommand = (0, import_react8.useCallback)(
     async (kind, params, confirmSpec) => {
       const key = `${kind}:${JSON.stringify(params)}`;
       if (inFlight.current.has(key)) return null;
@@ -10605,16 +10622,16 @@ function AppProvider({ client, viewStore, surface, children }) {
     },
     [client, toast]
   );
-  const confirmAction = (0, import_react7.useCallback)(async (spec) => {
+  const confirmAction = (0, import_react8.useCallback)(async (spec) => {
     const ok = await new Promise((resolve) => setConfirm({ ...spec, resolve }));
     setConfirm(null);
     return ok;
   }, []);
-  const openDialog = (0, import_react7.useCallback)((render) => {
+  const openDialog = (0, import_react8.useCallback)((render) => {
     const close = () => setDialog(null);
     setDialog(render(close));
   }, []);
-  const value = (0, import_react7.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
+  const value = (0, import_react8.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
   return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AppContext.Provider, { value, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(TooltipProvider2, { children: [
     children,
     dialog,
@@ -10647,17 +10664,17 @@ function ManualStepDialog({ step, onClose, onCopied }) {
   );
 }
 function useApp() {
-  const value = (0, import_react7.useContext)(AppContext);
+  const value = (0, import_react8.useContext)(AppContext);
   if (!value) throw new Error("AppProvider missing");
   return value;
 }
 function useFlowView() {
   const { client } = useApp();
-  return (0, import_react7.useSyncExternalStore)(client.subscribe, client.getView);
+  return (0, import_react8.useSyncExternalStore)(client.subscribe, client.getView);
 }
 function useViewState() {
   const { viewStore } = useApp();
-  return (0, import_react7.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
+  return (0, import_react8.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
 }
 var LABELS = {
   "terminal.focus": "Open terminal",
@@ -10756,6 +10773,7 @@ export {
   isTypingTarget,
   Menu2 as Menu,
   MultiSelect,
+  useReturnFocus,
   Dialog2 as Dialog,
   ContextMenu,
   ResizeHandle,

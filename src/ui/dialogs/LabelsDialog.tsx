@@ -8,19 +8,13 @@ import { Label } from '../components/shadcn/label.tsx'
 import { Textarea } from '../components/shadcn/textarea.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { useApp, useFlowView } from '../state/app-context.tsx'
-
-/** What had focus when the dialog opened; for a menu entry, the button of its menu. */
-function currentOpener(): HTMLElement | null {
-  const active = document.activeElement as HTMLElement | null
-  const menu = active?.closest('[role=menu]')
-  return menu ? document.getElementById(menu.getAttribute('aria-labelledby') ?? '') : active
-}
+import { useReturnFocus } from '../state/use-return-focus.ts'
 
 export function LabelsDialog({ onClose }: { onClose: () => void }) {
   const { runCommand } = useApp()
   const { state } = useFlowView()
   const id = useId()
-  const [opener] = useState(currentOpener)
+  const returnFocus = useReturnFocus()
   const [teams, setTeams] = useState<Record<string, string>>(() => ({ ...state.labels.accountTeams }))
   const [roles, setRoles] = useState(() => Object.entries(state.labels.agentRoles).map(([k, v]) => `${k} = ${v}`).join('\n'))
   const accounts = Object.values(state.accounts)
@@ -44,11 +38,7 @@ export function LabelsDialog({ onClose }: { onClose: () => void }) {
           event.preventDefault()
           ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('input, textarea')?.focus()
         }}
-        onCloseAutoFocus={(event) => {
-          // Radix only returns focus to a DialogTrigger, and this dialog has none.
-          event.preventDefault()
-          opener?.focus()
-        }}
+        onCloseAutoFocus={returnFocus}
       >
         <DialogHeader className="text-left">
           <div className="flex items-center justify-between gap-2">

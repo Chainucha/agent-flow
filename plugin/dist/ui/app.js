@@ -4,17 +4,17 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-LVWWNXKA.js";
+} from "./chunks/chunk-Z4JVVOEJ.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-VG6SPEQ7.js";
+} from "./chunks/chunk-5FX2I6YC.js";
 import {
   Select
-} from "./chunks/chunk-CLDXD6TT.js";
+} from "./chunks/chunk-IBEPZWZV.js";
 import {
   agentName,
   cardTitle,
@@ -24,7 +24,7 @@ import {
   ownName,
   subagentTypeWorthPrinting,
   summarizeRun
-} from "./chunks/chunk-QOFJOEVB.js";
+} from "./chunks/chunk-6VF2VETV.js";
 import {
   BottomPanel,
   ChatComposer,
@@ -37,11 +37,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-KEUUJQAX.js";
+} from "./chunks/chunk-X62WURUA.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-IAREKI7H.js";
-import "./chunks/chunk-B6ROSRZT.js";
+} from "./chunks/chunk-PGT3AC6N.js";
+import "./chunks/chunk-T5FRG76Y.js";
 import {
   AppProvider,
   Button,
@@ -86,7 +86,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-ZX4XOOAA.js";
+} from "./chunks/chunk-V5FA3QE5.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -28808,7 +28808,7 @@ function CanvasInner() {
         ...actions.length ? ["separator"] : [],
         ...actions.map((action) => ({ label: action.label, icon: action.icon, disabled: action.disabled, title: action.reason ?? void 0, danger: action.danger, onSelect: () => runAction(action) }))
       ];
-      setMenu({ x: event.clientX, y: event.clientY, items });
+      setMenu({ x: event.clientX, y: event.clientY, items, cardId: node.id });
     },
     [client, viewStore, runAction]
   );
@@ -28859,7 +28859,7 @@ function CanvasInner() {
         void rf.setCenter(p.x + w / zoom3 / 2, p.y + h / zoom3 / 2, { zoom: zoom3, duration: 200 });
       }
     }
-    setTimeout(() => containerRef.current?.querySelector(`.react-flow__node[data-id="${CSS.escape(id2)}"]`)?.focus({ preventScroll: true }), 220);
+    setTimeout(() => focusCard(id2), 220);
   };
   const moveSelection = (direction) => {
     const boxes = rf.getNodes().filter((n) => n.type !== "project" && !n.hidden).map((n) => {
@@ -28877,7 +28877,11 @@ function CanvasInner() {
     setSelection(/* @__PURE__ */ new Set());
     viewStore.set({ selectedId: null });
   }, [viewStore]);
-  const closeMenu = (0, import_react17.useCallback)(() => setMenu(null), []);
+  const focusCard = (id2) => containerRef.current?.querySelector(`.react-flow__node[data-id="${CSS.escape(id2)}"]`)?.focus({ preventScroll: true });
+  const closeMenu = (cardId) => {
+    setMenu(null);
+    focusCard(cardId);
+  };
   const canvasActions = (0, import_react17.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
   if (!nodes.length) {
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(EmptyState, { title: !flow.loaded ? "Connecting to Orca\u2026" : "No agents to show yet", children: flow.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: flow.error }) : view.mode === "workflow" ? "The workflow view shows orchestration tasks. Start an orchestration run (orca orchestration) and its tasks appear here." : "Agents appear here as soon as Orca reports them: open an agent tab, or start an orchestration run." }) });
@@ -28947,7 +28951,7 @@ function CanvasInner() {
             ]
           }
         ) }) }),
-        menu ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onClose: closeMenu }) : null,
+        menu ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onClose: () => closeMenu(menu.cardId) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
       ]
     }
@@ -29195,12 +29199,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-JJNRPMXL.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-ULIW3QXN.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-JJNRPMXL.js");
+  void import("./chunks/AgentChat-ULIW3QXN.js");
 }
 
 // src/ui/chat/last-output.ts

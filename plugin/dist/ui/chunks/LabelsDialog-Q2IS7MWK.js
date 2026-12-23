@@ -1,7 +1,7 @@
 import {
   dist_exports as dist_exports3
-} from "./chunk-CVDYPTBF.js";
-import "./chunk-B6ROSRZT.js";
+} from "./chunk-VHPGAIPX.js";
+import "./chunk-T5FRG76Y.js";
 import {
   ScrollArea,
   __toESM,
@@ -10,8 +10,9 @@ import {
   require_jsx_runtime,
   require_react,
   useApp,
-  useFlowView
-} from "./chunk-ZX4XOOAA.js";
+  useFlowView,
+  useReturnFocus
+} from "./chunk-V5FA3QE5.js";
 
 // src/ui/dialogs/LabelsDialog.tsx
 var import_react4 = __toESM(require_react(), 1);
@@ -1736,16 +1737,11 @@ function Textarea({ className, ...props }) {
 
 // src/ui/dialogs/LabelsDialog.tsx
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-function currentOpener() {
-  const active = document.activeElement;
-  const menu = active?.closest("[role=menu]");
-  return menu ? document.getElementById(menu.getAttribute("aria-labelledby") ?? "") : active;
-}
 function LabelsDialog({ onClose }) {
   const { runCommand } = useApp();
   const { state } = useFlowView();
   const id = (0, import_react4.useId)();
-  const [opener] = (0, import_react4.useState)(currentOpener);
+  const returnFocus = useReturnFocus();
   const [teams, setTeams] = (0, import_react4.useState)(() => ({ ...state.labels.accountTeams }));
   const [roles, setRoles] = (0, import_react4.useState)(() => Object.entries(state.labels.agentRoles).map(([k, v]) => `${k} = ${v}`).join("\n"));
   const accounts = Object.values(state.accounts);
@@ -1768,10 +1764,7 @@ function LabelsDialog({ onClose }) {
         event.preventDefault();
         event.currentTarget.querySelector("input, textarea")?.focus();
       },
-      onCloseAutoFocus: (event) => {
-        event.preventDefault();
-        opener?.focus();
-      },
+      onCloseAutoFocus: returnFocus,
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(DialogHeader, { className: "text-left", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [
