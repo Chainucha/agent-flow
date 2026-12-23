@@ -11,7 +11,7 @@ import { planViewport, READABLE_ZOOM, readableCluster } from '../graph/fit.ts'
 import { edgeTypes } from '../edges/FlowEdge.tsx'
 import { useStatusColors } from '../state/use-status-colors.ts'
 import { buildRawGraph, layoutPositions, structureKey } from '../graph/build-graph.ts'
-import { assembleProjectGraph, assignmentKey, assignProjects, layoutProjects } from '../graph/group-projects.ts'
+import { assembleProjectGraph, assignmentKey, assignProjects, BOX_HEADER, BOX_PAD, layoutProjects } from '../graph/group-projects.ts'
 import { filterByProject } from '../graph/project-filter.ts'
 import { NODE_SIZE } from '../graph/layout.ts'
 import { onLayoutReady } from '../graph/layout-cache.ts'
@@ -46,6 +46,9 @@ function pressable(target: EventTarget | null): boolean {
 
 /** Below this zoom a card shows only its title and status (see data-far in canvas.css). */
 const FAR_ZOOM = 0.6
+
+/** From the top of a project box to its first card: the header and the space under it. */
+const BOX_HEAD_ROOM = BOX_HEADER + BOX_PAD / 2
 
 const EMPTY_POSITIONS: Record<string, { x: number; y: number }> = {}
 const FOCUS_STATUSES = new Set(['running', 'blocked', 'failed', 'waiting', 'review', 'testing'])
@@ -190,7 +193,11 @@ function CanvasInner() {
       const busy = cards.filter((n) => FOCUS_STATUSES.has(String(n.data.status)))
       // The agents and tasks themselves; a team or lead card alone says little about the work.
       const work = busy.filter((n) => n.type !== 'team' && n.type !== 'lead')
-      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => rf.getNodesBounds([n]))
+      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => {
+        const card = rf.getNodesBounds([n])
+        // Ask for the room above a card too, so the view opens with the name of its project box.
+        return boxLayout ? { ...card, y: card.y - BOX_HEAD_ROOM, height: card.height + BOX_HEAD_ROOM } : card
+      })
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 })
     })
   }, [boxLayout, view.filters.projectKey, rf])
