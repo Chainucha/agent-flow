@@ -1,7 +1,7 @@
 import {
   dist_exports as dist_exports3
-} from "./chunk-CGPCM6G3.js";
-import "./chunk-CWQDGUH4.js";
+} from "./chunk-W5M7VQZE.js";
+import "./chunk-WXM7KCDJ.js";
 import {
   ScrollArea,
   __toESM,
@@ -11,7 +11,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-D2AE4Z2T.js";
+} from "./chunk-SOIUHR3B.js";
 
 // src/ui/dialogs/LabelsDialog.tsx
 var import_react4 = __toESM(require_react(), 1);
@@ -269,9 +269,6 @@ var __iconData = {
 };
 __iconData.node;
 var X = createLucideIcon(__iconData);
-
-// src/ui/components/shadcn/button.tsx
-var React = __toESM(require_react(), 1);
 
 // node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -1536,18 +1533,17 @@ var buttonVariants = cva(
     }
   }
 );
-var Button = React.forwardRef(function Button2({
+function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
   ...props
-}, ref) {
+}) {
   const Comp = asChild ? dist_exports.Root : "button";
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     Comp,
     {
-      ref,
       "data-slot": "button",
       "data-variant": variant,
       "data-size": size,
@@ -1555,7 +1551,7 @@ var Button = React.forwardRef(function Button2({
       ...props
     }
   );
-});
+}
 
 // src/ui/components/shadcn/dialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);

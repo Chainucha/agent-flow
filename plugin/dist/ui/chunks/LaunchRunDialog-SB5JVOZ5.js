@@ -3,17 +3,17 @@ import {
 } from "./chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunk-ALNKVEYY.js";
+} from "./chunk-MMHD6PJH.js";
 import {
   Select
-} from "./chunk-VMEH6HJM.js";
+} from "./chunk-RB2AU3KB.js";
 import {
   MAX_PROMPT,
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-TBJ7YYCW.js";
-import "./chunk-CWQDGUH4.js";
+} from "./chunk-QOUAW3OA.js";
+import "./chunk-WXM7KCDJ.js";
 import {
   Button,
   Dialog,
@@ -28,7 +28,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-D2AE4Z2T.js";
+} from "./chunk-SOIUHR3B.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);

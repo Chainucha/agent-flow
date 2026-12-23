@@ -27,7 +27,7 @@ import {
   useFocusGuards,
   useId,
   useLayoutEffect2
-} from "./chunk-D2AE4Z2T.js";
+} from "./chunk-SOIUHR3B.js";
 
 // node_modules/@radix-ui/react-select/dist/index.mjs
 var React = __toESM(require_react(), 1);

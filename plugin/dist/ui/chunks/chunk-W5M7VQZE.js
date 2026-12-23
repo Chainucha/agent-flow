@@ -4,7 +4,7 @@ import {
   __toESM,
   require_jsx_runtime,
   require_react
-} from "./chunk-D2AE4Z2T.js";
+} from "./chunk-SOIUHR3B.js";
 
 // node_modules/@radix-ui/react-label/dist/index.mjs
 var dist_exports = {};

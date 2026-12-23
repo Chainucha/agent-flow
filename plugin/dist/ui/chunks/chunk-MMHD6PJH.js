@@ -2,7 +2,7 @@ import {
   __toESM,
   require_jsx_runtime,
   require_react
-} from "./chunk-D2AE4Z2T.js";
+} from "./chunk-SOIUHR3B.js";
 
 // src/ui/components/AgentLogo.tsx
 var import_react = __toESM(require_react(), 1);

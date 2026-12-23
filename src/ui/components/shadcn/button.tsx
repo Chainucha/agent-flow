@@ -37,28 +37,20 @@ const buttonVariants = cva(
   }
 )
 
-// Edited: forwardRef, because React 18 drops a ref passed as a prop (Radix asChild triggers need it).
-const Button = React.forwardRef<
-  HTMLButtonElement,
-  React.ComponentPropsWithoutRef<"button"> &
-    VariantProps<typeof buttonVariants> & {
-      asChild?: boolean
-    }
->(function Button(
-  {
-    className,
-    variant = "default",
-    size = "default",
-    asChild = false,
-    ...props
-  },
-  ref
-) {
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  ...props
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }) {
   const Comp = asChild ? Slot.Root : "button"
 
   return (
     <Comp
-      ref={ref}
       data-slot="button"
       data-variant={variant}
       data-size={size}
@@ -66,6 +58,6 @@ const Button = React.forwardRef<
       {...props}
     />
   )
-})
+}
 
 export { Button, buttonVariants }
