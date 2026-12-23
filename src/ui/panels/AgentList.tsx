@@ -14,6 +14,7 @@ import { ATTENTION_ICON, ATTENTION_STATUS, openAttention } from './AttentionButt
 import { LoadingRows } from './bottom/ListParts.tsx'
 import type { SectionId } from './explorer-data.ts'
 import { FinishedList } from './FinishedList.tsx'
+import { useProjectList } from './ProjectPicker.tsx'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
 export function AgentSearch() {
@@ -44,13 +45,17 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
   if (!Object.keys(state.agents).length) return <p className="af-side-note alone">No agents yet. Start one in Orca and it shows up here.</p>
 
   const total = counts.attention + counts.working + counts.waiting + counts.finished
+  const filter = view.filters.runId !== 'all' || view.filters.projectKey !== 'all' ? <ActiveFilter /> : null
   if (search && !total)
     return (
-      <div className="af-side-note alone">
-        <p>No agents match “{search}”.</p>
-        <Button size="sm" onClick={() => viewStore.setFilters({ search: '' })}>Clear search</Button>
-        <MatchCount search={search} total={0} />
-      </div>
+      <>
+        {filter}
+        <div className="af-side-note alone">
+          <p>No agents match “{search}”.</p>
+          <Button size="sm" onClick={() => viewStore.setFilters({ search: '' })}>Clear search</Button>
+          <MatchCount search={search} total={0} />
+        </div>
+      </>
     )
 
   const section = (id: keyof AgentGroups['counts'], list: ReactNode) => (
@@ -77,12 +82,43 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
 
   return (
     <>
+      {filter}
       <MatchCount search={search} total={total} />
       {groups.attention.length ? section('attention', <RowList section="attention" first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
       {groups.working.length || !search ? section('working', groups.working.length ? <RowList section="working" nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
       {groups.waiting.length ? section('waiting', <RowList section="waiting" nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
       {groups.finished.length || !search ? section('finished', <FinishedList items={groups.finished} query={search} onQuery={(next) => viewStore.setFilters({ search: next })} bundle onOpen={open} currentId={view.selectedId} onHistory={onHistory} />) : null}
     </>
+  )
+}
+
+/** Names the chosen project and run. The toolbar may have no room for them, and the groups below would look empty for no reason. */
+function ActiveFilter() {
+  const { viewStore } = useApp()
+  const { state } = useFlowView()
+  const { runId, projectKey } = useViewState().filters
+  const projects = useProjectList()
+  const names = [
+    projectKey === 'all' ? null : (projects.find((p) => p.key === projectKey)?.name ?? 'a project that is gone'),
+    runId === 'all' ? null : (state.runs[runId]?.objective ?? 'a run that is gone')
+  ]
+  const text = `Only ${names.filter(Boolean).join(' · ')}`
+  return (
+    <div className="af-side-line af-side-filter">
+      <span className="label" title={text}>
+        {text}
+      </span>
+      <Button
+        size="sm"
+        onClick={() => {
+          viewStore.setFilters({ runId: 'all', projectKey: 'all' })
+          // This button leaves with the filter.
+          requestAnimationFrame(() => document.querySelector<HTMLElement>('.af-side-section > h3 button')?.focus())
+        }}
+      >
+        Show all
+      </Button>
+    </div>
   )
 }
 
