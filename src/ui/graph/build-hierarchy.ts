@@ -25,7 +25,7 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
     const kids = children.get(agent.id) ?? []
     const collapsed = Boolean(view.collapsed[agent.id])
     const node = agentNode(agent, state, { childCount: kids.length, collapsible: kids.length > 0, collapsed })
-    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent)
+    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent, agentKindLabel(agent.agent), agent.subagentType)
     nodes.push(node)
     if (parentId) edges.push(edge(parentId, agent.id, agent.role === 'subagent' ? 'hierarchy' : 'assignment', agentStatus(agent), activity, agent.live && parentLive))
     if (!collapsed) addSubagents(kids, agent.id, agent.live)
@@ -87,7 +87,7 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
     for (const [team, members] of teams) {
       const teamId = `team:${lead.runId}:${team}`
       const collapsed = Boolean(view.collapsed[teamId])
-      const teamNode = groupNode(teamId, 'team', team, members[0]?.account?.label && members[0].account.label !== team ? members[0].account.label : agentKindLabel(members[0]?.agent ?? null), aggregateStatus(members.map(agentStatus)), {
+      const teamNode = groupNode(teamId, 'team', team, teamSummary(team, members), aggregateStatus(members.map(agentStatus)), {
         childCount: members.length,
         collapsed,
         live: members.some((member) => member.live)
@@ -142,6 +142,12 @@ function teamName(agent: AgentRecord, state: FlowState): string | null {
   if (!account) return null
   const labels = state.labels.accountTeams
   return (account.accountId && labels[account.accountId]) || account.label || null
+}
+
+/** "4 agents", then the account when the person's label hides it. The count comes first: a long email is what gets cut. */
+function teamSummary(team: string, members: AgentRecord[]): string {
+  const account = members[0]?.account?.label
+  return `${members.length} agent${members.length === 1 ? '' : 's'}${account && account !== team ? ` · ${account}` : ''}`
 }
 
 /** Members by phase in order of first appearance (by start time), then by start time within a phase. */

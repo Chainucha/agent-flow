@@ -1,6 +1,7 @@
 import {
+  agentName,
   formatElapsed
-} from "./chunk-6EWA2EYU.js";
+} from "./chunk-7NTQLAFP.js";
 import {
   Button,
   Chip,
@@ -18,7 +19,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-B3SUHTSL.js";
+} from "./chunk-2SPSJIUQ.js";
 
 // src/ui/panels/BottomPanel.tsx
 var import_react = __toESM(require_react(), 1);
@@ -201,7 +202,7 @@ function Messages() {
   const view = useViewState();
   const messages = state.messages.filter((m) => view.filters.runId === "all" || m.runId === view.filters.runId).slice(-200).reverse();
   if (!messages.length) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(EmptyState, { icon: "message", title: "No agent messages", children: "Orchestration messages between the lead and workers (handoffs, worker_done, questions) appear here." });
-  const name = (id, handle) => id ? state.agents[id]?.title ?? id : handle ?? "unknown";
+  const name = (id, handle) => id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? "Unknown agent";
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { children: messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-section", children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", gap: 6, alignItems: "center" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Chip, { tone: m.type === "worker_done" ? "success" : m.type === "escalation" || m.type === "question" ? "warning" : "accent", children: m.type }),

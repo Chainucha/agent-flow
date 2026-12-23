@@ -1,6 +1,7 @@
 // What needs the person right now: blocked agents (permission prompts), open decision gates and
 // recent failures. Only real reported state counts; nothing is guessed.
 import type { FlowState } from '../../shared/model.ts'
+import { agentName } from './agent-name.ts'
 
 export type AttentionKind = 'blocked' | 'gate' | 'failed-task' | 'failed-agent'
 
@@ -21,7 +22,7 @@ const ORDER: Record<AttentionKind, number> = { blocked: 0, gate: 1, 'failed-task
 export function attentionItems(state: FlowState, now: number): AttentionItem[] {
   const items: AttentionItem[] = []
   for (const agent of Object.values(state.agents)) {
-    const name = agent.title ?? agent.id
+    const name = agentName(agent, state)
     if (agent.live && agent.state === 'blocked') {
       items.push({ kind: 'blocked', selectId: agent.id, title: name, detail: 'Blocked: waiting for a permission or answer', since: agent.stateSince })
     } else if (agent.state === 'failed' && agent.role !== 'subagent') {

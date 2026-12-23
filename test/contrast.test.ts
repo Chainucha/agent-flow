@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { AgentLogo } from '../src/ui/components/AgentLogo.tsx'
 
 const css = readFileSync(new URL('../src/ui/styles/app.css', import.meta.url), 'utf8')
 const darkStart = css.indexOf('@media (prefers-color-scheme: dark)')
@@ -54,6 +57,13 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
     for (const bg of ['af-bg', 'af-card', 'af-popover']) {
       assert.ok(contrast(theme['af-fg'], theme[bg]) >= 4.5, `fg on ${bg}`)
       assert.ok(contrast(theme['af-muted-fg'], theme[bg]) >= 4.5, `muted on ${bg}: ${contrast(theme['af-muted-fg'], theme[bg]).toFixed(2)}`)
+    }
+  })
+  test(`${name}: agent logos stand out on cards (3:1)`, () => {
+    for (const agent of ['claude', 'codex', 'gemini', 'antigravity', 'cursor', 'copilot', 'mistral', 'amp', 'opencode', 'kiro', 'grok', 'devin', 'droid', 'qwen', 'kimi', 'pi', 'something-new']) {
+      const color = renderToStaticMarkup(createElement(AgentLogo, { agent })).match(/[;"]color:([^;"]+)/)?.[1] ?? ''
+      const ratio = contrast(color === 'var(--af-fg)' ? theme['af-fg'] : color, theme['af-card'])
+      assert.ok(ratio >= 3, `${name} ${agent} ${color}: ${ratio.toFixed(2)}`)
     }
   })
   test(`${name}: keyboard focus on shadcn controls stands out on dialogs (3:1)`, () => {

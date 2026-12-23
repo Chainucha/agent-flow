@@ -10,6 +10,7 @@ import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
 import { requestFocus } from '../state/focus.ts'
+import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
@@ -48,7 +49,7 @@ export function Inspector() {
   const task = entity.type === 'task' ? state.tasks[entity.id] : agent?.taskId ? state.tasks[agent.taskId] : undefined
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : undefined) ?? (entity.type === 'worktree' ? (state.worktrees[entity.id]?.path ?? entity.id) : undefined)
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined)
-  const title = agent ? (agent.role === 'lead' ? 'Lead orchestrator' : agent.title ?? agentKindLabel(agent.agent)) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision gate' : entity.id
+  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision gate' : entity.id
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
   const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
 
@@ -156,7 +157,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
     <>
       {isSubagent && agent.parentId ? (
         <div className="af-section af-overview-actions">
-          <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${parent.title ?? parent.id}` : 'Parent agent is no longer known'}>
+          <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${agentName(parent, state)}` : 'Parent agent is no longer known'}>
             Jump to parent
           </Button>
         </div>
@@ -194,7 +195,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
           {parent ? (
             <>
               <dt>Parent</dt>
-              <dd>{parent.title ?? parent.id}</dd>
+              <dd>{agentName(parent, state)}</dd>
             </>
           ) : null}
           {isSubagent && agent.workflowId ? (
@@ -268,7 +269,7 @@ function TaskOverview({ task, state, heading }: { task: TaskRecord; state: FlowS
           <dt>Kind</dt>
           <dd>{task.kind} {task.kind !== 'task' ? <span className="af-muted">(inferred from title)</span> : null}</dd>
           <dt>Owner</dt>
-          <dd><Value unavailable="Not dispatched">{owner ? `${owner.title ?? owner.id} · ${agentKindLabel(owner.agent)}` : null}</Value></dd>
+          <dd><Value unavailable="Not dispatched">{owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : null}</Value></dd>
           <dt>Depends on</dt>
           <dd>{task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(', ') : 'None'}</dd>
           <dt>Attempts</dt>

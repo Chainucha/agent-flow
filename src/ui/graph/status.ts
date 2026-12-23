@@ -72,7 +72,7 @@ export function isFinished(status: VisualStatus): boolean {
 export const AGENT_LABEL: Record<string, string> = {
   claude: 'Claude',
   codex: 'Codex',
-  antigravity: 'AGY',
+  antigravity: 'Antigravity',
   gemini: 'Gemini',
   opencode: 'OpenCode',
   opencode2: 'OpenCode',
@@ -87,6 +87,28 @@ export const AGENT_LABEL: Record<string, string> = {
 export function agentKindLabel(kind: string | null): string {
   if (!kind) return 'Agent'
   return AGENT_LABEL[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1)
+}
+
+/** Orca agent id → brand mark. Antigravity is Google's agent IDE, so it borrows the Gemini mark. */
+export const AGENT_BRAND: Record<string, string> = {
+  claude: 'claude',
+  codex: 'openai',
+  openai: 'openai',
+  gemini: 'googlegemini',
+  antigravity: 'googlegemini',
+  cursor: 'cursor',
+  copilot: 'githubcopilot',
+  windsurf: 'windsurf',
+  mistral: 'mistralai',
+  ollama: 'ollama',
+  amp: 'amp'
+}
+
+/** The kind as text, only where the logo cannot tell it: a borrowed mark, or a letter (Kiro and Kimi are both "K"). */
+export function kindWorthPrinting(kind: string | null): string | null {
+  if (!kind) return null
+  const id = kind.toLowerCase()
+  return AGENT_BRAND[id] && id !== 'antigravity' ? null : agentKindLabel(kind)
 }
 
 /** "claude-opus-5-5" → "Opus 5.5"; unknown ids pass through. */
@@ -128,7 +150,7 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
   project: 'Project'
 }
 
-/** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running". */
-export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status'>): string {
-  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}`
+/** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running, Claude". */
+export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'>): string {
+  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
 }

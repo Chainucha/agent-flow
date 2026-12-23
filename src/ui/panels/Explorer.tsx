@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { AgentLogo } from '../components/AgentLogo.tsx'
 import { Button, Chip, StatusDot } from '../components/primitives.tsx'
-import { agentKindLabel, agentStatus, shortModel, taskStatus } from '../graph/status.ts'
+import { agentName, subagentTypeWorthPrinting } from '../graph/agent-name.ts'
+import { agentKindLabel, agentStatus, kindWorthPrinting, shortModel, taskStatus } from '../graph/status.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useExplorerData } from './explorer-data.ts'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
@@ -44,7 +45,7 @@ export function Explorer() {
         {teams.map(([team, members]) => (
           <Group key={team} title={team}>
             {members.map((agent) => (
-              <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agent.title ?? agentKindLabel(agent.agent)} meta={agentKindLabel(agent.agent)} agent={agent.agent} />
+              <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agentName(agent, state)} meta={kindWorthPrinting(agent.agent) ?? undefined} agent={agent.agent} />
             ))}
           </Group>
         ))}
@@ -54,7 +55,7 @@ export function Explorer() {
           .slice(-40)
           .reverse()
           .map((agent) => (
-            <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agent.description ?? agent.title ?? 'Subagent'} meta={agent.subagentType ?? undefined} agent={agent.agent} />
+            <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agentName(agent, state)} meta={subagentTypeWorthPrinting(agent) ?? undefined} agent={agent.agent} />
           ))}
       </Section>
       <Section id="tasks" title="Tasks" count={counts.tasks}>
@@ -120,7 +121,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({ label, meta, status, live, selected, onClick, agent }: { label: string; meta?: string; status: Parameters<typeof StatusDot>[0]['status']; live?: boolean; selected?: boolean; onClick: () => void; agent?: string | null }) {
   return (
-    <button className="af-tree-row" aria-selected={selected} onClick={onClick} title={label}>
+    <button className="af-tree-row" aria-selected={selected} onClick={onClick} title={agent ? `${label} · ${agentKindLabel(agent)}` : label}>
       <StatusDot status={status} live={live} />
       {agent !== undefined ? <AgentLogo agent={agent} size={16} radius={4} /> : null}
       <span className="label">{label}</span>

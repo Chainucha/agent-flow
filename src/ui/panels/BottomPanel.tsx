@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { newRequestId } from '../../shared/commands.ts'
 import type { FlowEvent } from '../../shared/events.ts'
+import { agentName } from '../graph/agent-name.ts'
 import { Button, Chip, clock, EmptyState, Tabs, timeAgo } from '../components/primitives.tsx'
 import type { ReplayRecord } from '../state/flow-client.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
@@ -64,7 +65,7 @@ function Messages() {
   const view = useViewState()
   const messages = state.messages.filter((m) => view.filters.runId === 'all' || m.runId === view.filters.runId).slice(-200).reverse()
   if (!messages.length) return <EmptyState icon="message" title="No agent messages">Orchestration messages between the lead and workers (handoffs, worker_done, questions) appear here.</EmptyState>
-  const name = (id: string | null, handle: string | null) => (id ? state.agents[id]?.title ?? id : handle ?? 'unknown')
+  const name = (id: string | null, handle: string | null) => (id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? 'Unknown agent')
   return (
     <div>
       {messages.map((m) => (

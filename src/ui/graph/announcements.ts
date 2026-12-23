@@ -1,6 +1,7 @@
 // What a screen reader should hear when the flow changes: things that need the person (urgent)
 // and things that finished or failed (polite). Routine updates (tokens, last seen) say nothing.
 import type { FlowState } from '../../shared/model.ts'
+import { agentName } from './agent-name.ts'
 
 export type Announcement = { text: string; urgent: boolean }
 
@@ -11,7 +12,7 @@ export function announcements(prev: FlowState, next: FlowState): Announcement[] 
   for (const agent of Object.values(next.agents)) {
     const before = prev.agents[agent.id]
     if (!before || agent.role === 'subagent') continue
-    const name = agent.title ?? agent.agent ?? 'An agent'
+    const name = agentName(agent, next)
     if (agent.live && agent.state === 'blocked' && !(before.live && before.state === 'blocked')) out.push({ text: `${name} is blocked and needs you.`, urgent: true })
     else if (agent.state === 'failed' && before.state !== 'failed') out.push({ text: `${name} failed.`, urgent: false })
     else if (agent.state === 'done' && before.state !== 'done' && before.live) out.push({ text: `${name} finished.`, urgent: false })

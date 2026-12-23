@@ -2320,7 +2320,7 @@ function isFinished(status) {
 var AGENT_LABEL = {
   claude: "Claude",
   codex: "Codex",
-  antigravity: "AGY",
+  antigravity: "Antigravity",
   gemini: "Gemini",
   opencode: "OpenCode",
   opencode2: "OpenCode",
@@ -2334,6 +2334,24 @@ var AGENT_LABEL = {
 function agentKindLabel(kind) {
   if (!kind) return "Agent";
   return AGENT_LABEL[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
+}
+var AGENT_BRAND = {
+  claude: "claude",
+  codex: "openai",
+  openai: "openai",
+  gemini: "googlegemini",
+  antigravity: "googlegemini",
+  cursor: "cursor",
+  copilot: "githubcopilot",
+  windsurf: "windsurf",
+  mistral: "mistralai",
+  ollama: "ollama",
+  amp: "amp"
+};
+function kindWorthPrinting(kind) {
+  if (!kind) return null;
+  const id = kind.toLowerCase();
+  return AGENT_BRAND[id] && id !== "antigravity" ? null : agentKindLabel(kind);
 }
 function shortModel(model) {
   if (!model) return null;
@@ -2370,7 +2388,7 @@ var KIND_LABEL = {
   project: "Project"
 };
 function cardLabel(data) {
-  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}`;
+  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
 
 // src/ui/components/primitives.tsx
@@ -10705,6 +10723,8 @@ export {
   isAnimatedStatus,
   isFinished,
   agentKindLabel,
+  AGENT_BRAND,
+  kindWorthPrinting,
   shortModel,
   formatTokens,
   KIND_LABEL,

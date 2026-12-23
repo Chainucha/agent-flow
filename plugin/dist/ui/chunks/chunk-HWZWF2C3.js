@@ -1,8 +1,10 @@
 import {
+  AGENT_BRAND,
   __toESM,
+  agentKindLabel,
   require_jsx_runtime,
   require_react
-} from "./chunk-B3SUHTSL.js";
+} from "./chunk-2SPSJIUQ.js";
 
 // src/ui/components/AgentLogo.tsx
 var import_react = __toESM(require_react(), 1);
@@ -24,19 +26,6 @@ var BRAND_LOGOS = {
 
 // src/ui/components/AgentLogo.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
-var AGENT_BRAND = {
-  claude: "claude",
-  codex: "openai",
-  openai: "openai",
-  gemini: "googlegemini",
-  antigravity: "googlegemini",
-  cursor: "cursor",
-  copilot: "githubcopilot",
-  windsurf: "windsurf",
-  mistral: "mistralai",
-  ollama: "ollama",
-  amp: "amp"
-};
 var MONOGRAM = {
   opencode: { text: "OC", color: "#4b5563" },
   opencode2: { text: "OC", color: "#4b5563" },
@@ -49,26 +38,24 @@ var MONOGRAM = {
   kimi: { text: "K", color: "#111827" },
   pi: { text: "\u03C0", color: "#0369a1" }
 };
-function isDark(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = n >> 16 & 255;
-  const g = n >> 8 & 255;
-  const b = n & 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 40;
+function logoColor(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.125 ? "var(--af-fg)" : hex;
 }
 function brandFor(agent) {
   if (!agent) return null;
   const slug = AGENT_BRAND[agent.toLowerCase()];
   return slug ? BRAND_LOGOS[slug] ?? null : null;
 }
-var AgentLogo = (0, import_react.memo)(function AgentLogo2({ agent, size = 32 }) {
+var AgentLogo = (0, import_react.memo)(function AgentLogo2({ agent, size = 32, decorative }) {
+  const label = agent ? agentKindLabel(agent) : "Unknown agent";
+  const naming = decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label };
   const brand = brandFor(agent);
   if (brand) {
-    const color = isDark(brand.hex) ? "var(--af-fg)" : brand.hex;
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-logo", title: brand.title, style: { width: size, height: size, color }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", width: size * 0.86, height: size * 0.86, fill: "currentColor", role: "img", "aria-label": brand.title, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: brand.path }) }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-logo", title: label, ...naming, style: { width: size, height: size, color: logoColor(brand.hex) }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", width: size * 0.86, height: size * 0.86, fill: "currentColor", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: brand.path }) }) });
   }
   const mono = agent && MONOGRAM[agent.toLowerCase()] || { text: (agent ?? "?").slice(0, 2).toUpperCase(), color: "#64748b" };
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-logo mono", title: agent ?? "Unknown agent", style: { width: size, height: size, color: mono.color, fontSize: size * (mono.text.length > 1 ? 0.42 : 0.56) }, children: mono.text });
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-logo mono", title: label, ...naming, style: { width: size, height: size, color: logoColor(mono.color), fontSize: size * (mono.text.length > 1 ? 0.42 : 0.56) }, children: mono.text });
 });
 
 export {

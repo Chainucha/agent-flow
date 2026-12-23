@@ -3,17 +3,17 @@ import {
 } from "./chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunk-7IHGOU5V.js";
+} from "./chunk-HWZWF2C3.js";
 import {
   Select
-} from "./chunk-5EXALGEG.js";
+} from "./chunk-GOHDF7EV.js";
 import {
   MAX_PROMPT,
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-WNAWYYCR.js";
-import "./chunk-FXJBVC5F.js";
+} from "./chunk-36HFBQAQ.js";
+import "./chunk-P7F2AQWI.js";
 import {
   Button,
   Dialog,
@@ -28,7 +28,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-B3SUHTSL.js";
+} from "./chunk-2SPSJIUQ.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);
@@ -39,7 +39,7 @@ function AgentPicker({ statuses, values, onChange }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroup, { type: "multiple", className: "af-agent-picker", "aria-label": "Agents in this run", value: values, onValueChange: onChange, children: TEAM_AGENTS.map(({ id, label }) => {
     const status = statuses.find((s) => s.id === id);
     return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToggleGroupItem, { value: id, className: "af-agent-option", disabled: !status?.available, "aria-label": `${label}: ${status?.note ?? "unknown"}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: id, size: 18 }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: id, size: 18, decorative: true }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: label }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: status?.note })
@@ -176,7 +176,7 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Agents" }),
           statuses ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentPicker, { statuses, values: team.agents, onChange: pick }) : loadError ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", children: "Checking which agents are available\u2026" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14 }) })) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14, decorative: true }) })) }) }),
         team.primary && !workers.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-note", children: [
           "Only ",
           labelOf(team.primary),

@@ -48,7 +48,7 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
     for (const task of shownTasks) {
       const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
       const node = taskNode(task, state)
-      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model)
+      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent)
       nodes.push(node)
       const status = taskStatus(task)
       const liveOwner = Boolean(owner?.live)

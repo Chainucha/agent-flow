@@ -1,10 +1,10 @@
 import {
   AgentLogo
-} from "./chunk-7IHGOU5V.js";
+} from "./chunk-HWZWF2C3.js";
 import {
   Select
-} from "./chunk-5EXALGEG.js";
-import "./chunk-FXJBVC5F.js";
+} from "./chunk-GOHDF7EV.js";
+import "./chunk-P7F2AQWI.js";
 import {
   Button,
   Dialog,
@@ -16,12 +16,12 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-B3SUHTSL.js";
+} from "./chunk-2SPSJIUQ.js";
 
 // src/ui/dialogs/ActionDialogs.tsx
 var import_react = __toESM(require_react(), 1);
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
-var agentOptions = (agents) => agents.map((a) => ({ value: a, label: agentKindLabel(a), icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: a, size: 14 }) }));
+var agentOptions = (agents) => agents.map((a) => ({ value: a, label: agentKindLabel(a), icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: a, size: 14, decorative: true }) }));
 var AGENTS = ["claude", "codex", "antigravity", "gemini", "opencode", "cursor"];
 var EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 function CoordinatorNote({ kind }) {

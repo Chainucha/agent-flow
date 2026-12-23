@@ -9,7 +9,7 @@ import { AgentLogo } from '../components/AgentLogo.tsx'
 import { MultiSelect } from '../components/ui/Menu.tsx'
 import { Select, type SelectOption } from '../components/ui/Select.tsx'
 
-const agentOptions = (agents: string[]): SelectOption[] => agents.map((a) => ({ value: a, label: agentKindLabel(a), icon: <AgentLogo agent={a} size={14} /> }))
+const agentOptions = (agents: string[]): SelectOption[] => agents.map((a) => ({ value: a, label: agentKindLabel(a), icon: <AgentLogo agent={a} size={14} decorative /> }))
 
 const AGENTS = ['claude', 'codex', 'antigravity', 'gemini', 'opencode', 'cursor']
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']

@@ -4,23 +4,27 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-M7RNKBVX.js";
+} from "./chunks/chunk-6OFWS5VC.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-7IHGOU5V.js";
+} from "./chunks/chunk-HWZWF2C3.js";
 import {
   Select
-} from "./chunks/chunk-5EXALGEG.js";
+} from "./chunks/chunk-GOHDF7EV.js";
 import {
+  agentName,
+  cardTitle,
   estimateCostUsd,
   formatCostUsd,
   formatElapsed,
+  ownName,
+  subagentTypeWorthPrinting,
   summarizeRun
-} from "./chunks/chunk-6EWA2EYU.js";
+} from "./chunks/chunk-7NTQLAFP.js";
 import {
   BottomPanel,
   ChatComposer,
@@ -33,11 +37,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-JSGDGL6Y.js";
+} from "./chunks/chunk-364UX7RX.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-WNAWYYCR.js";
-import "./chunks/chunk-FXJBVC5F.js";
+} from "./chunks/chunk-36HFBQAQ.js";
+import "./chunks/chunk-P7F2AQWI.js";
 import {
   AppProvider,
   Button,
@@ -69,6 +73,7 @@ import {
   isAnimatedStatus,
   isFinished,
   isTypingTarget,
+  kindWorthPrinting,
   newRequestId,
   require_jsx_runtime,
   require_react,
@@ -80,7 +85,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-B3SUHTSL.js";
+} from "./chunks/chunk-2SPSJIUQ.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -27247,15 +27252,14 @@ function pairActivity(index2, a, b) {
 // src/ui/graph/node-data.ts
 function agentNode(agent, state, extra = {}) {
   const kind = agent.role === "lead" ? "lead" : agent.role === "subagent" ? "subagent" : "agent";
-  const role = roleLabel(agent, state);
   const chips = [];
   const details = agentDetails(agent);
   if (agent.failureCount > 0) chips.push({ label: `${agent.failureCount} failure${agent.failureCount > 1 ? "s" : ""}`, tone: "danger" });
   const workingSubagents = agent.live || agent.role === "subagent" ? 0 : liveSubagentsOf(agent.id, state);
   if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
   const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
-  const title = kind === "lead" ? "Lead orchestrator" : kind === "subagent" ? agent.subagentType && agent.subagentType !== "general-purpose" ? agent.subagentType : "Subagent" : role ?? agent.title ?? agentKindLabel(agent.agent);
-  const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? agent.description ?? agent.title : distinct(title, task?.displayName, task?.title, agent.description, role ? agent.title : null) ?? agentKindLabel(agent.agent);
+  const title = cardTitle(agent, state);
+  const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? distinct(title, subagentTypeWorthPrinting(agent)) : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state));
   return {
     id: agent.id,
     type: kind,
@@ -27289,7 +27293,7 @@ function taskNode(task, state, extra = {}) {
   const kind = task.kind === "review" ? "review" : task.kind === "test" ? "test" : "task";
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
   const chips = [];
-  const details = owner ? [{ icon: "agent", text: [agentKindLabel(owner.agent), shortModel(owner.model), owner.effort].filter(Boolean).join(" \xB7 "), title: `Owner: ${owner.title ?? owner.id}${owner.model ? ` (${owner.model})` : ""}` }] : [];
+  const details = owner ? [{ icon: "agent", text: modelText(owner) ?? agentKindLabel(owner.agent), title: `Owner: ${agentName(owner, state)} (${[agentKindLabel(owner.agent), owner.model].filter(Boolean).join(", ")})` }] : [];
   if (owner?.branch) details.push({ icon: "branch", text: owner.branch, title: `Branch: ${owner.branch}`, mono: true });
   if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
   if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
@@ -27381,11 +27385,16 @@ function groupNode(id2, kind, title, subtitle, status, extra = {}) {
 }
 function agentDetails(agent) {
   const details = [];
-  const model = shortModel(agent.model);
-  if (model || agent.effort) details.push({ icon: "model", text: [model ?? agentKindLabel(agent.agent), agent.effort].filter(Boolean).join(" \xB7 "), title: [agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(", ") });
+  const model = modelText(agent);
+  if (model) details.push({ icon: "model", text: model, title: [agentKindLabel(agent.agent), agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(", ") });
   if (agent.branch) details.push({ icon: "branch", text: agent.branch, title: `Branch: ${agent.branch}`, mono: true });
   if (agent.account?.label) details.push({ icon: "account", text: agent.account.label, title: `Account (${agent.account.source === "session-file" ? "from session file" : agent.account.source})` });
   return details;
+}
+function modelText(agent) {
+  const model = shortModel(agent.model);
+  const effort = agent.effort && (model ? agent.effort : `${agent.effort} effort`);
+  return [kindWorthPrinting(agent.agent), model, effort].filter(Boolean).join(" \xB7 ") || null;
 }
 function edge(source, target, category, status, activity, liveTarget, label = null) {
   const pulse = pairActivity(activity, source, target);
@@ -27422,10 +27431,6 @@ function runProgress(runId, state) {
   const tasks = Object.values(state.tasks).filter((task) => task.runId === runId);
   if (!tasks.length) return null;
   return { done: tasks.filter((task) => ["DONE", "MERGED", "APPROVED", "CANCELLED"].includes(task.state)).length, total: tasks.length };
-}
-function roleLabel(agent, state) {
-  const roles = state.labels.agentRoles;
-  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
 }
 
 // src/ui/graph/visibility.ts
@@ -27506,7 +27511,7 @@ function buildHierarchy(state, view, activity, now3) {
     const kids = children2.get(agent.id) ?? [];
     const collapsed = Boolean(view.collapsed[agent.id]);
     const node = agentNode(agent, state, { childCount: kids.length, collapsible: kids.length > 0, collapsed });
-    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent);
+    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent, agentKindLabel(agent.agent), agent.subagentType);
     nodes.push(node);
     if (parentId) edges.push(edge(parentId, agent.id, agent.role === "subagent" ? "hierarchy" : "assignment", agentStatus(agent), activity, agent.live && parentLive));
     if (!collapsed) addSubagents(kids, agent.id, agent.live);
@@ -27560,7 +27565,7 @@ function buildHierarchy(state, view, activity, now3) {
     for (const [team, members] of teams) {
       const teamId = `team:${lead.runId}:${team}`;
       const collapsed = Boolean(view.collapsed[teamId]);
-      const teamNode = groupNode(teamId, "team", team, members[0]?.account?.label && members[0].account.label !== team ? members[0].account.label : agentKindLabel(members[0]?.agent ?? null), aggregateStatus(members.map(agentStatus)), {
+      const teamNode = groupNode(teamId, "team", team, teamSummary(team, members), aggregateStatus(members.map(agentStatus)), {
         childCount: members.length,
         collapsed,
         live: members.some((member) => member.live)
@@ -27608,6 +27613,10 @@ function teamName(agent, state) {
   if (!account) return null;
   const labels = state.labels.accountTeams;
   return account.accountId && labels[account.accountId] || account.label || null;
+}
+function teamSummary(team, members) {
+  const account = members[0]?.account?.label;
+  return `${members.length} agent${members.length === 1 ? "" : "s"}${account && account !== team ? ` \xB7 ${account}` : ""}`;
 }
 function orderByPhase(members) {
   const byStart = [...members].sort((a, b) => (a.startedAt ?? Infinity) - (b.startedAt ?? Infinity));
@@ -27675,7 +27684,7 @@ function buildWorkflow(state, view, activity) {
     for (const task of shownTasks) {
       const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
       const node = taskNode(task, state);
-      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model);
+      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent);
       nodes.push(node);
       const status = taskStatus(task);
       const liveOwner = Boolean(owner?.live);
@@ -28186,7 +28195,7 @@ var NodeShell = (0, import_react10.memo)(function NodeShell2({ id: id2, data }) 
   const vertical = data.direction !== "LR";
   const compact = data.kind === "team" || data.kind === "subagent" || data.kind === "worktree" || data.kind === "blocker";
   const tokens = formatTokens(data.tokens);
-  const agentKind = typeof data.agentKind === "string" ? data.agentKind : null;
+  const agentKind = data.agentKind ?? null;
   const showsLogo = Boolean(agentKind) && (data.kind === "agent" || data.kind === "subagent" || data.kind === "lead" || data.kind === "task" || data.kind === "review" || data.kind === "test");
   const classes = ["af-node", compact ? "compact" : "", data.live ? "live" : "", data.dimmed ? "dimmed" : "", data.highlighted ? "highlighted" : ""].filter(Boolean).join(" ");
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: classes, "data-kind": data.kind, "data-status": data.status, "aria-label": cardLabel(data), children: [
@@ -28881,8 +28890,8 @@ function Explorer() {
     /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(ScrollArea, { className: "af-scroll", label: "Explorer sections", children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "projects", title: "Projects", count: counts.projects, children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.projectKey === p.key, onClick: () => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? "all" : p.key }), status: p.live ? "running" : "idle", live: p.live > 0, label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 }, p.key)) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-muted", children: "No orchestration runs." }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.title ?? agentKindLabel(agent.agent), meta: agentKindLabel(agent.agent), agent: agent.agent }, agent.id)) }, team)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.description ?? agent.title ?? "Subagent", meta: agent.subagentType ?? void 0, agent: agent.agent }, agent.id)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: kindWorthPrinting(agent.agent) ?? void 0, agent: agent.agent }, agent.id)) }, team)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agentName(agent, state), meta: subagentTypeWorthPrinting(agent) ?? void 0, agent: agent.agent }, agent.id)) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "tasks", title: "Tasks", count: counts.tasks, children: tasks.slice(0, 200).map((task) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === task.id, onClick: () => select2(task.id), status: taskStatus(task), label: task.displayName ?? task.title, meta: task.state.toLowerCase() }, task.id)) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "accounts", title: "Accounts", count: counts.accounts, children: accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, title: account.id, children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "account", size: 13 }),
@@ -28928,7 +28937,7 @@ function Group({ title, children: children2 }) {
   ] });
 }
 function Row({ label, meta, status, live, selected: selected2, onClick, agent }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "af-tree-row", "aria-selected": selected2, onClick, title: label, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "af-tree-row", "aria-selected": selected2, onClick, title: agent ? `${label} \xB7 ${agentKindLabel(agent)}` : label, children: [
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StatusDot, { status, live }),
     agent !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(AgentLogo, { agent, size: 16, radius: 4 }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", children: label }),
@@ -29025,12 +29034,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-PNK52EPF.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-E65WPNPN.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-PNK52EPF.js");
+  void import("./chunks/AgentChat-E65WPNPN.js");
 }
 
 // src/ui/chat/search-conversation.ts
@@ -29327,7 +29336,7 @@ function Inspector() {
   const task = entity.type === "task" ? state.tasks[entity.id] : agent?.taskId ? state.tasks[agent.taskId] : void 0;
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : void 0) ?? (entity.type === "worktree" ? state.worktrees[entity.id]?.path ?? entity.id : void 0);
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0);
-  const title = agent ? agent.role === "lead" ? "Lead orchestrator" : agent.title ?? agentKindLabel(agent.agent) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision gate" : entity.id;
+  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision gate" : entity.id;
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean));
   const relatedEvents = events.filter((event) => related.has(event.entityId) || event.targetId && related.has(event.targetId));
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
@@ -29415,7 +29424,7 @@ function AgentOverview({ agent, state }) {
     requestFocus(agent.parentId);
   };
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${parent.title ?? parent.id}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
+    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dl", { className: "af-kv", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Status" }),
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
@@ -29458,7 +29467,7 @@ function AgentOverview({ agent, state }) {
       ] }) : null,
       parent ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Parent" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: parent.title ?? parent.id })
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agentName(parent, state) })
       ] }) : null,
       isSubagent && agent.workflowId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Workflow" }),
@@ -29526,7 +29535,7 @@ function TaskOverview({ task, state, heading }) {
           task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Owner" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${owner.title ?? owner.id} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Depends on" }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Attempts" }),
@@ -29641,7 +29650,7 @@ var ORDER = { blocked: 0, gate: 1, "failed-task": 2, "failed-agent": 3 };
 function attentionItems(state, now3) {
   const items = [];
   for (const agent of Object.values(state.agents)) {
-    const name = agent.title ?? agent.id;
+    const name = agentName(agent, state);
     if (agent.live && agent.state === "blocked") {
       items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Blocked: waiting for a permission or answer", since: agent.stateSince });
     } else if (agent.state === "failed" && agent.role !== "subagent") {
@@ -30028,7 +30037,7 @@ function announcements(prev, next) {
   for (const agent of Object.values(next.agents)) {
     const before = prev.agents[agent.id];
     if (!before || agent.role === "subagent") continue;
-    const name = agent.title ?? agent.agent ?? "An agent";
+    const name = agentName(agent, next);
     if (agent.live && agent.state === "blocked" && !(before.live && before.state === "blocked")) out.push({ text: `${name} is blocked and needs you.`, urgent: true });
     else if (agent.state === "failed" && before.state !== "failed") out.push({ text: `${name} failed.`, urgent: false });
     else if (agent.state === "done" && before.state !== "done" && before.live) out.push({ text: `${name} finished.`, urgent: false });
