@@ -46,7 +46,7 @@ import {
   useRowKeys,
   visibleAgents,
   visibleTasks
-} from "./chunks/chunk-P5XJ2KWO.js";
+} from "./chunks/chunk-KTVIPISI.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -26945,7 +26945,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-7UCSMS7T.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-VBEKGC6K.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-7TNZB2O2.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-GA4AOAQH.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BUWZ26V6.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-ZBEBMM4Q.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -27341,7 +27341,8 @@ function agentNode(agent, state, extra = {}) {
       live: agent.live,
       chips,
       details,
-      since: agent.startedAt,
+      // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
+      since: agent.live ? agent.stateSince ?? agent.startedAt : agent.startedAt,
       until: agent.live ? null : agent.endedAt,
       tokens: agent.tokens,
       progress: kind === "lead" ? runProgress(agent.runId, state) : null,
@@ -28257,7 +28258,13 @@ var NodeShell = (0, import_react11.memo)(function NodeShell2({ id: id2, data }) 
 // src/ui/nodes/ProjectNode.tsx
 var import_react13 = __toESM(require_react(), 1);
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-var ProjectNode = (0, import_react13.memo)(function ProjectNode2({ id: id2, data, selected: selected2 }) {
+var HEAD_PADDING = 12;
+var HEAD_ROOM = 360;
+function ProjectHead({ left, width, children: children2 }) {
+  const shift = useStore((s) => Math.round(Math.max(0, Math.min(-s.transform[0] / s.transform[2] - left, width - HEAD_ROOM))));
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "af-project-head", style: shift ? { paddingLeft: HEAD_PADDING + shift } : void 0, children: children2 });
+}
+var ProjectNode = (0, import_react13.memo)(function ProjectNode2({ id: id2, data, selected: selected2, positionAbsoluteX, width }) {
   const actions = (0, import_react13.useContext)(CanvasActionsContext);
   const color2 = typeof data.projectColor === "string" ? data.projectColor : null;
   const kinds = Array.isArray(data.agentKinds) ? data.agentKinds : [];
@@ -28268,7 +28275,7 @@ var ProjectNode = (0, import_react13.memo)(function ProjectNode2({ id: id2, data
   const key = typeof data.projectKey === "string" ? data.projectKey : id2;
   return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: `af-project ${data.collapsed ? "collapsed" : ""}`, style: color2 ? { "--pc": color2 } : void 0, "data-status": data.status, children: [
     !data.collapsed ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeResizer, { isVisible: Boolean(selected2), minWidth: 320, minHeight: 140, lineClassName: "af-project-resize", handleClassName: "af-project-handle", onResizeEnd: (_, size) => actions.resizeBox?.(key, { width: size.width, height: size.height }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-head", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(ProjectHead, { left: positionAbsoluteX, width: data.collapsed ? 0 : width ?? 0, children: [
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-project-icon", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "folder", size: 16 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-titles", children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-title", title: data.title, children: [
@@ -28483,6 +28490,7 @@ function pressable(target) {
   return target instanceof Element && Boolean(target.closest("button, a[href], [role=button]"));
 }
 var FAR_ZOOM = 0.6;
+var BOX_HEAD_ROOM = BOX_HEADER + BOX_PAD / 2;
 var EMPTY_POSITIONS = {};
 var FOCUS_STATUSES = /* @__PURE__ */ new Set(["running", "blocked", "failed", "waiting", "review", "testing"]);
 function sameSet(a, b) {
@@ -28594,7 +28602,10 @@ function CanvasInner() {
       const cards = all.filter((n) => n.type !== "project");
       const busy = cards.filter((n) => FOCUS_STATUSES.has(String(n.data.status)));
       const work = busy.filter((n) => n.type !== "team" && n.type !== "lead");
-      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => rf.getNodesBounds([n]));
+      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => {
+        const card = rf.getNodesBounds([n]);
+        return boxLayout ? { ...card, y: card.y - BOX_HEAD_ROOM, height: card.height + BOX_HEAD_ROOM } : card;
+      });
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
@@ -29004,21 +29015,25 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query, onQuer
     setResult("any");
     onQuery("");
   };
-  const single = (row) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
-    ListRow,
-    {
-      control: keys.control(row.id),
-      name: row.name,
-      detail: row.detail,
-      agentKind: row.agentKind,
-      status: outcomeOf(row).status,
-      end: `${outcomeWord(row)} \xB7 ${roughDuration(now3 - row.at).text}`,
-      endTitle: endTitle(row),
-      spoken: [outcomeWord(row), row.detail.replaceAll(" \xB7 ", ", "), `${roughDuration(now3 - row.at).spoken} ago`],
-      current: row.id === currentId,
-      onOpen: () => onOpen(row.id)
-    }
-  );
+  const single = (row) => {
+    const parent = bundle && filtered && row.parent ? `of ${row.parent.name}` : null;
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+      ListRow,
+      {
+        control: keys.control(row.id),
+        name: row.name,
+        detail: parent ?? row.detail,
+        detailTitle: [parent, row.detail].filter(Boolean).join(" \xB7 "),
+        agentKind: row.agentKind,
+        status: outcomeOf(row).status,
+        end: `${outcomeWord(row)} \xB7 ${roughDuration(now3 - row.at).text}`,
+        endTitle: endTitle(row),
+        spoken: [parent, outcomeWord(row), row.detail.replaceAll(" \xB7 ", ", "), `${roughDuration(now3 - row.at).spoken} ago`],
+        current: row.id === currentId,
+        onOpen: () => onOpen(row.id)
+      }
+    );
+  };
   const bundled = (row) => {
     const open = nested.isOpen(row.id);
     const name = `${row.items.length} subagents of ${row.parent.name}`;
@@ -30200,7 +30215,11 @@ function EntityInspector({ onBack }) {
   const view = useViewState();
   const [tab, setTab] = (0, import_react36.useState)("overview");
   const entity = (0, import_react36.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
-  (0, import_react36.useEffect)(() => setTab((t) => t === "output" || t === "git" ? t : "overview"), [view.selectedId]);
+  (0, import_react36.useEffect)(() => {
+    const agent2 = view.selectedId ? state.agents[view.selectedId] : void 0;
+    const asking = agent2?.live && agent2.state === "blocked";
+    setTab((t) => asking || t === "output" ? "output" : t === "git" ? t : "overview");
+  }, [view.selectedId]);
   (0, import_react36.useEffect)(() => {
     if (view.selectedId) preloadChat();
   }, [view.selectedId]);

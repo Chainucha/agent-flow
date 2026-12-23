@@ -126,7 +126,7 @@ function attentionItems(state, now) {
   for (const agent of Object.values(state.agents)) {
     const name = agentName(agent, state);
     if (agent.live && agent.state === "blocked") {
-      items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Blocked: waiting for a permission or answer", since: agent.stateSince });
+      items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Needs your answer", since: agent.stateSince });
     } else if (agent.state === "failed" && agent.role !== "subagent") {
       const at = lastChangeAt(agent);
       if (now - at <= RECENT_FAILURE_MS) items.push({ kind: "failed-agent", selectId: agent.id, title: name, detail: "Agent failed", since: at });
