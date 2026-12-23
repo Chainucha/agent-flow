@@ -184,11 +184,11 @@ var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./LabelsDialog-LID34X4T.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-NKI6G4AH.js"), "ProjectsDialog");
+var LabelsDialog = lazyNamed(() => import("./LabelsDialog-ZC5TV7MD.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-762DZH6R.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-2S647PI2.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./GitPanel-R74HYYFX.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./BottomPanel-K3LQL4AL.js"), "BottomPanel");
+var GitPanel = lazyNamed(() => import("./GitPanel-YDOOFDNT.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./BottomPanel-2RTRI27V.js"), "BottomPanel");
 
 // src/ui/chat/PromptActions.tsx
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);

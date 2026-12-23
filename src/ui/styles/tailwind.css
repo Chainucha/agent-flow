@@ -45,8 +45,12 @@
 
   --font-sans: var(--af-font);
   --font-mono: var(--af-mono);
-  --text-sm: 13px;
-  --text-sm--line-height: 1.4;
+  --text-xs: var(--af-text-xs);
+  --text-xs--line-height: var(--af-leading);
+  --text-sm: var(--af-text-sm);
+  --text-sm--line-height: var(--af-leading);
+  --text-base: var(--af-text-md);
+  --text-base--line-height: var(--af-leading);
 }
 
 /* What preflight would reset, for shadcn elements only. Zero specificity: any utility wins. */

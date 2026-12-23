@@ -68,11 +68,11 @@ function Messages() {
   return (
     <div>
       {messages.map((m) => (
-        <div key={m.id} className="af-section" style={{ fontSize: 12 }}>
+        <div key={m.id} className="af-section">
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <Chip tone={m.type === 'worker_done' ? 'success' : m.type === 'escalation' || m.type === 'question' ? 'warning' : 'accent'}>{m.type}</Chip>
             <b>{name(m.fromAgentId, m.fromHandle)}</b> → <b>{name(m.toAgentId, m.toHandle)}</b>
-            <span className="af-muted" style={{ marginLeft: 'auto' }}>{timeAgo(m.createdAt)}</span>
+            <span className="af-muted af-small" style={{ marginLeft: 'auto' }}>{timeAgo(m.createdAt)}</span>
           </div>
           {m.subject ? <div style={{ marginTop: 4 }}>{m.subject}</div> : null}
           {m.body ? <div className="af-muted" style={{ marginTop: 2, whiteSpace: 'pre-wrap', maxHeight: 80, overflow: 'hidden' }}>{m.body}</div> : null}
@@ -136,14 +136,14 @@ function History() {
         {picked.length ? <Button size="sm" variant="ghost" onClick={() => setPicked([])}>Clear</Button> : null}
       </div>
       {runs.map((run) => (
-        <div key={run.id} className="af-section" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12 }}>
+        <div key={run.id} className="af-section" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <label className="af-compare-pick" title="Pick for comparison">
             <input type="checkbox" checked={picked.includes(run.id)} onChange={() => togglePick(run.id)} aria-label={`Compare: ${run.objective}`} />
             {picked.includes(run.id) ? <b>{picked.indexOf(run.id) === 0 ? 'A' : 'B'}</b> : null}
           </label>
           <span className="af-dot" data-status={run.state === 'completed' ? 'done' : run.state === 'failed' ? 'failed' : run.state === 'active' ? 'running' : 'idle'} />
           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={run.objective}>{run.objective}</span>
-          <span className="af-muted">{run.taskCount} tasks · {run.startedAt ? new Date(run.startedAt).toLocaleDateString() : '—'}</span>
+          <span className="af-muted af-small">{run.taskCount} tasks · {run.startedAt ? new Date(run.startedAt).toLocaleDateString() : '—'}</span>
           <Button size="sm" icon="play" disabled={flow.mode === 'replay' && flow.replay?.runId === run.id} onClick={async () => { const r = await load(run.id); if (r) { client.enterReplay(r); viewStore.setFilters({ runId: run.id }) } }}>Replay</Button>
           <Button size="sm" icon="download" onClick={() => void exportRun(run.id)}>Export</Button>
         </div>

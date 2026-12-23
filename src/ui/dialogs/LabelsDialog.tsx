@@ -52,7 +52,7 @@ export function LabelsDialog({ onClose }: { onClose: () => void }) {
       >
         <DialogHeader className="text-left">
           <div className="flex items-center justify-between gap-2">
-            <DialogTitle className="text-sm">Team and role labels</DialogTitle>
+            <DialogTitle className="text-base">Team and role labels</DialogTitle>
             {/* Not the built-in close button: its target is only 16px. */}
             <DialogClose asChild>
               <Button variant="ghost" size="icon-xs" aria-label="Close">

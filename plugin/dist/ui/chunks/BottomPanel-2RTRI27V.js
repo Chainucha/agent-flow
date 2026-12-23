@@ -128,7 +128,7 @@ function CompareRunsDialog({ a, b, onClose }) {
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: total(tb) })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-muted", style: { fontSize: 12 }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-muted af-small", children: [
       rows.length,
       " tasks matched by name \xB7 ",
       changed,
@@ -202,13 +202,13 @@ function Messages() {
   const messages = state.messages.filter((m) => view.filters.runId === "all" || m.runId === view.filters.runId).slice(-200).reverse();
   if (!messages.length) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(EmptyState, { icon: "message", title: "No agent messages", children: "Orchestration messages between the lead and workers (handoffs, worker_done, questions) appear here." });
   const name = (id, handle) => id ? state.agents[id]?.title ?? id : handle ?? "unknown";
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { children: messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-section", style: { fontSize: 12 }, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { children: messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-section", children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", gap: 6, alignItems: "center" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Chip, { tone: m.type === "worker_done" ? "success" : m.type === "escalation" || m.type === "question" ? "warning" : "accent", children: m.type }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: name(m.fromAgentId, m.fromHandle) }),
       " \u2192 ",
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: name(m.toAgentId, m.toHandle) }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-muted", style: { marginLeft: "auto" }, children: timeAgo(m.createdAt) })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-muted af-small", style: { marginLeft: "auto" }, children: timeAgo(m.createdAt) })
     ] }),
     m.subject ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { marginTop: 4 }, children: m.subject }) : null,
     m.body ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", style: { marginTop: 2, whiteSpace: "pre-wrap", maxHeight: 80, overflow: "hidden" }, children: m.body }) : null
@@ -260,14 +260,14 @@ function History() {
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { size: "sm", variant: picked.length === 2 ? "primary" : void 0, disabled: picked.length !== 2, onClick: () => void compare(), children: "Compare" }),
       picked.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setPicked([]), children: "Clear" }) : null
     ] }),
-    runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-section", style: { display: "flex", gap: 8, alignItems: "center", fontSize: 12 }, children: [
+    runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-section", style: { display: "flex", gap: 8, alignItems: "center" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "af-compare-pick", title: "Pick for comparison", children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "checkbox", checked: picked.includes(run.id), onChange: () => togglePick(run.id), "aria-label": `Compare: ${run.objective}` }),
         picked.includes(run.id) ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: picked.indexOf(run.id) === 0 ? "A" : "B" }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-dot", "data-status": run.state === "completed" ? "done" : run.state === "failed" ? "failed" : run.state === "active" ? "running" : "idle" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: run.objective, children: run.objective }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "af-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "af-muted af-small", children: [
         run.taskCount,
         " tasks \xB7 ",
         run.startedAt ? new Date(run.startedAt).toLocaleDateString() : "\u2014"

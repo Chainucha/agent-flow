@@ -60,7 +60,7 @@ function GitPanel({ path }) {
         "Changed files ",
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-chip", children: data.changedFiles.length })
       ] }),
-      data.changedFiles.length ? data.changedFiles.slice(0, 200).map((file) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", gap: 6, fontSize: 12 }, className: "af-mono", children: [
+      data.changedFiles.length ? data.changedFiles.slice(0, 200).map((file) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", gap: 6 }, className: "af-mono", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chip, { tone: file.status.includes("D") ? "danger" : file.status === "??" || file.status.includes("A") ? "success" : "warning", children: file.status }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: file.path, children: file.path })
       ] }, file.path)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: "Working tree clean." }),
@@ -68,10 +68,10 @@ function GitPanel({ path }) {
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: "Recent commits" }),
-      data.commits.map((commit) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { fontSize: 12, padding: "2px 0", display: "flex", gap: 6 }, children: [
+      data.commits.map((commit) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { padding: "2px 0", display: "flex", gap: 6 }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-mono af-muted", children: commit.hash }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: commit.subject, children: commit.subject }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", children: timeAgo(commit.at) })
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted af-small", children: timeAgo(commit.at) })
       ] }, commit.hash))
     ] })
   ] });

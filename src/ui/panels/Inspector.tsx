@@ -318,7 +318,7 @@ function FullText({ title, preview, detailKey, bare }: { title?: string; preview
       {truncated && !full ? (
         <div style={{ marginTop: 6 }}>
           <Button size="sm" icon="down" onClick={() => void load()}>Show full text</Button>
-          {error ? <span className="af-muted" style={{ marginLeft: 8, fontSize: 12 }}>{error}</span> : null}
+          {error ? <span className="af-muted af-small" style={{ marginLeft: 8 }}>{error}</span> : null}
         </div>
       ) : null}
     </>
@@ -341,7 +341,7 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
         <h4>Events</h4>
         {events.length ? (
           [...events].reverse().slice(0, 150).map((event) => (
-            <div key={event.id} className="af-timeline-row" style={{ gridTemplateColumns: '64px 1fr', padding: '2px 0' }}>
+            <div key={event.id} className="af-timeline-row" style={{ gridTemplateColumns: 'auto 1fr', padding: '2px 0' }}>
               <span className="af-muted">{clock(event.ts)}</span>
               <span className="sum" title={event.summary}>{event.summary}</span>
             </div>
@@ -352,17 +352,17 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
       </div>
       {agent ? (
         <div className="af-section">
-          <h4>Tool calls <span className="af-muted" style={{ textTransform: 'none' }}>(Orca hooks)</span></h4>
+          <h4>Tool calls <span className="af-muted">(Orca hooks)</span></h4>
           {tools.length ? (
             tools.map((call) => (
-              <div key={`${call.id}-${call.phase}`} style={{ display: 'flex', gap: 6, fontSize: 12, padding: '2px 0' }}>
-                <span className="af-muted">{clock(call.at)}</span>
+              <div key={`${call.id}-${call.phase}`} style={{ display: 'flex', gap: 6, padding: '2px 0' }}>
+                <span className="af-muted af-small">{clock(call.at)}</span>
                 <Chip tone={call.phase === 'started' ? 'accent' : 'muted'}>{call.tool}</Chip>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={call.summary}>{call.summary}</span>
               </div>
             ))
           ) : (
-            <div className="af-muted" style={{ fontSize: 12 }}>None seen. Orca reports tool calls for agents in Orca terminals on this machine.</div>
+            <div className="af-muted">None seen. Orca reports tool calls for agents in Orca terminals on this machine.</div>
           )}
         </div>
       ) : null}
@@ -371,10 +371,10 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
           <h4>Messages</h4>
           {messages.map((m) => (
             <div key={m.id} style={{ marginBottom: 8 }}>
-              <div style={{ fontSize: 12 }}>
-                <Icon name="message" size={12} /> <b>{m.type}</b> <span className="af-muted">{clock(m.createdAt)}</span>
+              <div>
+                <Icon name="message" size={12} /> <b>{m.type}</b> <span className="af-muted af-small">{clock(m.createdAt)}</span>
               </div>
-              <div style={{ fontSize: 12 }}>{m.subject}</div>
+              <div>{m.subject}</div>
               {m.body ? <div className="af-pre" style={{ maxHeight: 140 }}>{m.body}</div> : null}
             </div>
           ))}
@@ -397,7 +397,7 @@ function Controls({ entity, state }: { entity: EntityRef; state: FlowState }) {
             {action.label}
             {action.viaCoordinator && !action.disabled ? <Chip tone="warning">coordinator</Chip> : null}
           </Button>
-          {action.reason ? <div className="af-muted" style={{ fontSize: 11.5 }}>{action.reason}</div> : null}
+          {action.reason ? <div className="af-muted af-small">{action.reason}</div> : null}
         </div>
       ))}
     </div>

@@ -3,9 +3,29 @@
 export type Rect = { x: number; y: number; width: number; height: number }
 export type Viewport = { x: number; y: number; zoom: number }
 
-export const READABLE_ZOOM = 0.75
+/** Full size, so the smallest text on a card (12px) is still 12px on the screen. */
+export const READABLE_ZOOM = 1
 const MAX_ZOOM = 1.1
 const PAD = 24
+
+/**
+ * The part of the graph to open on: the first card, plus every next one that still fits beside it at a
+ * readable size. Framing all of them at once would start the view in the empty corner of a wide tree.
+ */
+export function readableCluster(cards: Rect[], size: { width: number; height: number }): Rect | null {
+  let cluster: Rect | null = null
+  for (const card of cards) {
+    const grown: Rect = cluster ? union(cluster, card) : card
+    if (!cluster || (grown.width * READABLE_ZOOM <= size.width - 2 * PAD && grown.height * READABLE_ZOOM <= size.height - 2 * PAD)) cluster = grown
+  }
+  return cluster
+}
+
+function union(a: Rect, b: Rect): Rect {
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y }
+}
 
 export function planViewport(whole: Rect, focus: Rect | null, size: { width: number; height: number }): Viewport {
   const room = { width: Math.max(1, size.width - 2 * PAD), height: Math.max(1, size.height - 2 * PAD) }

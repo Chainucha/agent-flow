@@ -1775,7 +1775,7 @@ function LabelsDialog({ onClose }) {
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(DialogHeader, { className: "text-left", children: [
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DialogTitle, { className: "text-sm", children: "Team and role labels" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DialogTitle, { className: "text-base", children: "Team and role labels" }),
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DialogClose, { asChild: true, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Button, { variant: "ghost", size: "icon-xs", "aria-label": "Close", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(X, {}) }) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DialogDescription, { children: "Optional names shown on the graph. Accounts come from Orca\u2019s account list; nothing is required for the graph to work." })

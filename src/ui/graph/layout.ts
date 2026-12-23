@@ -4,13 +4,13 @@ import type { ViewMode } from '../state/view-store.ts'
 import type { FlowNodeKind, Graph } from './types.ts'
 
 export const NODE_SIZE: Record<FlowNodeKind, { width: number; height: number }> = {
-  lead: { width: 300, height: 124 },
+  lead: { width: 300, height: 152 },
   team: { width: 240, height: 84 },
-  agent: { width: 300, height: 150 },
+  agent: { width: 300, height: 168 },
   subagent: { width: 280, height: 100 },
-  task: { width: 300, height: 138 },
-  review: { width: 300, height: 138 },
-  test: { width: 300, height: 138 },
+  task: { width: 300, height: 150 },
+  review: { width: 300, height: 150 },
+  test: { width: 300, height: 150 },
   worktree: { width: 220, height: 72 },
   blocker: { width: 220, height: 80 },
   /** Project boxes are sized from their content; this is the collapsed size. */

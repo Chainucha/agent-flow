@@ -33,7 +33,7 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-YCXQKGHY.js";
+} from "./chunks/chunk-JSGDGL6Y.js";
 import {
   useLaunchBlocked
 } from "./chunks/chunk-WNAWYYCR.js";
@@ -14420,11 +14420,11 @@ var require_graph = __commonJS({
       neighbors(v) {
         var preds = this.predecessors(v);
         if (preds) {
-          const union = new Set(preds);
+          const union2 = new Set(preds);
           for (var succ of this.successors(v)) {
-            union.add(succ);
+            union2.add(succ);
           }
-          return Array.from(union.values());
+          return Array.from(union2.values());
         }
       }
       isLeaf(v) {
@@ -26998,9 +26998,22 @@ function stabilize(cache2, next) {
 }
 
 // src/ui/graph/fit.ts
-var READABLE_ZOOM = 0.75;
+var READABLE_ZOOM = 1;
 var MAX_ZOOM = 1.1;
 var PAD = 24;
+function readableCluster(cards, size) {
+  let cluster = null;
+  for (const card of cards) {
+    const grown = cluster ? union(cluster, card) : card;
+    if (!cluster || grown.width * READABLE_ZOOM <= size.width - 2 * PAD && grown.height * READABLE_ZOOM <= size.height - 2 * PAD) cluster = grown;
+  }
+  return cluster;
+}
+function union(a, b) {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+}
 function planViewport(whole, focus, size) {
   const room = { width: Math.max(1, size.width - 2 * PAD), height: Math.max(1, size.height - 2 * PAD) };
   const fitZoom = (r) => Math.min(MAX_ZOOM, room.width / Math.max(1, r.width), room.height / Math.max(1, r.height));
@@ -27746,13 +27759,13 @@ function highlight(node, search, ...values) {
 
 // src/ui/graph/layout.ts
 var NODE_SIZE = {
-  lead: { width: 300, height: 124 },
+  lead: { width: 300, height: 152 },
   team: { width: 240, height: 84 },
-  agent: { width: 300, height: 150 },
+  agent: { width: 300, height: 168 },
   subagent: { width: 280, height: 100 },
-  task: { width: 300, height: 138 },
-  review: { width: 300, height: 138 },
-  test: { width: 300, height: 138 },
+  task: { width: 300, height: 150 },
+  review: { width: 300, height: 150 },
+  test: { width: 300, height: 150 },
   worktree: { width: 220, height: 72 },
   blocker: { width: 220, height: 80 },
   /** Project boxes are sized from their content; this is the collapsed size. */
@@ -28426,6 +28439,7 @@ function canvasKeyTarget(target) {
   if (target === document.body || target === document.documentElement || target === null) return true;
   return target instanceof Element && Boolean(target.closest(".af-canvas")) && !target.closest("[role=menu],[role=dialog],[role=listbox],input,textarea,select");
 }
+var FAR_ZOOM = 0.6;
 var EMPTY_POSITIONS = {};
 var FOCUS_STATUSES = /* @__PURE__ */ new Set(["running", "blocked", "failed", "waiting", "review", "testing"]);
 function sameSet(a, b) {
@@ -28442,6 +28456,7 @@ function CanvasInner() {
   const view = useViewState();
   const nowBucket = useNow(true, 2e3);
   const rf = useReactFlow();
+  const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
   const [drag2, setDrag] = (0, import_react17.useState)({});
   const [selection2, setSelection] = (0, import_react17.useState)(/* @__PURE__ */ new Set());
@@ -28519,8 +28534,9 @@ function CanvasInner() {
       const whole = rf.getNodesBounds(first ? [`box:${first.key}`] : all);
       const cards = all.filter((n) => n.type !== "project");
       const busy = cards.filter((n) => FOCUS_STATUSES.has(String(n.data.status)));
-      const focus = (busy.length ? busy : cards).slice(0, 12);
-      void rf.setViewport(planViewport(whole, focus.length ? rf.getNodesBounds(focus) : null, rect), { duration: 250 });
+      const work = busy.filter((n) => n.type !== "team" && n.type !== "lead");
+      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => rf.getNodesBounds([n]));
+      void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
   const measured = useNodesInitialized();
@@ -28554,7 +28570,7 @@ function CanvasInner() {
           return;
         }
         userMoved.current = true;
-        requestAnimationFrame(() => rf.fitView({ nodes: [{ id: id2 }], padding: 0.6, duration: 300, maxZoom: 1.2 }));
+        requestAnimationFrame(() => rf.fitView({ nodes: [{ id: id2 }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 }));
       };
       attempt(6);
     }),
@@ -28700,6 +28716,7 @@ function CanvasInner() {
     "div",
     {
       className: "af-canvas",
+      "data-far": far || void 0,
       ref: containerRef,
       onPointerDownCapture: () => {
         if (containerRef.current) delete containerRef.current.dataset.kbd;
@@ -28863,7 +28880,7 @@ function Explorer() {
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(ScrollArea, { className: "af-scroll", label: "Explorer sections", children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "projects", title: "Projects", count: counts.projects, children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.projectKey === p.key, onClick: () => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? "all" : p.key }), status: p.live ? "running" : "idle", live: p.live > 0, label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 }, p.key)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-muted", style: { fontSize: 12 }, children: "No orchestration runs." }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-muted", children: "No orchestration runs." }) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.title ?? agentKindLabel(agent.agent), meta: agentKindLabel(agent.agent), agent: agent.agent }, agent.id)) }, team)) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.description ?? agent.title ?? "Subagent", meta: agent.subagentType ?? void 0, agent: agent.agent }, agent.id)) }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "tasks", title: "Tasks", count: counts.tasks, children: tasks.slice(0, 200).map((task) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === task.id, onClick: () => select2(task.id), status: taskStatus(task), label: task.displayName ?? task.title, meta: task.state.toLowerCase() }, task.id)) }),
@@ -28903,7 +28920,7 @@ function Section({ id: id2, title, count, children: children2 }) {
 }
 function Group({ title, children: children2 }) {
   return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { marginBottom: 6 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-muted", style: { fontSize: 11, padding: "2px 6px", display: "flex", gap: 6, alignItems: "center" }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-muted af-small", style: { padding: "2px 6px", display: "flex", gap: 6, alignItems: "center" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "users", size: 12 }),
       title
     ] }),
@@ -28915,7 +28932,7 @@ function Row({ label, meta, status, live, selected: selected2, onClick, agent })
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StatusDot, { status, live }),
     agent !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(AgentLogo, { agent, size: 16, radius: 4 }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", children: label }),
-    meta ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-muted", style: { fontSize: 11 }, children: meta }) : null
+    meta ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-muted af-small", children: meta }) : null
   ] });
 }
 
@@ -29008,12 +29025,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-QIUJMNTV.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-PNK52EPF.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-QIUJMNTV.js");
+  void import("./chunks/AgentChat-PNK52EPF.js");
 }
 
 // src/ui/chat/search-conversation.ts
@@ -29557,7 +29574,7 @@ function FullText({ title, preview, detailKey, bare }) {
     /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", style: full ? { maxHeight: 640 } : void 0, children: full ?? preview }),
     truncated && !full ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { marginTop: 6 }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "down", onClick: () => void load(), children: "Show full text" }),
-      error ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", style: { marginLeft: 8, fontSize: 12 }, children: error }) : null
+      error ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted af-small", style: { marginLeft: 8 }, children: error }) : null
     ] }) : null
   ] });
   if (bare) return body;
@@ -29572,7 +29589,7 @@ function Activity({ events, agent, state }) {
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: "Events" }),
-      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "64px 1fr", padding: "2px 0" }, children: [
+      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "auto 1fr", padding: "2px 0" }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(event.ts) }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "sum", title: event.summary, children: event.summary })
       ] }, event.id)) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", children: "No events recorded yet." })
@@ -29580,25 +29597,25 @@ function Activity({ events, agent, state }) {
     agent ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("h4", { children: [
         "Tool calls ",
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", style: { textTransform: "none" }, children: "(Orca hooks)" })
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: "(Orca hooks)" })
       ] }),
-      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { display: "flex", gap: 6, fontSize: 12, padding: "2px 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(call.at) }),
+      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { display: "flex", gap: 6, padding: "2px 0" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted af-small", children: clock(call.at) }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: call.phase === "started" ? "accent" : "muted", children: call.tool }),
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: call.summary, children: call.summary })
-      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", style: { fontSize: 12 }, children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
+      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
     ] }) : null,
     messages.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: "Messages" }),
       messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { marginBottom: 8 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { fontSize: 12 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "message", size: 12 }),
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("b", { children: m.type }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(m.createdAt) })
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted af-small", children: clock(m.createdAt) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { fontSize: 12 }, children: m.subject }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { children: m.subject }),
         m.body ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", style: { maxHeight: 140 }, children: m.body }) : null
       ] }, m.id))
     ] }) : null
@@ -29614,7 +29631,7 @@ function Controls2({ entity, state }) {
       action.label,
       action.viaCoordinator && !action.disabled ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: "warning", children: "coordinator" }) : null
     ] }),
-    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", style: { fontSize: 11.5 }, children: action.reason }) : null
+    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted af-small", children: action.reason }) : null
   ] }, action.id)) });
 }
 

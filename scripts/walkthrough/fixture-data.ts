@@ -6,6 +6,8 @@ import type { FlowEvent, FlowEventKind } from '../../src/shared/events.ts'
 import { makeAgent, makeEvent, makeMessage, makeRun, makeTask } from '../../test/helpers/fixtures.ts'
 
 const MIN = 60_000
+/** Stacked vowels and tone marks: shows at a glance when a row or a card clips Thai text. */
+const THAI_TITLE = 'ปรับปรุงหน้าเข้าสู่ระบบให้รองรับภาษาไทยทุกขั้นตอน'
 
 /** A small test image (blue 64×40 PNG) for the chat's image display. */
 export const FIXTURE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAAS0lEQVR4nO3PQQ3AIADAQMAW7hDNeyJ4XJb0FLRznzv+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oHxGHAgPBvAjlAAAAAElFTkSuQmCC'
@@ -120,7 +122,7 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
       const id = `solo_${p}_${i}`
       const live = i < 2
       const seen = now - (live ? 1 : i * 20) * MIN
-      state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, projectId: `p_${name}`, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
+      state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : p === 3 && i === 0 ? THAI_TITLE : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, projectId: `p_${name}`, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
       // One agent with many finished subagents, as in real sessions.
       if (i === 0) for (let k = 0; k < (p === 0 ? 30 : 8); k++) {
         const sub = `sub_${id}_${k}`

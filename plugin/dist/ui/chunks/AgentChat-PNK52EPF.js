@@ -1,6 +1,6 @@
 import {
   ChatComposer
-} from "./chunk-YCXQKGHY.js";
+} from "./chunk-JSGDGL6Y.js";
 import "./chunk-FY32MOX2.js";
 import "./chunk-WNAWYYCR.js";
 import "./chunk-FXJBVC5F.js";

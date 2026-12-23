@@ -38,7 +38,7 @@ export function CompareRunsDialog({ a, b, onClose }: { a: ComparableRun; b: Comp
         <div><Chip tone="accent">A</Chip> <b title={a.run.objective}>{a.run.objective}</b><div className="af-muted">{total(ta)}</div></div>
         <div><Chip tone="accent">B</Chip> <b title={b.run.objective}>{b.run.objective}</b><div className="af-muted">{total(tb)}</div></div>
       </div>
-      <div className="af-muted" style={{ fontSize: 12 }}>{rows.length} tasks matched by name · {changed} differ</div>
+      <div className="af-muted af-small">{rows.length} tasks matched by name · {changed} differ</div>
       <div className="af-compare-table" role="table" aria-label="Tasks in run A and run B">
         <div role="row" className="head">
           <span role="columnheader">Task</span>

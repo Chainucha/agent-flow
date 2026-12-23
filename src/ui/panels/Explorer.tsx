@@ -37,7 +37,7 @@ export function Explorer() {
             <Row key={run.id} selected={view.filters.runId === run.id} onClick={() => viewStore.setFilters({ runId: view.filters.runId === run.id ? 'all' : run.id })} status={run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state === 'failed' ? 'failed' : 'idle'} label={run.objective} meta={`${run.taskCount}`} />
           ))
         ) : (
-          <div className="af-muted" style={{ fontSize: 12 }}>No orchestration runs.</div>
+          <div className="af-muted">No orchestration runs.</div>
         )}
       </Section>
       <Section id="agents" title="Agents" count={counts.agents}>
@@ -109,7 +109,7 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div style={{ marginBottom: 6 }}>
-      <div className="af-muted" style={{ fontSize: 11, padding: '2px 6px', display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div className="af-muted af-small" style={{ padding: '2px 6px', display: 'flex', gap: 6, alignItems: 'center' }}>
         <Icon name="users" size={12} />
         {title}
       </div>
@@ -124,7 +124,7 @@ function Row({ label, meta, status, live, selected, onClick, agent }: { label: s
       <StatusDot status={status} live={live} />
       {agent !== undefined ? <AgentLogo agent={agent} size={16} radius={4} /> : null}
       <span className="label">{label}</span>
-      {meta ? <span className="af-muted" style={{ fontSize: 11 }}>{meta}</span> : null}
+      {meta ? <span className="af-muted af-small">{meta}</span> : null}
     </button>
   )
 }

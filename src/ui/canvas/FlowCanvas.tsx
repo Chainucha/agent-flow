@@ -1,13 +1,13 @@
 // The interactive React Flow canvas: live graph, drag with persisted positions, multi-select,
 // minimap, controls, context menu and keyboard shortcuts.
-import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, type NodeChange } from '@xyflow/react'
+import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
 import { EmptyState, isTypingTarget, useNow } from '../components/primitives.tsx'
 import { emptyCache, stabilize } from '../graph/stabilize.ts'
-import { planViewport } from '../graph/fit.ts'
+import { planViewport, READABLE_ZOOM, readableCluster } from '../graph/fit.ts'
 import { edgeTypes } from '../edges/FlowEdge.tsx'
 import { useStatusColors } from '../state/use-status-colors.ts'
 import { buildRawGraph, layoutPositions, structureKey } from '../graph/build-graph.ts'
@@ -36,6 +36,9 @@ function canvasKeyTarget(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('.af-canvas')) && !target.closest('[role=menu],[role=dialog],[role=listbox],input,textarea,select')
 }
 
+/** Below this zoom a card shows only its title and status (see data-far in canvas.css). */
+const FAR_ZOOM = 0.6
+
 const EMPTY_POSITIONS: Record<string, { x: number; y: number }> = {}
 const FOCUS_STATUSES = new Set(['running', 'blocked', 'failed', 'waiting', 'review', 'testing'])
 
@@ -60,6 +63,7 @@ function CanvasInner() {
   // Activity windows are 15 s; re-evaluate every 2 s (the canvas itself never re-renders per second).
   const nowBucket = useNow(true, 2000)
   const rf = useReactFlow()
+  const far = useStore((s) => s.transform[2] < FAR_ZOOM)
   const runAction = useActionRunner()
   const [drag, setDrag] = useState<Record<string, { x: number; y: number }>>({})
   const [selection, setSelection] = useState<Set<string>>(new Set())
@@ -154,8 +158,10 @@ function CanvasInner() {
       const whole = rf.getNodesBounds(first ? [`box:${first.key}`] : all)
       const cards = all.filter((n) => n.type !== 'project')
       const busy = cards.filter((n) => FOCUS_STATUSES.has(String(n.data.status)))
-      const focus = (busy.length ? busy : cards).slice(0, 12)
-      void rf.setViewport(planViewport(whole, focus.length ? rf.getNodesBounds(focus) : null, rect), { duration: 250 })
+      // The agents and tasks themselves; a team or lead card alone says little about the work.
+      const work = busy.filter((n) => n.type !== 'team' && n.type !== 'lead')
+      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => rf.getNodesBounds([n]))
+      void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 })
     })
   }, [boxLayout, view.filters.projectKey, rf])
   // Fit only once React Flow has measured the cards; before that a fit has nothing to measure.
@@ -195,7 +201,7 @@ function CanvasInner() {
             return
           }
           userMoved.current = true
-          requestAnimationFrame(() => rf.fitView({ nodes: [{ id }], padding: 0.6, duration: 300, maxZoom: 1.2 }))
+          requestAnimationFrame(() => rf.fitView({ nodes: [{ id }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 }))
         }
         attempt(6)
       }),
@@ -374,6 +380,7 @@ function CanvasInner() {
   return (
     <div
       className="af-canvas"
+      data-far={far || undefined}
       ref={containerRef}
       onPointerDownCapture={() => {
         if (containerRef.current) delete containerRef.current.dataset.kbd
