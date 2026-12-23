@@ -4,7 +4,7 @@
 
 export type ViewMode = 'hierarchy' | 'workflow'
 
-/** `left: false` shows the sidebar as a narrow icon rail. `closedSections`: sidebar sections folded shut. */
+/** `left: false` shows the sidebar as a narrow icon rail, `bottom: false` the bottom panel as its tab bar. `closedSections`: sidebar sections folded shut. */
 export type PanelState = { left: boolean; right: boolean; bottom: boolean; leftWidth: number; rightWidth: number; bottomHeight: number; closedSections?: Record<string, boolean> }
 
 export type Filters = {
@@ -53,7 +53,7 @@ export function defaultView(compact: boolean): ViewState {
     selectedId: null,
     collapsed: {},
     filters: { search: '', runId: 'all', showFinished: true, showIdle: true, showToolCalls: false, activeOnly: true, projectKey: 'all' },
-    panels: { left: !compact, right: !compact, bottom: !compact, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
+    panels: { left: !compact, right: !compact, bottom: false, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
     bottomTab: 'timeline',
     positions: {},
     layoutRevision: 0,

@@ -72,9 +72,8 @@
 .af-seg button:hover { color: var(--af-fg); }
 .af-seg button[data-state='on'] { background: var(--af-card); color: var(--af-fg); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
 .af-seg button:focus-visible, .af-tabs button:focus-visible { outline: 2px solid var(--af-ring); outline-offset: -2px; }
-.af-tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .12s, border-color .12s; }
+.af-tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .12s; }
 .af-tabs button:hover { color: var(--af-fg); }
-.af-tabs button[data-state='active'] { color: var(--af-fg); border-bottom-color: var(--af-running); }
 
 /* ── Dialog (Radix Dialog) ──────────────────────────────────── */
 .af-overlay { animation: af-ui-fade .12s ease-out; }

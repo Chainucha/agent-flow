@@ -212,8 +212,6 @@ b, strong { font-weight: 600; }
 .af-kv dd { margin: 0; overflow-wrap: anywhere; }
 .af-unavailable { color: var(--af-muted-fg); font-style: italic; }
 .af-tabs { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--af-border); overflow-x: auto; flex: none; }
-.af-tabs button { border: 0; background: transparent; padding: 7px 9px; cursor: pointer; color: var(--af-muted-fg); border-bottom: 2px solid transparent; white-space: nowrap; }
-.af-tabs button[aria-selected='true'] { color: var(--af-fg); font-weight: 600; border-bottom-color: var(--af-running); }
 .af-log { font-family: var(--af-mono); font-size: var(--af-text-xs); white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 10px; }
 .af-log .line:hover { background: var(--af-muted); }
 .af-pre { font-family: var(--af-mono); font-size: var(--af-text-xs); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--af-muted); padding: 8px; border-radius: 6px; max-height: 320px; overflow: auto; margin: 0; }
@@ -221,10 +219,78 @@ b, strong { font-weight: 600; }
 .af-note { font-size: var(--af-text-sm); color: var(--af-muted-fg); padding: 6px 8px; border-radius: 6px; background: var(--af-muted); }
 .af-note.warn { background: color-mix(in srgb, var(--af-blocked) 14%, transparent); color: var(--af-fg); }
 
-/* ── Timeline ──────────────────────────────────────────────── */
+/* ── Tabs and the bottom panel ─────────────────────────────── */
+/* Labels sit on the divider: a 3px bar marks the open tab, a 1px one the tab under the pointer. */
+.af-tabs button { position: relative; border: 0; background: transparent; padding: 7px 9px; cursor: pointer; color: var(--af-muted-fg); white-space: nowrap; }
+.af-tabs button::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 0; height: 0; background: var(--af-muted-fg); }
+.af-tabs button:hover::after { height: 1px; }
+.af-tabs button[aria-selected='true'] { color: var(--af-fg); font-weight: 600; }
+.af-tabs button[aria-selected='true']::after { height: 3px; background: var(--af-running); }
+
+.af-bottom { container-type: inline-size; }
+.af-bottom-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding-right: 6px; flex: none; }
+.af-bottom[data-open='true'] .af-bottom-bar { border-bottom: 1px solid var(--af-border); }
+.af-bottom-bar .af-tabs { border: 0; height: 35px; flex: 0 1 auto; min-width: 0; }
+.af-bottom-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; }
+.af-bottom-tools .af-search { flex: 0 1 200px; min-width: 90px; }
+.af-bottom-tools .af-input { width: 100%; }
+.af-bottom-tools .af-seg, .af-bottom-tools > .af-btn { flex: none; }
+.af-bottom-toggle { margin-left: auto; }
+.af-bottom[data-open='false'] .af-bottom-toggle svg { transform: rotate(180deg); }
+.af-bottom-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* The scroll area's class also styles a menu's scroll arrows, in muted text. */
+.af-bottom .af-ui-scroll-viewport { scroll-padding-top: 24px; color: var(--af-fg); }
+/* A narrow middle column: the filter gets a line of its own under the tabs. */
+@container (max-width: 700px) {
+  .af-bottom-tools { order: 1; flex-basis: 100%; padding: 0 0 6px 10px; }
+  .af-bottom-bar .af-tabs { flex: 1; }
+  .af-bottom-bar .af-tabs button { padding-inline: 6px; }
+}
+
+.af-list, .af-list-changes { list-style: none; margin: 0; padding: 0; }
+.af-list button { cursor: pointer; }
+.af-list :focus-visible { outline-offset: -2px; }
+.af-list-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 0 12px; height: 24px; line-height: 24px; background: var(--af-card); color: var(--af-muted-fg); font-size: var(--af-text-xs); font-weight: 600; }
+.af-list-row { display: flex; align-items: center; padding-right: 12px; }
+.af-list-row:hover { background: color-mix(in srgb, var(--af-accent) 50%, transparent); }
+.af-list-row[data-current] { background: var(--af-accent); }
+/* Muted text on the accent colour is 4.4:1 in the light theme. */
+.af-list-row[data-current] :is(.when, .af-list-toggle) { color: var(--af-accent-fg); }
+.af-list-main { display: grid; grid-template-columns: 60px 8px minmax(96px, 240px) minmax(0, 1fr); gap: 10px; align-items: center; flex: 1; min-width: 0; min-height: 28px; padding: 0 12px; border: 0; background: transparent; text-align: left; }
+.af-list.dated .af-list-main { grid-template-columns: 118px 8px minmax(96px, 240px) minmax(0, 1fr); }
+.af-list-main.message { grid-template-columns: 84px minmax(96px, 300px) minmax(0, 1fr) auto; min-height: 32px; }
+.af-list .when { font-size: var(--af-text-xs); color: var(--af-muted-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.af-list :is(.who, .what, .about) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-list .who { font-weight: 500; }
+.af-list-toggle { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 24px; padding: 0 6px; border: 0; border-radius: 5px; background: transparent; color: var(--af-muted-fg); font-size: var(--af-text-xs); }
+.af-list-toggle:hover { background: var(--af-accent); color: var(--af-fg); }
+.af-list-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
+.af-list-changes { padding-bottom: 6px; }
+.af-list-changes button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 24px; padding: 0 12px 0 90px; border: 0; background: transparent; color: var(--af-muted-fg); font-size: var(--af-text-xs); text-align: left; }
+.af-list-changes button:hover { background: color-mix(in srgb, var(--af-accent) 50%, transparent); }
+.af-list-changes .when { flex: 0 0 56px; }
+.af-list-changes .what { flex: none; max-width: 60%; color: var(--af-fg); }
+.af-list-changes .about { min-width: 0; }
+.af-list-text { display: grid; justify-items: start; gap: 6px; max-width: 90ch; padding: 4px 12px 10px 106px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.af-list-run { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; }
+.af-list-run .what { flex: 1; min-width: 0; }
+.af-list-note { margin: 0; padding: 8px 12px; color: var(--af-muted-fg); font-size: var(--af-text-xs); }
+.af-btn.af-list-more { margin: 4px 6px; }
+.af-list-loading { display: grid; gap: 12px; padding: 12px; }
+.af-list-loading i { height: 14px; border-radius: 4px; background: var(--af-muted); }
+@container (max-width: 480px) {
+  .af-list-main { grid-template-columns: 56px 8px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .af-list.dated .af-list-main { grid-template-columns: 8px minmax(0, 1fr) minmax(0, 1fr); }
+  .af-list.dated .af-list-main .when { display: none; }
+  .af-list-main.message { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .af-list-main.message .who { display: none; }
+  .af-list-text, .af-list-changes button { padding-left: 24px; }
+  .af-list-run .when { display: none; }
+}
+
+/* The Inspector's activity log */
 .af-timeline-row { display: grid; grid-template-columns: 70px 14px 150px 1fr; gap: 8px; align-items: center; padding: 3px 10px; font-size: var(--af-text-sm); cursor: pointer; }
 .af-timeline-row:hover { background: var(--af-muted); }
-.af-timeline-row .kind { color: var(--af-muted-fg); font-family: var(--af-mono); font-size: var(--af-text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-timeline-row > .af-muted { white-space: nowrap; font-size: var(--af-text-xs); font-variant-numeric: tabular-nums; }
 .af-timeline-row .sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
