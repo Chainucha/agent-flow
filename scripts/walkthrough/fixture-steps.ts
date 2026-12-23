@@ -104,6 +104,16 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Open it from the toolbar', act: () => b.toolbar('Toggle timeline'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
     { name: 'Close it with its own button', act: () => b.click('button', 'Close panel'), expect: `T.css('.af-bottom').offsetHeight === 36` },
     { name: 'A click on “History” opens it there', act: () => b.click('tab', /^History/), expect: `T.text().includes('Pick two runs')`, settle: 3000 },
+    {
+      name: 'Agents change while a run in History has focus (no “new” button there)',
+      act: async () => {
+        b.evaluate(`(T.css('.af-bottom-body [data-row]').focus({ focusVisible: true }), true)`)
+        await server.setAgentState('w_live', 'waiting')
+        await server.setAgentState('w_live', 'working')
+        await sleep(1000) // the button came with the live update
+      },
+      expect: `!!T.css('.af-bottom-body [data-row]:focus') && !T.all('.af-bottom-tools button').some((e) => / new$/.test(e.innerText))`
+    },
     { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
     { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },
     { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && T.text().includes('Now failing') && T.text().includes('Fixed')`, settle: 3000 },

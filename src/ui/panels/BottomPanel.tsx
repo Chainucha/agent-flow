@@ -41,8 +41,8 @@ export function BottomPanel() {
   const body = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
 
-  /** Live rows would move the list under someone who scrolled, paged, opened a row, or is in it by keyboard. */
-  const inReading = open && live.mode === 'live' && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean))
+  /** Live rows would move the list under someone who scrolled, paged, opened a row, or is in it by keyboard. History has none. */
+  const inReading = open && tab !== 'history' && live.mode === 'live' && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean))
   const [kept, setKept] = useState<{ list: string; flow: typeof live; now: number } | null>(null)
   const held = inReading && kept?.list === list ? kept : null
   if (inReading && !held) setKept({ list, flow: live, now })
