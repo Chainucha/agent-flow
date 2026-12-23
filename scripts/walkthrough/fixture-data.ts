@@ -2,7 +2,8 @@
 // never be mistaken for real runs; nothing here is shown by the real plugin.
 import { ALL_COMMANDS } from '../../src/shared/commands.ts'
 import { emptyState, type FlowState } from '../../src/shared/model.ts'
-import { makeAgent, makeRun, makeTask } from '../../test/helpers/fixtures.ts'
+import type { FlowEvent, FlowEventKind } from '../../src/shared/events.ts'
+import { makeAgent, makeEvent, makeMessage, makeRun, makeTask } from '../../test/helpers/fixtures.ts'
 
 const MIN = 60_000
 
@@ -73,4 +74,60 @@ export function fixtureSubagents(parentId: string, n: number, offset: number, no
   return Array.from({ length: n }, (_, i) =>
     makeAgent(`sub_fx_${offset + i}`, { role: 'subagent', agent: 'claude', parentId, runId: 'run_fx', title: `[Test fixture] Sub-agent ${offset + i}`, subagentType: 'general-purpose', live: true, state: 'working', lastSeenAt: now, startedAt: now, stateSince: now })
   )
+}
+
+/**
+ * A busy day, for judging the layout at real size (FIXTURE_DENSE=1): the base run plus six older runs with
+ * finished workers, standalone agents in four projects, subagents, messages and a long timeline.
+ */
+export function denseFixture(now: number): { state: FlowState; events: FlowEvent[] } {
+  const state = fixtureState(now)
+  const events: FlowEvent[] = []
+  const log = (kind: FlowEventKind, entityId: string, ts: number, summary: string, runId: string | null = null) => events.push(makeEvent(`ev_${events.length}`, { seq: events.length + 1, ts, kind, entityId, summary, runId }))
+  const accounts = [
+    { accountId: 'fx', label: 'Test account', provider: 'claude', source: 'config' as const },
+    { accountId: 'fx2', label: 'fixture-two@example.com', provider: 'codex', source: 'config' as const }
+  ]
+  const jobs = ['Review the billing API', 'Write migration tests', 'Fix flaky upload test', 'Refactor the session store', 'Update onboarding docs', 'Audit colour contrast', 'Add retry to webhooks', 'Trim the bundle']
+  const objectives = ['Move billing to the new API', 'Ship the settings page', 'Clean up old feature flags', 'Upgrade the test runner', 'Rework search results', 'Accessibility pass']
+  objectives.forEach((objective, r) => {
+    const runId = `run_old_${r}`
+    const start = now - (r + 2) * 90 * MIN
+    const failedRun = r === 3
+    state.runs[runId] = makeRun(runId, { objective: `[Test fixture] ${objective}`, state: failedRun ? 'failed' : 'completed', startedAt: start, endedAt: start + 70 * MIN, taskCount: 7 })
+    state.agents[`lead_${r}`] = makeAgent(`lead_${r}`, { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId, state: 'done', account: accounts[0], tokens: 40_000 + r * 9000, lastSeenAt: start + 70 * MIN })
+    for (let i = 0; i < 7; i++) {
+      const id = `old_${r}_${i}`
+      const taskId = `t_${id}`
+      const failed = i === 6 && r % 2 === 1
+      const ended = start + (10 + i * 8) * MIN
+      const codex = i % 3 === 2
+      state.agents[id] = makeAgent(id, { role: 'worker', agent: codex ? 'codex' : 'claude', runId, taskId, dispatchId: `d_${id}`, parentId: `lead_${r}`, title: jobs[(i + r) % jobs.length], model: codex ? 'gpt-5.5-codex' : i % 2 ? 'claude-opus-5-6' : 'claude-sonnet-5-6', branch: `fx/${taskId}`, account: accounts[codex ? 1 : 0], state: failed ? 'failed' : 'done', live: false, tokens: 20_000 * (i + 1), startedAt: start + i * 4 * MIN, endedAt: ended, lastSeenAt: ended })
+      state.tasks[taskId] = makeTask(taskId, { runId, title: jobs[(i + r) % jobs.length], state: failed ? 'FAILED' : 'DONE', orcaStatus: failed ? 'failed' : 'completed', assigneeAgentId: id, createdAt: start, completedAt: ended })
+      log('task.assigned', taskId, start + i * 4 * MIN, `${jobs[(i + r) % jobs.length]} assigned`, runId)
+      log('agent.started', id, start + i * 4 * MIN + 1000, `${jobs[(i + r) % jobs.length]} started`, runId)
+      for (let k = 0; k < 4; k++) log('agent.status_changed', id, start + (i * 4 + k + 1) * MIN, `${jobs[(i + r) % jobs.length]}: ${k % 2 ? 'waiting' : 'working'}`, runId)
+      log(failed ? 'task.failed' : 'task.completed', taskId, ended, `${jobs[(i + r) % jobs.length]} ${failed ? 'failed' : 'completed'}`, runId)
+      state.messages.push(makeMessage(`msg_${id}`, { runId, fromAgentId: id, toAgentId: `lead_${r}`, type: failed ? 'escalation' : 'worker_done', subject: `${jobs[(i + r) % jobs.length]}: ${failed ? 'needs help' : 'done'}`, body: 'Checked the change, ran the tests, and listed the files that changed.', taskId, createdAt: ended }))
+    }
+  })
+  const projects = ['shop-web', 'shop-api', 'mobile-app', 'design-system']
+  projects.forEach((name, p) => {
+    const path = `/fx/${name}`
+    state.worktrees[`ws_${name}`] = { id: `ws_${name}`, name, path, branch: 'main', project: name, projectId: null, hostId: 'local', kind: 'worktree', status: null, terminalCount: 2, lastActivityAt: now, version: 1 }
+    for (let i = 0; i < 5; i++) {
+      const id = `solo_${p}_${i}`
+      const live = i < 2
+      const seen = now - (live ? 1 : i * 20) * MIN
+      state.agents[id] = makeAgent(id, { role: 'agent', agent: i === 1 ? 'codex' : 'claude', title: i === 3 ? null : `${jobs[(i * 3 + p) % jobs.length]} in ${name}`, workspaceId: `ws_${name}`, worktreePath: path, branch: i ? `feature/${name}-${i}` : 'main', model: i === 1 ? 'gpt-5.5-codex' : 'claude-opus-5-6', account: accounts[i === 1 ? 1 : 0], state: live ? (i ? 'waiting' : 'working') : i === 4 ? 'idle' : 'done', live, tokens: 90_000 * (i + 1), startedAt: now - (i + 1) * 40 * MIN, stateSince: seen, endedAt: live ? null : seen, lastSeenAt: seen, terminalId: live ? `term_${id}` : null })
+      if (i === 0) for (let k = 0; k < 8; k++) {
+        const sub = `sub_${id}_${k}`
+        const working = k < 2
+        state.agents[sub] = makeAgent(sub, { role: 'subagent', agent: 'claude', parentId: id, title: `${['Find callers', 'Check types', 'Read docs', 'Run tests'][k % 4]} ${k + 1}`, subagentType: k % 2 ? 'general-purpose' : 'Explore', spawnDepth: 1, state: working ? 'working' : 'done', live: working, startedAt: now - (k + 2) * 5 * MIN, stateSince: now - (k + 1) * 4 * MIN, endedAt: working ? null : now - (k + 1) * 4 * MIN, lastSeenAt: now - (working ? 0 : (k + 1) * 4) * MIN })
+        log(working ? 'subagent.spawned' : 'subagent.completed', sub, now - (k + 1) * 4 * MIN, `Subagent ${k + 1} ${working ? 'started' : 'finished'}`)
+      }
+      log('agent.status_changed', id, seen, `${name}: ${live ? 'active' : 'stopped'}`)
+    }
+  })
+  return { state, events }
 }

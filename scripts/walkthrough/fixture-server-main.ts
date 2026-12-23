@@ -3,7 +3,8 @@
 import { startFixtureServer, UI_DIR } from './fixture-server.ts'
 
 // FIXTURE_UI_DIR: serve another build (e.g. a non-minified one while debugging).
-const server = await startFixtureServer(process.env.FIXTURE_UI_DIR || UI_DIR)
+// FIXTURE_DENSE=1: a busy day (about 100 agents) instead of the small run.
+const server = await startFixtureServer(process.env.FIXTURE_UI_DIR || UI_DIR, { dense: process.env.FIXTURE_DENSE === '1' })
 process.stdout.write(JSON.stringify({ origin: server.origin, url: server.url }) + '\n')
 const stop = () => void server.stop().finally(() => process.exit(0))
 process.stdin.on('end', stop)
