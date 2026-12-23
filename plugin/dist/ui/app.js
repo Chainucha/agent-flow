@@ -26381,26 +26381,6 @@ function EdgeLabelRenderer({ children: children2 }) {
   }
   return (0, import_react_dom.createPortal)(children2, edgeLabelRenderer);
 }
-var selector$4 = (options) => (s) => {
-  if (!options.includeHiddenNodes) {
-    return s.nodesInitialized;
-  }
-  if (s.nodeLookup.size === 0) {
-    return false;
-  }
-  for (const [, { internals }] of s.nodeLookup) {
-    if (internals.handleBounds === void 0 || !nodeHasDimensions(internals.userNode)) {
-      return false;
-    }
-  }
-  return true;
-};
-function useNodesInitialized(options = {
-  includeHiddenNodes: false
-}) {
-  const initialized = useStore(selector$4(options));
-  return initialized;
-}
 var error014 = errorMessages["error014"]();
 function LinePattern({ dimensions, lineWidth, variant, className }) {
   return (0, import_jsx_runtime.jsx)("path", { strokeWidth: lineWidth, d: `M${dimensions[0] / 2} 0 V${dimensions[1]} M0 ${dimensions[1] / 2} H${dimensions[0]}`, className: cc(["react-flow__background-pattern", variant, className]) });
@@ -28709,14 +28689,13 @@ function CanvasInner() {
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
-  const measured = useNodesInitialized();
   (0, import_react17.useEffect)(() => {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`;
-    if (fittedFor.current === key || !nodes.length || !measured) return;
+    if (fittedFor.current === key || !nodes.length) return;
     fittedFor.current = key;
     userMoved.current = false;
     fit();
-  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, measured, fit]);
+  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit]);
   (0, import_react17.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -28823,8 +28802,10 @@ function CanvasInner() {
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "f") rf.fitView({ padding: 0.15, duration: 300 });
-      else if (event.key === "l") viewStore.resetLayout();
+      if (event.key === "f") {
+        userMoved.current = true;
+        void rf.fitView({ padding: 0.15, duration: 300 });
+      } else if (event.key === "l") viewStore.resetLayout();
       else if (event.key === "1") viewStore.set({ mode: "hierarchy" });
       else if (event.key === "2") viewStore.set({ mode: "workflow" });
       else if (event.key === "Escape") {
@@ -28947,7 +28928,15 @@ function CanvasInner() {
                   maskColor: "color-mix(in srgb, var(--af-bg) 60%, transparent)"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Controls, { showInteractive: false })
+              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+                Controls,
+                {
+                  showInteractive: false,
+                  onFitView: () => {
+                    userMoved.current = true;
+                  }
+                }
+              )
             ]
           }
         ) }) }),

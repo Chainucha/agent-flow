@@ -1,6 +1,6 @@
 // The interactive React Flow canvas: live graph, drag with persisted positions, multi-select,
 // minimap, controls, context menu and keyboard shortcuts.
-import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
+import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
@@ -193,15 +193,13 @@ function CanvasInner() {
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 })
     })
   }, [boxLayout, view.filters.projectKey, rf])
-  // Fit only once React Flow has measured the cards; before that a fit has nothing to measure.
-  const measured = useNodesInitialized()
   useEffect(() => {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`
-    if (fittedFor.current === key || !nodes.length || !measured) return
+    if (fittedFor.current === key || !nodes.length) return
     fittedFor.current = key
     userMoved.current = false
     fit()
-  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, measured, fit])
+  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit])
   // Panels opening or closing change the canvas size: refit until the person pans or zooms.
   useEffect(() => {
     const el = containerRef.current
@@ -323,7 +321,10 @@ function CanvasInner() {
         return
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.key === 'f') rf.fitView({ padding: 0.15, duration: 300 })
+      if (event.key === 'f') {
+        userMoved.current = true
+        void rf.fitView({ padding: 0.15, duration: 300 })
+      }
       else if (event.key === 'l') viewStore.resetLayout()
       else if (event.key === '1') viewStore.set({ mode: 'hierarchy' })
       else if (event.key === '2') viewStore.set({ mode: 'workflow' })
@@ -473,7 +474,12 @@ function CanvasInner() {
               nodeStrokeColor={(node) => (node.type === 'project' ? (statusColor[(node.data as FlowNode['data']).status] ?? statusColor.ready) : 'transparent')}
               maskColor="color-mix(in srgb, var(--af-bg) 60%, transparent)"
             />
-            <Controls showInteractive={false} />
+            <Controls
+              showInteractive={false}
+              onFitView={() => {
+                userMoved.current = true
+              }}
+            />
           </ReactFlow>
         </CanvasActionsContext.Provider>
       </MotionContext.Provider>
