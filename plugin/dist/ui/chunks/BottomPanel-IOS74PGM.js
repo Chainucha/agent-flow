@@ -584,7 +584,7 @@ function Messages({ state, messages, query, onClearFilter, limit, onMore, opened
       const textId = `af-message-${m.id}`;
       const agentId = [m.fromAgentId, m.toAgentId].find((id) => id && state.agents[id]);
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-list-row", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: "af-list-main message", ...keys.control(m.id), "aria-expanded": open, "aria-controls": open ? textId : void 0, onClick: () => onOpen(m.id, open ? 0 : 1), title: `${who}
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-event-row", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: "af-list-main message", ...keys.control(m.id), "aria-expanded": open, "aria-controls": open ? textId : void 0, onClick: () => onOpen(m.id, open ? 0 : 1), title: `${who}
 ${new Date(m.createdAt).toLocaleString()}
 ${m.type}`, children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Chip, { title: m.type, tone: m.type === "worker_done" ? "success" : m.type === "escalation" || m.type === "question" ? "warning" : "accent", children: type }) }),
@@ -668,7 +668,7 @@ function EventRow({ row, time, keys, changes }) {
   const current = owner.selectId !== null && owner.selectId === selectedId || void 0;
   const changesId = `af-changes-${key}`;
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-list-row", "data-current": current, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-event-row", "data-current": current, children: [
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { type: "button", className: "af-list-main", ...keys.control(key), "aria-current": current, onClick: select(owner.selectId), title: tooltip(owner.name, entries[0]), children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "when", children: time }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-dot", "data-status": row.status }),

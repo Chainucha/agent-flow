@@ -210,20 +210,19 @@ b, strong { font-weight: 600; }
 /* Two-line rows that open an agent or a task (ListRow, FinishedList) */
 .af-list-row {
   display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; width: 100%; min-height: 44px;
-  padding: 4px 10px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
+  padding: 4px 12px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
 }
-.af-list-row:hover { background: var(--af-accent); color: var(--af-accent-fg); }
+.af-list-row:hover { background: color-mix(in srgb, var(--af-accent) 50%, transparent); }
 .af-list-row:focus-visible { outline-offset: -2px; }
-.af-list-row[aria-current='true'] { background: color-mix(in srgb, var(--af-running) 14%, transparent); }
+.af-list-row[aria-current='true'] { background: var(--af-accent); color: var(--af-accent-fg); }
+/* Muted text on the accent colour is 4.4:1 in the light theme. */
+.af-list-row[aria-current='true'] :is(.af-list-detail, .af-list-end) { color: var(--af-accent-fg); }
 .af-list-logo { position: relative; grid-row: 1 / 3; display: inline-flex; }
 .af-list-logo .af-dot { position: absolute; right: 0; bottom: -2px; box-shadow: 0 0 0 2px var(--af-card); }
 .af-list-name { font-size: var(--af-text-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-list-detail { grid-column: 2; grid-row: 2; font-size: var(--af-text-xs); color: var(--af-muted-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-list-end { grid-column: 3; grid-row: 1 / 3; font-size: var(--af-text-xs); color: var(--af-muted-fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.af-list { list-style: none; margin: 0; padding: 0; }
-.af-list-head { margin: 0; padding: 10px 10px 2px; font-size: var(--af-text-xs); font-weight: 600; color: var(--af-muted-fg); }
 .af-list-none { margin: 0 0 8px; }
-.af-btn.af-list-more { margin: 4px 10px; }
 .af-finished-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .af-finished-panel[hidden] { display: none; }
 .af-finished-filters { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -279,11 +278,10 @@ b, strong { font-weight: 600; }
 .af-list button { cursor: pointer; }
 .af-list :focus-visible { outline-offset: -2px; }
 .af-list-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: 0 12px; height: 24px; line-height: 24px; background: var(--af-card); color: var(--af-muted-fg); font-size: var(--af-text-xs); font-weight: 600; }
-.af-list-row { display: flex; align-items: center; padding-right: 12px; }
-.af-list-row:hover { background: color-mix(in srgb, var(--af-accent) 50%, transparent); }
-.af-list-row[data-current] { background: var(--af-accent); }
-/* Muted text on the accent colour is 4.4:1 in the light theme. */
-.af-list-row[data-current] :is(.when, .af-list-toggle) { color: var(--af-accent-fg); }
+.af-event-row { display: flex; align-items: center; padding-right: 12px; }
+.af-event-row:hover { background: color-mix(in srgb, var(--af-accent) 50%, transparent); }
+.af-event-row[data-current] { background: var(--af-accent); }
+.af-event-row[data-current] :is(.when, .af-list-toggle) { color: var(--af-accent-fg); }
 .af-list-main { display: grid; grid-template-columns: 60px 8px minmax(96px, 240px) minmax(0, 1fr); gap: 10px; align-items: center; flex: 1; min-width: 0; min-height: 28px; padding: 0 12px; border: 0; background: transparent; text-align: left; }
 .af-list.dated .af-list-main { grid-template-columns: 118px 8px minmax(96px, 240px) minmax(0, 1fr); }
 .af-list-main.message { grid-template-columns: 84px minmax(96px, 300px) minmax(0, 1fr) auto; min-height: 32px; }

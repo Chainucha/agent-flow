@@ -83,7 +83,7 @@ function EventRow({ row, time, keys, changes }: { row: TimelineRow; time: string
   const changesId = `af-changes-${key}`
   return (
     <li>
-      <div className="af-list-row" data-current={current}>
+      <div className="af-event-row" data-current={current}>
         <button type="button" className="af-list-main" {...keys.control(key)} aria-current={current} onClick={select(owner.selectId)} title={tooltip(owner.name, entries[0])}>
           <span className="when">{time}</span>
           <span className="af-dot" data-status={row.status} />

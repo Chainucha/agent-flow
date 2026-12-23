@@ -188,7 +188,7 @@ var LabelsDialog = lazyNamed(() => import("./LabelsDialog-FKG5ZFXK.js"), "Labels
 var ProjectsDialog = lazyNamed(() => import("./ProjectsDialog-T2F6KJYO.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./LaunchRunDialog-M5CDUIDC.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./GitPanel-DJOHO6GS.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./BottomPanel-KV6QCZPK.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./BottomPanel-IOS74PGM.js"), "BottomPanel");
 
 // src/ui/chat/PromptActions.tsx
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);

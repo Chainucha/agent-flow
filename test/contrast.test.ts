@@ -59,6 +59,14 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
       assert.ok(contrast(theme['af-muted-fg'], theme[bg]) >= 4.5, `muted on ${bg}: ${contrast(theme['af-muted-fg'], theme[bg]).toFixed(2)}`)
     }
   })
+  test(`${name}: every word on a selected or hovered list row is readable`, () => {
+    const rowRules = [...css.matchAll(/^\.af-(?:list|event)-row\[(?:aria-current='true'|data-current)\] :is\([^)]*\) \{ color: var\(--(af-[a-z-]+)\); \}/gm)]
+    assert.equal(rowRules.length, 2)
+    for (const [, text] of rowRules) assert.ok(contrast(theme[text], theme['af-accent']) >= 4.5, `${name}: --${text} on a selected row`)
+    const hovered = mix(theme['af-accent'], theme['af-card'], 0.5)
+    const ratio = contrast(theme['af-muted-fg'], hovered)
+    assert.ok(ratio >= 4.5, `${name}: muted text on a hovered row: ${ratio.toFixed(2)}`)
+  })
   test(`${name}: agent logos stand out on cards (3:1)`, () => {
     for (const agent of ['claude', 'codex', 'gemini', 'antigravity', 'cursor', 'copilot', 'mistral', 'amp', 'opencode', 'kiro', 'grok', 'devin', 'droid', 'qwen', 'kimi', 'pi', 'something-new']) {
       const color = renderToStaticMarkup(createElement(AgentLogo, { agent })).match(/[;"]color:([^;"]+)/)?.[1] ?? ''

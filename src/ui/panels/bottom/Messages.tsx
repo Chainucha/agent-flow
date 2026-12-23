@@ -43,7 +43,7 @@ export function Messages({ state, messages, query, onClearFilter, limit, onMore,
           const agentId = [m.fromAgentId, m.toAgentId].find((id) => id && state.agents[id])
           return (
             <li key={m.id}>
-              <div className="af-list-row">
+              <div className="af-event-row">
                 <button type="button" className="af-list-main message" {...keys.control(m.id)} aria-expanded={open} aria-controls={open ? textId : undefined} onClick={() => onOpen(m.id, open ? 0 : 1)} title={`${who}\n${new Date(m.createdAt).toLocaleString()}\n${m.type}`}>
                   <span><Chip title={m.type} tone={m.type === 'worker_done' ? 'success' : m.type === 'escalation' || m.type === 'question' ? 'warning' : 'accent'}>{type}</Chip></span>
                   <span className="who">{who}</span>
