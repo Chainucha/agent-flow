@@ -36,7 +36,8 @@ export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<F
       live: agent.live,
       chips,
       details,
-      since: agent.startedAt,
+      // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
+      since: agent.live ? (agent.stateSince ?? agent.startedAt) : agent.startedAt,
       until: agent.live ? null : agent.endedAt,
       tokens: agent.tokens,
       progress: kind === 'lead' ? runProgress(agent.runId, state) : null,
