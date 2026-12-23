@@ -45,6 +45,7 @@ function orca(...rows: Row[]) {
     status: (i: number, state: 'working' | 'blocked' | 'waiting' | 'done', outcome?: 'success' | 'cancellation') =>
       agents.onStatus({ workspaceId: null, paneKey: `tab:${i}`, state, receivedAt: fake.clock.now(), mainAgent: { state, outcome, stateStartedAt: fake.clock.now() } }),
     poll: () => adapter.poll(),
+    agent: (i: number) => fake.ctx.store.read().agents[`dispatch:ctx_${i}`],
     /** Polls every minute, as the plugin keeps doing while nothing changes. */
     async wait(ms: number) {
       for (let passed = 0; passed < ms; passed += MIN) {
@@ -136,6 +137,24 @@ it('a worker whose process is gone folds, although it never reported', async () 
   await run.poll()
   await run.wait(6 * MIN)
   assert.deepEqual(run.finished(), { 'dispatch:ctx_0': 'ended' })
+})
+
+describe('a worker whose process dies after Orca last reported it working or blocked', () => {
+  for (const state of ['working', 'blocked'] as const) {
+    it(`${state}: stops counting as live at once, and folds five minutes later`, async () => {
+      const run = orca({ state: 'running', liveness: 'alive' }, { ...UNSUPERVISED })
+      await run.poll()
+      run.status(0, state)
+      await run.wait(HOUR)
+      assert.equal(run.agent(0).live, true)
+      run.rows[0] = { state: 'running', liveness: 'exited' }
+      await run.poll()
+      assert.equal(run.agent(0).live, false)
+      assert.deepEqual(run.finished(), {}, 'it was there a moment ago')
+      await run.wait(5 * MIN)
+      assert.deepEqual(run.finished(), { 'dispatch:ctx_0': 'ended' })
+    })
+  }
 })
 
 describe('a worker that fails after hours of work, when Orca gives no end time', () => {

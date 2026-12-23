@@ -61,7 +61,7 @@ function ended(agent: AgentRecord, state: FlowState, now: number): Finished | nu
     // A subagent never comes back, and its parent deals with a failed one.
     if (agent.state === 'unknown' && quiet < LOST_SUBAGENT_MS) return null
   } else if (quiet < REPLY_PAUSE_MS || (hasFailed(agent) && quiet <= RECENT_FAILURE_MS)) return null
-  if ((agent.state === 'blocked' || agent.state === 'waiting') && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null
+  if (agent.attempt !== 'over' && (agent.state === 'blocked' || agent.state === 'waiting') && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null
   return { at, outcome: agentOutcome(agent) }
 }
 
