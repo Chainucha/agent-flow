@@ -447,8 +447,8 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 @keyframes af-attention-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .af-attention-btn.urgent svg { animation: none; } }
 
-/* Narrow canvas (sidebar panel): the minimap would cover the cards. */
-@container (max-width: 720px) {
+/* Narrow canvas (a side panel, or both columns open at 1400px): the minimap would cover the cards. */
+@container (max-width: 900px) {
   .react-flow__minimap { display: none; }
 }
 
