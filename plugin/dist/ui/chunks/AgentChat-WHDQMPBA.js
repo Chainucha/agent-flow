@@ -34767,6 +34767,13 @@ var KIND = {
 function toolKind(name2) {
   return KIND[name2.toLowerCase().replace(/^mcp__\w+__/, "")] ?? "other";
 }
+var VERB = {
+  command: ["Ran", "Running", "Tried to run"],
+  read: ["Read", "Reading", "Tried to read"],
+  edit: ["Edited", "Editing", "Tried to edit"],
+  search: ["Searched", "Searching", "Tried to search"],
+  other: ["Used", "Using", "Tried to use"]
+};
 function parse2(argsText) {
   try {
     const value = JSON.parse(argsText);
@@ -34776,23 +34783,24 @@ function parse2(argsText) {
   }
 }
 var str = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
-function describeTool(name2, argsText, failed = false) {
+function describeTool(name2, argsText, state = "done") {
   const args = parse2(argsText);
   const kind = toolKind(name2);
+  const verb = VERB[kind][state === "done" ? 0 : state === "running" || state === "pending" ? 1 : 2];
   const path2 = str(args.file_path) ?? str(args.path) ?? str(args.notebook_path);
   const firstLine = (s) => s.split("\n")[0].slice(0, 200);
   switch (kind) {
     case "command":
-      return { kind, verb: failed ? "Tried to run" : "Ran", target: firstLine(str(args.command) ?? str(args.cmd) ?? str(args.description) ?? name2) };
+      return { kind, verb, target: firstLine(str(args.command) ?? str(args.cmd) ?? str(args.description) ?? name2) };
     case "read":
-      return { kind, verb: failed ? "Tried to read" : "Read", target: path2 ?? name2 };
+      return { kind, verb, target: path2 ?? name2 };
     case "edit":
-      return { kind, verb: failed ? "Tried to edit" : "Edited", target: path2 ?? name2 };
+      return { kind, verb, target: path2 ?? name2 };
     case "search":
-      return { kind, verb: "Searched", target: str(args.pattern) ?? str(args.query) ?? str(args.url) ?? name2 };
+      return { kind, verb, target: str(args.pattern) ?? str(args.query) ?? str(args.url) ?? name2 };
     default: {
       const detail = str(args.description) ?? str(args.prompt) ?? str(args.subject);
-      return { kind, verb: "Used", target: detail ? `${name2}: ${firstLine(detail)}` : name2 };
+      return { kind, verb, target: detail ? `${name2}: ${firstLine(detail)}` : name2 };
     }
   }
 }
@@ -34816,6 +34824,24 @@ function summarizeTools(names, live = false) {
   });
   return parts.join(", ");
 }
+
+// src/ui/chat/tool-state.ts
+var STOPPED = /^\[(Tool call (interrupted|not completed)|Request interrupted by user)/;
+var FAILED = /^(Exit code:? [1-9]\d*\b|<tool_use_error>)/;
+function resultState(output, isError) {
+  if (STOPPED.test(output)) return "stopped";
+  return isError || FAILED.test(output) ? "failed" : "done";
+}
+function openState(activity, movedOn) {
+  if (activity === "ended") return "no-result";
+  return activity === "working" && !movedOn ? "running" : "pending";
+}
+var TOOL_STATE_LABEL = {
+  failed: "failed",
+  stopped: "stopped",
+  pending: "no result yet",
+  "no-result": "no result"
+};
 
 // src/ui/chat/ChatParts.tsx
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
@@ -34859,31 +34885,37 @@ function Thinking({ text: text7 }) {
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-reasoning-body", children: text7 }) : null
   ] });
 }
-function ToolLine({ toolName, argsText, result, isError }) {
+var stateOf = (part) => part.artifact?.state ?? "pending";
+function ToolLine({ toolName, argsText, result, isError, artifact }) {
   const [open, setOpen] = (0, import_react28.useState)(false);
   const output = typeof result === "string" ? result : result === void 0 ? "" : JSON.stringify(result, null, 2);
-  const running = result === void 0;
-  const { kind, verb, target } = describeTool(toolName, argsText ?? "", isError);
+  const state = stateOf({ artifact });
+  const running = state === "running";
+  const label = TOOL_STATE_LABEL[state];
+  const { kind, verb, target } = describeTool(toolName, argsText ?? "", state);
   return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: `af-chat-tool-line ${isError ? "error" : ""}`, children: [
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("button", { type: "button", className: "af-chat-tool-row", "aria-expanded": open, onClick: () => setOpen(!open), children: [
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-spin" : "", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: running ? "loader" : isError ? "alert" : TOOL_ICON[kind], size: 15 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-verb", children: verb }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-target", title: target, children: target }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-end", children: [
-        isError ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-failed", children: "failed" }) : null,
+        label ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: isError ? "af-chat-tool-failed" : "af-chat-tool-note", children: label }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: `af-chat-chevron ${open ? "open" : ""}`, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "chevron", size: 14 }) })
       ] })
     ] }),
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-chat-tool-detail", children: [
       argsText ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: "af-chat-pre", children: pretty(argsText) }) : null,
-      output ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: `af-chat-pre ${isError ? "error" : ""}`, children: output }) : running ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-faint", children: "Still running\u2026" }) : null
+      output ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: `af-chat-pre ${isError ? "error" : ""}`, children: output }) : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-faint", children: running ? "Still running\u2026" : state === "pending" ? "No result yet." : state === "no-result" ? "The agent stopped before a result was recorded." : "No output." })
     ] }) : null
   ] });
 }
 function ToolGroup({ startIndex, endIndex, children }) {
   const names = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => p.type === "tool-call" ? p.toolName : "").join("|"));
-  const running = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === "tool-call" && p.result === void 0));
-  const failed = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === "tool-call" && p.isError === true));
+  const states = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => p.type === "tool-call" ? stateOf(p) : "").join("|")).split("|");
+  const running = states.includes("running");
+  const failed = states.filter((s) => s === "failed").length;
+  const stopped = states.filter((s) => s === "stopped").length;
+  const unresolved = states.filter((s) => s === "pending" || s === "no-result").length;
   const [open, setOpen] = (0, import_react28.useState)(false);
   const list4 = names.split("|").filter(Boolean);
   if (list4.length < 2) return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(import_jsx_runtime40.Fragment, { children });
@@ -34891,8 +34923,19 @@ function ToolGroup({ startIndex, endIndex, children }) {
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("button", { type: "button", className: "af-chat-disclosure", "aria-expanded": open, onClick: () => setOpen(!open), children: [
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-spin" : "", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: running ? "loader" : "terminal", size: 15 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-live" : "", children: summarizeTools(list4, running) }),
-      !running && !failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "check", size: 12 }) : null,
-      failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-failed", children: "some failed" }) : null,
+      !running && !failed && !stopped && !unresolved ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "check", size: 12 }) : null,
+      failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-failed", children: [
+        failed,
+        " failed"
+      ] }) : null,
+      stopped ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-failed", children: [
+        stopped,
+        " stopped"
+      ] }) : null,
+      unresolved ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-note", children: [
+        unresolved,
+        " without a result"
+      ] }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: `af-chat-chevron ${open ? "open" : ""}`, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "chevron", size: 14 }) })
     ] }),
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-tool-list", children }) : null
@@ -34962,40 +35005,51 @@ var AssistantMessage = (0, import_react30.memo)(function AssistantMessage2() {
 });
 
 // src/ui/chat/conversation-to-thread.ts
-function toThread(messages) {
+function toThread(messages, activity = "ended") {
   const out = [];
-  let pending = [];
+  const calls = [];
+  const byId = /* @__PURE__ */ new Map();
   let current = null;
+  const addCall = (call) => {
+    calls.push(call);
+    if (call.callId) byId.set(call.callId, call);
+  };
+  const settle = (block) => {
+    const call = block.callId ? byId.get(block.callId) : calls.find((c2) => !c2.callId && c2.part.result === void 0);
+    if (!call) return false;
+    const next = resultFields(block);
+    if (call.part.result !== void 0 && next.artifact.state === "stopped") return true;
+    Object.assign(call.part, next);
+    for (const image3 of block.images ?? []) call.owner.content.push({ type: "data-image", data: image3 });
+    return true;
+  };
   for (const message of messages) {
-    const onlyResults = message.blocks.every((b) => b.type === "tool-result");
-    if (message.role === "user" && onlyResults && current?.role === "assistant") {
-      for (const block of message.blocks) {
-        if (block.type !== "tool-result") continue;
-        const call = pending.shift();
-        if (call) {
-          call.result = block.output;
-          call.isError = block.isError;
-        } else {
-          current.content.push({ type: "tool-call", toolCallId: `${message.id}-r`, toolName: "result", argsText: "", result: block.output, isError: block.isError });
-        }
-        for (const image3 of block.images ?? []) current.content.push({ type: "data-image", data: image3 });
-      }
+    const blocks = message.blocks.filter((block) => block.type !== "tool-result" || !settle(block));
+    if (!blocks.length) continue;
+    const onlyResults = blocks.every((b) => b.type === "tool-result");
+    const role = message.role === "user" ? "user" : "assistant";
+    if (role === "user" && onlyResults && current?.role === "assistant") {
+      appendParts(current, { ...message, blocks }, addCall);
       continue;
     }
-    const role = message.role === "user" ? "user" : "assistant";
+    if (role === "assistant" && blocks.some((b) => b.type === "text")) for (const call of calls) call.movedOn = true;
     if (role === "assistant" && current?.role === "assistant") {
-      appendParts(current, message, pending);
+      appendParts(current, { ...message, blocks }, addCall);
       if (message.model) current.metadata.custom = { model: message.model, effort: message.effort ?? null };
       continue;
     }
     current = { id: message.id, role, content: [], createdAt: message.ts ? new Date(message.ts) : void 0, metadata: { custom: { model: message.model ?? null, effort: message.effort ?? null } } };
-    pending = [];
-    appendParts(current, message, pending);
+    appendParts(current, { ...message, blocks }, addCall);
     if (current.content.length) out.push(current);
   }
+  for (const call of calls) if (call.part.result === void 0) call.part.artifact = { state: openState(activity, call.movedOn) };
   return out.filter((m) => m.content.length > 0);
 }
-function appendParts(target, message, pending) {
+function resultFields(block) {
+  const state = resultState(block.output, block.isError);
+  return { result: block.output, isError: state === "failed" || state === "stopped", artifact: { state } };
+}
+function appendParts(target, message, addCall) {
   message.blocks.forEach((block, i) => {
     switch (block.type) {
       case "text":
@@ -35009,13 +35063,13 @@ function appendParts(target, message, pending) {
           target.content.push({ type: "text", text: `\u25B8 ${block.name}` });
           break;
         }
-        const part = { type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: block.name, argsText: block.input };
+        const part = { type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: block.name, argsText: block.input, artifact: { state: "pending" } };
         target.content.push(part);
-        pending.push(part);
+        addCall({ part, owner: target, callId: block.callId, movedOn: false });
         break;
       }
       case "tool-result":
-        if (target.role === "assistant") target.content.push({ type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: "result", argsText: "", result: block.output, isError: block.isError });
+        if (target.role === "assistant") target.content.push({ type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: "result", argsText: "", ...resultFields(block) });
         else if (block.output.trim()) target.content.push({ type: "text", text: "```\n" + block.output + "\n```" });
         for (const image3 of block.images ?? []) target.content.push({ type: "data-image", data: image3 });
         break;
@@ -35030,7 +35084,8 @@ function appendParts(target, message, pending) {
 var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 var MESSAGE_COMPONENTS = { UserMessage, AssistantMessage };
 function AgentChat({ agent, messages, truncated, send, sendNote, working, onLoadEarlier, loadingEarlier }) {
-  const thread = (0, import_react32.useMemo)(() => toThread(messages), [messages]);
+  const activity = working ? "working" : agent.live ? "paused" : "ended";
+  const thread = (0, import_react32.useMemo)(() => toThread(messages, activity), [messages, activity]);
   const onNew = (0, import_react32.useCallback)(
     async (message) => {
       const text7 = message.content.map((part) => part.type === "text" ? part.text : "").join("\n").trim();

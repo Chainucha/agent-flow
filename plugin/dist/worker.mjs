@@ -331,7 +331,7 @@ function emptyState() {
 
 // src/worker/adapters/accounts-adapter.ts
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 
 // src/shared/mask-email.ts
 function maskEmail(value) {
@@ -505,7 +505,7 @@ var AccountsAdapter = class {
   accountForProfileDir(dir) {
     const target = resolve(dir);
     for (const [home, { accountId }] of this.homes) {
-      if (target === home || target === dirname(home) || target.startsWith(home + "/")) return accountId;
+      if (target === home || target === dirname(home) || target.startsWith(home + sep)) return accountId;
     }
     return null;
   }
@@ -860,25 +860,25 @@ function replaceEach(text, pattern, handler) {
 }
 var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
 function redactQuotedKeys(text) {
-  return replaceEach(text, QUOTED_KEY, ([q, key, sep3, dq, sq]) => {
+  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
     const value = dq ?? sq ?? "";
     if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
     const vq = dq !== void 0 ? '"' : "'";
-    return `${q}${key}${q}${sep3}${vq}${REDACTED}${vq}`;
+    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
   });
 }
 var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
 function redactCliFlags(text) {
-  return replaceEach(text, CLI_FLAG, ([flag2, name, sep3, dq, sq, bare]) => {
+  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
     const value = dq ?? sq ?? bare ?? "";
     if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
-    return `${flag2}${sep3}${REDACTED}`;
+    return `${flag2}${sep4}${REDACTED}`;
   });
 }
 var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
 var MIN_BARE_VALUE = 6;
 function redactAssignments(text) {
-  return replaceEach(text, ASSIGNMENT, ([key, sep3, dq, sq, bare]) => {
+  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
     if (!isSensitiveKey(key)) return null;
     if (bare !== void 0) {
       if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
@@ -886,7 +886,7 @@ function redactAssignments(text) {
       const value = dq ?? sq ?? "";
       if (!value || alreadyRedacted(value)) return null;
     }
-    return `${key}${sep3}${REDACTED}`;
+    return `${key}${sep4}${REDACTED}`;
   });
 }
 function redact(text) {
@@ -913,7 +913,7 @@ function truncate(text, max) {
 // src/worker/adapters/subagent-files-adapter.ts
 import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join as join2, sep } from "node:path";
+import { join as join2, sep as sep2 } from "node:path";
 
 // src/worker/pending/transcript-pending.ts
 import { open } from "node:fs/promises";
@@ -1158,7 +1158,7 @@ function titleOf(meta) {
   return phase && phase.toLowerCase() !== description.trim().toLowerCase() ? `${phase}: ${description}` : description;
 }
 function workflowIdOf(dir) {
-  const parts = dir.split(sep);
+  const parts = dir.split(sep2);
   return parts.length >= 2 && parts[parts.length - 2] === "workflows" ? parts[parts.length - 1] : null;
 }
 async function workflowRunDirs(subagentsDir) {
@@ -2853,11 +2853,14 @@ function normalizeMessage(raw) {
     const type = String(b?.type ?? "");
     if (type === "text" && typeof b.text === "string") blocks.push({ type: "text", text: clean2(b.text, TEXT_LIMIT) });
     else if ((type === "thinking" || type === "reasoning") && typeof b.text === "string") blocks.push({ type: "thinking", text: clean2(b.text, TEXT_LIMIT) });
-    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: clean2(typeof b.input === "string" ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT) });
-    else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true });
+    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: clean2(typeof b.input === "string" ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) });
+    else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) });
   }
   if (!blocks.length) return null;
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? "assistant"), ts: typeof m.timestamp === "number" ? m.timestamp : null, blocks };
+}
+function callId(value) {
+  return typeof value === "string" && value ? { callId: value } : {};
 }
 function flattenLines(result) {
   const rows = Array.isArray(result.rows) ? result.rows : Array.isArray(result.lines) ? result.lines : [];
@@ -2988,13 +2991,13 @@ function toMessage(entry) {
           if (typeof raw.thinking === "string" && raw.thinking.trim()) blocks.push({ type: "thinking", text: redactAndTruncate(raw.thinking, TEXT_LIMIT2) });
           break;
         case "tool_use":
-          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT2) });
+          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
           break;
         case "tool_result": {
           const parts = Array.isArray(raw.content) ? raw.content : null;
           const out = typeof raw.content === "string" ? raw.content : parts ? parts.map((c) => typeof c?.text === "string" ? c.text : "").filter(Boolean).join("\n") : JSON.stringify(raw.content ?? "");
           const images2 = parts ? parts.map((c, j) => c?.type === "image" ? imageRef(c, `${entry.uuid}|${index}|${j}`) : null).filter((x) => Boolean(x)) : [];
-          blocks.push({ type: "tool-result", output: redactAndTruncate(out, TOOL_LIMIT2), isError: raw.is_error === true, ...images2.length ? { images: images2 } : {} });
+          blocks.push({ type: "tool-result", output: redactAndTruncate(out, TOOL_LIMIT2), isError: raw.is_error === true, ...callId(raw.tool_use_id), ...images2.length ? { images: images2 } : {} });
           break;
         }
       }
@@ -3473,7 +3476,7 @@ import { createServer } from "node:http";
 import { readFile as readFile5, stat as stat5 } from "node:fs/promises";
 import { promisify } from "node:util";
 import { brotliCompress, constants as constants3 } from "node:zlib";
-import { extname, resolve as resolve2, sep as sep2 } from "node:path";
+import { extname, resolve as resolve2, sep as sep3 } from "node:path";
 var MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
 var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "layout-worker.js"]);
 var CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/;
@@ -3614,7 +3617,7 @@ data: ${JSON.stringify(data)}
     if (!STATIC_FILES.has(name) && !CHUNK_FILE.test(name)) return send(res, 404, "Not found");
     const root = resolve2(this.deps.uiDir);
     const file = resolve2(root, name);
-    if (!file.startsWith(root + sep2)) return send(res, 404, "Not found");
+    if (!file.startsWith(root + sep3)) return send(res, 404, "Not found");
     let data;
     let encoded = false;
     try {

@@ -15164,12 +15164,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-ZW5TCWPC.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-WHDQMPBA.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-ZW5TCWPC.js");
+  void import("./chunks/AgentChat-WHDQMPBA.js");
 }
 
 // src/ui/chat/search-conversation.ts
@@ -15196,18 +15196,24 @@ function countMatches(text, needle) {
   for (let i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + needle.length)) count++;
   return count;
 }
-var resultsOnly = (m) => m.role === "user" && m.blocks.length > 0 && m.blocks.every((b) => b.type === "tool-result");
+var resultsOnly = (m) => (m.role === "user" || m.role === "tool") && m.blocks.length > 0 && m.blocks.every((b) => b.type === "tool-result");
 var hasToolCall = (m) => m.role === "assistant" && m.blocks.some((b) => b.type === "tool-call");
 function searchConversation(messages, query) {
   const needle = query.trim().toLowerCase();
   if (!needle) return { messages, matches: 0 };
   const keep = /* @__PURE__ */ new Set();
+  const byCall = /* @__PURE__ */ new Map();
+  const idsOf = (m) => m.blocks.flatMap((b) => (b.type === "tool-call" || b.type === "tool-result") && b.callId ? [b.callId] : []);
+  messages.forEach((message, i) => idsOf(message).forEach((id2) => byCall.set(id2, [...byCall.get(id2) ?? [], i])));
   let matches = 0;
   messages.forEach((message, i) => {
     const n = countMatches(messageText(message), needle);
     if (!n) return;
     matches += n;
     keep.add(i);
+    const ids = idsOf(message);
+    for (const id2 of ids) for (const at of byCall.get(id2) ?? []) keep.add(at);
+    if (ids.length) return;
     if (resultsOnly(message) && i > 0 && hasToolCall(messages[i - 1])) keep.add(i - 1);
     if (hasToolCall(message) && i + 1 < messages.length && resultsOnly(messages[i + 1])) keep.add(i + 1);
   });
@@ -15331,7 +15337,10 @@ function OutputPanel({ agent }) {
   }, [agent.id]);
   (0, import_react22.useEffect)(() => {
     void load();
-    if (!pollMs) return;
+    if (!pollMs) {
+      const last = setTimeout(() => void load(), 3e3);
+      return () => clearTimeout(last);
+    }
     const timer2 = setInterval(() => {
       if (typeof document === "undefined" || !document.hidden) void load();
     }, pollMs);
