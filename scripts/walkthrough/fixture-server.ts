@@ -5,15 +5,15 @@ import { createServer, type ServerResponse } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, resolve, sep } from 'node:path'
 import { TEAM_AGENTS } from '../../src/shared/prompt-actions/agents.ts'
-import { denseFixture, FIXTURE_PNG, fixtureConversation, fixtureHistory, fixtureState, fixtureSubagents } from './fixture-data.ts'
+import { denseFixture, FIXTURE_PNG, fixtureConversation, fixtureHistory, fixtureState, fixtureSubagents, realFixture } from './fixture-data.ts'
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' }
 
 export type Recorded = { kind: string; params: Record<string, unknown>; confirmed: boolean }
 
-export async function startFixtureServer(uiDir: string, options: { dense?: boolean } = {}) {
+export async function startFixtureServer(uiDir: string, options: { data?: 'small' | 'dense' | 'real' } = {}) {
   const now = Date.now()
-  const { state, events } = options.dense ? denseFixture(now) : { state: fixtureState(now), events: [] }
+  const { state, events } = options.data === 'dense' ? denseFixture(now) : options.data === 'real' ? realFixture(now) : { state: fixtureState(now), events: [] }
   const history = fixtureHistory(now)
   const commands: Recorded[] = []
   const streams = new Set<ServerResponse>()

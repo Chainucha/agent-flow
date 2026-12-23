@@ -23,11 +23,11 @@ export function fixtureState(now: number): FlowState {
   const account = { accountId: 'fx', label: 'Test account', provider: 'claude', source: 'config' as const }
   const worker = (id: string, task: string, extra: Parameters<typeof makeAgent>[1]) =>
     makeAgent(id, { role: 'worker', agent: 'claude', runId: 'run_fx', taskId: task, dispatchId: `d_${id}`, model: 'claude-sonnet-5-5', branch: `fx/${task}`, account, lastSeenAt: now, startedAt: now - 30 * MIN, ...extra })
-  state.agents.lead = makeAgent('lead', { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId: 'run_fx', live: true, state: 'working', account, tokens: 52_000, lastSeenAt: now })
-  state.agents.w_done = worker('w_done', 't_ui', { title: 'Worker: UI', state: 'done', live: false, tokens: 180_000, parentId: 'lead' })
-  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead', failureCount: 1 })
-  state.agents.w_live = worker('w_live', 't_api', { title: 'Worker: API', state: 'working', live: true, tokens: 240_000, parentId: 'lead', terminalId: 'term_fx', stateSince: now - 5 * MIN })
-  state.agents.w_block = worker('w_block', 't_docs', { title: 'Worker: docs', state: 'blocked', live: true, terminalId: 'term_fx_docs', tokens: 12_000, parentId: 'lead', stateSince: now - 3 * MIN })
+  state.agents['lead:run_fx'] = makeAgent('lead:run_fx', { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId: 'run_fx', live: true, state: 'working', account, tokens: 52_000, lastSeenAt: now })
+  state.agents.w_done = worker('w_done', 't_ui', { title: 'Worker: UI', state: 'done', live: false, tokens: 180_000, parentId: 'lead:run_fx' })
+  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead:run_fx', failureCount: 1 })
+  state.agents.w_live = worker('w_live', 't_api', { title: 'Worker: API', state: 'working', live: true, tokens: 240_000, parentId: 'lead:run_fx', terminalId: 'term_fx', stateSince: now - 5 * MIN })
+  state.agents.w_block = worker('w_block', 't_docs', { title: 'Worker: docs', state: 'blocked', live: true, terminalId: 'term_fx_docs', tokens: 12_000, parentId: 'lead:run_fx', stateSince: now - 3 * MIN })
   state.tasks.t_ui = makeTask('t_ui', { runId: 'run_fx', title: 'Build login form', state: 'DONE', orcaStatus: 'completed', assigneeAgentId: 'w_done', createdAt: now - 40 * MIN, completedAt: now - 20 * MIN })
   state.tasks.t_tests = makeTask('t_tests', { runId: 'run_fx', title: 'Write login tests', state: 'FAILED', orcaStatus: 'failed', assigneeAgentId: 'w_fail', deps: ['t_ui'], createdAt: now - 19 * MIN, completedAt: now - 8 * MIN })
   state.tasks.t_api = makeTask('t_api', { runId: 'run_fx', title: 'Session API', state: 'RUNNING', orcaStatus: 'dispatched', assigneeAgentId: 'w_live', createdAt: now - 30 * MIN })
@@ -97,20 +97,20 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
     const start = now - (r + 2) * 90 * MIN
     const failedRun = r === 3
     state.runs[runId] = makeRun(runId, { objective: `[Test fixture] ${objective}`, state: failedRun ? 'failed' : 'completed', startedAt: start, endedAt: start + 70 * MIN, taskCount: 7 })
-    state.agents[`lead_${r}`] = makeAgent(`lead_${r}`, { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId, state: 'done', account: accounts[0], tokens: 40_000 + r * 9000, lastSeenAt: start + 70 * MIN })
+    state.agents[`lead:${runId}`] = makeAgent(`lead:${runId}`, { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId, state: 'done', account: accounts[0], tokens: 40_000 + r * 9000, lastSeenAt: start + 70 * MIN })
     for (let i = 0; i < 7; i++) {
       const id = `old_${r}_${i}`
       const taskId = `t_${id}`
       const failed = i === 6 && r % 2 === 1
       const ended = start + (10 + i * 8) * MIN
       const codex = i % 3 === 2
-      state.agents[id] = makeAgent(id, { role: 'worker', agent: codex ? 'codex' : 'claude', runId, taskId, dispatchId: `d_${id}`, parentId: `lead_${r}`, title: jobs[(i + r) % jobs.length], model: codex ? 'gpt-5.5-codex' : i % 2 ? 'claude-opus-5-6' : 'claude-sonnet-5-6', branch: `fx/${taskId}`, projectId: `p_${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, worktreePath: `/fx/${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, account: accounts[codex ? 1 : 0], state: failed ? 'failed' : 'done', live: false, tokens: 20_000 * (i + 1), startedAt: start + i * 4 * MIN, endedAt: ended, lastSeenAt: ended })
+      state.agents[id] = makeAgent(id, { role: 'worker', agent: codex ? 'codex' : 'claude', runId, taskId, dispatchId: `d_${id}`, parentId: `lead:${runId}`, title: jobs[(i + r) % jobs.length], model: codex ? 'gpt-5.5-codex' : i % 2 ? 'claude-opus-5-6' : 'claude-sonnet-5-6', branch: `fx/${taskId}`, projectId: `p_${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, worktreePath: `/fx/${['shop-web', 'shop-api', 'mobile-app', 'design-system'][r % 4]}`, account: accounts[codex ? 1 : 0], state: failed ? 'failed' : 'done', live: false, tokens: 20_000 * (i + 1), startedAt: start + i * 4 * MIN, endedAt: ended, lastSeenAt: ended })
       state.tasks[taskId] = makeTask(taskId, { runId, title: jobs[(i + r) % jobs.length], state: failed ? 'FAILED' : 'DONE', orcaStatus: failed ? 'failed' : 'completed', assigneeAgentId: id, createdAt: start, completedAt: ended })
       log('task.assigned', taskId, start + i * 4 * MIN, `${jobs[(i + r) % jobs.length]} assigned`, runId)
       log('agent.started', id, start + i * 4 * MIN + 1000, `${jobs[(i + r) % jobs.length]} started`, runId)
       for (let k = 0; k < 4; k++) log('agent.status_changed', id, start + (i * 4 + k + 1) * MIN, `${jobs[(i + r) % jobs.length]}: ${k % 2 ? 'waiting' : 'working'}`, runId)
       log(failed ? 'task.failed' : 'task.completed', taskId, ended, `${jobs[(i + r) % jobs.length]} ${failed ? 'failed' : 'completed'}`, runId)
-      state.messages.push(makeMessage(`msg_${id}`, { runId, fromAgentId: id, toAgentId: `lead_${r}`, type: failed ? 'escalation' : 'worker_done', subject: `${jobs[(i + r) % jobs.length]}: ${failed ? 'needs help' : 'done'}`, body: 'Checked the change, ran the tests, and listed the files that changed.', taskId, createdAt: ended }))
+      state.messages.push(makeMessage(`msg_${id}`, { runId, fromAgentId: id, toAgentId: `lead:${runId}`, type: failed ? 'escalation' : 'worker_done', subject: `${jobs[(i + r) % jobs.length]}: ${failed ? 'needs help' : 'done'}`, body: 'Checked the change, ran the tests, and listed the files that changed.', taskId, createdAt: ended }))
     }
   })
   const projects = ['shop-web', 'shop-api', 'mobile-app', 'design-system']
@@ -133,5 +133,53 @@ export function denseFixture(now: number): { state: FlowState; events: FlowEvent
       log('agent.status_changed', id, seen, `${name}: ${live ? 'active' : 'stopped'}`)
     }
   })
+  return { state, events }
+}
+
+/**
+ * One real day (FIXTURE_REAL=1), in the proportions measured on a person's own board: 59 agents, 42 of them
+ * finished subagents, 29 of those under one parent, and one run with three workers.
+ */
+export function realFixture(now: number): { state: FlowState; events: FlowEvent[] } {
+  const base = fixtureState(now)
+  const state = { ...base, agents: {} as FlowState['agents'], tasks: { t_ui: base.tasks.t_ui, t_api: base.tasks.t_api, t_docs: base.tasks.t_docs } }
+  const events: FlowEvent[] = []
+  for (const id of ['lead:run_fx', 'w_done', 'w_live', 'w_block']) state.agents[id] = base.agents[id]
+  state.agents.w_done = { ...state.agents.w_done, endedAt: now - 20 * MIN, stateSince: now - 20 * MIN, lastSeenAt: now - 20 * MIN }
+
+  const projects = ['shop-web', 'shop-api', 'mobile-app']
+  for (const name of projects) {
+    state.projects[`p_${name}`] = { id: `p_${name}`, name, path: `/fx/${name}`, kind: 'git', hostId: 'local', hidden: false }
+    state.worktrees[`ws_${name}`] = { id: `ws_${name}`, name, path: `/fx/${name}`, branch: 'main', project: name, projectId: null, hostId: 'local', kind: 'worktree', status: null, terminalCount: 2, lastActivityAt: now, version: 1 }
+  }
+  const solo = (id: string, title: string, project: number, live: boolean, agentState: 'working' | 'waiting' | 'done' | 'idle', minutes: number) => {
+    const at = now - minutes * MIN
+    state.agents[id] = makeAgent(id, { role: 'agent', agent: id === 's_upload' ? 'codex' : 'claude', title, workspaceId: `ws_${projects[project]}`, worktreePath: `/fx/${projects[project]}`, projectId: `p_${projects[project]}`, branch: 'main', model: id === 's_upload' ? 'gpt-5.5-codex' : 'claude-opus-5-6', effort: 'high', state: agentState, live, startedAt: now - 300 * MIN, stateSince: at, endedAt: live ? null : at, lastSeenAt: live ? now : at, terminalId: live ? `term_${id}` : null })
+    events.push(makeEvent(`ev_${events.length}`, { seq: events.length + 1, ts: at, kind: 'agent.status_changed', entityId: id, summary: `${title}: ${agentState}` }))
+  }
+  solo('s_billing', '[Test fixture] Review the billing API', 0, true, 'working', 40)
+  solo('s_upload', '[Test fixture] Fix flaky upload test', 0, true, 'waiting', 12)
+  solo('s_thai', THAI_TITLE, 1, true, 'working', 18)
+  solo('s_search', '[Test fixture] Rework search results', 2, true, 'working', 26)
+  solo('s_contrast', '[Test fixture] Audit colour contrast', 2, false, 'done', 45)
+  solo('s_docs', '[Test fixture] Update onboarding docs', 0, false, 'done', 62)
+  solo('s_bundle', '[Test fixture] Trim the bundle', 0, false, 'idle', 95)
+  solo('s_retry', '[Test fixture] Add retry to webhooks', 1, true, 'waiting', 7)
+
+  const jobs = ['Find callers of refund()', 'Check types in billing/', 'Read the webhook docs', 'Run the billing tests', 'List feature flags in use', 'Compare tax rounding', 'Trace the invoice email', 'Look for unused exports']
+  const sub = (parentId: string, k: number, live: boolean) => {
+    const parent = state.agents[parentId]
+    const id = `sub_${parentId}_${live ? 'live' : 'old'}_${k}`
+    // Bunched near now, thinning out over about 18 hours.
+    const at = now - (live ? 3 : 7 + Math.round(k * k * 1.4)) * MIN
+    // Some just stop writing, with no final line, so nothing says how they ended (state "unknown").
+    const outcome = live ? 'working' : k % 13 === 5 ? 'failed' : k % 9 === 7 ? 'unknown' : 'done'
+    state.agents[id] = makeAgent(id, { role: 'subagent', agent: 'claude', parentId, runId: parent.runId, title: jobs[k % jobs.length], description: `${jobs[k % jobs.length]}${k >= jobs.length ? `, part ${Math.floor(k / jobs.length) + 1}` : ''}`, subagentType: k % 3 ? 'general-purpose' : 'Explore', spawnDepth: 1, model: 'claude-sonnet-5-6', worktreePath: parent.worktreePath, workspaceId: parent.workspaceId, projectId: parent.projectId, state: outcome, live, startedAt: at - 6 * MIN, stateSince: at, endedAt: outcome === 'done' || outcome === 'failed' ? at : null, lastSeenAt: live ? now : at })
+    events.push(makeEvent(`ev_${events.length}`, { seq: events.length + 1, ts: at, kind: live ? 'subagent.spawned' : 'subagent.completed', entityId: id, summary: `Subagent ${jobs[k % jobs.length]} ${live ? 'started' : 'finished'}` }))
+  }
+  for (const [parentId, finished, live] of [['s_billing', 29, 2], ['s_thai', 5, 2], ['s_search', 4, 1], ['s_contrast', 2, 0], ['s_upload', 1, 0], ['w_live', 1, 0]] as const) {
+    for (let k = 0; k < finished; k++) sub(parentId, k, false)
+    for (let k = 0; k < live; k++) sub(parentId, k, true)
+  }
   return { state, events }
 }
