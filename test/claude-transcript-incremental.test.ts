@@ -94,4 +94,31 @@ describe('readClaudeTranscript incremental tail', () => {
       await cleanup()
     }
   })
+
+  it('opens every picture of the conversation by the ref it was shown with, also after the file changed', async () => {
+    clearTranscriptCache()
+    const { dir, cleanup } = await tempDir()
+    try {
+      const path = join(dir, 's.jsonl')
+      const picture = (data: string) => ({ type: 'image', source: { type: 'base64', media_type: 'image/png', data } })
+      const entry = (uuid: string, content: unknown[]) => JSON.stringify({ type: 'user', uuid, message: { role: 'user', content } }) + '\n'
+      const large = 'B'.repeat(2_500_000)
+      await writeFile(path, line(0) + '\n' + entry('p1', [picture('AAAA')]) + entry('p2', [{ type: 'tool_result', tool_use_id: 't', content: [{ type: 'text', text: 'shot' }, picture(large)] }]) + line(1) + '\n')
+      const shown = await readClaudeTranscript(path)
+      const refs = shown?.kind === 'conversation' ? shown.messages.flatMap((m) => m.blocks.flatMap((b) => (b.type === 'image' ? [b.image.ref] : b.type === 'tool-result' ? (b.images ?? []).map((i) => i.ref) : []))) : []
+      assert.equal(refs.length, 2)
+      assert.deepEqual((await Promise.all(refs.map((ref) => readClaudeImage(path, ref)))).map((image) => image?.data), ['AAAA', large])
+
+      // Same length, other order: the remembered places now hold other entries.
+      const other = join(dir, 'other.jsonl')
+      await writeFile(other, entry('q1', [picture('AAAA')]) + entry('q2', [picture('CCCC')]))
+      await readClaudeTranscript(other)
+      await writeFile(other, entry('q2', [picture('CCCC')]) + entry('q1', [picture('AAAA')]))
+      assert.equal((await readClaudeImage(other, 'q2|0'))?.data, 'CCCC')
+      assert.equal((await readClaudeImage(other, 'q1|0'))?.data, 'AAAA')
+      assert.equal(await readClaudeImage(other, 'q1|1'), null)
+    } finally {
+      await cleanup()
+    }
+  })
 })

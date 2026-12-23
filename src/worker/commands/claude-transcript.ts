@@ -8,7 +8,6 @@ import { callId, type AgentOutput, type ConversationBlock, type ConversationMess
 const READ_CHUNK = 1024 * 1024
 /** How far back one call looks for messages. */
 const MAX_SCAN_BYTES = 48 * 1024 * 1024
-const IMAGE_SCAN_BYTES = 24 * 1024 * 1024
 const KEEP_MESSAGES = 160
 const TEXT_LIMIT = 4000
 const TOOL_LIMIT = 1500
@@ -258,37 +257,43 @@ export async function readClaudeImage(path: string, ref: string): Promise<{ medi
   const cached = images.get(key)
   if (cached) return cached
   const handle = await open(path, 'r')
-  let buffer: Buffer
+  let entry: Record<string, unknown> | null = null
   try {
-    const size = (await handle.stat()).size
-    // Images can sit further back than the conversation tail; read more, still bounded.
-    const start = Math.max(0, size - IMAGE_SCAN_BYTES)
-    buffer = Buffer.alloc(size - start)
-    await handle.read(buffer, 0, buffer.length, start)
+    // The conversation it belongs to was read before, so usually its place in the file is known.
+    const start = files.get(path)?.starts.get(uuid)
+    if (start !== undefined) entry = parseLine(await lineAt(handle, start))
+    if (entry?.uuid !== uuid) {
+      entry = null
+      const { size } = await handle.stat()
+      const floor = Math.max(0, size - MAX_SCAN_BYTES)
+      await eachLineBack(handle, size, floor, floor === 0, (line) => {
+        if (!line.includes(uuid)) return false
+        const candidate = parseLine(line)
+        if (candidate?.uuid !== uuid) return false
+        entry = candidate
+        return true
+      })
+    }
   } finally {
     await handle.close()
   }
-  // Search the raw bytes and decode only the lines that mention this entry.
-  const needle = Buffer.from(uuid)
-  for (let at = buffer.indexOf(needle); at >= 0; at = buffer.indexOf(needle, at + needle.length)) {
-    const lineStart = buffer.lastIndexOf(0x0a, at) + 1
-    const newline = buffer.indexOf(0x0a, at)
-    const lineEnd = newline < 0 ? buffer.length : newline
-    try {
-      const entry = JSON.parse(buffer.toString('utf8', lineStart, lineEnd)) as { uuid?: string; message?: { content?: unknown } }
-      if (entry.uuid !== uuid || !Array.isArray(entry.message?.content)) continue
-      let block = (entry.message!.content as Record<string, unknown>[])[Number(blockText)]
-      if (partText !== undefined) block = (Array.isArray(block?.content) ? (block.content as Record<string, unknown>[]) : [])[Number(partText)]
-      const source = block?.source as { type?: string; media_type?: string; data?: string } | undefined
-      if (source?.type === 'base64' && typeof source.data === 'string' && IMAGE_TYPES.has(source.media_type ?? '')) {
-        const image = { mediaType: source.media_type!, data: source.data }
-        cacheImage(key, image)
-        return image
-      }
-    } catch {
-      // partial line
-    }
-    at = Math.max(at, lineEnd - needle.length)
+  const content = (entry?.message as { content?: unknown } | undefined)?.content
+  let block = Array.isArray(content) ? (content as Record<string, unknown>[])[Number(blockText)] : undefined
+  if (partText !== undefined) block = Array.isArray(block?.content) ? (block.content as Record<string, unknown>[])[Number(partText)] : undefined
+  const source = block?.source as { type?: string; media_type?: string; data?: string } | undefined
+  if (source?.type !== 'base64' || typeof source.data !== 'string' || !IMAGE_TYPES.has(source.media_type ?? '')) return null
+  const image = { mediaType: source.media_type!, data: source.data }
+  cacheImage(key, image)
+  return image
+}
+
+async function lineAt(handle: FileHandle, start: number): Promise<Buffer> {
+  const pieces: Buffer[] = []
+  for (let at = start; ; ) {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(READ_CHUNK), 0, READ_CHUNK, at)
+    const newline = buffer.subarray(0, bytesRead).indexOf(0x0a)
+    pieces.push(buffer.subarray(0, newline < 0 ? bytesRead : newline))
+    if (newline >= 0 || bytesRead === 0) return Buffer.concat(pieces)
+    at += bytesRead
   }
-  return null
 }

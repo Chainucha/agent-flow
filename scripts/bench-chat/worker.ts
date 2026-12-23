@@ -10,7 +10,8 @@ import type { Row } from './report.ts'
 /** How long one `orca` call takes; measured on a Windows laptop with Orca 1.4 (450 ms idle, about 1 s busy). */
 const CLI_MS = 450
 
-type Conversation = { messages: { id: string }[]; truncated: boolean }
+type Block = { type: string; image?: { ref: string }; images?: { ref: string }[] }
+type Conversation = { messages: { id: string; blocks: Block[] }[]; truncated: boolean }
 
 async function load(src: string) {
   const at = (path: string) => import(pathToFileURL(join(src, path)).href)
@@ -32,7 +33,16 @@ async function load(src: string) {
       if (text.includes(FAKE_SECRET)) throw new Error('A secret left the worker unredacted.')
       return { took, result: response.result as Conversation, bytes: text.length }
     }
-    return { read }
+    /** Every picture of the messages in view, asked for at once as the chat does. */
+    const pictures = async (page: Conversation): Promise<{ took: number; count: number }> => {
+      const refs = page.messages.flatMap((m) => m.blocks.flatMap((b) => [...(b.image ? [b.image] : []), ...(b.images ?? [])])).map((image) => image.ref)
+      const start = performance.now()
+      const answers = await Promise.all(refs.map((ref) => router.handle({ requestId: `bench_${String(++request).padStart(8, '0')}`, kind: 'agent.image', params: { agentId: 'a1', ref } }) as Promise<CommandResponse>))
+      const took = performance.now() - start
+      if (answers.some((answer) => !answer.ok)) throw new Error('A picture could not be read.')
+      return { took, count: refs.length }
+    }
+    return { read, pictures }
   }
   return { makeRouter, clearTranscriptCache: clearTranscriptCache as () => void }
 }
@@ -40,20 +50,24 @@ async function load(src: string) {
 export async function benchTranscript(src: string, file: Transcript, runs: number): Promise<{ rows: Row[]; newest: Conversation; older: Conversation }> {
   const { makeRouter, clearTranscriptCache } = await load(src)
   const agent = { agent: 'claude', sessionId: 's1' }
-  const samples: Record<string, number[]> = { cold: [], repeat: [], append: [], earlier: [], deep: [], lost: [] }
+  const samples: Record<string, number[]> = { cold: [], repeat: [], append: [], earlier: [], deep: [], lost: [], pictures: [] }
   let newest!: Conversation
   let older!: Conversation
   let deep!: Conversation
   let bytes = 0
+  let count = 0
   // One uncounted round first, so every side is measured with warm code and a warm file cache.
   for (let run = -1; run < runs; run++) {
     const keep = (name: string, took: number) => void (run >= 0 && samples[name].push(took))
     clearTranscriptCache()
-    const { read } = makeRouter(agent, { path: file.path })
+    const { read, pictures } = makeRouter(agent, { path: file.path })
     const cold = await read()
     keep('cold', cold.took)
     newest = cold.result
     bytes = cold.bytes
+    const shown = await pictures(cold.result)
+    keep('pictures', shown.took)
+    count = shown.count
     keep('repeat', (await read()).took)
     await appendFile(file.path, replyLine(run + 1))
     const appended = await read()
@@ -77,6 +91,7 @@ export async function benchTranscript(src: string, file: Transcript, runs: numbe
     older,
     rows: [
       { group, name: 'open (nothing remembered)', samples: samples.cold, note: `${newest.messages.length} messages, ${Math.round(bytes / 1024)} KB answer` },
+      { group, name: 'all pictures in view', samples: samples.pictures, note: `${count} pictures` },
       { group, name: 'open again, unchanged', samples: samples.repeat, note: '' },
       { group, name: 'refresh after one new reply', samples: samples.append, note: '' },
       { group, name: 'load earlier, 1st page', samples: samples.earlier, note: `${older.messages.length} messages` },
