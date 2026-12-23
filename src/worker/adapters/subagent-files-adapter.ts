@@ -8,6 +8,7 @@ import { homedir } from 'node:os'
 import { join, sep } from 'node:path'
 import type { AgentRecord } from '../../shared/model.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
+import { SUBAGENT_RETENTION_MS } from '../../shared/retention.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 import { lastOpenToolUse } from '../pending/transcript-pending.ts'
 
@@ -175,6 +176,8 @@ export class SubagentFilesAdapter {
       const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`
       this.transcripts.set(id, transcriptPath)
       const existing = this.ctx.store.read().agents[id]
+      // Older than subagents are kept: it would be dropped again at once, and come back on every scan.
+      if (!existing && now - mtime > SUBAGENT_RETENTION_MS) continue
       const writing = now - mtime < ACTIVE_WRITE_MS
       const finished = meta.finished === true
       const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && (await this.endsWithOpenToolCall(transcriptPath, mtime))

@@ -331,8 +331,10 @@ function emptyState() {
 
 // src/shared/retention.ts
 var DAY_MS = 24 * 60 * 60 * 1e3;
-var SUBAGENT_RETENTION_DAYS = 1;
+var SUBAGENT_RETENTION_DAYS = 3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
 var STANDALONE_RETENTION_DAYS = 7;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 
 // src/worker/adapters/accounts-adapter.ts
 import { readdir, readFile } from "node:fs/promises";
@@ -1095,6 +1097,7 @@ var SubagentFilesAdapter = class {
       const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
       this.transcripts.set(id, transcriptPath);
       const existing = this.ctx.store.read().agents[id];
+      if (!existing && now - mtime > SUBAGENT_RETENTION_MS) continue;
       const writing = now - mtime < ACTIVE_WRITE_MS;
       const finished = meta.finished === true;
       const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && await this.endsWithOpenToolCall(transcriptPath, mtime);
@@ -1262,6 +1265,7 @@ var CodexSubagentsAdapter = class {
     const id = `sub:codex:${meta.threadId}`;
     this.transcripts.set(id, path);
     const existing = this.ctx.store.read().agents[id];
+    if (!existing && now - mtime > SUBAGENT_RETENTION_MS) return null;
     const progress = await this.progressOf(path, mtime);
     const writing = now - mtime < ACTIVE_WRITE_MS2;
     const live = !progress.finished && (writing || progress.openTool && now - mtime < OPEN_TOOL_MS2);
@@ -4543,8 +4547,6 @@ var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardC
 var DASHBOARD_RETRIES = 5;
 var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
-var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
-var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 var DASHBOARD_OFF = "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings.";
 var HOST_METHODS = ["workspace.list", "agents.list", "agent.listSessions", "terminal.read", "terminal.focus", "terminal.close", "terminal.sendText", "agent.launch", "agent.resume", "workspace.create", "workspace.open", "statusBar.update"];
 var AgentFlowRuntime = class {

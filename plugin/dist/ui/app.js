@@ -29542,8 +29542,10 @@ var import_react23 = __toESM(require_react(), 1);
 
 // src/shared/retention.ts
 var DAY_MS = 24 * 60 * 60 * 1e3;
-var SUBAGENT_RETENTION_DAYS = 1;
+var SUBAGENT_RETENTION_DAYS = 3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
 var STANDALONE_RETENTION_DAYS = 7;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 
 // src/ui/components/ListRow.tsx
 var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);

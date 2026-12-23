@@ -12,6 +12,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { AgentRecord } from '../../shared/model.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
+import { SUBAGENT_RETENTION_MS } from '../../shared/retention.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 import { SUBAGENT_LIVENESS } from './subagent-files-adapter.ts'
 
@@ -100,6 +101,8 @@ export class CodexSubagentsAdapter {
     const id = `sub:codex:${meta.threadId}`
     this.transcripts.set(id, path)
     const existing = this.ctx.store.read().agents[id]
+    // Older than subagents are kept: it would be dropped again at once, and come back on every scan.
+    if (!existing && now - mtime > SUBAGENT_RETENTION_MS) return null
     const progress = await this.progressOf(path, mtime)
     const writing = now - mtime < ACTIVE_WRITE_MS
     const live = !progress.finished && (writing || (progress.openTool && now - mtime < OPEN_TOOL_MS))

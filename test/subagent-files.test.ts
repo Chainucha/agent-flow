@@ -87,6 +87,21 @@ describe('SubagentFilesAdapter', () => {
     }
   })
 
+  it('an unknown subagent file older than subagents are kept is left alone; a known one is still read', async () => {
+    const DAY = 24 * 60 * 60 * 1000
+    for (const [age, known, shown] of [[2.9 * DAY, false, true], [3.1 * DAY, false, false], [3.1 * DAY, true, true]] as const) {
+      const { adapter, fake, cleanup } = await setup({ description: 'Old one', toolUseId: 'toolu_old', finished: true }, age)
+      try {
+        if (known) fake.ctx.store.upsertAgent('sub:toolu_old', 1, { role: 'subagent' }, () => makeAgent('sub:toolu_old', { role: 'subagent' }))
+        await adapter.scan()
+        assert.equal(fake.ctx.store.read().agents['sub:toolu_old']?.state === 'done', shown, `${age / DAY} days, known: ${known}`)
+        assert.equal(fake.ctx.store.events().length, shown ? 1 : 0)
+      } finally {
+        await cleanup()
+      }
+    }
+  })
+
   it('serves the subagent transcript, redacted', async () => {
     const { adapter, fake, cleanup } = await setup({ description: 'Probe', toolUseId: 'toolu_4', finished: true })
     try {

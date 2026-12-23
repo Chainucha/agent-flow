@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { MAX_TIMELINE } from '../src/shared/events.ts'
 import { emptyState } from '../src/shared/model.ts'
-import { fitSnapshot } from '../src/worker/transport/snapshot-budget.ts'
+import { fitSnapshot, PANEL_SNAPSHOT_BUDGET } from '../src/worker/transport/snapshot-budget.ts'
 import { makeAgent, makeEvent, makeMessage, makeTask } from './helpers/fixtures.ts'
 
 describe('fitSnapshot', () => {
@@ -37,6 +38,18 @@ describe('fitSnapshot', () => {
     for (const id of ['lead', 'parent', 'live', 'asking', 'worker', 's599']) assert.ok(fitted.agents[id], `${id} is kept`)
     assert.equal(fitted.agents.s0, undefined)
     assert.equal(Object.keys(state.agents).length, 605, 'the store itself is untouched')
+  })
+
+  it('three days of finished subagents and a full timeline fit the panel, with every live agent', () => {
+    const state = emptyState()
+    const filled = { description: 'd'.repeat(300), title: 't'.repeat(100), worktreePath: '/home/person/projects/some-repository/worktrees/feature', branch: 'feature/some-branch', model: 'claude-sonnet-5-6' }
+    for (let i = 0; i < 20; i++) state.agents[`live${i}`] = makeAgent(`live${i}`, { ...filled, live: true, state: 'working' })
+    for (let i = 0; i < 130; i++) state.agents[`s${i}`] = makeAgent(`s${i}`, { ...filled, role: 'subagent', parentId: `live${i % 20}`, live: false, state: 'done', lastSeenAt: i })
+    const events = Array.from({ length: MAX_TIMELINE }, (_, i) => makeEvent(`subagent.spawned:e${i}`, { summary: 'z'.repeat(200) }))
+    const fitted = fitSnapshot({ state, events })
+    assert.ok(Buffer.byteLength(JSON.stringify(fitted)) <= PANEL_SNAPSHOT_BUDGET)
+    assert.equal(Object.values(fitted.state.agents).filter((agent) => agent.live).length, 20)
+    assert.equal(Object.keys(fitted.state.agents).length, 150, 'no finished subagent has to go either')
   })
 
   it('drops finished tasks last and keeps open ones', () => {
