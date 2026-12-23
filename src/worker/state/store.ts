@@ -50,10 +50,15 @@ export class FlowStore {
   /** Restores a persisted snapshot; live adapters re-confirm everything afterwards. */
   restore(snapshot: FlowSnapshot): void {
     const restored = snapshot.state
+    const now = Date.now()
     for (const agent of Object.values(restored.agents)) {
       // Nothing restored from disk counts as live until runtime evidence says so again.
       agent.live = false
-      if (agent.state === 'working' || agent.state === 'blocked' || agent.state === 'waiting') agent.state = 'unknown'
+      if (agent.state === 'working' || agent.state === 'blocked' || agent.state === 'waiting') {
+        agent.state = 'unknown'
+        // The change is seen now. The board gives it a moment to come back before it calls the agent finished.
+        agent.stateSince = now
+      }
     }
     this.state = { ...restored, projects: restored.projects ?? {}, labels: { ...EMPTY_LABELS, ...restored.labels }, seq: Math.max(restored.seq, this.state.seq) + 1 }
     this.timeline = snapshot.events.slice(-MAX_TIMELINE)

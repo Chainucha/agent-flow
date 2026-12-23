@@ -1,6 +1,6 @@
 import {
   agentKindLabel
-} from "./chunk-2SPSJIUQ.js";
+} from "./chunk-RKTJQ5SX.js";
 
 // src/ui/graph/agent-name.ts
 function agentName(agent, state) {

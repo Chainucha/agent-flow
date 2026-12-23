@@ -329,6 +329,11 @@ function emptyState() {
   };
 }
 
+// src/shared/retention.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var SUBAGENT_RETENTION_DAYS = 1;
+var STANDALONE_RETENTION_DAYS = 7;
+
 // src/worker/adapters/accounts-adapter.ts
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
@@ -3974,9 +3979,13 @@ var FlowStore = class {
   /** Restores a persisted snapshot; live adapters re-confirm everything afterwards. */
   restore(snapshot) {
     const restored = snapshot.state;
+    const now = Date.now();
     for (const agent of Object.values(restored.agents)) {
       agent.live = false;
-      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") agent.state = "unknown";
+      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") {
+        agent.state = "unknown";
+        agent.stateSince = now;
+      }
     }
     this.state = { ...restored, projects: restored.projects ?? {}, labels: { ...EMPTY_LABELS, ...restored.labels }, seq: Math.max(restored.seq, this.state.seq) + 1 };
     this.timeline = snapshot.events.slice(-MAX_TIMELINE);
@@ -4268,10 +4277,10 @@ var OutputWatcher = class {
 import { mkdir as mkdir4, readFile as readFile8, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
 import { join as join12 } from "node:path";
 var STAR_REPO_URL = "https://github.com/SokpisethNhoeun/agent-flow";
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var MIN_DAYS_USED = 3;
-var MIN_AGE_MS = 3 * DAY_MS;
-var SNOOZE_MS = 30 * DAY_MS;
+var MIN_AGE_MS = 3 * DAY_MS2;
+var SNOOZE_MS = 30 * DAY_MS2;
 var freshStarState = (now) => ({ firstSeen: now, days: [], snoozeUntil: 0, done: false });
 function dayOf(now) {
   const d = new Date(now);
@@ -4534,8 +4543,8 @@ var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardC
 var DASHBOARD_RETRIES = 5;
 var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
-var SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1e3;
-var STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1e3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 var DASHBOARD_OFF = "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings.";
 var HOST_METHODS = ["workspace.list", "agents.list", "agent.listSessions", "terminal.read", "terminal.focus", "terminal.close", "terminal.sendText", "agent.launch", "agent.resume", "workspace.create", "workspace.open", "statusBar.update"];
 var AgentFlowRuntime = class {

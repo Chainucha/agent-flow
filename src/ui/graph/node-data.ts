@@ -3,6 +3,7 @@ import type { AgentRecord, FlowState, TaskRecord, WorktreeRecord } from '../../s
 import type { ActivityIndex } from './activity.ts'
 import { pairActivity } from './activity.ts'
 import { agentName, cardTitle, ownName, subagentTypeWorthPrinting } from './agent-name.ts'
+import { OUTCOMES, outcomeSummary, type Finished } from './finished.ts'
 import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, shortModel, taskStatus } from './status.ts'
 import type { EdgeCategory, FlowEdge, FlowNode, FlowNodeData, FlowNodeKind, NodeDetail, VisualStatus } from './types.ts'
 
@@ -147,6 +148,13 @@ export function groupNode(id: string, kind: 'team', title: string, subtitle: str
       ...extra
     }
   }
+}
+
+/** The one card that stands for several finished agents or tasks. Selecting it opens their list. */
+export function finishedNode(id: string, title: string, items: Finished[], foldedIds: string[], collapsed: boolean): FlowNode {
+  const has = (outcome: Finished['outcome']) => items.some((item) => item.outcome === outcome)
+  const status = has('failed') ? 'failed' : (OUTCOMES.find((o) => has(o.id))?.status ?? 'done')
+  return groupNode(id, 'team', title, outcomeSummary(items), status, { childCount: items.length, collapsed, groupKind: 'finished', foldedIds })
 }
 
 /** Model + effort, branch and account as full rows; missing values are simply left out. */

@@ -2388,6 +2388,7 @@ var KIND_LABEL = {
   project: "Project"
 };
 function cardLabel(data) {
+  if (data.groupKind === "finished") return `${data.title}: ${data.subtitle}`;
   return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
 
@@ -10726,6 +10727,7 @@ export {
   AGENT_BRAND,
   kindWorthPrinting,
   shortModel,
+  formatDuration,
   formatTokens,
   KIND_LABEL,
   cardLabel,

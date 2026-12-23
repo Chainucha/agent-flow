@@ -1,9 +1,9 @@
 import {
   ChatComposer
-} from "./chunk-364UX7RX.js";
-import "./chunk-PAN7SKBX.js";
-import "./chunk-36HFBQAQ.js";
-import "./chunk-P7F2AQWI.js";
+} from "./chunk-SVYUBMHN.js";
+import "./chunk-P6W57G2L.js";
+import "./chunk-BUM4OWLZ.js";
+import "./chunk-2LGFFM3I.js";
 import {
   Dialog,
   Icon,
@@ -24,7 +24,7 @@ import {
   useApp,
   useCallbackRef,
   useComposedRefs
-} from "./chunk-2SPSJIUQ.js";
+} from "./chunk-RKTJQ5SX.js";
 
 // node_modules/secure-json-parse/index.js
 var require_secure_json_parse = __commonJS({

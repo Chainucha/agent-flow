@@ -45,7 +45,7 @@ export const NodeShell = memo(function NodeShell({ id, data }: { id: string; dat
         </div>
       ) : (
         <div className="af-node-icon">
-          <Icon name={KIND_ICON[data.kind]} size={compact ? 16 : 19} />
+          <Icon name={data.groupKind === 'finished' ? 'check' : KIND_ICON[data.kind]} size={compact ? 16 : 19} />
         </div>
       )}
       <div className="af-node-body">

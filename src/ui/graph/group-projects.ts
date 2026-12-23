@@ -19,23 +19,31 @@ export type Assignment = Map<string, ProjectInfo>
 export function assignProjects(graph: Graph, state: FlowState): Assignment {
   const resolver = new ProjectResolver(state)
   const out: Assignment = new Map()
-  const placeOf = (node: FlowNode): { path: string | null; repoRoot: string | null; projectId: string | null } | undefined => {
-    const e = node.data.entity
+  type Place = { path: string | null; repoRoot: string | null; projectId: string | null }
+  const recordPlace = (id: string): Place | undefined => {
     const of = (agent: FlowState['agents'][string] | undefined) => ({ path: agent?.worktreePath ?? null, repoRoot: agent?.repoRoot ?? null, projectId: agent?.projectId ?? null })
-    if (e.type === 'agent') {
-      const agent = state.agents[e.id]
-      if (!agent || agent.role === 'lead') return undefined
+    const agent = state.agents[id]
+    if (agent) {
+      if (agent.role === 'lead') return undefined
       return agent.worktreePath || agent.projectId ? of(agent) : of(agent.parentId ? state.agents[agent.parentId] : undefined)
     }
-    if (e.type === 'task') {
-      const task = state.tasks[e.id]
-      const owner = task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
-      return owner?.worktreePath || owner?.projectId ? of(owner) : undefined
-    }
+    const task = state.tasks[id]
+    const owner = task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
+    return owner?.worktreePath || owner?.projectId ? of(owner) : undefined
+  }
+  const placeOf = (node: FlowNode): Place | undefined => {
+    const e = node.data.entity
+    if (e.type === 'agent' || e.type === 'task') return recordPlace(e.id)
     if (node.type === 'worktree') return { path: typeof node.data.path === 'string' ? node.data.path : null, repoRoot: null, projectId: null }
     return undefined // groups, leads, blockers: decided by their neighbours below
   }
   for (const node of graph.nodes) {
+    // A Finished card is where most of the agents or tasks inside it are; closed, it has no children to follow.
+    const folded = majority((node.data.foldedIds ?? []).map(recordPlace).filter((place): place is Place => Boolean(place)).map((place) => resolver.resolve(place.path, place.repoRoot, place.projectId)))
+    if (folded) {
+      out.set(node.id, folded)
+      continue
+    }
     const place = placeOf(node)
     if (place !== undefined) out.set(node.id, resolver.resolve(place.path, place.repoRoot, place.projectId))
   }
@@ -173,9 +181,11 @@ export function assembleProjectGraph(graph: Graph, assignment: Assignment, layou
     const info = assignment.get(members[0]?.id ?? '')
     const kinds = [...new Set(members.map((m) => (typeof m.data.agentKind === 'string' ? m.data.agentKind : null)).filter((k): k is string => Boolean(k)))]
     // In the workflow view the boxes hold tasks: count the agents working them too.
-    const taskIds = members.filter((m) => m.data.entity.type === 'task').map((m) => m.data.entity.id)
+    // What is folded into a Finished card still counts.
+    const folded = members.flatMap((m) => m.data.foldedIds ?? [])
+    const taskIds = [...new Set([...members.filter((m) => m.data.entity.type === 'task').map((m) => m.data.entity.id), ...folded.filter((id) => state.tasks[id])])]
     const owners = taskIds.map((id) => state.tasks[id]?.assigneeAgentId).filter((id): id is string => Boolean(id))
-    const agentIds = [...new Set([...members.filter((m) => m.data.entity.type === 'agent' && m.data.kind !== 'lead').map((m) => m.data.entity.id), ...owners])]
+    const agentIds = [...new Set([...members.filter((m) => m.data.entity.type === 'agent' && m.data.kind !== 'lead').map((m) => m.data.entity.id), ...folded.filter((id) => state.agents[id]), ...owners])]
     const liveAgents = agentIds.filter((id) => state.agents[id]?.live).length
     nodes.push({
       id: boxNodeId(box.key),

@@ -3,44 +3,50 @@
 import type { AgentRecord, FlowState } from '../../shared/model.ts'
 import type { ViewState } from '../state/view-store.ts'
 import type { ActivityIndex } from './activity.ts'
-import { agentNode, aggregateStatus, edge, groupNode } from './node-data.ts'
+import { agentName } from './agent-name.ts'
+import { FINISHED_GROUP_MIN, finishedCardId } from './finished.ts'
+import { boardMembers, finishedMembers, teamPrefix, type BoardOptions } from './members.ts'
+import { agentNode, aggregateStatus, edge, finishedNode, groupNode } from './node-data.ts'
 import { agentKindLabel, agentStatus } from './status.ts'
 import type { FlowEdge, FlowNode, Graph } from './types.ts'
-import { matchesSearch, visibleAgents } from './visibility.ts'
+import { matchesSearch } from './visibility.ts'
 
-const FINISHED_FOLD_THRESHOLD = 4
-
-export function buildHierarchy(state: FlowState, view: ViewState, activity: ActivityIndex, now: number): Graph {
+export function buildHierarchy(state: FlowState, view: ViewState, activity: ActivityIndex, now: number, options: BoardOptions = {}): Graph {
   const nodes: FlowNode[] = []
   const edges: FlowEdge[] = []
-  const agents = visibleAgents(state, view.filters, now)
-  const visible = new Set(agents.map((agent) => agent.id))
-  const children = new Map<string, AgentRecord[]>()
-  for (const agent of agents) {
-    if (agent.role === 'subagent' && agent.parentId && visible.has(agent.parentId)) push(children, agent.parentId, agent)
-  }
+  const members = boardMembers(state, view.filters, now, options)
+  const { agents, finished, children } = members
   const search = view.filters.search
 
-  const addAgent = (agent: AgentRecord, parentId: string | null, parentLive = true) => {
+  const addAgent = (agent: AgentRecord, parentId: string, parentLive = true) => {
     const kids = children.get(agent.id) ?? []
     const collapsed = Boolean(view.collapsed[agent.id])
     const node = agentNode(agent, state, { childCount: kids.length, collapsible: kids.length > 0, collapsed })
     decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent, agentKindLabel(agent.agent), agent.subagentType)
     nodes.push(node)
-    if (parentId) edges.push(edge(parentId, agent.id, agent.role === 'subagent' ? 'hierarchy' : 'assignment', agentStatus(agent), activity, agent.live && parentLive))
-    if (!collapsed) addSubagents(kids, agent.id, agent.live)
+    edges.push(edge(parentId, agent.id, agent.role === 'subagent' ? 'hierarchy' : 'assignment', agentStatus(agent), activity, agent.live && parentLive))
+    if (!collapsed) addChildren(agent.id, agent.live)
   }
 
-  /** Subagents of one Claude Workflow run (Review → Verify…) group under one node; the rest hang off the parent directly. */
-  const addSubagents = (kids: AgentRecord[], parentId: string, parentLive: boolean) => {
+  /** A match inside a closed card would stay hidden, so the card itself lights up. */
+  const hiddenText = (hidden: AgentRecord[]) => hidden.flatMap((agent) => [agentName(agent, state), agent.description, agent.model, agent.branch])
+
+  /**
+   * Everything that hangs from one card. Two or more finished agents share a "Finished (N)" card, so active
+   * work stays readable. Subagents of one Claude Workflow run (Review → Verify…) share a card of their own.
+   */
+  const addChildren = (parentId: string, parentLive = true) => {
+    const folded = finishedMembers(members, parentId)
+    const fold = folded.length >= FINISHED_GROUP_MIN ? new Set(folded) : null
     const runs = new Map<string, AgentRecord[]>()
-    for (const kid of kids) {
-      if (kid.workflowId) push(runs, kid.workflowId, kid)
+    for (const kid of children.get(parentId) ?? []) {
+      if (fold?.has(kid)) continue
+      if (kid.workflowId && kid.parentId === parentId) push(runs, kid.workflowId, kid)
       else addAgent(kid, parentId, parentLive)
     }
-    for (const [workflowId, members] of runs) {
+    for (const [workflowId, run] of runs) {
       const groupId = `workflow:${parentId}:${workflowId}`
-      const ordered = orderByPhase(members)
+      const ordered = orderByPhase(run)
       const live = ordered.some((member) => member.live)
       // A finished run folds to one card by itself, so it never joins the "Finished (N)" group.
       const collapsed = isCollapsed(view, groupId, !live)
@@ -50,78 +56,60 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
       edges.push(edge(parentId, groupId, 'hierarchy', group.data.status, activity, live && parentLive))
       if (!collapsed) for (const member of ordered) addAgent(member, groupId, live)
     }
-  }
-
-  /** Finished workers fold into one "Finished (N)" group per parent so active work stays readable. */
-  const addMembers = (members: AgentRecord[], parentId: string) => {
-    const finished = members.filter((m) => !m.live && (m.state === 'done' || m.state === 'idle'))
-    const shown = finished.length > FINISHED_FOLD_THRESHOLD ? members.filter((m) => !finished.includes(m)) : members
-    for (const member of shown) addAgent(member, parentId)
-    if (shown.length === members.length) return
-    const groupId = `finished:${parentId}`
+    if (!fold) return
+    const groupId = finishedCardId(parentId)
     const collapsed = isCollapsed(view, groupId, true)
-    const group = groupNode(groupId, 'team', `Finished (${finished.length})`, 'Completed workers', 'done', { childCount: finished.length, collapsed, groupKind: 'finished' })
+    const infos = folded.map((agent) => finished.get(agent.id)!)
+    const group = finishedNode(groupId, `Finished (${folded.length})`, infos, folded.map((agent) => agent.id), collapsed)
+    decorate(group, search, ...hiddenText(folded))
     nodes.push(group)
     edges.push(edge(parentId, groupId, 'hierarchy', 'done', activity, false))
-    if (!collapsed) for (const member of finished) addAgent(member, groupId)
+    if (!collapsed) for (const agent of folded) addAgent(agent, groupId)
   }
 
   // Runs: Lead → (team) → workers.
-  const leads = agents.filter((agent) => agent.role === 'lead')
-  for (const lead of leads) {
-    const workers = agents.filter((agent) => agent.role === 'worker' && agent.runId === lead.runId && (!agent.parentId || agent.parentId === lead.id || !visible.has(agent.parentId)))
+  for (const lead of agents.filter((agent) => agent.role === 'lead')) {
+    const workers = agents.filter((agent) => agent.role === 'worker' && agent.runId === lead.runId)
     const leadCollapsed = isCollapsed(view, lead.id, !view.filters.activeOnly && state.runs[lead.runId ?? '']?.state !== 'active' && view.filters.runId === 'all')
     const leadNode = agentNode(lead, state, { childCount: workers.length, collapsible: workers.length > 0, collapsed: leadCollapsed })
     decorate(leadNode, search, lead.description, state.runs[lead.runId ?? '']?.objective)
     nodes.push(leadNode)
     if (leadCollapsed) continue
-    // The lead's own subagents (a coordinator can delegate too).
-    addSubagents(children.get(lead.id) ?? [], lead.id, lead.live)
-    const teams = new Map<string, AgentRecord[]>()
-    const direct: AgentRecord[] = []
-    for (const worker of workers) {
-      const team = teamName(worker, state)
-      if (team) push(teams, team, worker)
-      else direct.push(worker)
-    }
-    for (const [team, members] of teams) {
-      const teamId = `team:${lead.runId}:${team}`
+    // The lead's own subagents (a coordinator can delegate too), and workers with no known account.
+    addChildren(lead.id, lead.live)
+    const prefix = teamPrefix(lead.runId)
+    for (const [teamId, team] of children) {
+      if (!teamId.startsWith(prefix)) continue
+      const name = teamId.slice(prefix.length)
       const collapsed = Boolean(view.collapsed[teamId])
-      const teamNode = groupNode(teamId, 'team', team, teamSummary(team, members), aggregateStatus(members.map(agentStatus)), {
-        childCount: members.length,
+      const teamNode = groupNode(teamId, 'team', name, teamSummary(name, team), aggregateStatus(team.map(agentStatus)), {
+        childCount: team.length,
         collapsed,
-        live: members.some((member) => member.live)
+        live: team.some((member) => member.live)
       })
-      decorate(teamNode, search, team)
+      decorate(teamNode, search, name)
       nodes.push(teamNode)
       edges.push(edge(lead.id, teamId, 'hierarchy', teamNode.data.status, activity, teamNode.data.live))
-      if (!collapsed) addMembers(members, teamId)
-    }
-    addMembers(direct, lead.id)
-    // Nested workers (a worker that coordinates its own workers).
-    for (const worker of agents.filter((a) => a.role === 'worker' && a.parentId && a.parentId !== lead.id && visible.has(a.parentId) && a.runId === lead.runId)) {
-      if (nodes.some((node) => node.id === worker.id)) continue
-      addAgent(worker, worker.parentId)
+      if (!collapsed) addChildren(teamId)
     }
   }
 
   // Agents outside any Run, grouped by worktree.
-  const standalone = agents.filter((agent) => agent.role === 'agent' || (agent.role === 'subagent' && (!agent.parentId || !visible.has(agent.parentId))) || (agent.role === 'worker' && !agent.runId))
-  const byWorktree = new Map<string, AgentRecord[]>()
-  for (const agent of standalone) push(byWorktree, agent.worktreePath ?? agent.workspaceId ?? 'unknown', agent)
-  for (const [key, members] of byWorktree) {
+  for (const [groupId, group] of children) {
+    if (!groupId.startsWith('ws:')) continue
+    const key = groupId.slice(3)
     const worktree = Object.values(state.worktrees).find((w) => w.path === key || w.id === key)
-    const groupId = `ws:${key}`
-    const collapsed = Boolean(view.collapsed[groupId])
-    const group = groupNode(groupId, 'team', worktree?.name ?? (key === 'unknown' ? 'Unattributed agents' : key.split('/').pop() ?? key), worktree?.branch ?? 'Agents outside an orchestration run', aggregateStatus(members.map(agentStatus)), {
-      childCount: members.length,
+    // Nothing left but finished agents: it starts closed.
+    const collapsed = isCollapsed(view, groupId, group.every((member) => finished.has(member.id)))
+    const node = groupNode(groupId, 'team', worktree?.name ?? (key === 'unknown' ? 'Unattributed agents' : key.split('/').pop() ?? key), worktree?.branch ?? 'Agents outside an orchestration run', aggregateStatus(group.map(agentStatus)), {
+      childCount: group.length,
       collapsed,
-      live: members.some((member) => member.live),
+      live: group.some((member) => member.live),
       groupKind: 'workspace'
     })
-    decorate(group, search, worktree?.name, worktree?.branch, key)
-    nodes.push(group)
-    if (!collapsed) for (const member of members) addAgent(member, groupId)
+    decorate(node, search, worktree?.name, worktree?.branch, key, ...(collapsed ? hiddenText(group) : []))
+    nodes.push(node)
+    if (!collapsed) addChildren(groupId)
   }
 
   // Verified agent-to-agent communication (orchestration messages), shown while recent.
@@ -134,14 +122,6 @@ export function buildHierarchy(state: FlowState, view: ViewState, activity: Acti
     if (!edges.some((existing) => existing.id === e.id)) edges.push(e)
   }
   return { nodes, edges }
-}
-
-/** Team = the person's label for the account, else the account email. Unknown accounts: no team. */
-function teamName(agent: AgentRecord, state: FlowState): string | null {
-  const account = agent.account
-  if (!account) return null
-  const labels = state.labels.accountTeams
-  return (account.accountId && labels[account.accountId]) || account.label || null
 }
 
 /** "4 agents", then the account when the person's label hides it. The count comes first: a long email is what gets cut. */

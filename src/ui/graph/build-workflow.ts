@@ -3,18 +3,33 @@
 import type { FlowState, TaskRecord } from '../../shared/model.ts'
 import type { ViewState } from '../state/view-store.ts'
 import type { ActivityIndex } from './activity.ts'
-import { agentNode, edge, groupNode, taskNode, worktreeNode } from './node-data.ts'
+import { agentNode, edge, finishedNode, taskNode, worktreeNode } from './node-data.ts'
 import { isFinished, taskStatus } from './status.ts'
 import type { FlowEdge, FlowNode, Graph, VisualStatus } from './types.ts'
 import { matchesSearch, visibleTasks } from './visibility.ts'
 import { isCollapsed } from './build-hierarchy.ts'
+import { FINISHED_GROUP_MIN, finishedCardId, finishedTask, type Finished } from './finished.ts'
+import type { BoardOptions } from './members.ts'
 
-const FINISHED_FOLD_THRESHOLD = 6
+/**
+ * The finished tasks of a run that nothing unfinished depends on; dependency chains into live work stay
+ * drawn. `tasks` are the run's tasks the view shows.
+ */
+export function foldableTasks(tasks: TaskRecord[], state: FlowState, now: number, keepId: string | null = null): Map<TaskRecord, Finished> {
+  const neededBy = new Set(tasks.filter((t) => !isFinished(taskStatus(t))).flatMap((t) => [...t.deps, ...(t.parentId ? [t.parentId] : [])]))
+  const out = new Map<TaskRecord, Finished>()
+  for (const task of tasks) {
+    if (task.id === keepId || neededBy.has(task.id)) continue
+    const info = finishedTask(task, state.runs[task.runId], now)
+    if (info) out.set(task, info)
+  }
+  return out
+}
 
-export function buildWorkflow(state: FlowState, view: ViewState, activity: ActivityIndex): Graph {
+export function buildWorkflow(state: FlowState, view: ViewState, activity: ActivityIndex, now: number, { foldFinished = true, keepId = null }: BoardOptions = {}): Graph {
   const nodes: FlowNode[] = []
   const edges: FlowEdge[] = []
-  const tasks = visibleTasks(state, view.filters)
+  const tasks = visibleTasks(state, view.filters, keepId)
   const byRun = new Map<string, TaskRecord[]>()
   for (const task of tasks) {
     const list = byRun.get(task.runId)
@@ -33,16 +48,17 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
       nodes.push(node)
     }
     if (collapsed) continue
-    // Fold finished tasks nothing unfinished depends on; dependency chains into live work stay drawn.
-    const neededBy = new Set(runTasks.filter((t) => !isFinished(taskStatus(t))).flatMap((t) => [...t.deps, ...(t.parentId ? [t.parentId] : [])]))
-    const foldable = runTasks.filter((t) => isFinished(taskStatus(t)) && taskStatus(t) !== 'failed' && !neededBy.has(t.id))
+    const foldable = foldFinished ? foldableTasks(runTasks, state, now, keepId) : new Map<TaskRecord, Finished>()
     let shownTasks = runTasks
-    if (foldable.length > FINISHED_FOLD_THRESHOLD) {
-      const groupId = `finished:${leadId}`
+    if (foldable.size >= FINISHED_GROUP_MIN) {
+      const groupId = finishedCardId(leadId)
       const groupCollapsed = isCollapsed(view, groupId, true)
-      nodes.push(groupNode(groupId, 'team', `Finished tasks (${foldable.length})`, 'Completed, nothing waits on them', 'done', { childCount: foldable.length, collapsed: groupCollapsed, groupKind: 'finished' }))
+      const folded = [...foldable.keys()]
+      const group = finishedNode(groupId, `Finished tasks (${folded.length})`, [...foldable.values()], folded.map((t) => t.id), groupCollapsed)
+      highlight(group, search, ...folded.flatMap((t) => [t.title, t.displayName]))
+      nodes.push(group)
       if (lead) edges.push(edge(leadId, groupId, 'hierarchy', 'done', activity, false))
-      if (groupCollapsed) shownTasks = runTasks.filter((t) => !foldable.includes(t))
+      if (groupCollapsed) shownTasks = runTasks.filter((t) => !foldable.has(t))
     }
     const ids = new Set(shownTasks.map((task) => task.id))
     for (const task of shownTasks) {

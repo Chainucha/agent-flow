@@ -85,7 +85,7 @@ export function App() {
         ) : null}
         {compact && view.selectedId ? (
           <aside className="af-side right" aria-label="Inspector" style={{ position: 'absolute', inset: 0, zIndex: 20, borderLeft: 0 }}>
-            <Inspector />
+            <Inspector compact />
           </aside>
         ) : null}
       </div>

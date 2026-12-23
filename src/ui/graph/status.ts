@@ -151,6 +151,7 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
 }
 
 /** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running, Claude". */
-export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'>): string {
+export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle'>>): string {
+  if (data.groupKind === 'finished') return `${data.title}: ${data.subtitle}`
   return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
 }

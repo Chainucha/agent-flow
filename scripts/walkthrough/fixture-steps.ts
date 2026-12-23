@@ -15,12 +15,14 @@ export function fixtureSteps(b: Browser, server: Server) {
   }
   return [
     { name: 'Dashboard loaded with test data', act: () => {}, expect: `T.css('.af-toolbar').offsetHeight <= 46 && T.all('.react-flow__node').length > 0 && T.text().includes('[Test fixture]')` },
-    // Regression: a selected card vanishing and coming back (agents going idle under “Active”) used
-    // to make the selection flip forever and crash the page.
-    { name: 'Right-click the lead card', act: () => b.rightClick('.react-flow__node:not(.react-flow__node-project)'), expect: `T.open('menu')` },
-    { name: 'All agents go idle (canvas empties)', act: () => server.setLive(false), expect: `T.all('.react-flow__node').length === 0` },
+    // The card a person has open stays when its agent goes idle under “Active”; the rest leaves. Cards
+    // leaving and coming back once made the selection flip forever and crash the page.
+    { name: 'Right-click an agent’s card', act: () => b.rightClick('.react-flow__node:not(.react-flow__node-project)'), expect: `T.open('menu')` },
+    { name: 'All agents go idle (only the open one stays)', act: () => server.setLive(false), expect: `T.all('.react-flow__node.selected').length === 1 && T.all('.react-flow__node').filter((n) => /^Agent /.test(n.getAttribute('aria-label'))).length === 1` },
     { name: 'They start working again (no crash)', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0 && !!T.btn('Workflow') && (window.__afErrors || []).length === 0`, settle: 2000 },
     { name: 'Esc clears the selection', act: () => b.key('Escape'), expect: `T.all('.react-flow__node.selected').length === 0 && T.text().includes('Nothing selected')` },
+    { name: 'All agents go idle again (canvas empties)', act: () => server.setLive(false), expect: `T.all('.react-flow__node').length === 0` },
+    { name: 'And come back', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0` },
     // Left sidebar: collapse to an icon rail from its own header; a rail icon reopens on that section.
     { name: 'Collapse the sidebar («)', act: () => b.click('button', 'Collapse sidebar'), expect: `!!T.css('.af-rail') && !T.css('.af-side.left:not(.rail)') && T.css('.af-side.left.rail').getBoundingClientRect().width <= 48` },
     { name: 'Hover a rail icon (tooltip)', act: async () => { b.hover('button', /^Tasks, /); await sleep(700) }, expect: `T.open('tooltip') && /Tasks: \\d+/.test(T.text())` },

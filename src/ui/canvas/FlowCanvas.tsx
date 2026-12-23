@@ -16,7 +16,8 @@ import { filterByProject } from '../graph/project-filter.ts'
 import { NODE_SIZE } from '../graph/layout.ts'
 import { onLayoutReady } from '../graph/layout-cache.ts'
 import { mark, now as perfNow } from '../graph/perf.ts'
-import type { FlowEdge, FlowNode } from '../graph/types.ts'
+import { isActiveAgent } from '../graph/visibility.ts'
+import type { FlowEdge, FlowNode, Graph } from '../graph/types.ts'
 import { nodeTypes } from '../nodes/index.tsx'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
@@ -26,7 +27,8 @@ import { onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { SelectionBar } from './SelectionBar.tsx'
 import { firstBox, nextInDirection, type Box, type Direction } from '../graph/spatial-nav.ts'
-import { cardLabel } from '../graph/status.ts'
+import { cardLabel, isFinished, taskStatus } from '../graph/status.ts'
+import type { FlowState } from '../../shared/model.ts'
 
 const ARROWS: Record<string, Direction> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 
@@ -45,6 +47,20 @@ const FOCUS_STATUSES = new Set(['running', 'blocked', 'failed', 'waiting', 'revi
 function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
   if (a.size !== b.size) return false
   for (const item of a) if (!b.has(item)) return false
+  return true
+}
+
+function hasStopped(id: string, state: FlowState): boolean {
+  const agent = state.agents[id]
+  if (agent) return agent.role !== 'lead' && !isActiveAgent(agent)
+  return Boolean(state.tasks[id]) && isFinished(taskStatus(state.tasks[id]))
+}
+
+/** True for a card on the board that does not belong to an opened Finished card, itself or through a parent. */
+function drawnByItself(graph: Graph, id: string, state: FlowState): boolean {
+  if (!graph.nodes.some((node) => node.id === id)) return false
+  const folded = new Set(graph.nodes.flatMap((node) => node.data.foldedIds ?? []))
+  for (let at: string | null | undefined = id, steps = 0; at && steps < 20; at = state.agents[at]?.parentId, steps++) if (folded.has(at)) return false
   return true
 }
 
@@ -77,7 +93,15 @@ function CanvasInner() {
 
   // Presentation-only view fields (selection, panels, bottom tab) must not rebuild the graph.
   const graphView = useMemo(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: 'timeline' as const }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]) // eslint-disable-line react-hooks/exhaustive-deps
-  const allNodes = useMemo(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket), [flow.state, flow.events, graphView, nowBucket])
+  // The card a person has open must not leave the board when its agent ends, mid-conversation or while
+  // they read. It stays until they select something else. An agent picked from a Finished list was not
+  // drawn, so nothing jumps out of its card.
+  const held = useRef<string | null>(null)
+  if (held.current !== view.selectedId) held.current = null
+  const keepId = held.current && hasStopped(held.current, flow.state) ? held.current : null
+  const foldFinished = flow.mode === 'live'
+  const allNodes = useMemo(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId])
+  if (view.selectedId && !held.current && drawnByItself(allNodes, view.selectedId, flow.state)) held.current = view.selectedId
   // Every node belongs to a project; used for the project filter and the project boxes.
   const assignment = useMemo(() => assignProjects(allNodes, flow.state), [allNodes, flow.state])
   const raw = useMemo(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey])

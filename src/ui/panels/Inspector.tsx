@@ -18,10 +18,43 @@ import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { OutputPanel } from './inspector/OutputPanel.tsx'
 import { preloadChat } from '../chat/LazyAgentChat.tsx'
+import { FINISHED_CARD } from '../graph/finished.ts'
+import { FinishedCardPanel } from './FinishedCardPanel.tsx'
 
 type Tab = 'overview' | 'output' | 'activity' | 'git' | 'controls'
 
-export function Inspector() {
+/** `compact`: the 420 px panel, where the Inspector covers the board and there is no History tab. */
+export function Inspector({ compact = false }: { compact?: boolean }) {
+  const { viewStore } = useApp()
+  const { mode } = useFlowView()
+  const { selectedId } = useViewState()
+  // The Finished card whose list is open, and the row opened from it. The list stays mounted behind
+  // that row, so going back finds the same filters.
+  const [list, setList] = useState<{ cardId: string; openedId: string | null } | null>(null)
+  const isCard = mode === 'live' && Boolean(selectedId?.startsWith(FINISHED_CARD))
+  const current = isCard ? (list?.cardId === selectedId ? list : { cardId: selectedId!, openedId: null }) : list && list.openedId === selectedId && selectedId ? list : null
+  if (current !== list) setList(current)
+  return (
+    <>
+      {current ? (
+        <FinishedCardPanel
+          key={current.cardId}
+          cardId={current.cardId}
+          hidden={!isCard}
+          openedId={current.openedId}
+          compact={compact}
+          onOpen={(id) => {
+            setList({ cardId: current.cardId, openedId: id })
+            viewStore.set({ selectedId: id })
+          }}
+        />
+      ) : null}
+      {isCard ? null : <EntityInspector onBack={current ? () => viewStore.set({ selectedId: current.cardId }) : undefined} />}
+    </>
+  )
+}
+
+function EntityInspector({ onBack }: { onBack?: () => void }) {
   const { viewStore } = useApp()
   const { state, events } = useFlowView()
   const view = useViewState()
@@ -56,6 +89,7 @@ export function Inspector() {
   return (
     <>
       <div className="af-panel-head">
+        {onBack ? <Button size="sm" variant="ghost" icon="collapseLeft" aria-label="Back to the finished list" autoFocus onClick={onBack}>Back</Button> : null}
         <span className="grow" title={title}>{title}</span>
         <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => viewStore.set({ selectedId: null })} />
       </div>

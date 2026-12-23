@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { ALL_COMMANDS } from '../shared/commands.ts'
 import { EMPTY_LABELS, type LabelConfig } from '../shared/model.ts'
+import { DAY_MS, STANDALONE_RETENTION_DAYS, SUBAGENT_RETENTION_DAYS } from '../shared/retention.ts'
 import { AccountsAdapter } from './adapters/accounts-adapter.ts'
 import { AgentsAdapter } from './adapters/agents-adapter.ts'
 import { CodexSubagentsAdapter } from './adapters/codex-subagents-adapter.ts'
@@ -49,8 +50,8 @@ const DASHBOARD_RETRIES = 5
 /** How often state is saved for crash recovery (only when something changed). */
 const PERSIST_MS = 12_000
 const SUBAGENT_ORPHAN_MS = 5 * 60 * 1000
-const SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1000
-const STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000
+const SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS
+const STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS
 const DASHBOARD_OFF = 'The browser dashboard is off. Turn on “Browser dashboard” under Agent Flow in Orca Settings.'
 const HOST_METHODS = ['workspace.list', 'agents.list', 'agent.listSessions', 'terminal.read', 'terminal.focus', 'terminal.close', 'terminal.sendText', 'agent.launch', 'agent.resume', 'workspace.create', 'workspace.open', 'statusBar.update']
 

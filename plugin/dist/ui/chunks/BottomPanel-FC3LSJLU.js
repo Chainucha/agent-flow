@@ -1,7 +1,7 @@
 import {
   agentName,
   formatElapsed
-} from "./chunk-7NTQLAFP.js";
+} from "./chunk-3TBWBQQD.js";
 import {
   Button,
   Chip,
@@ -19,7 +19,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-2SPSJIUQ.js";
+} from "./chunk-RKTJQ5SX.js";
 
 // src/ui/panels/BottomPanel.tsx
 var import_react = __toESM(require_react(), 1);
