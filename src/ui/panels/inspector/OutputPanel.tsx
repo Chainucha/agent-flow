@@ -143,7 +143,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
   const status = agent.live ? (agent.state === 'working' ? 'Working' : agent.state === 'waiting' ? 'Waiting for input' : agent.state === 'blocked' ? 'Needs attention' : 'Idle') : 'Not running'
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid var(--af-border)', fontSize: 12, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid var(--af-border)', fontSize: 'var(--af-text-xs)', flexWrap: 'wrap' }}>
         <span className={`af-chat-status ${agent.live && agent.state === 'working' ? 'working' : ''}`} data-status={agent.live ? (agent.state === 'working' ? 'running' : agent.state === 'blocked' ? 'blocked' : 'waiting') : 'idle'}>
           <span className="af-dot" />
           {status}
