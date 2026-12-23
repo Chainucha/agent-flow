@@ -98,7 +98,7 @@ function orcaCli(total: { messages: number }) {
         calls++
         await new Promise((resolve) => setTimeout(resolve, CLI_MS))
         const value = (flag: string) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined)
-        const limit = Number(value('--limit') ?? 100)
+        const limit = Math.min(50, Number(value('--limit') ?? 40))
         const cursor = value('--cursor')
         const from = cursor === undefined ? Math.max(0, total.messages - limit) : Number(cursor)
         const to = Math.min(total.messages, from + limit)

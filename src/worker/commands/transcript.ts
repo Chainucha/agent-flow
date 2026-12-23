@@ -28,14 +28,21 @@ const TOOL_LIMIT = 1500
 type RawRead = {
   source?: string
   provider?: string | null
-  transcript?: { messages?: unknown[]; nextCursor?: string | null } | null
+  transcript?: { messages?: unknown[]; nextCursor?: string | null; limited?: boolean } | null
   cursor?: string | null
+  /** The worker's terminal is gone; Orca answers from a saved copy. */
+  archived?: boolean
+  clipping?: string[]
   rows?: unknown[]
   lines?: unknown[]
   text?: string
 }
 
-/** Pages forward through the transcript and keeps the newest messages. */
+/**
+ * The newest messages of a worker. Without a cursor Orca answers with its newest page, and the
+ * cursor it always returns only leads to messages written after that page, so one call is enough.
+ * Only a saved copy can need more: older Orca versions page through it from its first message.
+ */
 export async function readWorkerOutput(cli: CliRunner, dispatchId: string): Promise<AgentOutput | null> {
   const messages: ConversationMessage[] = []
   let cursor: string | null = null
@@ -51,21 +58,17 @@ export async function readWorkerOutput(cli: CliRunner, dispatchId: string): Prom
     }
     first ??= result.result
     const transcript = result.result.transcript
-    if (!transcript?.messages) break
+    if (!transcript?.messages?.length) break
     for (const raw of transcript.messages) {
       const message = normalizeMessage(raw)
       if (message) messages.push(message)
     }
-    if (messages.length > KEEP_MESSAGES) {
-      messages.splice(0, messages.length - KEEP_MESSAGES)
-      truncated = true
-    }
+    truncated = transcript.limited === true
     cursor = transcript.nextCursor ?? null
-    if (!cursor) break
-    if (page === MAX_PAGES - 1) truncated = true
+    if (!cursor || !result.result.archived || !result.result.clipping?.includes('message_limit')) break
   }
   if (!first) return null
-  if (first.transcript) return { kind: 'conversation', source: first.source ?? 'transcript', provider: first.provider ?? null, messages, truncated }
+  if (first.transcript) return { kind: 'conversation', source: first.source ?? 'transcript', provider: first.provider ?? null, messages: messages.slice(-KEEP_MESSAGES), truncated: truncated || messages.length > KEEP_MESSAGES }
   return { kind: 'lines', source: first.source ?? 'terminal', lines: flattenLines(first), truncated: false }
 }
 
