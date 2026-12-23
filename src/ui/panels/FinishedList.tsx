@@ -27,7 +27,7 @@ type FinishedListProps = {
   onQuery: (query: string) => void
   /** Shows a search field for the query here. */
   searchable?: boolean
-  /** Puts the subagents of one parent in one row, while nothing is filtered. */
+  /** Puts the subagents of one parent in one row. While something is filtered, each row names its parent instead. */
   bundle?: boolean
   /** Opens the History tab. Without it, the footer names the full board instead. */
   onHistory?: () => void
@@ -56,20 +56,24 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query,
     setResult('any')
     onQuery('')
   }
-  const single = (row: FinishedItem) => (
-    <ListRow
-      control={keys.control(row.id)}
-      name={row.name}
-      detail={row.detail}
-      agentKind={row.agentKind}
-      status={outcomeOf(row).status}
-      end={`${outcomeWord(row)} · ${roughDuration(now - row.at).text}`}
-      endTitle={endTitle(row)}
-      spoken={[outcomeWord(row), row.detail.replaceAll(' · ', ', '), `${roughDuration(now - row.at).spoken} ago`]}
-      current={row.id === currentId}
-      onOpen={() => onOpen(row.id)}
-    />
-  )
+  const single = (row: FinishedItem) => {
+    const parent = bundle && filtered && row.parent ? `of ${row.parent.name}` : null
+    return (
+      <ListRow
+        control={keys.control(row.id)}
+        name={row.name}
+        detail={parent ?? row.detail}
+        detailTitle={[parent, row.detail].filter(Boolean).join(' · ')}
+        agentKind={row.agentKind}
+        status={outcomeOf(row).status}
+        end={`${outcomeWord(row)} · ${roughDuration(now - row.at).text}`}
+        endTitle={endTitle(row)}
+        spoken={[parent, outcomeWord(row), row.detail.replaceAll(' · ', ', '), `${roughDuration(now - row.at).spoken} ago`]}
+        current={row.id === currentId}
+        onOpen={() => onOpen(row.id)}
+      />
+    )
+  }
   const bundled = (row: FinishedBundle) => {
     const open = nested.isOpen(row.id)
     const name = `${row.items.length} subagents of ${row.parent.name}`
