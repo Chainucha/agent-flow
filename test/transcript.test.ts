@@ -77,6 +77,12 @@ describe('readWorkerOutput', () => {
     assert.deepEqual(out, { kind: 'lines', source: 'terminal', lines: ['red', 'plain'], truncated: false })
   })
 
+  it('hides a secret that sits where a long line is cut', async () => {
+    const line = 'x'.repeat(3980) + ' ghp_' + 'a'.repeat(36)
+    const out = await readWorkerOutput(new FakeCli({ 'orchestration worker-read': { source: 'terminal', rows: [line] } }), 'ctx_1')
+    assert.doesNotMatch(JSON.stringify(out), /ghp_a/)
+  })
+
   it('returns null when the CLI fails', async () => {
     assert.equal(await readWorkerOutput(new FakeCli({}), 'ctx_1'), null)
   })

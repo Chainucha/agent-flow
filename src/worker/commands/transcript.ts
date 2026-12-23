@@ -1,6 +1,6 @@
 // Reads a worker's conversation with `orca orchestration worker-read` (transcript when Orca has
 // one, labelled terminal output otherwise) and normalizes it for the inspector.
-import { redact, stripAnsi, truncate } from '../../shared/redact.ts'
+import { redactAndTruncate, stripAnsi } from '../../shared/redact.ts'
 import type { CliRunner } from '../cli/orca-cli.ts'
 
 export type ConversationBlock =
@@ -109,5 +109,5 @@ export function flattenLines(result: RawRead): string[] {
 }
 
 function clean(text: string, max: number): string {
-  return redact(stripAnsi(truncate(text, max)))
+  return redactAndTruncate(stripAnsi(text), max)
 }

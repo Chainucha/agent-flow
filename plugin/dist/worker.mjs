@@ -2929,7 +2929,7 @@ function flattenLines(result) {
   return lines.slice(-1e3).map((line) => clean2(line, TEXT_LIMIT));
 }
 function clean2(text, max) {
-  return redact(stripAnsi(truncate(text, max)));
+  return redactAndTruncate(stripAnsi(text), max);
 }
 
 // src/worker/commands/claude-transcript.ts
