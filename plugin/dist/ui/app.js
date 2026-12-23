@@ -4,17 +4,17 @@ import {
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-2LFF3XPT.js";
+} from "./chunks/chunk-OZXYNZ2G.js";
 import {
   onFocusRequest,
   requestFocus
 } from "./chunks/chunk-DJAI4ORW.js";
 import {
   AgentLogo
-} from "./chunks/chunk-MMHD6PJH.js";
+} from "./chunks/chunk-I4RA754A.js";
 import {
   Select
-} from "./chunks/chunk-RB2AU3KB.js";
+} from "./chunks/chunk-VNGJLZFQ.js";
 import {
   estimateCostUsd,
   formatCostUsd,
@@ -33,11 +33,11 @@ import {
   ProjectsDialog,
   RetryDialog,
   TaskDialog
-} from "./chunks/chunk-RTAB6Q7P.js";
+} from "./chunks/chunk-UBH4OPPN.js";
 import {
   useLaunchBlocked
-} from "./chunks/chunk-QOUAW3OA.js";
-import "./chunks/chunk-WXM7KCDJ.js";
+} from "./chunks/chunk-3M67N73G.js";
+import "./chunks/chunk-CFPR5Y36.js";
 import {
   AppProvider,
   Button,
@@ -80,7 +80,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-SOIUHR3B.js";
+} from "./chunks/chunk-UMIHF6XF.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -29008,12 +29008,12 @@ var ChatBoundary = class extends import_react19.Component {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-CPYIUKDM.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-5OO7MZUT.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-CPYIUKDM.js");
+  void import("./chunks/AgentChat-5OO7MZUT.js");
 }
 
 // src/ui/chat/search-conversation.ts

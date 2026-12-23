@@ -18,7 +18,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-SOIUHR3B.js";
+} from "./chunk-UMIHF6XF.js";
 
 // src/ui/panels/BottomPanel.tsx
 var import_react = __toESM(require_react(), 1);

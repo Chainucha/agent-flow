@@ -6,6 +6,7 @@ import {
   PopperAnchor,
   PopperContent,
   Portal,
+  PortalRegistryProvider,
   Presence,
   Primitive,
   VISUALLY_HIDDEN_STYLES,
@@ -26,8 +27,9 @@ import {
   useDirection,
   useFocusGuards,
   useId,
-  useLayoutEffect2
-} from "./chunk-SOIUHR3B.js";
+  useLayoutEffect2,
+  usePortalRegistry
+} from "./chunk-UMIHF6XF.js";
 
 // node_modules/@radix-ui/react-select/dist/index.mjs
 var React = __toESM(require_react(), 1);
@@ -339,6 +341,7 @@ var SelectContentImpl = /* @__PURE__ */ React.forwardRef(
       arrowPadding,
       collisionBoundary,
       collisionPadding,
+      collisionStrategy,
       sticky,
       hideWhenDetached,
       avoidCollisions,
@@ -358,9 +361,28 @@ var SelectContentImpl = /* @__PURE__ */ React.forwardRef(
     const firstValidItemFoundRef = React.useRef(false);
     const firstItemFoundRef = React.useRef(false);
     const firstItemTextFoundRef = React.useRef(false);
+    const portalRegistry = usePortalRegistry();
     React.useEffect(() => {
-      if (content) return hideOthers(content);
-    }, [content]);
+      if (content) {
+        const ownerDocument = content.ownerDocument;
+        const portalledElements = [...portalRegistry.elements].filter(
+          (element) => element.ownerDocument === ownerDocument
+        );
+        const hiddenOthers = hideOthers(
+          /* @__PURE__ */ new Set([content, ...portalledElements]),
+          ownerDocument.body
+        );
+        const unsubscribe = portalRegistry.subscribe((element) => {
+          if (element.ownerDocument === ownerDocument) {
+            return hiddenOthers.keep(element);
+          }
+        });
+        return () => {
+          unsubscribe();
+          hiddenOthers();
+        };
+      }
+    }, [content, portalRegistry]);
     useFocusGuards();
     const focusFirst = React.useCallback(
       (candidates) => {
@@ -475,6 +497,7 @@ var SelectContentImpl = /* @__PURE__ */ React.forwardRef(
       arrowPadding,
       collisionBoundary,
       collisionPadding,
+      collisionStrategy,
       sticky,
       hideWhenDetached,
       avoidCollisions
@@ -495,7 +518,7 @@ var SelectContentImpl = /* @__PURE__ */ React.forwardRef(
         position,
         isPositioned,
         searchRef,
-        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Combination_default, { as: Slot, allowPinchZoom: true, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortalRegistryProvider, { registry: portalRegistry, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Combination_default, { as: Slot, allowPinchZoom: true, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           FocusScope,
           {
             asChild: true,
@@ -560,7 +583,7 @@ var SelectContentImpl = /* @__PURE__ */ React.forwardRef(
               }
             )
           }
-        ) })
+        ) }) })
       }
     );
   }, "SelectContentImpl")
@@ -795,7 +818,8 @@ var SelectViewport = /* @__PURE__ */ React.forwardRef(
             // This won't work in vertical writing modes, so we'll need to
             // revisit this if/when that is supported
             // https://developer.chrome.com/blog/vertical-form-controls
-            overflow: "hidden auto",
+            overflowX: "hidden",
+            overflowY: "auto",
             ...viewportProps.style
           },
           onScroll: composeEventHandlers(viewportProps.onScroll, (event) => {
@@ -836,11 +860,12 @@ var SelectItem = /* @__PURE__ */ React.forwardRef(
     const {
       __scopeSelect,
       value,
-      disabled = false,
+      disabled: disabledProp = false,
       textValue: textValueProp,
       ...itemProps
     } = props;
     const context = useSelectContext(ITEM_NAME, __scopeSelect);
+    const disabled = disabledProp || context.disabled === true;
     const contentContext = useSelectContentContext(ITEM_NAME, __scopeSelect);
     const isSelected = context.value === value;
     const [textValue, setTextValue] = React.useState(textValueProp ?? "");

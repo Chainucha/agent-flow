@@ -476,9 +476,9 @@ var require_react_production = __commonJS({
     exports.useState = function(initialState) {
       return ReactSharedInternals.H.useState(initialState);
     };
-    exports.useSyncExternalStore = function(subscribe2, getSnapshot, getServerSnapshot) {
+    exports.useSyncExternalStore = function(subscribe3, getSnapshot, getServerSnapshot) {
       return ReactSharedInternals.H.useSyncExternalStore(
-        subscribe2,
+        subscribe3,
         getSnapshot,
         getServerSnapshot
       );
@@ -566,7 +566,7 @@ var require_react_dom_production = __commonJS({
      * This source code is licensed under the MIT license found in the
      * LICENSE file in the root directory of this source tree.
      */
-    var React44 = require_react();
+    var React45 = require_react();
     function formatProdErrorMessage(code) {
       var url = "https://react.dev/errors/" + code;
       if (1 < arguments.length) {
@@ -608,7 +608,7 @@ var require_react_dom_production = __commonJS({
         implementation
       };
     }
-    var ReactSharedInternals = React44.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    var ReactSharedInternals = React45.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
     function getCrossOriginStringAs(as, input) {
       if ("font" === as) return "";
       if ("string" === typeof input)
@@ -749,7 +749,7 @@ var require_react_dom = __commonJS({
 var React23 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-primitive/dist/index.mjs
-var React3 = __toESM(require_react(), 1);
+var React4 = __toESM(require_react(), 1);
 var ReactDOM = __toESM(require_react_dom(), 1);
 
 // node_modules/@radix-ui/react-slot/dist/index.mjs
@@ -761,7 +761,7 @@ __export(dist_exports, {
   createSlot: () => createSlot,
   createSlottable: () => createSlottable
 });
-var React2 = __toESM(require_react(), 1);
+var React3 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-compose-refs/dist/index.mjs
 var React = __toESM(require_react(), 1);
@@ -805,24 +805,58 @@ function useComposedRefs(...refs) {
 }
 __name(useComposedRefs, "useComposedRefs");
 
-// node_modules/@radix-ui/react-slot/dist/index.mjs
+// node_modules/@radix-ui/utils/dist/react.mjs
+var React2 = __toESM(require_react(), 1);
+
+// node_modules/@radix-ui/utils/dist/type-checking.mjs
 var __defProp3 = Object.defineProperty;
 var __name2 = (target, value) => __defProp3(target, "name", { value, configurable: true });
+function isFunction(value) {
+  return !(!value || "[object Function]" !== {}.toString.call(value));
+}
+__name2(isFunction, "isFunction");
+function isPromiseLike(value) {
+  return typeof value === "object" && value !== null && "then" in value;
+}
+__name2(isPromiseLike, "isPromiseLike");
+
+// node_modules/@radix-ui/utils/dist/react.mjs
+var __defProp4 = Object.defineProperty;
+var __name3 = (target, value) => __defProp4(target, "name", { value, configurable: true });
+var use = React2[" use ".trim().toString()];
+var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+function isLazyComponent(element) {
+  return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
+}
+__name3(isLazyComponent, "isLazyComponent");
+function useUnwrappedLazy(value) {
+  let unwrapped = value;
+  while (isLazyComponent(unwrapped) && typeof use === "function") {
+    unwrapped = use(unwrapped._payload);
+  }
+  return unwrapped;
+}
+__name3(useUnwrappedLazy, "useUnwrappedLazy");
+
+// node_modules/@radix-ui/react-slot/dist/index.mjs
+var __defProp5 = Object.defineProperty;
+var __name4 = (target, value) => __defProp5(target, "name", { value, configurable: true });
+var use2 = React3[" use ".trim().toString()];
 // @__NO_SIDE_EFFECTS__
 function createSlot(ownerName) {
-  const Slot22 = React2.forwardRef((props, forwardedRef) => {
+  const Slot22 = React3.forwardRef((props, forwardedRef) => {
     let { children, ...slotProps } = props;
     let slottableElement = null;
     let hasSlottable = false;
     const newChildren = [];
     children = useUnwrappedLazy(children);
-    React2.Children.forEach(children, (maybeSlottable) => {
+    React3.Children.forEach(children, (maybeSlottable) => {
       if (isSlottable(maybeSlottable)) {
         hasSlottable = true;
         const slottable = maybeSlottable;
         let child = "child" in slottable.props ? slottable.props.child : slottable.props.children;
-        while (isLazyComponent(child) && typeof use === "function") {
-          child = use(child._payload);
+        while (isLazyComponent(child) && typeof use2 === "function") {
+          child = use2(child._payload);
         }
         slottableElement = getSlottableElementFromSlottable(slottable, child);
         newChildren.push(slottableElement?.props?.children);
@@ -831,13 +865,13 @@ function createSlot(ownerName) {
       }
     });
     if (slottableElement) {
-      slottableElement = React2.cloneElement(slottableElement, void 0, newChildren);
+      slottableElement = React3.cloneElement(slottableElement, void 0, newChildren);
     } else if (
       // A `Slottable` was found but it didn't resolve to a single element (e.g.
       // it wrapped multiple elements, text, or a render-prop `child` that
       // wasn't an element). Don't fall back to treating the `Slottable` wrapper
       // itself as the slot target — throw a descriptive error below instead.
-      !hasSlottable && React2.Children.count(children) === 1 && React2.isValidElement(children)
+      !hasSlottable && React3.Children.count(children) === 1 && React3.isValidElement(children)
     ) {
       slottableElement = children;
     }
@@ -852,32 +886,32 @@ function createSlot(ownerName) {
       return children;
     }
     const mergedProps = mergeProps(slotProps, slottableElement.props ?? {});
-    if (slottableElement.type !== React2.Fragment) {
+    if (slottableElement.type !== React3.Fragment) {
       mergedProps.ref = forwardedRef ? composedRef : slottableElementRef;
     }
-    return React2.cloneElement(slottableElement, mergedProps);
+    return React3.cloneElement(slottableElement, mergedProps);
   });
   Slot22.displayName = `${ownerName}.Slot`;
   return Slot22;
 }
-__name2(createSlot, "createSlot");
+__name4(createSlot, "createSlot");
 var Slot = /* @__PURE__ */ createSlot("Slot");
 var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
 // @__NO_SIDE_EFFECTS__
 function createSlottable(ownerName) {
-  const Slottable22 = /* @__PURE__ */ __name2((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
+  const Slottable22 = /* @__PURE__ */ __name4((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
   Slottable22.displayName = `${ownerName}.Slottable`;
   Slottable22.__radixId = SLOTTABLE_IDENTIFIER;
   return Slottable22;
 }
-__name2(createSlottable, "createSlottable");
+__name4(createSlottable, "createSlottable");
 var Slottable = /* @__PURE__ */ createSlottable("Slottable");
-var getSlottableElementFromSlottable = /* @__PURE__ */ __name2((slottable, child) => {
+var getSlottableElementFromSlottable = /* @__PURE__ */ __name4((slottable, child) => {
   if ("child" in slottable.props) {
-    if (!React2.isValidElement(child)) return null;
-    return React2.cloneElement(child, void 0, slottable.props.children(child.props.children));
+    if (!React3.isValidElement(child)) return null;
+    return React3.cloneElement(child, void 0, slottable.props.children(child.props.children));
   }
-  return React2.isValidElement(child) ? child : null;
+  return React3.isValidElement(child) ? child : null;
 }, "getSlottableElementFromSlottable");
 function mergeProps(slotProps, childProps) {
   const overrideProps = { ...childProps };
@@ -905,7 +939,7 @@ function mergeProps(slotProps, childProps) {
   }
   return { ...slotProps, ...overrideProps };
 }
-__name2(mergeProps, "mergeProps");
+__name4(mergeProps, "mergeProps");
 function getElementRef(element) {
   let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
   let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
@@ -919,28 +953,11 @@ function getElementRef(element) {
   }
   return element.props.ref || element.ref;
 }
-__name2(getElementRef, "getElementRef");
+__name4(getElementRef, "getElementRef");
 function isSlottable(child) {
-  return React2.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
+  return React3.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
 }
-__name2(isSlottable, "isSlottable");
-var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-function isLazyComponent(element) {
-  return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
-}
-__name2(isLazyComponent, "isLazyComponent");
-function isPromiseLike(value) {
-  return typeof value === "object" && value !== null && "then" in value;
-}
-__name2(isPromiseLike, "isPromiseLike");
-function useUnwrappedLazy(value) {
-  let unwrapped = value;
-  while (isLazyComponent(unwrapped) && typeof use === "function") {
-    unwrapped = use(unwrapped._payload);
-  }
-  return unwrapped;
-}
-__name2(useUnwrappedLazy, "useUnwrappedLazy");
+__name4(isSlottable, "isSlottable");
 function concatAriaDescribedby(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
@@ -951,19 +968,18 @@ function concatAriaDescribedby(...values) {
   }
   return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
 }
-__name2(concatAriaDescribedby, "concatAriaDescribedby");
-var createSlotError = /* @__PURE__ */ __name2((ownerName) => {
+__name4(concatAriaDescribedby, "concatAriaDescribedby");
+var createSlotError = /* @__PURE__ */ __name4((ownerName) => {
   return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
 }, "createSlotError");
-var createSlottableError = /* @__PURE__ */ __name2((ownerName) => {
+var createSlottableError = /* @__PURE__ */ __name4((ownerName) => {
   return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 }, "createSlottableError");
-var use = React2[" use ".trim().toString()];
 
 // node_modules/@radix-ui/react-primitive/dist/index.mjs
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
-var __defProp4 = Object.defineProperty;
-var __name3 = (target, value) => __defProp4(target, "name", { value, configurable: true });
+var __defProp6 = Object.defineProperty;
+var __name5 = (target, value) => __defProp6(target, "name", { value, configurable: true });
 var NODES = [
   "a",
   "button",
@@ -985,7 +1001,7 @@ var NODES = [
 ];
 var Primitive = NODES.reduce((primitive, node) => {
   const Slot4 = createSlot(`Primitive.${node}`);
-  const Node2 = React3.forwardRef((props, forwardedRef) => {
+  const Node2 = React4.forwardRef((props, forwardedRef) => {
     const { asChild, ...primitiveProps } = props;
     const Comp = asChild ? Slot4 : node;
     if (typeof window !== "undefined") {
@@ -999,28 +1015,38 @@ var Primitive = NODES.reduce((primitive, node) => {
 function dispatchDiscreteCustomEvent(target, event) {
   if (target) ReactDOM.flushSync(() => target.dispatchEvent(event));
 }
-__name3(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
+__name5(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
 
 // node_modules/@radix-ui/react-presence/dist/index.mjs
 var React22 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
-var React4 = __toESM(require_react(), 1);
-var useLayoutEffect2 = globalThis?.document ? React4.useLayoutEffect : () => {
+var React5 = __toESM(require_react(), 1);
+var useLayoutEffect2 = globalThis?.document ? React5.useLayoutEffect : () => {
 };
 
 // node_modules/@radix-ui/react-presence/dist/index.mjs
-var React5 = __toESM(require_react(), 1);
-var __defProp5 = Object.defineProperty;
-var __name4 = (target, value) => __defProp5(target, "name", { value, configurable: true });
+var React6 = __toESM(require_react(), 1);
+var __defProp7 = Object.defineProperty;
+var __name6 = (target, value) => __defProp7(target, "name", { value, configurable: true });
 function useStateMachine(initialState, machine) {
-  return React5.useReducer((state, event) => {
-    const nextState = machine[state][event];
-    return nextState ?? state;
-  }, initialState);
+  const [state, setState] = React6.useState(initialState);
+  const stateRef = React6.useRef(state);
+  const send = React6.useCallback(
+    (event) => {
+      const transitions = machine[stateRef.current];
+      const nextState = transitions[event];
+      if (nextState !== void 0) {
+        stateRef.current = nextState;
+        setState(nextState);
+      }
+    },
+    [machine]
+  );
+  return [state, send];
 }
-__name4(useStateMachine, "useStateMachine");
-var Presence = /* @__PURE__ */ __name4((props) => {
+__name6(useStateMachine, "useStateMachine");
+var Presence = /* @__PURE__ */ __name6((props) => {
   const { present, children } = props;
   const presence = usePresence(present);
   const child = typeof children === "function" ? children({ present: presence.isPresent }) : React22.Children.only(children);
@@ -1028,6 +1054,19 @@ var Presence = /* @__PURE__ */ __name4((props) => {
   const forceMount = typeof children === "function";
   return forceMount || presence.isPresent ? React22.cloneElement(child, { ref }) : null;
 }, "Presence");
+var PRESENCE_MACHINE = {
+  mounted: {
+    UNMOUNT: "unmounted",
+    ANIMATION_OUT: "unmountSuspended"
+  },
+  unmountSuspended: {
+    MOUNT: "mounted",
+    ANIMATION_END: "unmounted"
+  },
+  unmounted: {
+    MOUNT: "mounted"
+  }
+};
 function usePresence(present) {
   const [node, setNode] = React22.useState();
   const stylesRef = React22.useRef(null);
@@ -1035,19 +1074,7 @@ function usePresence(present) {
   const prevAnimationNameRef = React22.useRef("none");
   const mountAnimationNameRef = React22.useRef(void 0);
   const initialState = present ? "mounted" : "unmounted";
-  const [state, send] = useStateMachine(initialState, {
-    mounted: {
-      UNMOUNT: "unmounted",
-      ANIMATION_OUT: "unmountSuspended"
-    },
-    unmountSuspended: {
-      MOUNT: "mounted",
-      ANIMATION_END: "unmounted"
-    },
-    unmounted: {
-      MOUNT: "mounted"
-    }
-  });
+  const [state, send] = useStateMachine(initialState, PRESENCE_MACHINE);
   React22.useEffect(() => {
     if (state === "mounted") {
       prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
@@ -1083,7 +1110,7 @@ function usePresence(present) {
     if (node) {
       let timeoutId;
       const ownerWindow = node.ownerDocument.defaultView ?? window;
-      const handleAnimationEnd = /* @__PURE__ */ __name4((event) => {
+      const handleAnimationEnd = /* @__PURE__ */ __name6((event) => {
         const currentAnimationName = getAnimationName(stylesRef.current);
         const isCurrentAnimation = currentAnimationName.includes(CSS.escape(event.animationName));
         if (event.target === node && isCurrentAnimation) {
@@ -1099,7 +1126,7 @@ function usePresence(present) {
           }
         }
       }, "handleAnimationEnd");
-      const handleAnimationStart = /* @__PURE__ */ __name4((event) => {
+      const handleAnimationStart = /* @__PURE__ */ __name6((event) => {
         if (event.target === node) {
           prevAnimationNameRef.current = getAnimationName(stylesRef.current);
         }
@@ -1131,7 +1158,7 @@ function usePresence(present) {
     }, [])
   };
 }
-__name4(usePresence, "usePresence");
+__name6(usePresence, "usePresence");
 function setRef2(ref, value) {
   if (typeof ref === "function") {
     return ref(value);
@@ -1139,12 +1166,22 @@ function setRef2(ref, value) {
     ref.current = value;
   }
 }
-__name4(setRef2, "setRef");
+__name6(setRef2, "setRef");
 function useStableComposedRefs(...refs) {
   const refsRef = React22.useRef(refs);
   refsRef.current = refs;
+  const attachedRefsRef = React22.useRef([]);
   return React22.useCallback((node) => {
+    if (node === null) {
+      const attachedRefs = attachedRefsRef.current;
+      attachedRefsRef.current = [];
+      for (const ref of attachedRefs) {
+        setRef2(ref, null);
+      }
+      return;
+    }
     const currentRefs = refsRef.current;
+    attachedRefsRef.current = currentRefs;
     let hasCleanup = false;
     const cleanups = currentRefs.map((ref) => {
       const cleanup = setRef2(ref, node);
@@ -1155,6 +1192,7 @@ function useStableComposedRefs(...refs) {
     });
     if (hasCleanup) {
       return () => {
+        attachedRefsRef.current = [];
         for (let i = 0; i < cleanups.length; i++) {
           const cleanup = cleanups[i];
           if (typeof cleanup === "function") {
@@ -1167,11 +1205,11 @@ function useStableComposedRefs(...refs) {
     }
   }, []);
 }
-__name4(useStableComposedRefs, "useStableComposedRefs");
+__name6(useStableComposedRefs, "useStableComposedRefs");
 function getAnimationName(styles) {
   return styles?.animationName || "none";
 }
-__name4(getAnimationName, "getAnimationName");
+__name6(getAnimationName, "getAnimationName");
 function getElementRef2(element) {
   let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
   let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
@@ -1185,70 +1223,70 @@ function getElementRef2(element) {
   }
   return element.props.ref || element.ref;
 }
-__name4(getElementRef2, "getElementRef");
+__name6(getElementRef2, "getElementRef");
 
 // node_modules/@radix-ui/react-context/dist/index.mjs
-var React6 = __toESM(require_react(), 1);
+var React7 = __toESM(require_react(), 1);
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
-var __defProp6 = Object.defineProperty;
-var __name5 = (target, value) => __defProp6(target, "name", { value, configurable: true });
+var __defProp8 = Object.defineProperty;
+var __name7 = (target, value) => __defProp8(target, "name", { value, configurable: true });
 // @__NO_SIDE_EFFECTS__
 function createContext2(rootComponentName, defaultContext) {
-  const Context = React6.createContext(defaultContext);
+  const Context = React7.createContext(defaultContext);
   Context.displayName = rootComponentName + "Context";
-  const Provider = /* @__PURE__ */ __name5((props) => {
+  const Provider = /* @__PURE__ */ __name7((props) => {
     const { children, ...context } = props;
-    const value = React6.useMemo(() => context, Object.values(context));
+    const value = React7.useMemo(() => context, Object.values(context));
     return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Context.Provider, { value, children });
   }, "Provider");
   Provider.displayName = rootComponentName + "Provider";
   function useContext22(consumerName, options = {}) {
     const { optional = false } = options;
-    const context = React6.useContext(Context);
+    const context = React7.useContext(Context);
     if (context) return context;
     if (defaultContext !== void 0) return defaultContext;
     if (optional) return void 0;
     throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
   }
-  __name5(useContext22, "useContext");
+  __name7(useContext22, "useContext");
   return [Provider, useContext22];
 }
-__name5(createContext2, "createContext");
+__name7(createContext2, "createContext");
 // @__NO_SIDE_EFFECTS__
 function createContextScope(scopeName, createContextScopeDeps = []) {
   let defaultContexts = [];
   function createContext32(rootComponentName, defaultContext) {
-    const BaseContext = React6.createContext(defaultContext);
+    const BaseContext = React7.createContext(defaultContext);
     BaseContext.displayName = rootComponentName + "Context";
     const index2 = defaultContexts.length;
     defaultContexts = [...defaultContexts, defaultContext];
-    const Provider = /* @__PURE__ */ __name5((props) => {
+    const Provider = /* @__PURE__ */ __name7((props) => {
       const { scope, children, ...context } = props;
       const Context = scope?.[scopeName]?.[index2] || BaseContext;
-      const value = React6.useMemo(() => context, Object.values(context));
+      const value = React7.useMemo(() => context, Object.values(context));
       return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Context.Provider, { value, children });
     }, "Provider");
     Provider.displayName = rootComponentName + "Provider";
     function useContext22(consumerName, scope, options = {}) {
       const { optional = false } = options;
       const Context = scope?.[scopeName]?.[index2] || BaseContext;
-      const context = React6.useContext(Context);
+      const context = React7.useContext(Context);
       if (context) return context;
       if (defaultContext !== void 0) return defaultContext;
       if (optional) return void 0;
       throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
     }
-    __name5(useContext22, "useContext");
+    __name7(useContext22, "useContext");
     return [Provider, useContext22];
   }
-  __name5(createContext32, "createContext");
-  const createScope = /* @__PURE__ */ __name5(() => {
+  __name7(createContext32, "createContext");
+  const createScope = /* @__PURE__ */ __name7(() => {
     const scopeContexts = defaultContexts.map((defaultContext) => {
-      return React6.createContext(defaultContext);
+      return React7.createContext(defaultContext);
     });
-    return /* @__PURE__ */ __name5(function useScope(scope) {
+    return /* @__PURE__ */ __name7(function useScope(scope) {
       const contexts = scope?.[scopeName] || scopeContexts;
-      return React6.useMemo(
+      return React7.useMemo(
         () => ({ [`__scope${scopeName}`]: { ...scope, [scopeName]: contexts } }),
         [scope, contexts]
       );
@@ -1257,36 +1295,36 @@ function createContextScope(scopeName, createContextScopeDeps = []) {
   createScope.scopeName = scopeName;
   return [createContext32, composeContextScopes(createScope, ...createContextScopeDeps)];
 }
-__name5(createContextScope, "createContextScope");
+__name7(createContextScope, "createContextScope");
 function composeContextScopes(...scopes) {
   const baseScope = scopes[0];
   if (scopes.length === 1) return baseScope;
-  const createScope = /* @__PURE__ */ __name5(() => {
+  const createScope = /* @__PURE__ */ __name7(() => {
     const scopeHooks = scopes.map((createScope2) => ({
       useScope: createScope2(),
       scopeName: createScope2.scopeName
     }));
-    return /* @__PURE__ */ __name5(function useComposedScopes(overrideScopes) {
+    return /* @__PURE__ */ __name7(function useComposedScopes(overrideScopes) {
       const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
         const scopeProps = useScope(overrideScopes);
         const currentScope = scopeProps[`__scope${scopeName}`];
         return { ...nextScopes2, ...currentScope };
       }, {});
-      return React6.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
+      return React7.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
     }, "useComposedScopes");
   }, "createScope");
   createScope.scopeName = baseScope.scopeName;
   return createScope;
 }
-__name5(composeContextScopes, "composeContextScopes");
+__name7(composeContextScopes, "composeContextScopes");
 
 // node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
-var React7 = __toESM(require_react(), 1);
-var __defProp7 = Object.defineProperty;
-var __name6 = (target, value) => __defProp7(target, "name", { value, configurable: true });
-var useReactInsertionEffect = React7[" useInsertionEffect ".trim().toString()];
+var React8 = __toESM(require_react(), 1);
+var __defProp9 = Object.defineProperty;
+var __name8 = (target, value) => __defProp9(target, "name", { value, configurable: true });
+var useReactInsertionEffect = React8[" useInsertionEffect ".trim().toString()];
 function useCallbackRef(callback) {
-  const callbackRef = React7.useRef(callback);
+  const callbackRef = React8.useRef(callback);
   if (typeof useReactInsertionEffect === "function") {
     useReactInsertionEffect(() => {
       callbackRef.current = callback;
@@ -1296,61 +1334,55 @@ function useCallbackRef(callback) {
       callbackRef.current = callback;
     });
   }
-  return React7.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
+  return React8.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
 }
-__name6(useCallbackRef, "useCallbackRef");
+__name8(useCallbackRef, "useCallbackRef");
 
 // node_modules/@radix-ui/react-direction/dist/index.mjs
-var React8 = __toESM(require_react(), 1);
+var React9 = __toESM(require_react(), 1);
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
-var __defProp8 = Object.defineProperty;
-var __name7 = (target, value) => __defProp8(target, "name", { value, configurable: true });
+var __defProp10 = Object.defineProperty;
+var __name9 = (target, value) => __defProp10(target, "name", { value, configurable: true });
 var Direction = {
   LTR: "ltr",
   RTL: "rtl"
 };
-var DirectionContext = React8.createContext(void 0);
+var DirectionContext = React9.createContext(void 0);
 function useDirection(localDir) {
-  const globalDir = React8.useContext(DirectionContext);
+  const globalDir = React9.useContext(DirectionContext);
   return localDir || globalDir || Direction.LTR;
 }
-__name7(useDirection, "useDirection");
+__name9(useDirection, "useDirection");
 
-// node_modules/@radix-ui/number/dist/index.mjs
-var __defProp9 = Object.defineProperty;
-var __name8 = (target, value) => __defProp9(target, "name", { value, configurable: true });
-function clamp(value, [min2, max2]) {
-  return Math.min(max2, Math.max(min2, value));
-}
-__name8(clamp, "clamp");
-
-// node_modules/@radix-ui/primitive/dist/index.mjs
-var __defProp10 = Object.defineProperty;
-var __name9 = (target, value) => __defProp10(target, "name", { value, configurable: true });
+// node_modules/@radix-ui/utils/dist/can-use-dom.mjs
 var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+
+// node_modules/@radix-ui/utils/dist/dom.mjs
+var __defProp11 = Object.defineProperty;
+var __name10 = (target, value) => __defProp11(target, "name", { value, configurable: true });
 function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
-  return /* @__PURE__ */ __name9(function handleEvent(event) {
+  return /* @__PURE__ */ __name10(function handleEvent(event) {
     originalEventHandler?.(event);
     if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) {
       return ourEventHandler?.(event);
     }
   }, "handleEvent");
 }
-__name9(composeEventHandlers, "composeEventHandlers");
+__name10(composeEventHandlers, "composeEventHandlers");
 function getOwnerWindow(element) {
   if (!canUseDOM) {
     throw new Error("Cannot access window outside of the DOM");
   }
   return element?.ownerDocument?.defaultView ?? window;
 }
-__name9(getOwnerWindow, "getOwnerWindow");
+__name10(getOwnerWindow, "getOwnerWindow");
 function getOwnerDocument(element) {
   if (!canUseDOM) {
     throw new Error("Cannot access document outside of the DOM");
   }
   return element?.ownerDocument ?? document;
 }
-__name9(getOwnerDocument, "getOwnerDocument");
+__name10(getOwnerDocument, "getOwnerDocument");
 function getActiveElement(node, activeDescendant = false) {
   const { activeElement } = getOwnerDocument(node);
   if (!activeElement?.nodeName) {
@@ -1370,27 +1402,56 @@ function getActiveElement(node, activeDescendant = false) {
   }
   return activeElement;
 }
-__name9(getActiveElement, "getActiveElement");
+__name10(getActiveElement, "getActiveElement");
 function isFrame(element) {
   return element.tagName === "IFRAME";
 }
-__name9(isFrame, "isFrame");
+__name10(isFrame, "isFrame");
 
-// node_modules/@radix-ui/primitive/dist/internal/is-development.false.mjs
+// node_modules/@radix-ui/utils/dist/conditional/is-development.false.mjs
 var IS_DEVELOPMENT = false;
 
+// node_modules/@radix-ui/utils/dist/math.mjs
+var __defProp12 = Object.defineProperty;
+var __name11 = (target, value) => __defProp12(target, "name", { value, configurable: true });
+function rectEquals(rect1, rect2) {
+  return rect1.width === rect2.width && rect1.height === rect2.height && rect1.top === rect2.top && rect1.right === rect2.right && rect1.bottom === rect2.bottom && rect1.left === rect2.left;
+}
+__name11(rectEquals, "rectEquals");
+function clamp(value, [min2, max2]) {
+  return Math.min(max2, Math.max(min2, value));
+}
+__name11(clamp, "clamp");
+
+// node_modules/@radix-ui/utils/dist/warning.mjs
+var __defProp13 = Object.defineProperty;
+var __name12 = (target, value) => __defProp13(target, "name", { value, configurable: true });
+function warning(condition, message) {
+  if (IS_DEVELOPMENT) {
+    if (condition) {
+      return;
+    }
+    try {
+      console.warn(message);
+      throw new Error(message);
+    } catch {
+    }
+  }
+}
+__name12(warning, "warning");
+
 // node_modules/@radix-ui/react-scroll-area/dist/index.mjs
-var React9 = __toESM(require_react(), 1);
+var React10 = __toESM(require_react(), 1);
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
-var __defProp11 = Object.defineProperty;
-var __name10 = (target, value) => __defProp11(target, "name", { value, configurable: true });
+var __defProp14 = Object.defineProperty;
+var __name13 = (target, value) => __defProp14(target, "name", { value, configurable: true });
 function useStateMachine2(initialState, machine) {
-  return React9.useReducer((state, event) => {
+  return React10.useReducer((state, event) => {
     const nextState = machine[state][event];
     return nextState ?? state;
   }, initialState);
 }
-__name10(useStateMachine2, "useStateMachine");
+__name13(useStateMachine2, "useStateMachine");
 var ScrollAreaType = {
   Auto: "auto",
   Always: "always",
@@ -1409,7 +1470,7 @@ var SCROLL_AREA_NAME = "ScrollArea";
 var [createScrollAreaContext, createScrollAreaScope] = createContextScope(SCROLL_AREA_NAME);
 var [ScrollAreaProvider, useScrollAreaContext] = createScrollAreaContext(SCROLL_AREA_NAME);
 var ScrollArea = /* @__PURE__ */ React23.forwardRef(
-  /* @__PURE__ */ __name10(function ScrollArea2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollArea2(props, forwardedRef) {
     const {
       __scopeScrollArea,
       type = ScrollAreaType.Hover,
@@ -1473,7 +1534,7 @@ var VIEWPORT_NAME = "ScrollAreaViewport";
 var Slottable2 = createSlottable(VIEWPORT_NAME);
 var ScrollAreaViewport = /* @__PURE__ */ React23.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name10(function ScrollAreaViewport2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollAreaViewport2(props, forwardedRef) {
     const { __scopeScrollArea, children, nonce, disableImplicitContentElement, ...viewportProps } = props;
     const context = useScrollAreaContext(VIEWPORT_NAME, __scopeScrollArea);
     const ref = React23.useRef(null);
@@ -1483,11 +1544,12 @@ var ScrollAreaViewport = /* @__PURE__ */ React23.forwardRef(
       const hasWarnedRef = React23.useRef(false);
       const shouldWarn = props.asChild === true && !disableImplicitContentElement && !canSlotOntoChildren;
       React23.useEffect(() => {
-        if (shouldWarn && !hasWarnedRef.current) {
+        warning(
+          !shouldWarn || hasWarnedRef.current,
+          `${VIEWPORT_NAME}: \`asChild\` expects a single React element child, so its props have been applied to the implicitly rendered content element instead. Wrap the children in a single element, or opt into \`disableImplicitContentElement\` and render a \`ScrollArea.Content\` inside the viewport.`
+        );
+        if (shouldWarn) {
           hasWarnedRef.current = true;
-          console.warn(
-            `${VIEWPORT_NAME}: \`asChild\` expects a single React element child, so its props have been applied to the implicitly rendered content element instead. Wrap the children in a single element, or opt into \`disableImplicitContentElement\` and render a \`ScrollArea.Content\` inside the viewport.`
-          );
         }
       }, [shouldWarn]);
     }
@@ -1540,7 +1602,7 @@ var ScrollAreaViewport = /* @__PURE__ */ React23.forwardRef(
   }, "ScrollAreaViewport")
 );
 var ScrollAreaViewportStyle = /* @__PURE__ */ React23.memo(
-  /* @__PURE__ */ __name10(function ScrollAreaViewportStyle2({ nonce }) {
+  /* @__PURE__ */ __name13(function ScrollAreaViewportStyle2({ nonce }) {
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "style",
       {
@@ -1554,7 +1616,7 @@ var ScrollAreaViewportStyle = /* @__PURE__ */ React23.memo(
   (prevProps, nextProps) => prevProps.nonce === nextProps.nonce
 );
 var CONTENT_NAME = "ScrollAreaContent";
-var ScrollAreaContent = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaContent2(props, forwardedRef) {
+var ScrollAreaContent = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaContent2(props, forwardedRef) {
   const { __scopeScrollArea, children, ...contentProps } = props;
   const context = useScrollAreaContext(CONTENT_NAME, __scopeScrollArea);
   const composedRefs = useComposedRefs(forwardedRef, context.onContentChange);
@@ -1568,6 +1630,7 @@ var ScrollAreaContent = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __nam
     /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       Primitive.div,
       {
+        role: "presentation",
         ...contentProps,
         ref: composedRefs,
         style: { minWidth: "100%", display: "table", ...props.style },
@@ -1579,7 +1642,7 @@ var ScrollAreaContent = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __nam
 var SCROLLBAR_NAME = "ScrollAreaScrollbar";
 var ScrollAreaScrollbar = /* @__PURE__ */ React23.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name10(function ScrollAreaScrollbar2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollAreaScrollbar2(props, forwardedRef) {
     const { forceMount, ...scrollbarProps } = props;
     const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
     const { onScrollbarXEnabledChange, onScrollbarYEnabledChange } = context;
@@ -1593,7 +1656,7 @@ var ScrollAreaScrollbar = /* @__PURE__ */ React23.forwardRef(
     return context.type === ScrollAreaType.Hover ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaScrollbarHover, { ...scrollbarProps, ref: forwardedRef, forceMount }) : context.type === ScrollAreaType.Scroll ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaScrollbarScroll, { ...scrollbarProps, ref: forwardedRef, forceMount }) : context.type === ScrollAreaType.Auto ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaScrollbarAuto, { ...scrollbarProps, ref: forwardedRef, forceMount }) : context.type === ScrollAreaType.Always ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaScrollbarVisible, { ...scrollbarProps, ref: forwardedRef, "data-state": "visible" }) : null;
   }, "ScrollAreaScrollbar")
 );
-var ScrollAreaScrollbarHover = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarHover2(props, forwardedRef) {
+var ScrollAreaScrollbarHover = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarHover2(props, forwardedRef) {
   const { forceMount, ...scrollbarProps } = props;
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const [visible, setVisible] = React23.useState(false);
@@ -1601,11 +1664,11 @@ var ScrollAreaScrollbarHover = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ *
     const scrollArea = context.scrollArea;
     let hideTimer = 0;
     if (scrollArea) {
-      const handlePointerEnter = /* @__PURE__ */ __name10(() => {
+      const handlePointerEnter = /* @__PURE__ */ __name13(() => {
         window.clearTimeout(hideTimer);
         setVisible(true);
       }, "handlePointerEnter");
-      const handlePointerLeave = /* @__PURE__ */ __name10(() => {
+      const handlePointerLeave = /* @__PURE__ */ __name13(() => {
         hideTimer = window.setTimeout(() => setVisible(false), context.scrollHideDelay);
       }, "handlePointerLeave");
       scrollArea.addEventListener("pointerenter", handlePointerEnter);
@@ -1626,7 +1689,7 @@ var ScrollAreaScrollbarHover = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ *
     }
   ) });
 }, "ScrollAreaScrollbarHover"));
-var ScrollAreaScrollbarScroll = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarScroll2(props, forwardedRef) {
+var ScrollAreaScrollbarScroll = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarScroll2(props, forwardedRef) {
   const { forceMount, ...scrollbarProps } = props;
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const isHorizontal = props.orientation === Orientation.Horizontal;
@@ -1660,7 +1723,7 @@ var ScrollAreaScrollbarScroll = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ 
     const scrollDirection = isHorizontal ? "scrollLeft" : "scrollTop";
     if (viewport) {
       let prevScrollPos = viewport[scrollDirection];
-      const handleScroll2 = /* @__PURE__ */ __name10(() => {
+      const handleScroll2 = /* @__PURE__ */ __name13(() => {
         const scrollPos = viewport[scrollDirection];
         const hasScrollInDirectionChanged = prevScrollPos !== scrollPos;
         if (hasScrollInDirectionChanged) {
@@ -1684,7 +1747,7 @@ var ScrollAreaScrollbarScroll = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ 
     }
   ) });
 }, "ScrollAreaScrollbarScroll"));
-var ScrollAreaScrollbarAuto = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarAuto2(props, forwardedRef) {
+var ScrollAreaScrollbarAuto = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarAuto2(props, forwardedRef) {
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const { forceMount, ...scrollbarProps } = props;
   const [visible, setVisible] = React23.useState(false);
@@ -1707,7 +1770,7 @@ var ScrollAreaScrollbarAuto = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */
     }
   ) });
 }, "ScrollAreaScrollbarAuto"));
-var ScrollAreaScrollbarVisible = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarVisible2(props, forwardedRef) {
+var ScrollAreaScrollbarVisible = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarVisible2(props, forwardedRef) {
   const { orientation = Orientation.Vertical, ...scrollbarProps } = props;
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const thumbRef = React23.useRef(null);
@@ -1723,14 +1786,14 @@ var ScrollAreaScrollbarVisible = /* @__PURE__ */ React23.forwardRef(/* @__PURE__
     sizes,
     onSizesChange: setSizes,
     hasThumb: Boolean(thumbRatio > 0 && thumbRatio < 1),
-    onThumbChange: /* @__PURE__ */ __name10((thumb) => thumbRef.current = thumb, "onThumbChange"),
-    onThumbPointerUp: /* @__PURE__ */ __name10(() => pointerOffsetRef.current = 0, "onThumbPointerUp"),
-    onThumbPointerDown: /* @__PURE__ */ __name10((pointerPos) => pointerOffsetRef.current = pointerPos, "onThumbPointerDown")
+    onThumbChange: /* @__PURE__ */ __name13((thumb) => thumbRef.current = thumb, "onThumbChange"),
+    onThumbPointerUp: /* @__PURE__ */ __name13(() => pointerOffsetRef.current = 0, "onThumbPointerUp"),
+    onThumbPointerDown: /* @__PURE__ */ __name13((pointerPos) => pointerOffsetRef.current = pointerPos, "onThumbPointerDown")
   };
   function getScrollPosition(pointerPos, dir) {
     return getScrollPositionFromPointer(pointerPos, pointerOffsetRef.current, sizes, dir);
   }
-  __name10(getScrollPosition, "getScrollPosition");
+  __name13(getScrollPosition, "getScrollPosition");
   if (orientation === Orientation.Horizontal) {
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       ScrollAreaScrollbarX,
@@ -1779,7 +1842,7 @@ var ScrollAreaScrollbarVisible = /* @__PURE__ */ React23.forwardRef(/* @__PURE__
   }
   return null;
 }, "ScrollAreaScrollbarVisible"));
-var ScrollAreaScrollbarX = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarX2(props, forwardedRef) {
+var ScrollAreaScrollbarX = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarX2(props, forwardedRef) {
   const { sizes, onSizesChange, ...scrollbarProps } = props;
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const [computedStyle, setComputedStyle] = React23.useState();
@@ -1829,7 +1892,7 @@ var ScrollAreaScrollbarX = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __
     }
   );
 }, "ScrollAreaScrollbarX"));
-var ScrollAreaScrollbarY = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarY2(props, forwardedRef) {
+var ScrollAreaScrollbarY = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarY2(props, forwardedRef) {
   const { sizes, onSizesChange, ...scrollbarProps } = props;
   const context = useScrollAreaContext(SCROLLBAR_NAME, props.__scopeScrollArea);
   const [computedStyle, setComputedStyle] = React23.useState();
@@ -1881,7 +1944,7 @@ var ScrollAreaScrollbarY = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __
   );
 }, "ScrollAreaScrollbarY"));
 var [ScrollbarProvider, useScrollbarContext] = createScrollAreaContext(SCROLLBAR_NAME);
-var ScrollAreaScrollbarImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaScrollbarImpl2(props, forwardedRef) {
+var ScrollAreaScrollbarImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaScrollbarImpl2(props, forwardedRef) {
   const {
     __scopeScrollArea,
     sizes,
@@ -1912,9 +1975,9 @@ var ScrollAreaScrollbarImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */
       onDragScroll({ x, y });
     }
   }
-  __name10(handleDragScroll, "handleDragScroll");
+  __name13(handleDragScroll, "handleDragScroll");
   React23.useEffect(() => {
-    const handleWheel = /* @__PURE__ */ __name10((event) => {
+    const handleWheel = /* @__PURE__ */ __name13((event) => {
       const element = event.target;
       const isScrollbarWheel = scrollbar?.contains(element);
       if (isScrollbarWheel) handleWheelScroll(event, maxScrollPos);
@@ -1971,7 +2034,7 @@ var ScrollAreaScrollbarImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */
 var THUMB_NAME = "ScrollAreaThumb";
 var ScrollAreaThumb = /* @__PURE__ */ React23.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name10(function ScrollAreaThumb2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollAreaThumb2(props, forwardedRef) {
     const { forceMount, ...thumbProps } = props;
     const scrollbarContext = useScrollbarContext(THUMB_NAME, props.__scopeScrollArea);
     return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Presence, { present: forceMount || scrollbarContext.hasThumb, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaThumbImpl, { ref: forwardedRef, ...thumbProps }) });
@@ -1979,7 +2042,7 @@ var ScrollAreaThumb = /* @__PURE__ */ React23.forwardRef(
 );
 var ScrollAreaThumbImpl = /* @__PURE__ */ React23.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name10(function ScrollAreaThumbImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollAreaThumbImpl2(props, forwardedRef) {
     const { __scopeScrollArea, style, ...thumbProps } = props;
     const scrollAreaContext = useScrollAreaContext(THUMB_NAME, __scopeScrollArea);
     const scrollbarContext = useScrollbarContext(THUMB_NAME, __scopeScrollArea);
@@ -1995,7 +2058,7 @@ var ScrollAreaThumbImpl = /* @__PURE__ */ React23.forwardRef(
     React23.useEffect(() => {
       const viewport = scrollAreaContext.viewport;
       if (viewport) {
-        const handleScroll2 = /* @__PURE__ */ __name10(() => {
+        const handleScroll2 = /* @__PURE__ */ __name13(() => {
           debounceScrollEnd();
           if (!removeUnlinkedScrollListenerRef.current) {
             const listener = addUnlinkedScrollListener(viewport, onThumbPositionChange);
@@ -2034,14 +2097,14 @@ var ScrollAreaThumbImpl = /* @__PURE__ */ React23.forwardRef(
 var CORNER_NAME = "ScrollAreaCorner";
 var ScrollAreaCorner = /* @__PURE__ */ React23.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name10(function ScrollAreaCorner2(props, forwardedRef) {
+  /* @__PURE__ */ __name13(function ScrollAreaCorner2(props, forwardedRef) {
     const context = useScrollAreaContext(CORNER_NAME, props.__scopeScrollArea);
     const hasBothScrollbarsVisible = Boolean(context.scrollbarX && context.scrollbarY);
     const hasCorner = context.type !== ScrollAreaType.Scroll && hasBothScrollbarsVisible;
     return hasCorner ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollAreaCornerImpl, { ...props, ref: forwardedRef }) : null;
   }, "ScrollAreaCorner")
 );
-var ScrollAreaCornerImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name10(function ScrollAreaCornerImpl2(props, forwardedRef) {
+var ScrollAreaCornerImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __name13(function ScrollAreaCornerImpl2(props, forwardedRef) {
   const { __scopeScrollArea, ...cornerProps } = props;
   const context = useScrollAreaContext(CORNER_NAME, __scopeScrollArea);
   const [width, setWidth] = React23.useState(0);
@@ -2084,19 +2147,19 @@ var ScrollAreaCornerImpl = /* @__PURE__ */ React23.forwardRef(/* @__PURE__ */ __
 function toInt(value) {
   return value ? parseInt(value, 10) : 0;
 }
-__name10(toInt, "toInt");
+__name13(toInt, "toInt");
 function getThumbRatio(viewportSize, contentSize) {
   const ratio = viewportSize / contentSize;
   return isNaN(ratio) ? 0 : ratio;
 }
-__name10(getThumbRatio, "getThumbRatio");
+__name13(getThumbRatio, "getThumbRatio");
 function getThumbSize(sizes) {
   const ratio = getThumbRatio(sizes.viewport, sizes.content);
   const scrollbarPadding = sizes.scrollbar.paddingStart + sizes.scrollbar.paddingEnd;
   const thumbSize = (sizes.scrollbar.size - scrollbarPadding) * ratio;
   return Math.max(thumbSize, 18);
 }
-__name10(getThumbSize, "getThumbSize");
+__name13(getThumbSize, "getThumbSize");
 function getScrollPositionFromPointer(pointerPos, pointerOffset, sizes, dir = Direction2.LTR) {
   const thumbSizePx = getThumbSize(sizes);
   const thumbCenter = thumbSizePx / 2;
@@ -2109,7 +2172,7 @@ function getScrollPositionFromPointer(pointerPos, pointerOffset, sizes, dir = Di
   const interpolate = linearScale([minPointerPos, maxPointerPos], scrollRange);
   return interpolate(pointerPos);
 }
-__name10(getScrollPositionFromPointer, "getScrollPositionFromPointer");
+__name13(getScrollPositionFromPointer, "getScrollPositionFromPointer");
 function getThumbOffsetFromScroll(scrollPos, sizes, dir = Direction2.LTR) {
   const thumbSizePx = getThumbSize(sizes);
   const scrollbarPadding = sizes.scrollbar.paddingStart + sizes.scrollbar.paddingEnd;
@@ -2121,7 +2184,7 @@ function getThumbOffsetFromScroll(scrollPos, sizes, dir = Direction2.LTR) {
   const interpolate = linearScale([0, maxScrollPos], [0, maxThumbPos]);
   return interpolate(scrollWithoutMomentum);
 }
-__name10(getThumbOffsetFromScroll, "getThumbOffsetFromScroll");
+__name13(getThumbOffsetFromScroll, "getThumbOffsetFromScroll");
 function linearScale(input, output) {
   return (value) => {
     if (input[0] === input[1] || output[0] === output[1]) return output[0];
@@ -2129,12 +2192,12 @@ function linearScale(input, output) {
     return output[0] + ratio * (value - input[0]);
   };
 }
-__name10(linearScale, "linearScale");
+__name13(linearScale, "linearScale");
 function isScrollingWithinScrollbarBounds(scrollPos, maxScrollPos) {
   return scrollPos > 0 && scrollPos < maxScrollPos;
 }
-__name10(isScrollingWithinScrollbarBounds, "isScrollingWithinScrollbarBounds");
-var addUnlinkedScrollListener = /* @__PURE__ */ __name10((node, handler = () => {
+__name13(isScrollingWithinScrollbarBounds, "isScrollingWithinScrollbarBounds");
+var addUnlinkedScrollListener = /* @__PURE__ */ __name13((node, handler = () => {
 }) => {
   let prevPosition = { left: node.scrollLeft, top: node.scrollTop };
   let rAF = 0;
@@ -2146,7 +2209,7 @@ var addUnlinkedScrollListener = /* @__PURE__ */ __name10((node, handler = () => 
     prevPosition = position;
     rAF = window.requestAnimationFrame(loop);
   }
-  __name10(loop, "loop");
+  __name13(loop, "loop");
   loop();
   return () => window.cancelAnimationFrame(rAF);
 }, "addUnlinkedScrollListener");
@@ -2159,7 +2222,7 @@ function useDebounceCallback(callback, delay) {
     debounceTimerRef.current = window.setTimeout(handleCallback, delay);
   }, [handleCallback, delay]);
 }
-__name10(useDebounceCallback, "useDebounceCallback");
+__name13(useDebounceCallback, "useDebounceCallback");
 function useResizeObserver(element, onResize) {
   const handleResize = useCallbackRef(onResize);
   useLayoutEffect2(() => {
@@ -2177,12 +2240,12 @@ function useResizeObserver(element, onResize) {
     }
   }, [element, handleResize]);
 }
-__name10(useResizeObserver, "useResizeObserver");
+__name13(useResizeObserver, "useResizeObserver");
 
 // src/ui/components/ui/ScrollArea.tsx
-var import_react = __toESM(require_react(), 1);
+var import_react2 = __toESM(require_react(), 1);
 var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
-var ScrollArea3 = (0, import_react.forwardRef)(function ScrollArea4({ children, className, viewportClassName, style, horizontal, asChild, label }, viewportRef) {
+var ScrollArea3 = (0, import_react2.forwardRef)(function ScrollArea4({ children, className, viewportClassName, style, horizontal, asChild, label }, viewportRef) {
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(ScrollArea, { type: "hover", scrollHideDelay: 700, className: `af-ui-scroll ${className ?? ""}`, style, children: [
     /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ScrollAreaViewport, { ref: viewportRef, asChild, className: `af-ui-scroll-viewport ${viewportClassName ?? ""}`, "aria-label": label, tabIndex: label ? 0 : void 0, children }),
     /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ScrollAreaScrollbar, { orientation: "vertical", className: "af-ui-scrollbar", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ScrollAreaThumb, { className: "af-ui-scroll-thumb" }) }),
@@ -2311,7 +2374,7 @@ function cardLabel(data) {
 }
 
 // src/ui/components/primitives.tsx
-var import_react3 = __toESM(require_react(), 1);
+var import_react4 = __toESM(require_react(), 1);
 
 // src/ui/components/Icon.tsx
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
@@ -2376,23 +2439,23 @@ function Icon({ name, size: size4 = 16, style, title }) {
 }
 
 // node_modules/@radix-ui/react-switch/dist/index.mjs
-var React13 = __toESM(require_react(), 1);
+var React15 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
-var React11 = __toESM(require_react(), 1);
+var React12 = __toESM(require_react(), 1);
 var React24 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
-var React10 = __toESM(require_react(), 1);
-var __defProp12 = Object.defineProperty;
-var __name11 = (target, value) => __defProp12(target, "name", { value, configurable: true });
-var useReactEffectEvent = React10[" useEffectEvent ".trim().toString()];
-var useReactInsertionEffect2 = React10[" useInsertionEffect ".trim().toString()];
+var React11 = __toESM(require_react(), 1);
+var __defProp15 = Object.defineProperty;
+var __name14 = (target, value) => __defProp15(target, "name", { value, configurable: true });
+var useReactEffectEvent = React11[" useEffectEvent ".trim().toString()];
+var useReactInsertionEffect2 = React11[" useInsertionEffect ".trim().toString()];
 function useEffectEvent(callback) {
   if (typeof useReactEffectEvent === "function") {
     return useReactEffectEvent(callback);
   }
-  const ref = React10.useRef(() => {
+  const ref = React11.useRef(() => {
     throw new Error("Cannot call an event handler while rendering.");
   });
   if (typeof useReactInsertionEffect2 === "function") {
@@ -2404,18 +2467,18 @@ function useEffectEvent(callback) {
       ref.current = callback;
     });
   }
-  return React10.useMemo(() => ((...args) => ref.current?.(...args)), []);
+  return React11.useMemo(() => ((...args) => ref.current?.(...args)), []);
 }
-__name11(useEffectEvent, "useEffectEvent");
+__name14(useEffectEvent, "useEffectEvent");
 
 // node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
-var __defProp13 = Object.defineProperty;
-var __name12 = (target, value) => __defProp13(target, "name", { value, configurable: true });
-var useInsertionEffect = React11[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+var __defProp16 = Object.defineProperty;
+var __name15 = (target, value) => __defProp16(target, "name", { value, configurable: true });
+var useInsertionEffect = React12[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
 function useControllableState({
   prop,
   defaultProp,
-  onChange = /* @__PURE__ */ __name12(() => {
+  onChange = /* @__PURE__ */ __name15(() => {
   }, "onChange"),
   caller
 }) {
@@ -2426,23 +2489,22 @@ function useControllableState({
   const isControlled = prop !== void 0;
   const value = isControlled ? prop : uncontrolledProp;
   if (IS_DEVELOPMENT) {
-    const isControlledRef = React11.useRef(prop !== void 0);
-    React11.useEffect(() => {
+    const isControlledRef = React12.useRef(prop !== void 0);
+    React12.useEffect(() => {
       const wasControlled = isControlledRef.current;
-      if (wasControlled !== isControlled) {
-        const from = wasControlled ? "controlled" : "uncontrolled";
-        const to = isControlled ? "controlled" : "uncontrolled";
-        console.warn(
-          `${caller} is changing from ${from} to ${to}. Components should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled value for the lifetime of the component.`
-        );
-      }
+      const from = wasControlled ? "controlled" : "uncontrolled";
+      const to = isControlled ? "controlled" : "uncontrolled";
+      warning(
+        wasControlled === isControlled,
+        `${caller} is changing from ${from} to ${to}. Components should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled value for the lifetime of the component.`
+      );
       isControlledRef.current = isControlled;
     }, [isControlled, caller]);
   }
-  const setValue = React11.useCallback(
+  const setValue = React12.useCallback(
     (nextValue) => {
       if (isControlled) {
-        const value2 = isFunction(nextValue) ? nextValue(prop) : nextValue;
+        const value2 = isFunction2(nextValue) ? nextValue(prop) : nextValue;
         if (value2 !== prop) {
           onChangeRef.current?.(value2);
         }
@@ -2454,18 +2516,18 @@ function useControllableState({
   );
   return [value, setValue];
 }
-__name12(useControllableState, "useControllableState");
+__name15(useControllableState, "useControllableState");
 function useUncontrolledState({
   defaultProp,
   onChange
 }) {
-  const [value, setValue] = React11.useState(defaultProp);
-  const prevValueRef = React11.useRef(value);
-  const onChangeRef = React11.useRef(onChange);
+  const [value, setValue] = React12.useState(defaultProp);
+  const prevValueRef = React12.useRef(value);
+  const onChangeRef = React12.useRef(onChange);
   useInsertionEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
-  React11.useEffect(() => {
+  React12.useEffect(() => {
     if (prevValueRef.current !== value) {
       onChangeRef.current?.(value);
       prevValueRef.current = value;
@@ -2473,11 +2535,11 @@ function useUncontrolledState({
   }, [value, prevValueRef]);
   return [value, setValue, onChangeRef];
 }
-__name12(useUncontrolledState, "useUncontrolledState");
-function isFunction(value) {
+__name15(useUncontrolledState, "useUncontrolledState");
+function isFunction2(value) {
   return typeof value === "function";
 }
-__name12(isFunction, "isFunction");
+__name15(isFunction2, "isFunction");
 var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
 function useControllableStateReducer(reducer, userArgs, initialArg, init) {
   const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
@@ -2487,13 +2549,12 @@ function useControllableStateReducer(reducer, userArgs, initialArg, init) {
     const isControlledRef = React24.useRef(controlledState !== void 0);
     React24.useEffect(() => {
       const wasControlled = isControlledRef.current;
-      if (wasControlled !== isControlled) {
-        const from = wasControlled ? "controlled" : "uncontrolled";
-        const to = isControlled ? "controlled" : "uncontrolled";
-        console.warn(
-          `${caller} is changing from ${from} to ${to}. Components should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled value for the lifetime of the component.`
-        );
-      }
+      const from = wasControlled ? "controlled" : "uncontrolled";
+      const to = isControlled ? "controlled" : "uncontrolled";
+      warning(
+        wasControlled === isControlled,
+        `${caller} is changing from ${from} to ${to}. Components should not switch from controlled to uncontrolled (or vice versa). Decide between using a controlled or uncontrolled value for the lifetime of the component.`
+      );
       isControlledRef.current = isControlled;
     }, [isControlled, caller]);
   }
@@ -2538,17 +2599,59 @@ function useControllableStateReducer(reducer, userArgs, initialArg, init) {
   }, [controlledState, internalState.state, isControlled]);
   return [state, dispatch];
 }
-__name12(useControllableStateReducer, "useControllableStateReducer");
+__name15(useControllableStateReducer, "useControllableStateReducer");
+
+// node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+var React25 = __toESM(require_react(), 1);
+var React13 = __toESM(require_react(), 1);
+var __defProp17 = Object.defineProperty;
+var __name16 = (target, value) => __defProp17(target, "name", { value, configurable: true });
+var _isHydrated = false;
+function useIsHydrated() {
+  const [isHydrated, setIsHydrated] = React13.useState(_isHydrated);
+  React13.useEffect(() => {
+    if (!_isHydrated) {
+      _isHydrated = true;
+      setIsHydrated(true);
+    }
+  }, []);
+  return isHydrated;
+}
+__name16(useIsHydrated, "useIsHydrated");
+var useReactSyncExternalStore = React25[" useSyncExternalStore ".trim().toString()];
+function subscribe() {
+  return () => {
+  };
+}
+__name16(subscribe, "subscribe");
+function useIsHydratedModern() {
+  return useReactSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+}
+__name16(useIsHydratedModern, "useIsHydratedModern");
+var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
 
 // node_modules/@radix-ui/react-use-size/dist/index.mjs
-var React12 = __toESM(require_react(), 1);
-var __defProp14 = Object.defineProperty;
-var __name13 = (target, value) => __defProp14(target, "name", { value, configurable: true });
+var React14 = __toESM(require_react(), 1);
+var __defProp18 = Object.defineProperty;
+var __name17 = (target, value) => __defProp18(target, "name", { value, configurable: true });
 function useSize(element) {
-  const [size4, setSize] = React12.useState(void 0);
+  const [size4, setSize] = React14.useState(void 0);
   useLayoutEffect2(() => {
     if (element) {
-      setSize({ width: element.offsetWidth, height: element.offsetHeight });
+      const initialWidth = element.offsetWidth;
+      const initialHeight = element.offsetHeight;
+      setSize((previousSize) => {
+        if (previousSize && previousSize.width === initialWidth && previousSize.height === initialHeight) {
+          return previousSize;
+        }
+        return { width: initialWidth, height: initialHeight };
+      });
+      let lastWidth = initialWidth;
+      let lastHeight = initialHeight;
       let rAF = 0;
       const resizeObserver = new ResizeObserver((entries) => {
         if (!Array.isArray(entries)) {
@@ -2571,6 +2674,11 @@ function useSize(element) {
             width = element.offsetWidth;
             height = element.offsetHeight;
           }
+          if (width === lastWidth && height === lastHeight) {
+            return;
+          }
+          lastWidth = width;
+          lastHeight = height;
           setSize({ width, height });
         });
       });
@@ -2585,12 +2693,12 @@ function useSize(element) {
   }, [element]);
   return size4;
 }
-__name13(useSize, "useSize");
+__name17(useSize, "useSize");
 
 // node_modules/@radix-ui/react-switch/dist/index.mjs
 var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
-var __defProp15 = Object.defineProperty;
-var __name14 = (target, value) => __defProp15(target, "name", { value, configurable: true });
+var __defProp19 = Object.defineProperty;
+var __name18 = (target, value) => __defProp19(target, "name", { value, configurable: true });
 var SWITCH_NAME = "Switch";
 var [createSwitchContext, createSwitchScope] = createContextScope(SWITCH_NAME);
 var [SwitchProviderImpl, useSwitchContext] = createSwitchContext(SWITCH_NAME);
@@ -2615,12 +2723,13 @@ function SwitchProvider(props) {
     onChange: onCheckedChange,
     caller: SWITCH_NAME
   });
-  const [control, setControl] = React13.useState(null);
-  const [bubbleInput, setBubbleInput] = React13.useState(null);
-  const [userClick, setUserClick] = React13.useState(null);
+  const [control, setControl] = React15.useState(null);
+  const [bubbleInput, setBubbleInput] = React15.useState(null);
+  const [userClick, setUserClick] = React15.useState(null);
+  const isHydrated = useIsHydrated2();
   const isFormControl = control ? !!form || !!control.closest("form") : (
     // We set this to true by default so that events bubble to forms without JS (SSR)
-    true
+    !isHydrated
   );
   const context = {
     checked,
@@ -2639,12 +2748,12 @@ function SwitchProvider(props) {
     bubbleInput,
     setBubbleInput
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SwitchProviderImpl, { scope: __scopeSwitch, ...context, children: isFunction2(internal_do_not_use_render) ? internal_do_not_use_render(context) : children });
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SwitchProviderImpl, { scope: __scopeSwitch, ...context, children: isFunction3(internal_do_not_use_render) ? internal_do_not_use_render(context) : children });
 }
-__name14(SwitchProvider, "SwitchProvider");
+__name18(SwitchProvider, "SwitchProvider");
 var TRIGGER_NAME = "SwitchTrigger";
-var SwitchTrigger = /* @__PURE__ */ React13.forwardRef(
-  /* @__PURE__ */ __name14(function SwitchTrigger2({ __scopeSwitch, onClick, ...switchProps }, forwardedRef) {
+var SwitchTrigger = /* @__PURE__ */ React15.forwardRef(
+  /* @__PURE__ */ __name18(function SwitchTrigger2({ __scopeSwitch, onClick, ...switchProps }, forwardedRef) {
     const {
       control,
       form,
@@ -2659,11 +2768,11 @@ var SwitchTrigger = /* @__PURE__ */ React13.forwardRef(
       bubbleInput
     } = useSwitchContext(TRIGGER_NAME, __scopeSwitch);
     const composedRefs = useComposedRefs(forwardedRef, setControl);
-    const initialCheckedStateRef = React13.useRef(checked);
-    React13.useEffect(() => {
+    const initialCheckedStateRef = React15.useRef(checked);
+    React15.useEffect(() => {
       const associatedForm = form ? control?.ownerDocument.getElementById(form) : control?.form;
       if (associatedForm instanceof HTMLFormElement) {
-        const reset = /* @__PURE__ */ __name14(() => setChecked(initialCheckedStateRef.current), "reset");
+        const reset = /* @__PURE__ */ __name18(() => setChecked(initialCheckedStateRef.current), "reset");
         associatedForm.addEventListener("reset", reset);
         return () => associatedForm.removeEventListener("reset", reset);
       }
@@ -2695,9 +2804,9 @@ var SwitchTrigger = /* @__PURE__ */ React13.forwardRef(
     );
   }, "SwitchTrigger")
 );
-var Switch = /* @__PURE__ */ React13.forwardRef(
+var Switch = /* @__PURE__ */ React15.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name14(function Switch2(props, forwardedRef) {
+  /* @__PURE__ */ __name18(function Switch2(props, forwardedRef) {
     const {
       __scopeSwitch,
       name,
@@ -2743,8 +2852,8 @@ var Switch = /* @__PURE__ */ React13.forwardRef(
   }, "Switch")
 );
 var THUMB_NAME2 = "SwitchThumb";
-var SwitchThumb = /* @__PURE__ */ React13.forwardRef(
-  /* @__PURE__ */ __name14(function SwitchThumb2(props, forwardedRef) {
+var SwitchThumb = /* @__PURE__ */ React15.forwardRef(
+  /* @__PURE__ */ __name18(function SwitchThumb2(props, forwardedRef) {
     const { __scopeSwitch, ...thumbProps } = props;
     const context = useSwitchContext(THUMB_NAME2, __scopeSwitch);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
@@ -2759,9 +2868,9 @@ var SwitchThumb = /* @__PURE__ */ React13.forwardRef(
   }, "SwitchThumb")
 );
 var BUBBLE_INPUT_NAME = "SwitchBubbleInput";
-var SwitchBubbleInput = /* @__PURE__ */ React13.forwardRef(
+var SwitchBubbleInput = /* @__PURE__ */ React15.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name14(function SwitchBubbleInput2({ __scopeSwitch, onClick, ...props }, forwardedRef) {
+  /* @__PURE__ */ __name18(function SwitchBubbleInput2({ __scopeSwitch, onClick, ...props }, forwardedRef) {
     const {
       control,
       userClick,
@@ -2777,11 +2886,11 @@ var SwitchBubbleInput = /* @__PURE__ */ React13.forwardRef(
     } = useSwitchContext(BUBBLE_INPUT_NAME, __scopeSwitch);
     const composedRefs = useComposedRefs(forwardedRef, setBubbleInput);
     const controlSize = useSize(control);
-    const shouldStopClickPropagationRef = React13.useRef(false);
-    const prevCheckedRef = React13.useRef(checked);
-    const handledUserClickRef = React13.useRef(userClick);
-    const pendingUserClickRef = React13.useRef(null);
-    React13.useEffect(() => {
+    const shouldStopClickPropagationRef = React15.useRef(false);
+    const prevCheckedRef = React15.useRef(checked);
+    const handledUserClickRef = React15.useRef(userClick);
+    const pendingUserClickRef = React15.useRef(null);
+    React15.useEffect(() => {
       const input = bubbleInput;
       if (!input) return;
       const inputProto = window.HTMLInputElement.prototype;
@@ -2819,7 +2928,7 @@ var SwitchBubbleInput = /* @__PURE__ */ React13.forwardRef(
         shouldStopClickPropagationRef.current = false;
       }
     }, [bubbleInput, checked, userClick]);
-    const defaultCheckedRef = React13.useRef(checked);
+    const defaultCheckedRef = React15.useRef(checked);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       Primitive.input,
       {
@@ -2855,28 +2964,28 @@ var SwitchBubbleInput = /* @__PURE__ */ React13.forwardRef(
     );
   }, "SwitchBubbleInput")
 );
-function isFunction2(value) {
+function isFunction3(value) {
   return typeof value === "function";
 }
-__name14(isFunction2, "isFunction");
+__name18(isFunction3, "isFunction");
 function getState(checked) {
   return checked ? "checked" : "unchecked";
 }
-__name14(getState, "getState");
+__name18(getState, "getState");
 
 // node_modules/@radix-ui/react-tabs/dist/index.mjs
-var React18 = __toESM(require_react(), 1);
+var React19 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-roving-focus/dist/index.mjs
-var React17 = __toESM(require_react(), 1);
+var React18 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-collection/dist/index.mjs
-var React14 = __toESM(require_react(), 1);
+var React16 = __toESM(require_react(), 1);
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
-var React25 = __toESM(require_react(), 1);
+var React26 = __toESM(require_react(), 1);
 var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
-var __defProp16 = Object.defineProperty;
-var __name15 = (target, value) => __defProp16(target, "name", { value, configurable: true });
+var __defProp20 = Object.defineProperty;
+var __name19 = (target, value) => __defProp20(target, "name", { value, configurable: true });
 // @__NO_SIDE_EFFECTS__
 function createCollection(name) {
   const PROVIDER_NAME2 = name + "CollectionProvider";
@@ -2885,16 +2994,16 @@ function createCollection(name) {
     PROVIDER_NAME2,
     { collectionRef: { current: null }, itemMap: /* @__PURE__ */ new Map() }
   );
-  const CollectionProvider = /* @__PURE__ */ __name15((props) => {
+  const CollectionProvider = /* @__PURE__ */ __name19((props) => {
     const { scope, children } = props;
-    const ref = React14.useRef(null);
-    const itemMap = React14.useRef(/* @__PURE__ */ new Map()).current;
+    const ref = React16.useRef(null);
+    const itemMap = React16.useRef(/* @__PURE__ */ new Map()).current;
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CollectionProviderImpl, { scope, itemMap, collectionRef: ref, children });
   }, "CollectionProvider");
   CollectionProvider.displayName = PROVIDER_NAME2;
   const COLLECTION_SLOT_NAME = name + "CollectionSlot";
   const CollectionSlotImpl = createSlot(COLLECTION_SLOT_NAME);
-  const CollectionSlot = React14.forwardRef(
+  const CollectionSlot = React16.forwardRef(
     (props, forwardedRef) => {
       const { scope, children } = props;
       const context = useCollectionContext(COLLECTION_SLOT_NAME, scope);
@@ -2906,13 +3015,13 @@ function createCollection(name) {
   const ITEM_SLOT_NAME = name + "CollectionItemSlot";
   const ITEM_DATA_ATTR = "data-radix-collection-item";
   const CollectionItemSlotImpl = createSlot(ITEM_SLOT_NAME);
-  const CollectionItemSlot = React14.forwardRef(
+  const CollectionItemSlot = React16.forwardRef(
     (props, forwardedRef) => {
       const { scope, children, ...itemData } = props;
-      const ref = React14.useRef(null);
+      const ref = React16.useRef(null);
       const composedRefs = useComposedRefs(forwardedRef, ref);
       const context = useCollectionContext(ITEM_SLOT_NAME, scope);
-      React14.useEffect(() => {
+      React16.useEffect(() => {
         context.itemMap.set(ref, { ref, ...itemData });
         return () => void context.itemMap.delete(ref);
       });
@@ -2922,7 +3031,7 @@ function createCollection(name) {
   CollectionItemSlot.displayName = ITEM_SLOT_NAME;
   function useCollection3(scope) {
     const context = useCollectionContext(name + "CollectionConsumer", scope);
-    const getItems = React14.useCallback(() => {
+    const getItems = React16.useCallback(() => {
       const collectionNode = context.collectionRef.current;
       if (!collectionNode) return [];
       const orderedNodes = Array.from(collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`));
@@ -2934,27 +3043,27 @@ function createCollection(name) {
     }, [context.collectionRef, context.itemMap]);
     return getItems;
   }
-  __name15(useCollection3, "useCollection");
+  __name19(useCollection3, "useCollection");
   return [
     { Provider: CollectionProvider, Slot: CollectionSlot, ItemSlot: CollectionItemSlot },
     useCollection3,
     createCollectionScope3
   ];
 }
-__name15(createCollection, "createCollection");
-var __instanciated = /* @__PURE__ */ new WeakMap();
+__name19(createCollection, "createCollection");
+var __instantiated = /* @__PURE__ */ new WeakMap();
 var OrderedDict = class _OrderedDict extends Map {
   static {
-    __name15(this, "OrderedDict");
+    __name19(this, "OrderedDict");
   }
   #keys;
   constructor(entries) {
     super(entries);
     this.#keys = [...super.keys()];
-    __instanciated.set(this, true);
+    __instantiated.set(this, true);
   }
   set(key, value) {
-    if (__instanciated.get(this) && !this.has(key)) {
+    if (__instantiated.get(this) && !this.has(key)) {
       this.#keys.push(key);
     }
     super.set(key, value);
@@ -3251,18 +3360,18 @@ function at(array, index2) {
   const actualIndex = toSafeIndex(array, index2);
   return actualIndex === -1 ? void 0 : array[actualIndex];
 }
-__name15(at, "at");
+__name19(at, "at");
 function toSafeIndex(array, index2) {
   const length = array.length;
   const relativeIndex = toSafeInteger(index2);
   const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
   return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
 }
-__name15(toSafeIndex, "toSafeIndex");
+__name19(toSafeIndex, "toSafeIndex");
 function toSafeInteger(number) {
   return number !== number || number === 0 ? 0 : Math.trunc(number);
 }
-__name15(toSafeInteger, "toSafeInteger");
+__name19(toSafeInteger, "toSafeInteger");
 // @__NO_SIDE_EFFECTS__
 function createCollection2(name) {
   const PROVIDER_NAME2 = name + "CollectionProvider";
@@ -3271,34 +3380,34 @@ function createCollection2(name) {
   CollectionStableContextProvider.displayName = name + "CollectionStableContextProvider";
   const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME2);
   CollectionStatefulContextProvider.displayName = name + "CollectionStatefulContextProvider";
-  const CollectionProvider = /* @__PURE__ */ __name15(({ state, ...props }) => {
+  const CollectionProvider = /* @__PURE__ */ __name19(({ state, ...props }) => {
     return state ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CollectionProviderImpl, { ...props, state }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CollectionInit, { ...props });
   }, "CollectionProvider");
   CollectionProvider.displayName = PROVIDER_NAME2;
-  const CollectionInit = /* @__PURE__ */ __name15((props) => {
+  const CollectionInit = /* @__PURE__ */ __name19((props) => {
     const state = useInitCollection();
     return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CollectionProviderImpl, { ...props, state });
   }, "CollectionInit");
   CollectionInit.displayName = name + "CollectionInit";
-  const CollectionProviderImpl = /* @__PURE__ */ __name15((props) => {
+  const CollectionProviderImpl = /* @__PURE__ */ __name19((props) => {
     const { scope, children, state } = props;
-    const ref = React25.useRef(null);
-    const [collectionElement, setCollectionElement] = React25.useState(
+    const ref = React26.useRef(null);
+    const [collectionElement, setCollectionElement] = React26.useState(
       null
     );
     const composeRefs2 = useComposedRefs(ref, setCollectionElement);
     const [collection, setCollection] = state;
-    const registryRef = React25.useRef(
+    const registryRef = React26.useRef(
       new OrderedDict()
     );
-    const getCollection = React25.useCallback(() => {
+    const getCollection = React26.useCallback(() => {
       const registry = registryRef.current;
       if (!isInDocumentOrder(registry)) {
         registry.sort(sortByDocumentPosition);
       }
       return registry;
     }, []);
-    React25.useEffect(() => {
+    React26.useEffect(() => {
       if (!collectionElement) {
         return;
       }
@@ -3341,7 +3450,7 @@ function createCollection2(name) {
   CollectionProviderImpl.displayName = name + "CollectionProviderImpl";
   const COLLECTION_SLOT_NAME = name + "CollectionSlot";
   const CollectionSlotImpl = createSlot(COLLECTION_SLOT_NAME);
-  const CollectionSlot = React25.forwardRef(
+  const CollectionSlot = React26.forwardRef(
     (props, forwardedRef) => {
       const { scope, children } = props;
       const context = useStableCollectionContext(COLLECTION_SLOT_NAME, scope);
@@ -3353,18 +3462,18 @@ function createCollection2(name) {
   const ITEM_SLOT_NAME = name + "CollectionItemSlot";
   const ITEM_DATA_ATTR = "data-radix-collection-item";
   const CollectionItemSlotImpl = createSlot(ITEM_SLOT_NAME);
-  const CollectionItemSlot = React25.forwardRef(
+  const CollectionItemSlot = React26.forwardRef(
     (props, forwardedRef) => {
       const { scope, children, ...itemData } = props;
-      const ref = React25.useRef(null);
+      const ref = React26.useRef(null);
       const context = useStableCollectionContext(ITEM_SLOT_NAME, scope);
       const { setCollection, registryRef } = context;
-      const itemDataRef = React25.useRef(itemData);
+      const itemDataRef = React26.useRef(itemData);
       if (!shallowEqual(itemDataRef.current, itemData)) {
         itemDataRef.current = itemData;
       }
       const memoizedItemData = itemDataRef.current;
-      const registerElement = React25.useCallback(
+      const registerElement = React26.useCallback(
         (node) => {
           const registry = registryRef.current;
           if (node) {
@@ -3386,8 +3495,8 @@ function createCollection2(name) {
           registry.set(node, { ...memoizedItemData, element: node });
         }
       }, [memoizedItemData, registryRef]);
-      const registeredRef = React25.useRef(null);
-      React25.useEffect(() => {
+      const registeredRef = React26.useRef(null);
+      React26.useEffect(() => {
         const element = ref.current;
         const registered = registeredRef.current;
         if ((registered?.element ?? null) === element && (!element || registered?.itemData === memoizedItemData)) {
@@ -3405,7 +3514,7 @@ function createCollection2(name) {
           return next.sort(sortByDocumentPosition);
         });
       });
-      React25.useEffect(() => {
+      React26.useEffect(() => {
         return () => {
           const registered = registeredRef.current;
           registeredRef.current = null;
@@ -3427,19 +3536,19 @@ function createCollection2(name) {
   );
   CollectionItemSlot.displayName = ITEM_SLOT_NAME;
   function useInitCollection() {
-    return React25.useState(new OrderedDict());
+    return React26.useState(new OrderedDict());
   }
-  __name15(useInitCollection, "useInitCollection");
+  __name19(useInitCollection, "useInitCollection");
   function useCollection3(scope) {
     const { collection } = useStatefulCollectionContext(name + "CollectionConsumer", scope);
     return collection;
   }
-  __name15(useCollection3, "useCollection");
+  __name19(useCollection3, "useCollection");
   function useGetCollection(scope) {
     const { getCollection } = useStableCollectionContext(name + "CollectionConsumer", scope);
     return getCollection;
   }
-  __name15(useGetCollection, "useGetCollection");
+  __name19(useGetCollection, "useGetCollection");
   const functions = {
     createCollectionScope: createCollectionScope3,
     useCollection: useCollection3,
@@ -3451,7 +3560,7 @@ function createCollection2(name) {
     functions
   ];
 }
-__name15(createCollection2, "createCollection");
+__name19(createCollection2, "createCollection");
 function shallowEqual(a, b) {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object") return false;
@@ -3465,11 +3574,11 @@ function shallowEqual(a, b) {
   }
   return true;
 }
-__name15(shallowEqual, "shallowEqual");
+__name19(shallowEqual, "shallowEqual");
 function isElementPreceding(a, b) {
   return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
 }
-__name15(isElementPreceding, "isElementPreceding");
+__name19(isElementPreceding, "isElementPreceding");
 function isInDocumentOrder(dict) {
   let previous;
   for (const element of dict.keys()) {
@@ -3483,11 +3592,11 @@ function isInDocumentOrder(dict) {
   }
   return true;
 }
-__name15(isInDocumentOrder, "isInDocumentOrder");
+__name19(isInDocumentOrder, "isInDocumentOrder");
 function sortByDocumentPosition(a, b) {
   return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
 }
-__name15(sortByDocumentPosition, "sortByDocumentPosition");
+__name19(sortByDocumentPosition, "sortByDocumentPosition");
 function getChildListObserver(callback) {
   const observer = new MutationObserver((mutationsList) => {
     for (const mutation of mutationsList) {
@@ -3499,60 +3608,33 @@ function getChildListObserver(callback) {
   });
   return observer;
 }
-__name15(getChildListObserver, "getChildListObserver");
+__name19(getChildListObserver, "getChildListObserver");
 
 // node_modules/@radix-ui/react-id/dist/index.mjs
-var React15 = __toESM(require_react(), 1);
-var __defProp17 = Object.defineProperty;
-var __name16 = (target, value) => __defProp17(target, "name", { value, configurable: true });
-var useReactId = React15[" useId ".trim().toString()] || (() => void 0);
+var React17 = __toESM(require_react(), 1);
+var __defProp21 = Object.defineProperty;
+var __name20 = (target, value) => __defProp21(target, "name", { value, configurable: true });
+var useReactId = React17[" useId ".trim().toString()];
 var count = 0;
-function useId(deterministicId) {
-  const [id, setId] = React15.useState(useReactId());
+function useIdModern(deterministicId) {
+  const id = useReactId();
+  return deterministicId || `radix-${id}`;
+}
+__name20(useIdModern, "useIdModern");
+function useIdLegacy(deterministicId) {
+  const [id, setId] = React17.useState(void 0);
   useLayoutEffect2(() => {
     if (!deterministicId) setId((reactId) => reactId ?? String(count++));
   }, [deterministicId]);
   return deterministicId || (id ? `radix-${id}` : "");
 }
-__name16(useId, "useId");
-
-// node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
-var React26 = __toESM(require_react(), 1);
-var React16 = __toESM(require_react(), 1);
-var __defProp18 = Object.defineProperty;
-var __name17 = (target, value) => __defProp18(target, "name", { value, configurable: true });
-var _isHydrated = false;
-function useIsHydrated() {
-  const [isHydrated, setIsHydrated] = React16.useState(_isHydrated);
-  React16.useEffect(() => {
-    if (!_isHydrated) {
-      _isHydrated = true;
-      setIsHydrated(true);
-    }
-  }, []);
-  return isHydrated;
-}
-__name17(useIsHydrated, "useIsHydrated");
-var useReactSyncExternalStore = React26[" useSyncExternalStore ".trim().toString()];
-function subscribe() {
-  return () => {
-  };
-}
-__name17(subscribe, "subscribe");
-function useIsHydratedModern() {
-  return useReactSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  );
-}
-__name17(useIsHydratedModern, "useIsHydratedModern");
-var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
+__name20(useIdLegacy, "useIdLegacy");
+var useId = typeof useReactId === "function" ? useIdModern : useIdLegacy;
 
 // node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
-var __defProp19 = Object.defineProperty;
-var __name18 = (target, value) => __defProp19(target, "name", { value, configurable: true });
+var __defProp22 = Object.defineProperty;
+var __name21 = (target, value) => __defProp22(target, "name", { value, configurable: true });
 var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
 var EVENT_OPTIONS = { bubbles: false, cancelable: true };
 var GROUP_NAME = "RovingFocusGroup";
@@ -3570,13 +3652,13 @@ var Direction3 = {
   RTL: "rtl"
 };
 var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
-var RovingFocusGroup = /* @__PURE__ */ React17.forwardRef(
+var RovingFocusGroup = /* @__PURE__ */ React18.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name18(function RovingFocusGroup2(props, forwardedRef) {
+  /* @__PURE__ */ __name21(function RovingFocusGroup2(props, forwardedRef) {
     return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Collection.Provider, { scope: props.__scopeRovingFocusGroup, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Collection.Slot, { scope: props.__scopeRovingFocusGroup, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RovingFocusGroupImpl, { ...props, ref: forwardedRef }) }) });
   }, "RovingFocusGroup")
 );
-var RovingFocusGroupImpl = /* @__PURE__ */ React17.forwardRef(/* @__PURE__ */ __name18(function RovingFocusGroupImpl2(props, forwardedRef) {
+var RovingFocusGroupImpl = /* @__PURE__ */ React18.forwardRef(/* @__PURE__ */ __name21(function RovingFocusGroupImpl2(props, forwardedRef) {
   const {
     __scopeRovingFocusGroup,
     orientation,
@@ -3589,7 +3671,7 @@ var RovingFocusGroupImpl = /* @__PURE__ */ React17.forwardRef(/* @__PURE__ */ __
     preventScrollOnEntryFocus = false,
     ...groupProps
   } = props;
-  const ref = React17.useRef(null);
+  const ref = React18.useRef(null);
   const composedRefs = useComposedRefs(forwardedRef, ref);
   const direction = useDirection(dir);
   const [currentTabStopId, setCurrentTabStopId] = useControllableState({
@@ -3598,12 +3680,12 @@ var RovingFocusGroupImpl = /* @__PURE__ */ React17.forwardRef(/* @__PURE__ */ __
     onChange: onCurrentTabStopIdChange,
     caller: GROUP_NAME
   });
-  const [isTabbingBackOut, setIsTabbingBackOut] = React17.useState(false);
+  const [isTabbingBackOut, setIsTabbingBackOut] = React18.useState(false);
   const handleEntryFocus = useCallbackRef(onEntryFocus);
   const getItems = useCollection(__scopeRovingFocusGroup);
-  const isClickFocusRef = React17.useRef(false);
-  const [focusableItemsCount, setFocusableItemsCount] = React17.useState(0);
-  React17.useEffect(() => {
+  const isClickFocusRef = React18.useRef(false);
+  const [focusableItemsCount, setFocusableItemsCount] = React18.useState(0);
+  React18.useEffect(() => {
     const node = ref.current;
     if (node) {
       node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
@@ -3618,16 +3700,16 @@ var RovingFocusGroupImpl = /* @__PURE__ */ React17.forwardRef(/* @__PURE__ */ __
       dir: direction,
       loop,
       currentTabStopId,
-      onItemFocus: React17.useCallback(
+      onItemFocus: React18.useCallback(
         (tabStopId) => setCurrentTabStopId(tabStopId),
         [setCurrentTabStopId]
       ),
-      onItemShiftTab: React17.useCallback(() => setIsTabbingBackOut(true), []),
-      onFocusableItemAdd: React17.useCallback(
+      onItemShiftTab: React18.useCallback(() => setIsTabbingBackOut(true), []),
+      onFocusableItemAdd: React18.useCallback(
         () => setFocusableItemsCount((prevCount) => prevCount + 1),
         []
       ),
-      onFocusableItemRemove: React17.useCallback(
+      onFocusableItemRemove: React18.useCallback(
         () => setFocusableItemsCount((prevCount) => prevCount - 1),
         []
       ),
@@ -3667,9 +3749,9 @@ var RovingFocusGroupImpl = /* @__PURE__ */ React17.forwardRef(/* @__PURE__ */ __
   );
 }, "RovingFocusGroupImpl"));
 var ITEM_NAME = "RovingFocusGroupItem";
-var RovingFocusGroupItem = /* @__PURE__ */ React17.forwardRef(
+var RovingFocusGroupItem = /* @__PURE__ */ React18.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name18(function RovingFocusGroupItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name21(function RovingFocusGroupItem2(props, forwardedRef) {
     const {
       __scopeRovingFocusGroup,
       focusable = true,
@@ -3692,7 +3774,7 @@ var RovingFocusGroupItem = /* @__PURE__ */ React17.forwardRef(
       onFocusableItemAdd();
       return () => onFocusableItemRemove();
     }, [isHydrated, focusable, onFocusableItemAdd, onFocusableItemRemove]);
-    React17.useEffect(() => {
+    React18.useEffect(() => {
       if (isHydrated || !focusable) {
         return;
       }
@@ -3760,7 +3842,7 @@ function getDirectionAwareKey(key, dir) {
   if (dir !== Direction3.RTL) return key;
   return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
 }
-__name18(getDirectionAwareKey, "getDirectionAwareKey");
+__name21(getDirectionAwareKey, "getDirectionAwareKey");
 function getFocusIntent(event, orientation, dir) {
   const key = getDirectionAwareKey(event.key, dir);
   if (orientation === Orientation2.Vertical && ["ArrowLeft", "ArrowRight"].includes(key)) {
@@ -3771,7 +3853,7 @@ function getFocusIntent(event, orientation, dir) {
   }
   return MAP_KEY_TO_FOCUS_INTENT[key];
 }
-__name18(getFocusIntent, "getFocusIntent");
+__name21(getFocusIntent, "getFocusIntent");
 function focusFirst(candidates, preventScroll = false) {
   const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
   for (const candidate of candidates) {
@@ -3780,16 +3862,16 @@ function focusFirst(candidates, preventScroll = false) {
     if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
   }
 }
-__name18(focusFirst, "focusFirst");
+__name21(focusFirst, "focusFirst");
 function wrapArray(array, startIndex) {
   return array.map((_, index2) => array[(startIndex + index2) % array.length]);
 }
-__name18(wrapArray, "wrapArray");
+__name21(wrapArray, "wrapArray");
 
 // node_modules/@radix-ui/react-tabs/dist/index.mjs
 var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
-var __defProp20 = Object.defineProperty;
-var __name19 = (target, value) => __defProp20(target, "name", { value, configurable: true });
+var __defProp23 = Object.defineProperty;
+var __name22 = (target, value) => __defProp23(target, "name", { value, configurable: true });
 var ActivationMode = {
   Automatic: "automatic",
   Manual: "manual"
@@ -3800,9 +3882,9 @@ var [createTabsContext, createTabsScope] = createContextScope(TABS_NAME, [
 ]);
 var useRovingFocusGroupScope = createRovingFocusGroupScope();
 var [TabsProvider, useTabsContext] = createTabsContext(TABS_NAME);
-var Tabs = /* @__PURE__ */ React18.forwardRef(
+var Tabs = /* @__PURE__ */ React19.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name19(function Tabs2(props, forwardedRef) {
+  /* @__PURE__ */ __name22(function Tabs2(props, forwardedRef) {
     const {
       __scopeTabs,
       value: valueProp,
@@ -3844,9 +3926,9 @@ var Tabs = /* @__PURE__ */ React18.forwardRef(
   }, "Tabs")
 );
 var TAB_LIST_NAME = "TabsList";
-var TabsList = /* @__PURE__ */ React18.forwardRef(
+var TabsList = /* @__PURE__ */ React19.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name19(function TabsList2(props, forwardedRef) {
+  /* @__PURE__ */ __name22(function TabsList2(props, forwardedRef) {
     const { __scopeTabs, loop = true, ...listProps } = props;
     const context = useTabsContext(TAB_LIST_NAME, __scopeTabs);
     const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
@@ -3872,8 +3954,8 @@ var TabsList = /* @__PURE__ */ React18.forwardRef(
   }, "TabsList")
 );
 var TRIGGER_NAME2 = "TabsTrigger";
-var TabsTrigger = /* @__PURE__ */ React18.forwardRef(
-  /* @__PURE__ */ __name19(function TabsTrigger2(props, forwardedRef) {
+var TabsTrigger = /* @__PURE__ */ React19.forwardRef(
+  /* @__PURE__ */ __name22(function TabsTrigger2(props, forwardedRef) {
     const { __scopeTabs, value, disabled = false, ...triggerProps } = props;
     const context = useTabsContext(TRIGGER_NAME2, __scopeTabs);
     const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
@@ -3931,23 +4013,23 @@ var TabsTrigger = /* @__PURE__ */ React18.forwardRef(
 function makeTriggerId(baseId, value) {
   return `${baseId}-trigger-${value}`;
 }
-__name19(makeTriggerId, "makeTriggerId");
+__name22(makeTriggerId, "makeTriggerId");
 function makeContentId(baseId, value) {
   return `${baseId}-content-${value}`;
 }
-__name19(makeContentId, "makeContentId");
+__name22(makeContentId, "makeContentId");
 
 // node_modules/@radix-ui/react-toggle-group/dist/index.mjs
-var React20 = __toESM(require_react(), 1);
+var React21 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-toggle/dist/index.mjs
-var React19 = __toESM(require_react(), 1);
+var React20 = __toESM(require_react(), 1);
 var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
-var __defProp21 = Object.defineProperty;
-var __name20 = (target, value) => __defProp21(target, "name", { value, configurable: true });
+var __defProp24 = Object.defineProperty;
+var __name23 = (target, value) => __defProp24(target, "name", { value, configurable: true });
 var NAME = "Toggle";
-var Toggle = /* @__PURE__ */ React19.forwardRef(
-  /* @__PURE__ */ __name20(function Toggle2(props, forwardedRef) {
+var Toggle = /* @__PURE__ */ React20.forwardRef(
+  /* @__PURE__ */ __name23(function Toggle2(props, forwardedRef) {
     const { pressed: pressedProp, defaultPressed, onPressedChange, ...buttonProps } = props;
     const [pressed, setPressed] = useControllableState({
       prop: pressedProp,
@@ -3976,8 +4058,8 @@ var Toggle = /* @__PURE__ */ React19.forwardRef(
 
 // node_modules/@radix-ui/react-toggle-group/dist/index.mjs
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var __defProp22 = Object.defineProperty;
-var __name21 = (target, value) => __defProp22(target, "name", { value, configurable: true });
+var __defProp25 = Object.defineProperty;
+var __name24 = (target, value) => __defProp25(target, "name", { value, configurable: true });
 var TOGGLE_GROUP_NAME = "ToggleGroup";
 var ToggleGroupType = {
   Single: "single",
@@ -3987,7 +4069,7 @@ var [createToggleGroupContext, createToggleGroupScope] = createContextScope(TOGG
   createRovingFocusGroupScope
 ]);
 var useRovingFocusGroupScope2 = createRovingFocusGroupScope();
-var ToggleGroup = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */ __name21(function ToggleGroup2(props, forwardedRef) {
+var ToggleGroup = /* @__PURE__ */ React21.forwardRef(/* @__PURE__ */ __name24(function ToggleGroup2(props, forwardedRef) {
   const { type, ...toggleGroupProps } = props;
   if (type === ToggleGroupType.Single) {
     const singleProps = toggleGroupProps;
@@ -4000,11 +4082,11 @@ var ToggleGroup = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */ __name21(fu
   throw new Error(`Missing prop \`type\` expected on \`${TOGGLE_GROUP_NAME}\``);
 }, "ToggleGroup"));
 var [ToggleGroupValueProvider, useToggleGroupValueContext] = createToggleGroupContext(TOGGLE_GROUP_NAME);
-var ToggleGroupImplSingle = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */ __name21(function ToggleGroupImplSingle2(props, forwardedRef) {
+var ToggleGroupImplSingle = /* @__PURE__ */ React21.forwardRef(/* @__PURE__ */ __name24(function ToggleGroupImplSingle2(props, forwardedRef) {
   const {
     value: valueProp,
     defaultValue,
-    onValueChange = /* @__PURE__ */ __name21(() => {
+    onValueChange = /* @__PURE__ */ __name24(() => {
     }, "onValueChange"),
     ...toggleGroupSingleProps
   } = props;
@@ -4019,18 +4101,18 @@ var ToggleGroupImplSingle = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */ _
     {
       scope: props.__scopeToggleGroup,
       type: ToggleGroupType.Single,
-      value: React20.useMemo(() => value ? [value] : [], [value]),
+      value: React21.useMemo(() => value ? [value] : [], [value]),
       onItemActivate: setValue,
-      onItemDeactivate: React20.useCallback(() => setValue(""), [setValue]),
+      onItemDeactivate: React21.useCallback(() => setValue(""), [setValue]),
       children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ToggleGroupImpl, { ...toggleGroupSingleProps, ref: forwardedRef })
     }
   );
 }, "ToggleGroupImplSingle"));
-var ToggleGroupImplMultiple = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */ __name21(function ToggleGroupImplMultiple2(props, forwardedRef) {
+var ToggleGroupImplMultiple = /* @__PURE__ */ React21.forwardRef(/* @__PURE__ */ __name24(function ToggleGroupImplMultiple2(props, forwardedRef) {
   const {
     value: valueProp,
     defaultValue,
-    onValueChange = /* @__PURE__ */ __name21(() => {
+    onValueChange = /* @__PURE__ */ __name24(() => {
     }, "onValueChange"),
     ...toggleGroupMultipleProps
   } = props;
@@ -4040,11 +4122,11 @@ var ToggleGroupImplMultiple = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */
     onChange: onValueChange,
     caller: TOGGLE_GROUP_NAME
   });
-  const handleButtonActivate = React20.useCallback(
+  const handleButtonActivate = React21.useCallback(
     (itemValue) => setValue((prevValue = []) => [...prevValue, itemValue]),
     [setValue]
   );
-  const handleButtonDeactivate = React20.useCallback(
+  const handleButtonDeactivate = React21.useCallback(
     (itemValue) => setValue((prevValue = []) => prevValue.filter((value2) => value2 !== itemValue)),
     [setValue]
   );
@@ -4061,9 +4143,9 @@ var ToggleGroupImplMultiple = /* @__PURE__ */ React20.forwardRef(/* @__PURE__ */
   );
 }, "ToggleGroupImplMultiple"));
 var [ToggleGroupContext, useToggleGroupContext] = createToggleGroupContext(TOGGLE_GROUP_NAME);
-var ToggleGroupImpl = /* @__PURE__ */ React20.forwardRef(
+var ToggleGroupImpl = /* @__PURE__ */ React21.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name21(function ToggleGroupImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name24(function ToggleGroupImpl2(props, forwardedRef) {
     const {
       __scopeToggleGroup,
       disabled = false,
@@ -4090,16 +4172,16 @@ var ToggleGroupImpl = /* @__PURE__ */ React20.forwardRef(
   }, "ToggleGroupImpl")
 );
 var ITEM_NAME2 = "ToggleGroupItem";
-var ToggleGroupItem = /* @__PURE__ */ React20.forwardRef(
+var ToggleGroupItem = /* @__PURE__ */ React21.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name21(function ToggleGroupItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name24(function ToggleGroupItem2(props, forwardedRef) {
     const valueContext = useToggleGroupValueContext(ITEM_NAME2, props.__scopeToggleGroup);
     const context = useToggleGroupContext(ITEM_NAME2, props.__scopeToggleGroup);
     const rovingFocusGroupScope = useRovingFocusGroupScope2(props.__scopeToggleGroup);
     const pressed = valueContext.value.includes(props.value);
     const disabled = context.disabled || props.disabled;
     const commonProps = { ...props, pressed, disabled };
-    const ref = React20.useRef(null);
+    const ref = React21.useRef(null);
     return context.rovingFocus ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       RovingFocusGroupItem,
       {
@@ -4113,9 +4195,9 @@ var ToggleGroupItem = /* @__PURE__ */ React20.forwardRef(
     ) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ToggleGroupItemImpl, { ...commonProps, ref: forwardedRef });
   }, "ToggleGroupItem")
 );
-var ToggleGroupItemImpl = /* @__PURE__ */ React20.forwardRef(
+var ToggleGroupItemImpl = /* @__PURE__ */ React21.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name21(function ToggleGroupItemImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name24(function ToggleGroupItemImpl2(props, forwardedRef) {
     const { __scopeToggleGroup, value, ...itemProps } = props;
     const valueContext = useToggleGroupValueContext(ITEM_NAME2, __scopeToggleGroup);
     const singleProps = { role: "radio", "aria-checked": props.pressed, "aria-pressed": void 0 };
@@ -4139,18 +4221,18 @@ var ToggleGroupItemImpl = /* @__PURE__ */ React20.forwardRef(
 );
 
 // node_modules/@radix-ui/react-tooltip/dist/index.mjs
-var React32 = __toESM(require_react(), 1);
+var React33 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
-var React21 = __toESM(require_react(), 1);
+var React27 = __toESM(require_react(), 1);
 var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
-var __defProp23 = Object.defineProperty;
-var __name22 = (target, value) => __defProp23(target, "name", { value, configurable: true });
+var __defProp26 = Object.defineProperty;
+var __name25 = (target, value) => __defProp26(target, "name", { value, configurable: true });
 var CONTEXT_UPDATE = "dismissableLayer.update";
 var POINTER_DOWN_OUTSIDE = "dismissableLayer.pointerDownOutside";
 var FOCUS_OUTSIDE = "dismissableLayer.focusOutside";
 var originalBodyPointerEvents;
-var DismissableLayerContext = React21.createContext({
+var DismissableLayerContext = React27.createContext({
   layers: /* @__PURE__ */ new Set(),
   layersWithOutsidePointerEventsDisabled: /* @__PURE__ */ new Set(),
   branches: /* @__PURE__ */ new Set(),
@@ -4159,11 +4241,18 @@ var DismissableLayerContext = React21.createContext({
   // whether or not they stop propagation.
   //
   // See https://github.com/radix-ui/primitives/issues/3346
-  dismissableSurfaces: /* @__PURE__ */ new Set()
+  dismissableSurfaces: /* @__PURE__ */ new Set(),
+  // The nearest ancestor layer of each layer in the React tree, used to keep
+  // nested layers above their ancestors when they register first (eg. when
+  // both mount in the same commit, since effects run from the inside out).
+  //
+  // See https://github.com/radix-ui/primitives/issues/4382
+  parentLayerRefs: /* @__PURE__ */ new WeakMap()
 });
-var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
+var ParentLayerContext = React27.createContext(null);
+var DismissableLayer = /* @__PURE__ */ React27.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name22(function DismissableLayer2(props, forwardedRef) {
+  /* @__PURE__ */ __name25(function DismissableLayer2(props, forwardedRef) {
     const {
       disableOutsidePointerEvents = false,
       deferPointerDownOutside = false,
@@ -4174,20 +4263,25 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
       onDismiss,
       ...layerProps
     } = props;
-    const context = React21.useContext(DismissableLayerContext);
-    const [node, setNode] = React21.useState(null);
+    const context = React27.useContext(DismissableLayerContext);
+    const parentLayerRef = React27.useContext(ParentLayerContext);
+    const [node, setNode] = React27.useState(null);
+    const nodeRef = React27.useRef(null);
     const ownerDocument = node?.ownerDocument ?? globalThis?.document;
-    const [, force] = React21.useState({});
-    const composedRefs = useComposedRefs(forwardedRef, setNode);
+    const [, force] = React27.useState({});
+    const composedRefs = useComposedRefs(forwardedRef, setNode, nodeRef);
     const layers = Array.from(context.layers);
-    const [highestLayerWithOutsidePointerEventsDisabled] = [
-      ...context.layersWithOutsidePointerEventsDisabled
-    ].slice(-1);
-    const highestLayerWithOutsidePointerEventsDisabledIndex = highestLayerWithOutsidePointerEventsDisabled ? layers.indexOf(highestLayerWithOutsidePointerEventsDisabled) : -1;
+    const highestLayerWithOutsidePointerEventsDisabledIndex = Math.max(
+      -1,
+      ...Array.from(
+        context.layersWithOutsidePointerEventsDisabled,
+        (layer) => layers.indexOf(layer)
+      )
+    );
     const index2 = node ? layers.indexOf(node) : -1;
-    const isBodyPointerEventsDisabled = context.layersWithOutsidePointerEventsDisabled.size > 0;
+    const isBodyPointerEventsDisabled = context.layersWithOutsidePointerEventsDisabled.size > 0 || disableOutsidePointerEvents;
     const isPointerEventsEnabled = index2 >= highestLayerWithOutsidePointerEventsDisabledIndex;
-    const isDeferredPointerDownOutsideRef = React21.useRef(false);
+    const isDeferredPointerDownOutsideRef = React27.useRef(false);
     const pointerDownOutside = usePointerDownOutside(
       (event) => {
         onPointerDownOutside?.(event);
@@ -4199,7 +4293,7 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
         deferPointerDownOutside,
         isDeferredPointerDownOutsideRef,
         dismissableSurfaces: context.dismissableSurfaces,
-        shouldHandlePointerDownOutside: React21.useCallback(
+        shouldHandlePointerDownOutside: React27.useCallback(
           (target) => {
             if (!(target instanceof Node)) {
               return false;
@@ -4213,6 +4307,14 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
         )
       }
     );
+    const isMountingRef = React27.useRef(true);
+    React27.useEffect(() => {
+      isMountingRef.current = true;
+      const timerId = window.setTimeout(() => {
+        isMountingRef.current = false;
+      }, 0);
+      return () => window.clearTimeout(timerId);
+    }, []);
     const focusOutside = useFocusOutside((event) => {
       if (deferPointerDownOutside && isDeferredPointerDownOutsideRef.current) {
         return;
@@ -4220,6 +4322,9 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
       const target = event.target;
       const isFocusInBranch = [...context.branches].some((branch) => branch.contains(target));
       if (isFocusInBranch) return;
+      if (isMountingRef.current && isInsideAncestorLayer(context.parentLayerRefs, parentLayerRef, target)) {
+        return;
+      }
       onFocusOutside?.(event);
       onInteractOutside?.(event);
       if (!event.defaultPrevented) onDismiss?.();
@@ -4229,20 +4334,23 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
       if (event.key !== "Escape") {
         return;
       }
+      if (event.isComposing || event.keyCode === 229) {
+        return;
+      }
       onEscapeKeyDown?.(event);
       if (!event.defaultPrevented && onDismiss) {
         event.preventDefault();
         onDismiss();
       }
     });
-    React21.useEffect(() => {
+    React27.useEffect(() => {
       if (!isHighestLayer) {
         return;
       }
       ownerDocument.addEventListener("keydown", handleKeyDown, { capture: true });
       return () => ownerDocument.removeEventListener("keydown", handleKeyDown, { capture: true });
     }, [ownerDocument, isHighestLayer, handleKeyDown]);
-    React21.useEffect(() => {
+    React27.useEffect(() => {
       if (!node) return;
       if (disableOutsidePointerEvents) {
         if (context.layersWithOutsidePointerEventsDisabled.size === 0) {
@@ -4251,7 +4359,7 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
         }
         context.layersWithOutsidePointerEventsDisabled.add(node);
       }
-      context.layers.add(node);
+      addLayer(context, node, parentLayerRef);
       dispatchUpdate();
       return () => {
         if (disableOutsidePointerEvents) {
@@ -4261,21 +4369,22 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
           }
         }
       };
-    }, [node, ownerDocument, disableOutsidePointerEvents, context]);
-    React21.useEffect(() => {
+    }, [node, ownerDocument, disableOutsidePointerEvents, context, parentLayerRef]);
+    React27.useEffect(() => {
       return () => {
         if (!node) return;
         context.layers.delete(node);
         context.layersWithOutsidePointerEventsDisabled.delete(node);
+        context.parentLayerRefs.delete(node);
         dispatchUpdate();
       };
     }, [node, context]);
-    React21.useEffect(() => {
-      const handleUpdate = /* @__PURE__ */ __name22(() => force({}), "handleUpdate");
+    React27.useEffect(() => {
+      const handleUpdate = /* @__PURE__ */ __name25(() => force({}), "handleUpdate");
       document.addEventListener(CONTEXT_UPDATE, handleUpdate);
       return () => document.removeEventListener(CONTEXT_UPDATE, handleUpdate);
     }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ParentLayerContext.Provider, { value: nodeRef, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       Primitive.div,
       {
         ...layerProps,
@@ -4291,25 +4400,73 @@ var DismissableLayer = /* @__PURE__ */ React21.forwardRef(
           pointerDownOutside.onPointerDownCapture
         )
       }
-    );
+    ) });
   }, "DismissableLayer")
 );
+function addLayer(context, layer, parentLayerRef) {
+  if (parentLayerRef) {
+    context.parentLayerRefs.set(layer, parentLayerRef);
+  }
+  if (context.layers.has(layer)) {
+    return;
+  }
+  const layers = [...context.layers];
+  const firstNestedLayerIndex = layers.findIndex(
+    (otherLayer) => isNestedLayer(context.parentLayerRefs, otherLayer, layer)
+  );
+  if (firstNestedLayerIndex === -1) {
+    context.layers.add(layer);
+    return;
+  }
+  layers.splice(firstNestedLayerIndex, 0, layer);
+  context.layers.clear();
+  for (const orderedLayer of layers) {
+    context.layers.add(orderedLayer);
+  }
+}
+__name25(addLayer, "addLayer");
+function isInsideAncestorLayer(parentLayerRefs, parentLayerRef, target) {
+  let ancestorLayer = parentLayerRef?.current;
+  while (ancestorLayer) {
+    if (ancestorLayer.contains(target)) {
+      return true;
+    }
+    ancestorLayer = parentLayerRefs.get(ancestorLayer)?.current;
+  }
+  return false;
+}
+__name25(isInsideAncestorLayer, "isInsideAncestorLayer");
+function isNestedLayer(parentLayerRefs, layer, ancestorLayer) {
+  let parentLayer = parentLayerRefs.get(layer)?.current;
+  while (parentLayer) {
+    if (parentLayer === ancestorLayer) {
+      return true;
+    }
+    parentLayer = parentLayerRefs.get(parentLayer)?.current;
+  }
+  return false;
+}
+__name25(isNestedLayer, "isNestedLayer");
+var NOOP_CLICK_LISTENER_FOR_IOS_SAFARI_TAPS = /* @__PURE__ */ __name25(() => {
+}, "NOOP_CLICK_LISTENER_FOR_IOS_SAFARI_TAPS");
 function useDismissableLayerSurface() {
-  const context = React21.useContext(DismissableLayerContext);
-  const [node, setNode] = React21.useState(null);
-  React21.useEffect(() => {
+  const context = React27.useContext(DismissableLayerContext);
+  const [node, setNode] = React27.useState(null);
+  React27.useEffect(() => {
     if (!node) {
       return;
     }
     context.dismissableSurfaces.add(node);
+    node.addEventListener("click", NOOP_CLICK_LISTENER_FOR_IOS_SAFARI_TAPS);
     return () => {
       context.dismissableSurfaces.delete(node);
+      node.removeEventListener("click", NOOP_CLICK_LISTENER_FOR_IOS_SAFARI_TAPS);
     };
   }, [node, context.dismissableSurfaces]);
   return setNode;
 }
-__name22(useDismissableLayerSurface, "useDismissableLayerSurface");
-var IS_TRUE = /* @__PURE__ */ __name22(() => true, "IS_TRUE");
+__name25(useDismissableLayerSurface, "useDismissableLayerSurface");
+var IS_TRUE = /* @__PURE__ */ __name25(() => true, "IS_TRUE");
 function usePointerDownOutside(onPointerDownOutside, args) {
   const {
     ownerDocument = globalThis?.document,
@@ -4319,22 +4476,24 @@ function usePointerDownOutside(onPointerDownOutside, args) {
     shouldHandlePointerDownOutside = IS_TRUE
   } = args;
   const handlePointerDownOutside = useCallbackRef(onPointerDownOutside);
-  const isPointerInsideReactTreeRef = React21.useRef(false);
-  const isPointerDownOutsideRef = React21.useRef(false);
-  const interceptedOutsideInteractionEventsRef = React21.useRef(/* @__PURE__ */ new Map());
-  const handleClickRef = React21.useRef(() => {
+  const isPointerInsideReactTreeRef = React27.useRef(false);
+  const isPointerDownOutsideRef = React27.useRef(false);
+  const interceptedOutsideInteractionEventsRef = React27.useRef(/* @__PURE__ */ new Map());
+  const handleClickRef = React27.useRef((_event) => {
   });
-  React21.useEffect(() => {
+  React27.useEffect(() => {
+    let isListening = true;
+    const timers = /* @__PURE__ */ new Set();
     function resetOutsideInteraction() {
       isPointerDownOutsideRef.current = false;
       isDeferredPointerDownOutsideRef.current = false;
       interceptedOutsideInteractionEventsRef.current.clear();
     }
-    __name22(resetOutsideInteraction, "resetOutsideInteraction");
+    __name25(resetOutsideInteraction, "resetOutsideInteraction");
     function isOutsideInteractionIntercepted() {
       return Array.from(interceptedOutsideInteractionEventsRef.current.values()).some(Boolean);
     }
-    __name22(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
+    __name25(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
     function handleInteractionCapture(event) {
       if (!isPointerDownOutsideRef.current) {
         return;
@@ -4345,21 +4504,23 @@ function usePointerDownOutside(onPointerDownOutside, args) {
         interceptedOutsideInteractionEventsRef.current.set(event.type, true);
       }
       if (event.type === "click") {
-        window.setTimeout(() => {
+        const timerId2 = window.setTimeout(() => {
+          timers.delete(timerId2);
           if (isPointerDownOutsideRef.current) {
-            handleClickRef.current();
+            handleClickRef.current(event);
           }
         }, 0);
+        timers.add(timerId2);
       }
     }
-    __name22(handleInteractionCapture, "handleInteractionCapture");
+    __name25(handleInteractionCapture, "handleInteractionCapture");
     function handleInteractionBubble(event) {
       if (isPointerDownOutsideRef.current) {
         interceptedOutsideInteractionEventsRef.current.set(event.type, false);
       }
     }
-    __name22(handleInteractionBubble, "handleInteractionBubble");
-    const handlePointerDown = /* @__PURE__ */ __name22((event) => {
+    __name25(handleInteractionBubble, "handleInteractionBubble");
+    const handlePointerDown = /* @__PURE__ */ __name25((event) => {
       if (event.target && !isPointerInsideReactTreeRef.current) {
         let handleAndDispatchPointerDownOutsideEvent2 = function() {
           ownerDocument.removeEventListener("click", handleClickRef.current);
@@ -4375,7 +4536,7 @@ function usePointerDownOutside(onPointerDownOutside, args) {
           }
         };
         var handleAndDispatchPointerDownOutsideEvent = handleAndDispatchPointerDownOutsideEvent2;
-        __name22(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
+        __name25(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
         if (!shouldHandlePointerDownOutside(event.target)) {
           ownerDocument.removeEventListener("click", handleClickRef.current);
           resetOutsideInteraction();
@@ -4390,7 +4551,17 @@ function usePointerDownOutside(onPointerDownOutside, args) {
           handleAndDispatchPointerDownOutsideEvent2();
         } else {
           ownerDocument.removeEventListener("click", handleClickRef.current);
-          handleClickRef.current = handleAndDispatchPointerDownOutsideEvent2;
+          handleClickRef.current = (event2) => {
+            if (event2.isTrusted) {
+              handleAndDispatchPointerDownOutsideEvent2();
+              return;
+            }
+            queueMicrotask(() => {
+              if (isListening && isPointerDownOutsideRef.current) {
+                handleAndDispatchPointerDownOutsideEvent2();
+              }
+            });
+          };
           ownerDocument.addEventListener("click", handleClickRef.current, { once: true });
         }
       } else {
@@ -4412,10 +4583,16 @@ function usePointerDownOutside(onPointerDownOutside, args) {
       ownerDocument.addEventListener(eventName, handleInteractionBubble);
     }
     const timerId = window.setTimeout(() => {
+      timers.delete(timerId);
       ownerDocument.addEventListener("pointerdown", handlePointerDown);
     }, 0);
+    timers.add(timerId);
     return () => {
-      window.clearTimeout(timerId);
+      isListening = false;
+      resetOutsideInteraction();
+      for (const timerId2 of timers) {
+        window.clearTimeout(timerId2);
+      }
       ownerDocument.removeEventListener("pointerdown", handlePointerDown);
       ownerDocument.removeEventListener("click", handleClickRef.current);
       for (const eventName of outsideInteractionEvents) {
@@ -4433,16 +4610,19 @@ function usePointerDownOutside(onPointerDownOutside, args) {
   ]);
   return {
     // ensures we check React component tree (not just DOM tree)
-    onPointerDownCapture: /* @__PURE__ */ __name22(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture")
+    onPointerDownCapture: /* @__PURE__ */ __name25(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture")
   };
 }
-__name22(usePointerDownOutside, "usePointerDownOutside");
+__name25(usePointerDownOutside, "usePointerDownOutside");
 function useFocusOutside(onFocusOutside, ownerDocument = globalThis?.document) {
   const handleFocusOutside = useCallbackRef(onFocusOutside);
-  const isFocusInsideReactTreeRef = React21.useRef(false);
-  React21.useEffect(() => {
-    const handleFocus = /* @__PURE__ */ __name22((event) => {
-      if (event.target && !isFocusInsideReactTreeRef.current) {
+  const isFocusInsideReactTreeRef = React27.useRef(false);
+  const lastFocusedBeforeWindowBlurRef = React27.useRef(null);
+  React27.useEffect(() => {
+    const ownerWindow = ownerDocument.defaultView;
+    let clearLastFocusedTimer;
+    const handleFocus = /* @__PURE__ */ __name25((event) => {
+      if (event.target && !isFocusInsideReactTreeRef.current && event.target !== lastFocusedBeforeWindowBlurRef.current) {
         const eventDetail = { originalEvent: event };
         handleAndDispatchCustomEvent(FOCUS_OUTSIDE, handleFocusOutside, eventDetail, {
           discrete: false
@@ -4450,19 +4630,51 @@ function useFocusOutside(onFocusOutside, ownerDocument = globalThis?.document) {
       }
     }, "handleFocus");
     ownerDocument.addEventListener("focusin", handleFocus);
-    return () => ownerDocument.removeEventListener("focusin", handleFocus);
+    if (!ownerWindow) {
+      return () => {
+        ownerDocument.removeEventListener("focusin", handleFocus);
+        lastFocusedBeforeWindowBlurRef.current = null;
+      };
+    }
+    const handleWindowBlur = /* @__PURE__ */ __name25(() => {
+      if (clearLastFocusedTimer !== void 0) {
+        ownerWindow.clearTimeout(clearLastFocusedTimer);
+        clearLastFocusedTimer = void 0;
+      }
+      lastFocusedBeforeWindowBlurRef.current = ownerDocument.activeElement;
+    }, "handleWindowBlur");
+    const handleWindowFocus = /* @__PURE__ */ __name25(() => {
+      if (clearLastFocusedTimer !== void 0) {
+        ownerWindow.clearTimeout(clearLastFocusedTimer);
+      }
+      clearLastFocusedTimer = ownerWindow.setTimeout(() => {
+        lastFocusedBeforeWindowBlurRef.current = null;
+        clearLastFocusedTimer = void 0;
+      }, 0);
+    }, "handleWindowFocus");
+    ownerWindow.addEventListener("blur", handleWindowBlur);
+    ownerWindow.addEventListener("focus", handleWindowFocus);
+    return () => {
+      ownerDocument.removeEventListener("focusin", handleFocus);
+      ownerWindow.removeEventListener("blur", handleWindowBlur);
+      ownerWindow.removeEventListener("focus", handleWindowFocus);
+      if (clearLastFocusedTimer !== void 0) {
+        ownerWindow.clearTimeout(clearLastFocusedTimer);
+      }
+      lastFocusedBeforeWindowBlurRef.current = null;
+    };
   }, [ownerDocument, handleFocusOutside]);
   return {
-    onFocusCapture: /* @__PURE__ */ __name22(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
-    onBlurCapture: /* @__PURE__ */ __name22(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
+    onFocusCapture: /* @__PURE__ */ __name25(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
+    onBlurCapture: /* @__PURE__ */ __name25(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
   };
 }
-__name22(useFocusOutside, "useFocusOutside");
+__name25(useFocusOutside, "useFocusOutside");
 function dispatchUpdate() {
   const event = new CustomEvent(CONTEXT_UPDATE);
   document.dispatchEvent(event);
 }
-__name22(dispatchUpdate, "dispatchUpdate");
+__name25(dispatchUpdate, "dispatchUpdate");
 function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
   const target = detail.originalEvent.target;
   const event = new CustomEvent(name, { bubbles: false, cancelable: true, detail });
@@ -4473,18 +4685,20 @@ function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
     target.dispatchEvent(event);
   }
 }
-__name22(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
+__name25(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
 
 // node_modules/@radix-ui/react-focus-scope/dist/index.mjs
-var React27 = __toESM(require_react(), 1);
+var React28 = __toESM(require_react(), 1);
 var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
-var __defProp24 = Object.defineProperty;
-var __name23 = (target, value) => __defProp24(target, "name", { value, configurable: true });
+var __defProp27 = Object.defineProperty;
+var __name26 = (target, value) => __defProp27(target, "name", { value, configurable: true });
 var AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
 var AUTOFOCUS_ON_UNMOUNT = "focusScope.autoFocusOnUnmount";
 var EVENT_OPTIONS2 = { bubbles: false, cancelable: true };
-var FocusScope = /* @__PURE__ */ React27.forwardRef(
-  /* @__PURE__ */ __name23(function FocusScope2(props, forwardedRef) {
+var ParentFocusScopeContext = React28.createContext(null);
+ParentFocusScopeContext.displayName = "ParentFocusScopeContext";
+var FocusScope = /* @__PURE__ */ React28.forwardRef(
+  /* @__PURE__ */ __name26(function FocusScope2(props, forwardedRef) {
     const {
       loop = false,
       trapped = false,
@@ -4493,24 +4707,32 @@ var FocusScope = /* @__PURE__ */ React27.forwardRef(
       onUnmountAutoFocus: onUnmountAutoFocusProp,
       ...scopeProps
     } = props;
-    const [container, setContainer] = React27.useState(null);
+    const [container, setContainer] = React28.useState(null);
     const onMountAutoFocus = useCallbackRef(onMountAutoFocusProp);
     const onUnmountAutoFocus = useCallbackRef(onUnmountAutoFocusProp);
-    const lastFocusedElementRef = React27.useRef(null);
+    const lastFocusedElementRef = React28.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, setContainer);
-    const branchesRef = React27.useRef(branches);
-    React27.useEffect(() => {
+    const branchesRef = React28.useRef(branches);
+    React28.useEffect(() => {
       branchesRef.current = branches;
     });
-    const isTargetInScope = React27.useCallback(
+    const isTargetInScope = React28.useCallback(
       (target) => {
-        if (!target) return false;
-        if (container?.contains(target)) return true;
-        return Boolean(branchesRef.current?.some((branch) => branch.contains(target)));
+        if (!target) {
+          return false;
+        }
+        if (container?.contains(target)) {
+          return true;
+        }
+        const branches2 = branchesRef.current;
+        if (!branches2) {
+          return false;
+        }
+        return branches2.some((branch) => branch.contains(target));
       },
       [container]
     );
-    const focusScope = React27.useRef({
+    const focusScope = React28.useRef({
       paused: false,
       pause() {
         this.paused = true;
@@ -4519,82 +4741,182 @@ var FocusScope = /* @__PURE__ */ React27.forwardRef(
         this.paused = false;
       }
     }).current;
-    React27.useEffect(() => {
-      if (trapped) {
-        let handleFocusIn2 = function(event) {
-          if (focusScope.paused || !container) return;
-          const target = event.target;
-          if (isTargetInScope(target)) {
-            lastFocusedElementRef.current = target;
-          } else {
-            focus(lastFocusedElementRef.current, { select: true });
-          }
-        }, handleFocusOut2 = function(event) {
-          if (focusScope.paused || !container) return;
-          const relatedTarget = event.relatedTarget;
-          if (relatedTarget === null) return;
-          if (!isTargetInScope(relatedTarget)) {
-            focus(lastFocusedElementRef.current, { select: true });
-          }
-        }, handleMutations2 = function(mutations) {
-          const focusedElement = document.activeElement;
-          if (focusedElement !== document.body) return;
-          for (const mutation of mutations) {
-            if (mutation.removedNodes.length > 0) focus(container);
-          }
-        };
-        var handleFocusIn = handleFocusIn2, handleFocusOut = handleFocusOut2, handleMutations = handleMutations2;
-        __name23(handleFocusIn2, "handleFocusIn");
-        __name23(handleFocusOut2, "handleFocusOut");
-        __name23(handleMutations2, "handleMutations");
-        document.addEventListener("focusin", handleFocusIn2);
-        document.addEventListener("focusout", handleFocusOut2);
-        const mutationObserver = new MutationObserver(handleMutations2);
-        if (container) mutationObserver.observe(container, { childList: true, subtree: true });
-        return () => {
-          document.removeEventListener("focusin", handleFocusIn2);
-          document.removeEventListener("focusout", handleFocusOut2);
-          mutationObserver.disconnect();
-        };
+    const parentMountState = React28.useContext(ParentFocusScopeContext);
+    const mountState = React28.useRef({
+      isMounted: false,
+      pendingNestedMounts: /* @__PURE__ */ new Set()
+    }).current;
+    React28.useEffect(() => {
+      if (!trapped) {
+        return;
       }
-    }, [trapped, container, focusScope.paused, isTargetInScope]);
-    React27.useEffect(() => {
+      let isRestoringFocus = false;
+      function restoreFocus() {
+        if (isRestoringFocus) {
+          return;
+        }
+        isRestoringFocus = true;
+        try {
+          focus(lastFocusedElementRef.current, { select: true });
+        } finally {
+          isRestoringFocus = false;
+        }
+      }
+      __name26(restoreFocus, "restoreFocus");
+      function handleFocusIn(event) {
+        if (focusScope.paused || !container) {
+          return;
+        }
+        const target = event.target;
+        if (isTargetInScope(target)) {
+          lastFocusedElementRef.current = target;
+        } else {
+          restoreFocus();
+        }
+      }
+      __name26(handleFocusIn, "handleFocusIn");
+      function handleFocusOut(event) {
+        if (focusScope.paused || !container) {
+          return;
+        }
+        const relatedTarget = event.relatedTarget;
+        if (relatedTarget === null) {
+          return;
+        }
+        if (!isTargetInScope(relatedTarget)) {
+          restoreFocus();
+        }
+      }
+      __name26(handleFocusOut, "handleFocusOut");
+      function handleMutations(mutations) {
+        const focusedElement = document.activeElement;
+        if (focusedElement !== document.body) {
+          return;
+        }
+        if (isTargetInScope(lastFocusedElementRef.current)) {
+          return;
+        }
+        for (const mutation of mutations) {
+          if (mutation.removedNodes.length > 0) {
+            focus(container);
+            return;
+          }
+        }
+      }
+      __name26(handleMutations, "handleMutations");
+      document.addEventListener("focusin", handleFocusIn);
+      document.addEventListener("focusout", handleFocusOut);
+      const mutationObserver = new MutationObserver(handleMutations);
       if (container) {
+        mutationObserver.observe(container, { childList: true, subtree: true });
+      }
+      return () => {
+        document.removeEventListener("focusin", handleFocusIn);
+        document.removeEventListener("focusout", handleFocusOut);
+        mutationObserver.disconnect();
+      };
+    }, [trapped, container, focusScope.paused, isTargetInScope]);
+    React28.useEffect(() => {
+      let unmount;
+      function mount(parentMount) {
+        const focusedElementBeforeMount = parentMount ? parentMount.focusedElementBeforeMount : document.activeElement;
+        if (container) {
+          unmount = mountFocusScope(container, focusedElementBeforeMount, Boolean(parentMount));
+        }
+        mountState.isMounted = true;
+        for (const mountNestedScope of mountState.pendingNestedMounts) {
+          mountNestedScope({ focusedElementBeforeMount });
+        }
+        mountState.pendingNestedMounts.clear();
+      }
+      __name26(mount, "mount");
+      function mountFocusScope(container2, focusedElementBeforeMount, isMountingWithParent) {
         focusScopesStack.add(focusScope);
-        const previouslyFocusedElement = document.activeElement;
-        const hasFocusedCandidate = container.contains(previouslyFocusedElement);
+        const focusedElement = document.activeElement;
+        const hasFocusedCandidate = container2.contains(focusedElementBeforeMount);
+        const previouslyFocusedElement = container2.contains(focusedElement) ? focusedElementBeforeMount : focusedElement;
         if (!hasFocusedCandidate) {
           const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS2);
-          container.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
-          container.dispatchEvent(mountEvent);
+          container2.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
+          container2.dispatchEvent(mountEvent);
           if (!mountEvent.defaultPrevented) {
-            focusFirst2(removeLinks(getTabbableCandidates(container)), { select: true });
-            if (document.activeElement === previouslyFocusedElement) {
-              focus(container);
+            focusFirst2(removeLinks(getTabbableCandidates(container2)), { select: true });
+            if (document.activeElement === focusedElement && !container2.contains(focusedElement)) {
+              focus(container2);
             }
           }
         }
+        const ownerDocument = container2.ownerDocument;
+        let stopWaitingForFocus;
+        if (isMountingWithParent && !isTargetInScope(ownerDocument.activeElement)) {
+          focusScopesStack.remove(focusScope);
+          focusScope.pause();
+          const activate = /* @__PURE__ */ __name26(() => {
+            stopWaitingForFocus?.();
+            focusScope.resume();
+            focusScopesStack.add(focusScope);
+          }, "activate");
+          const handleFocusOut = /* @__PURE__ */ __name26((event) => {
+            if (isTargetInScope(event.relatedTarget)) {
+              activate();
+            }
+          }, "handleFocusOut");
+          const handleFocusIn = /* @__PURE__ */ __name26((event) => {
+            if (isTargetInScope(event.target)) {
+              activate();
+            }
+          }, "handleFocusIn");
+          ownerDocument.addEventListener("focusout", handleFocusOut, { capture: true });
+          ownerDocument.addEventListener("focusin", handleFocusIn, { capture: true });
+          stopWaitingForFocus = /* @__PURE__ */ __name26(() => {
+            ownerDocument.removeEventListener("focusout", handleFocusOut, { capture: true });
+            ownerDocument.removeEventListener("focusin", handleFocusIn, { capture: true });
+            stopWaitingForFocus = void 0;
+          }, "stopWaitingForFocus");
+        }
         return () => {
-          container.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
-          const ownerDocument = container.ownerDocument;
+          stopWaitingForFocus?.();
+          container2.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
           const UnmountEvent = CustomEvent;
           setTimeout(() => {
             const unmountEvent = new UnmountEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS2);
-            container.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
-            container.dispatchEvent(unmountEvent);
+            container2.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
+            container2.dispatchEvent(unmountEvent);
             if (!unmountEvent.defaultPrevented) {
               focus(previouslyFocusedElement ?? ownerDocument.body, { select: true });
             }
-            container.removeEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
+            container2.removeEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
             focusScopesStack.remove(focusScope);
           }, 0);
         };
       }
-    }, [container, onMountAutoFocus, onUnmountAutoFocus, focusScope]);
-    const handleKeyDown = React27.useCallback(
+      __name26(mountFocusScope, "mountFocusScope");
+      if (parentMountState && !parentMountState.isMounted) {
+        parentMountState.pendingNestedMounts.add(mount);
+      } else {
+        mount();
+      }
+      return () => {
+        parentMountState?.pendingNestedMounts.delete(mount);
+        mountState.isMounted = false;
+        unmount?.();
+      };
+    }, [
+      container,
+      onMountAutoFocus,
+      onUnmountAutoFocus,
+      focusScope,
+      mountState,
+      parentMountState,
+      isTargetInScope
+    ]);
+    const handleKeyDown = React28.useCallback(
       (event) => {
         if (!loop && !trapped) return;
         if (focusScope.paused) return;
+        if (event.nativeEvent.isComposing || event.keyCode === 229) {
+          return;
+        }
         const isTabKey = event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey;
         const focusedElement = document.activeElement;
         if (isTabKey && focusedElement) {
@@ -4616,38 +4938,38 @@ var FocusScope = /* @__PURE__ */ React27.forwardRef(
       },
       [loop, trapped, focusScope.paused]
     );
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Primitive.div, { tabIndex: -1, ...scopeProps, ref: composedRefs, onKeyDown: handleKeyDown });
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(ParentFocusScopeContext.Provider, { value: mountState, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Primitive.div, { tabIndex: -1, ...scopeProps, ref: composedRefs, onKeyDown: handleKeyDown }) });
   }, "FocusScope")
 );
-var FocusScopeBranchContext = React27.createContext(null);
+var FocusScopeBranchContext = React28.createContext(null);
 function FocusScopeBranchProvider({ registry, children }) {
   if (!registry) {
     return children;
   }
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(FocusScopeBranchContext.Provider, { value: registry, children });
 }
-__name23(FocusScopeBranchProvider, "FocusScopeBranchProvider");
+__name26(FocusScopeBranchProvider, "FocusScopeBranchProvider");
 function useFocusScopeBranchRegistry() {
-  const [nodes, setNodes] = React27.useState([]);
-  const registry = React27.useMemo(
+  const [nodes, setNodes] = React28.useState([]);
+  const registry = React28.useMemo(
     () => ({
-      add: /* @__PURE__ */ __name23((node) => setNodes((prev) => prev.includes(node) ? prev : [...prev, node]), "add"),
-      remove: /* @__PURE__ */ __name23((node) => setNodes((prev) => prev.filter((current) => current !== node)), "remove")
+      add: /* @__PURE__ */ __name26((node) => setNodes((prev) => prev.includes(node) ? prev : [...prev, node]), "add"),
+      remove: /* @__PURE__ */ __name26((node) => setNodes((prev) => prev.filter((current) => current !== node)), "remove")
     }),
     []
   );
   return { nodes, registry };
 }
-__name23(useFocusScopeBranchRegistry, "useFocusScopeBranchRegistry");
+__name26(useFocusScopeBranchRegistry, "useFocusScopeBranchRegistry");
 function useFocusScopeBranch(node) {
-  const registry = React27.useContext(FocusScopeBranchContext);
-  React27.useEffect(() => {
+  const registry = React28.useContext(FocusScopeBranchContext);
+  React28.useEffect(() => {
     if (!node || !registry) return;
     registry.add(node);
     return () => registry.remove(node);
   }, [node, registry]);
 }
-__name23(useFocusScopeBranch, "useFocusScopeBranch");
+__name26(useFocusScopeBranch, "useFocusScopeBranch");
 function focusFirst2(candidates, { select = false } = {}) {
   const previouslyFocusedElement = document.activeElement;
   for (const candidate of candidates) {
@@ -4655,19 +4977,19 @@ function focusFirst2(candidates, { select = false } = {}) {
     if (document.activeElement !== previouslyFocusedElement) return;
   }
 }
-__name23(focusFirst2, "focusFirst");
+__name26(focusFirst2, "focusFirst");
 function getTabbableEdges(container) {
   const candidates = getTabbableCandidates(container);
   const first = findVisible(candidates, container);
   const last = findVisible(candidates.reverse(), container);
   return [first, last];
 }
-__name23(getTabbableEdges, "getTabbableEdges");
+__name26(getTabbableEdges, "getTabbableEdges");
 function getTabbableCandidates(container) {
   const nodes = [];
   const document2 = container.ownerDocument;
   const walker = document2.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
-    acceptNode: /* @__PURE__ */ __name23((node) => {
+    acceptNode: /* @__PURE__ */ __name26((node) => {
       const isHiddenInput = node.tagName === "INPUT" && node.type === "hidden";
       if (node.disabled || node.hidden || isHiddenInput) {
         return NodeFilter.FILTER_SKIP;
@@ -4680,7 +5002,7 @@ function getTabbableCandidates(container) {
   }
   return nodes;
 }
-__name23(getTabbableCandidates, "getTabbableCandidates");
+__name26(getTabbableCandidates, "getTabbableCandidates");
 function findVisible(elements, container) {
   const canUseCheckVisibility = typeof container.checkVisibility === "function" && container.checkVisibility({ checkVisibilityCSS: true });
   for (const element of elements) {
@@ -4690,7 +5012,7 @@ function findVisible(elements, container) {
     }
   }
 }
-__name23(findVisible, "findVisible");
+__name26(findVisible, "findVisible");
 function isHidden(node, { upTo }) {
   if (getComputedStyle(node).visibility === "hidden") return true;
   while (node) {
@@ -4700,11 +5022,11 @@ function isHidden(node, { upTo }) {
   }
   return false;
 }
-__name23(isHidden, "isHidden");
+__name26(isHidden, "isHidden");
 function isSelectableInput(element) {
   return element.tagName === "INPUT" && typeof element.select === "function";
 }
-__name23(isSelectableInput, "isSelectableInput");
+__name26(isSelectableInput, "isSelectableInput");
 function focus(element, { select = false } = {}) {
   if (element && element.focus) {
     const ownerDocument = element.ownerDocument ?? document;
@@ -4714,7 +5036,7 @@ function focus(element, { select = false } = {}) {
       element.select();
   }
 }
-__name23(focus, "focus");
+__name26(focus, "focus");
 var focusScopesStack = createFocusScopesStack();
 function createFocusScopesStack() {
   let stack = [];
@@ -4733,7 +5055,7 @@ function createFocusScopesStack() {
     }
   };
 }
-__name23(createFocusScopesStack, "createFocusScopesStack");
+__name26(createFocusScopesStack, "createFocusScopesStack");
 function arrayRemove(array, item) {
   const updatedArray = [...array];
   const index2 = updatedArray.indexOf(item);
@@ -4742,14 +5064,14 @@ function arrayRemove(array, item) {
   }
   return updatedArray;
 }
-__name23(arrayRemove, "arrayRemove");
+__name26(arrayRemove, "arrayRemove");
 function removeLinks(items) {
   return items.filter((item) => item.tagName !== "A");
 }
-__name23(removeLinks, "removeLinks");
+__name26(removeLinks, "removeLinks");
 
 // node_modules/@radix-ui/react-popper/dist/index.mjs
-var React29 = __toESM(require_react(), 1);
+var React30 = __toESM(require_react(), 1);
 
 // node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
 var sides = ["top", "right", "bottom", "left"];
@@ -4812,26 +5134,15 @@ function getExpandedPlacements(placement) {
 function getOppositeAlignmentPlacement(placement) {
   return placement.includes("start") ? placement.replace("start", "end") : placement.replace("end", "start");
 }
-var lrPlacement = ["left", "right"];
-var rlPlacement = ["right", "left"];
-var tbPlacement = ["top", "bottom"];
-var btPlacement = ["bottom", "top"];
-function getSideList(side, isStart, rtl) {
-  switch (side) {
-    case "top":
-    case "bottom":
-      if (rtl) return isStart ? rlPlacement : lrPlacement;
-      return isStart ? lrPlacement : rlPlacement;
-    case "left":
-    case "right":
-      return isStart ? tbPlacement : btPlacement;
-    default:
-      return [];
+function getSideList(placement, isStart, rtl) {
+  if (getSideAxis(placement) === "y") {
+    return isStart !== !!rtl ? ["left", "right"] : ["right", "left"];
   }
+  return isStart ? ["top", "bottom"] : ["bottom", "top"];
 }
 function getOppositeAxisPlacements(placement, flipAlignment, direction, rtl) {
   const alignment = getAlignment(placement);
-  let list = getSideList(getSide(placement), direction === "start", rtl);
+  let list = getSideList(placement, direction === "start", rtl);
   if (alignment) {
     list = list.map((side) => side + "-" + alignment);
     if (flipAlignment) {
@@ -4888,49 +5199,15 @@ function computeCoordsFromPlacement(_ref, placement, rtl) {
   } = _ref;
   const sideAxis = getSideAxis(placement);
   const alignmentAxis = getAlignmentAxis(placement);
+  const sideLength = getAxisLength(sideAxis);
   const alignLength = getAxisLength(alignmentAxis);
   const side = getSide(placement);
-  const isVertical = sideAxis === "y";
-  const commonX = reference.x + reference.width / 2 - floating.width / 2;
-  const commonY = reference.y + reference.height / 2 - floating.height / 2;
-  const commonAlign = reference[alignLength] / 2 - floating[alignLength] / 2;
-  let coords;
-  switch (side) {
-    case "top":
-      coords = {
-        x: commonX,
-        y: reference.y - floating.height
-      };
-      break;
-    case "bottom":
-      coords = {
-        x: commonX,
-        y: reference.y + reference.height
-      };
-      break;
-    case "right":
-      coords = {
-        x: reference.x + reference.width,
-        y: commonY
-      };
-      break;
-    case "left":
-      coords = {
-        x: reference.x - floating.width,
-        y: commonY
-      };
-      break;
-    default:
-      coords = {
-        x: reference.x,
-        y: reference.y
-      };
-  }
   const alignment = getAlignment(placement);
-  if (alignment) {
-    coords[alignmentAxis] += commonAlign * (alignment === "end" ? 1 : -1) * (rtl && isVertical ? -1 : 1);
-  }
-  return coords;
+  const commonAlign = reference[alignLength] / 2 - floating[alignLength] / 2;
+  return {
+    [sideAxis]: side === "top" || side === "left" ? reference[sideAxis] - floating[sideLength] : reference[sideAxis] + reference[sideLength],
+    [alignmentAxis]: reference[alignmentAxis] + reference[alignLength] / 2 - floating[alignLength] / 2 + (alignment ? commonAlign * (alignment === "end" ? 1 : -1) * (rtl && sideAxis === "y" ? -1 : 1) : 0)
+  };
 }
 async function detectOverflow(state, options) {
   var _await$platform$isEle;
@@ -4968,16 +5245,18 @@ async function detectOverflow(state, options) {
     height: rects.floating.height
   } : rects.reference;
   const offsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(elements.floating));
-  const offsetScale = await (platform2.isElement == null ? void 0 : platform2.isElement(offsetParent)) && await (platform2.getScale == null ? void 0 : platform2.getScale(offsetParent)) || {
-    x: 1,
-    y: 1
-  };
   const elementClientRect = rectToClientRect(platform2.convertOffsetParentRelativeRectToViewportRelativeRect ? await platform2.convertOffsetParentRelativeRectToViewportRelativeRect({
     elements,
     rect,
     offsetParent,
     strategy
   }) : rect);
+  const scaleX = rect.width ? elementClientRect.width / rect.width : 0;
+  const scaleY = rect.height ? elementClientRect.height / rect.height : 0;
+  const offsetScale = await (platform2.isElement == null ? void 0 : platform2.isElement(offsetParent)) && await (platform2.getScale == null ? void 0 : platform2.getScale(offsetParent)) || {
+    x: scaleX || scaleY || 1,
+    y: scaleY || scaleX || 1
+  };
   return {
     top: (clippingClientRect.top - elementClientRect.top + paddingObject.top) / offsetScale.y,
     bottom: (elementClientRect.bottom - clippingClientRect.bottom + paddingObject.bottom) / offsetScale.y,
@@ -5078,8 +5357,6 @@ var arrow = (options) => ({
   options,
   async fn(state) {
     const {
-      x,
-      y,
       placement,
       rects,
       platform: platform2,
@@ -5094,10 +5371,6 @@ var arrow = (options) => ({
       return {};
     }
     const paddingObject = getPaddingObject(padding);
-    const coords = {
-      x,
-      y
-    };
     const axis = getAlignmentAxis(placement);
     const length = getAxisLength(axis);
     const arrowDimensions = await platform2.getDimensions(element);
@@ -5105,8 +5378,8 @@ var arrow = (options) => ({
     const minProp = isYAxis ? "top" : "left";
     const maxProp = isYAxis ? "bottom" : "right";
     const clientProp = isYAxis ? "clientHeight" : "clientWidth";
-    const endDiff = rects.reference[length] + rects.reference[axis] - coords[axis] - rects.floating[length];
-    const startDiff = coords[axis] - rects.reference[axis];
+    const endDiff = rects.reference[length] + rects.reference[axis] - state[axis] - rects.floating[length];
+    const startDiff = state[axis] - rects.reference[axis];
     const arrowOffsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(element));
     let clientSize = arrowOffsetParent ? arrowOffsetParent[clientProp] : 0;
     if (!clientSize || !await (platform2.isElement == null ? void 0 : platform2.isElement(arrowOffsetParent))) {
@@ -5122,7 +5395,7 @@ var arrow = (options) => ({
     const shouldAddOffset = !middlewareData.arrow && getAlignment(placement) != null && center !== offset4 && rects.reference[length] / 2 - (center < minPadding ? minPadding : maxPadding) - arrowDimensions[length] / 2 < 0;
     const alignmentOffset = shouldAddOffset ? center < minPadding ? center - minPadding : center - max2 : 0;
     return {
-      [axis]: coords[axis] + alignmentOffset,
+      [axis]: state[axis] + alignmentOffset,
       data: {
         [axis]: offset4,
         centerOffset: center - offset4 - alignmentOffset,
@@ -5209,26 +5482,16 @@ var flip = function(options) {
         }
         let resetPlacement = (_overflowsData$filter = overflowsData.filter((d) => d.overflows[0] <= 0).sort((a, b) => a.overflows[1] - b.overflows[1])[0]) == null ? void 0 : _overflowsData$filter.placement;
         if (!resetPlacement) {
-          switch (fallbackStrategy) {
-            case "bestFit": {
-              var _overflowsData$filter2;
-              const placement2 = (_overflowsData$filter2 = overflowsData.filter((d) => {
-                if (hasFallbackAxisSideDirection) {
-                  const currentSideAxis = getSideAxis(d.placement);
-                  return currentSideAxis === initialSideAxis || // Create a bias to the `y` side axis due to horizontal
-                  // reading directions favoring greater width.
-                  currentSideAxis === "y";
-                }
-                return true;
-              }).map((d) => [d.placement, d.overflows.filter((overflow2) => overflow2 > 0).reduce((acc, overflow2) => acc + overflow2, 0)]).sort((a, b) => a[1] - b[1])[0]) == null ? void 0 : _overflowsData$filter2[0];
-              if (placement2) {
-                resetPlacement = placement2;
-              }
-              break;
-            }
-            case "initialPlacement":
-              resetPlacement = initialPlacement;
-              break;
+          if (fallbackStrategy === "bestFit") {
+            var _overflowsData$filter2;
+            resetPlacement = (_overflowsData$filter2 = overflowsData.filter((d) => {
+              const currentSideAxis = getSideAxis(d.placement);
+              return !hasFallbackAxisSideDirection || currentSideAxis === initialSideAxis || // Create a bias to the `y` side axis due to horizontal
+              // reading directions favoring greater width.
+              currentSideAxis === "y";
+            }).map((d) => [d.placement, d.overflows.reduce((acc, overflow2) => acc + (overflow2 > 0 ? overflow2 : 0), 0)]).sort((a, b) => a[1] - b[1])[0]) == null ? void 0 : _overflowsData$filter2[0];
+          } else if (fallbackStrategy === "initialPlacement") {
+            resetPlacement = initialPlacement;
           }
         }
         if (placement !== resetPlacement) {
@@ -5270,37 +5533,22 @@ var hide = function(options) {
         strategy = "referenceHidden",
         ...detectOverflowOptions
       } = evaluate(options, state);
-      switch (strategy) {
-        case "referenceHidden": {
-          const overflow = await platform2.detectOverflow(state, {
-            ...detectOverflowOptions,
-            elementContext: "reference"
-          });
-          const offsets = getSideOffsets(overflow, rects.reference);
-          return {
-            data: {
-              referenceHiddenOffsets: offsets,
-              referenceHidden: isAnySideFullyClipped(offsets)
-            }
-          };
+      const escaped = strategy === "escaped";
+      const overflow = await platform2.detectOverflow(state, {
+        ...detectOverflowOptions,
+        ...escaped ? {
+          altBoundary: true
+        } : {
+          elementContext: "reference"
         }
-        case "escaped": {
-          const overflow = await platform2.detectOverflow(state, {
-            ...detectOverflowOptions,
-            altBoundary: true
-          });
-          const offsets = getSideOffsets(overflow, rects.floating);
-          return {
-            data: {
-              escapedOffsets: offsets,
-              escaped: isAnySideFullyClipped(offsets)
-            }
-          };
+      });
+      const offsets = getSideOffsets(overflow, escaped ? rects.floating : rects.reference);
+      return {
+        data: {
+          [strategy + "Offsets"]: offsets,
+          [strategy]: isAnySideFullyClipped(offsets)
         }
-        default: {
-          return {};
-        }
-      }
+      };
     }
   };
 };
@@ -5318,19 +5566,16 @@ async function convertValueToCoords(state, options) {
   const mainAxisMulti = originSides.has(side) ? -1 : 1;
   const crossAxisMulti = rtl && isVertical ? -1 : 1;
   const rawValue = evaluate(options, state);
-  let {
-    mainAxis,
-    crossAxis,
-    alignmentAxis
-  } = typeof rawValue === "number" ? {
-    mainAxis: rawValue,
-    crossAxis: 0,
-    alignmentAxis: null
-  } : {
-    mainAxis: rawValue.mainAxis || 0,
-    crossAxis: rawValue.crossAxis || 0,
-    alignmentAxis: rawValue.alignmentAxis
-  };
+  let mainAxis;
+  let crossAxis = 0;
+  let alignmentAxis;
+  if (typeof rawValue === "number") {
+    mainAxis = rawValue;
+  } else {
+    mainAxis = rawValue.mainAxis || 0;
+    crossAxis = rawValue.crossAxis || 0;
+    alignmentAxis = rawValue.alignmentAxis;
+  }
   if (alignment && typeof alignmentAxis === "number") {
     crossAxis = alignment === "end" ? alignmentAxis * -1 : alignmentAxis;
   }
@@ -5403,15 +5648,11 @@ var shift = function(options) {
         },
         ...detectOverflowOptions
       } = evaluate(options, state);
-      const coords = {
-        x,
-        y
-      };
       const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
       const crossAxis = getSideAxis(placement);
       const mainAxis = getOppositeAxis(crossAxis);
-      let mainAxisCoord = coords[mainAxis];
-      let crossAxisCoord = coords[crossAxis];
+      let mainAxisCoord = state[mainAxis];
+      let crossAxisCoord = state[crossAxis];
       const clampCoord = (axis, coord) => clamp2(coord + overflow[axis === "y" ? "top" : "left"], coord, coord - overflow[axis === "y" ? "bottom" : "right"]);
       if (checkMainAxis) {
         mainAxisCoord = clampCoord(mainAxis, mainAxisCoord);
@@ -5445,10 +5686,7 @@ var limitShift = function(options) {
   return {
     options,
     fn(state) {
-      var _rawOffset$mainAxis, _rawOffset$crossAxis;
       const {
-        x,
-        y,
         placement,
         rects,
         middlewareData
@@ -5458,26 +5696,21 @@ var limitShift = function(options) {
         mainAxis: checkMainAxis = true,
         crossAxis: checkCrossAxis = true
       } = evaluate(options, state);
-      const coords = {
-        x,
-        y
-      };
       const crossAxis = getSideAxis(placement);
       const mainAxis = getOppositeAxis(crossAxis);
-      let mainAxisCoord = coords[mainAxis];
-      let crossAxisCoord = coords[crossAxis];
+      let mainAxisCoord = state[mainAxis];
+      let crossAxisCoord = state[crossAxis];
       const rawOffset = evaluate(offset4, state);
-      const computedOffset = typeof rawOffset === "number" ? {
-        mainAxis: rawOffset,
-        crossAxis: 0
-      } : {
-        mainAxis: (_rawOffset$mainAxis = rawOffset.mainAxis) != null ? _rawOffset$mainAxis : 0,
-        crossAxis: (_rawOffset$crossAxis = rawOffset.crossAxis) != null ? _rawOffset$crossAxis : 0
-      };
+      const {
+        mainAxis: mainAxisOffset = 0,
+        crossAxis: crossAxisOffset = 0
+      } = typeof rawOffset === "number" ? {
+        mainAxis: rawOffset
+      } : rawOffset;
       if (checkMainAxis) {
         const len = mainAxis === "y" ? "height" : "width";
-        const limitMin = rects.reference[mainAxis] - rects.floating[len] + computedOffset.mainAxis;
-        const limitMax = rects.reference[mainAxis] + rects.reference[len] - computedOffset.mainAxis;
+        const limitMin = rects.reference[mainAxis] - rects.floating[len] + mainAxisOffset;
+        const limitMax = rects.reference[mainAxis] + rects.reference[len] - mainAxisOffset;
         if (mainAxisCoord < limitMin) {
           mainAxisCoord = limitMin;
         } else if (mainAxisCoord > limitMax) {
@@ -5485,11 +5718,12 @@ var limitShift = function(options) {
         }
       }
       if (checkCrossAxis) {
-        var _middlewareData$offse, _middlewareData$offse2;
+        var _middlewareData$offse;
         const len = mainAxis === "y" ? "width" : "height";
         const isOriginSide = originSides.has(getSide(placement));
-        const limitMin = rects.reference[crossAxis] - rects.floating[len] + (isOriginSide ? ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse[crossAxis]) || 0 : 0) + (isOriginSide ? 0 : computedOffset.crossAxis);
-        const limitMax = rects.reference[crossAxis] + rects.reference[len] + (isOriginSide ? 0 : ((_middlewareData$offse2 = middlewareData.offset) == null ? void 0 : _middlewareData$offse2[crossAxis]) || 0) - (isOriginSide ? computedOffset.crossAxis : 0);
+        const offsetData = ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse[crossAxis]) || 0;
+        const limitMin = rects.reference[crossAxis] - rects.floating[len] + (isOriginSide ? offsetData : crossAxisOffset);
+        const limitMax = rects.reference[crossAxis] + rects.reference[len] + (isOriginSide ? -crossAxisOffset : offsetData);
         if (crossAxisCoord < limitMin) {
           crossAxisCoord = limitMin;
         } else if (crossAxisCoord > limitMax) {
@@ -5532,7 +5766,7 @@ var size = function(options) {
       } = rects.floating;
       let heightSide;
       let widthSide;
-      if (side === "top" || side === "bottom") {
+      if (isYAxis) {
         heightSide = side;
         widthSide = alignment === (await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating)) ? "start" : "end") ? "left" : "right";
       } else {
@@ -5632,18 +5866,22 @@ function isOverflowElement(element) {
 function isTableElement(element) {
   return /^(table|td|th)$/.test(getNodeName(element));
 }
+var topLayerSelectors = [":popover-open", ":modal"];
 function isTopLayer(element) {
-  try {
-    if (element.matches(":popover-open")) {
-      return true;
-    }
-  } catch (_e) {
-  }
-  try {
-    return element.matches(":modal");
-  } catch (_e) {
+  if (typeof element.matches !== "function") {
     return false;
   }
+  for (let i = 0; i < topLayerSelectors.length; ) {
+    try {
+      if (element.matches(topLayerSelectors[i])) {
+        return true;
+      }
+      i++;
+    } catch (_e) {
+      topLayerSelectors.splice(i, 1);
+    }
+  }
+  return false;
 }
 var willChangeRe = /transform|translate|scale|rotate|perspective|filter/;
 var containRe = /paint|layout|strict|content/;
@@ -5705,7 +5943,7 @@ function getParentNode(node) {
 function getNearestOverflowAncestor(node) {
   const parentNode = getParentNode(node);
   if (isLastTraversableNode(parentNode)) {
-    return (node.ownerDocument || node).body;
+    return (node.ownerDocument || node).body || getDocumentElement(node);
   }
   if (isHTMLElement(parentNode) && isOverflowElement(parentNode)) {
     return parentNode;
@@ -5721,11 +5959,17 @@ function getOverflowAncestors(node, list, traverseIframes) {
     traverseIframes = true;
   }
   const scrollableAncestor = getNearestOverflowAncestor(node);
-  const isBody = scrollableAncestor === ((_node$ownerDocument2 = node.ownerDocument) == null ? void 0 : _node$ownerDocument2.body);
+  const isBody = scrollableAncestor === ((_node$ownerDocument2 = node.ownerDocument) == null ? void 0 : _node$ownerDocument2.body) || scrollableAncestor === getDocumentElement(node);
   const win = getWindow(scrollableAncestor);
   if (isBody) {
     const frameElement = getFrameElement(win);
-    return list.concat(win, win.visualViewport || [], isOverflowElement(scrollableAncestor) ? scrollableAncestor : [], frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []);
+    return list.concat(
+      win,
+      win.visualViewport || [],
+      // A template content document has neither a body nor a document element.
+      scrollableAncestor && isOverflowElement(scrollableAncestor) ? scrollableAncestor : [],
+      frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []
+    );
   } else {
     return list.concat(scrollableAncestor, getOverflowAncestors(scrollableAncestor, [], traverseIframes));
   }
@@ -5767,17 +6011,11 @@ function getScale(element) {
     height,
     $
   } = getCssDimensions(domElement);
-  let x = ($ ? round(rect.width) : rect.width) / width;
-  let y = ($ ? round(rect.height) : rect.height) / height;
-  if (!x || !Number.isFinite(x)) {
-    x = 1;
-  }
-  if (!y || !Number.isFinite(y)) {
-    y = 1;
-  }
+  const x = ($ ? round(rect.width) : rect.width) / width;
+  const y = ($ ? round(rect.height) : rect.height) / height;
   return {
-    x,
-    y
+    x: x && Number.isFinite(x) ? x : 1,
+    y: y && Number.isFinite(y) ? y : 1
   };
 }
 var noOffsets = /* @__PURE__ */ createCoords(0);
@@ -5806,16 +6044,7 @@ function getBoundingClientRect(element, includeScale, isFixedStrategy, offsetPar
   }
   const clientRect = element.getBoundingClientRect();
   const domElement = unwrapElement(element);
-  let scale = createCoords(1);
-  if (includeScale) {
-    if (offsetParent) {
-      if (isElement(offsetParent)) {
-        scale = getScale(offsetParent);
-      }
-    } else {
-      scale = getScale(element);
-    }
-  }
+  const scale = includeScale && (!offsetParent || isElement(offsetParent)) ? getScale(offsetParent || element) : createCoords(1);
   const visualOffsets = shouldAddVisualOffsets(domElement, isFixedStrategy, offsetParent) ? getVisualOffsets(domElement) : createCoords(0);
   let x = (clientRect.left + visualOffsets.x) / scale.x;
   let y = (clientRect.top + visualOffsets.y) / scale.y;
@@ -5849,12 +6078,14 @@ function getBoundingClientRect(element, includeScale, isFixedStrategy, offsetPar
     y
   });
 }
-function getWindowScrollBarX(element, rect) {
-  const leftScroll = getNodeScroll(element).scrollLeft;
-  if (!rect) {
-    return getBoundingClientRect(getDocumentElement(element)).left + leftScroll;
+function getCurrentCSSZoom(element) {
+  return element.currentCSSZoom || 1;
+}
+function getWindowScrollBarX(html, rect) {
+  if (rect === void 0) {
+    rect = html.getBoundingClientRect();
   }
-  return rect.left + leftScroll;
+  return rect.left + html.scrollLeft;
 }
 function getHTMLOffset(documentElement, scroll) {
   const htmlRect = documentElement.getBoundingClientRect();
@@ -5874,8 +6105,7 @@ function convertOffsetParentRelativeRectToViewportRelativeRect(_ref) {
   } = _ref;
   const isFixed = strategy === "fixed";
   const documentElement = getDocumentElement(offsetParent);
-  const topLayer = elements ? isTopLayer(elements.floating) : false;
-  if (offsetParent === documentElement || topLayer && isFixed) {
+  if (offsetParent === documentElement) {
     return rect;
   }
   let scroll = {
@@ -5883,25 +6113,29 @@ function convertOffsetParentRelativeRectToViewportRelativeRect(_ref) {
     scrollTop: 0
   };
   let scale = createCoords(1);
-  const offsets = createCoords(0);
-  const isOffsetParentAnElement = isHTMLElement(offsetParent);
-  if (isOffsetParentAnElement || !isFixed) {
+  let offsetX = 0;
+  let offsetY = 0;
+  const isOffsetParentAnHTMLElement = isHTMLElement(offsetParent);
+  if (isOffsetParentAnHTMLElement || !isFixed) {
     if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
       scroll = getNodeScroll(offsetParent);
     }
-    if (isOffsetParentAnElement) {
+    if (isOffsetParentAnHTMLElement) {
       const offsetRect = getBoundingClientRect(offsetParent);
       scale = getScale(offsetParent);
-      offsets.x = offsetRect.x + offsetParent.clientLeft;
-      offsets.y = offsetRect.y + offsetParent.clientTop;
+      offsetX = offsetRect.x + offsetParent.clientLeft * scale.x;
+      offsetY = offsetRect.y + offsetParent.clientTop * scale.y;
     }
   }
-  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
+  const htmlOffset = !isOffsetParentAnHTMLElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
+  if (!isElement(offsetParent) && elements) {
+    scale = createCoords(getCurrentCSSZoom(elements.floating));
+  }
   return {
     width: rect.width * scale.x,
     height: rect.height * scale.y,
-    x: rect.x * scale.x - scroll.scrollLeft * scale.x + offsets.x + htmlOffset.x,
-    y: rect.y * scale.y - scroll.scrollTop * scale.y + offsets.y + htmlOffset.y
+    x: rect.x * scale.x - scroll.scrollLeft * (isOffsetParentAnHTMLElement ? scale.x : 1) + offsetX + htmlOffset.x,
+    y: rect.y * scale.y - scroll.scrollTop * (isOffsetParentAnHTMLElement ? scale.y : 1) + offsetY + htmlOffset.y
   };
 }
 function getClientRects(element) {
@@ -5909,7 +6143,7 @@ function getClientRects(element) {
 }
 function getDocumentRect(html) {
   const scroll = getNodeScroll(html);
-  const body = html.ownerDocument.body;
+  const body = html.ownerDocument.body || html;
   const width = max(html.scrollWidth, html.clientWidth, body.scrollWidth, body.clientWidth);
   const height = max(html.scrollHeight, html.clientHeight, body.scrollHeight, body.clientHeight);
   let x = -scroll.scrollLeft + getWindowScrollBarX(html);
@@ -5953,16 +6187,13 @@ function getViewportRect(element, strategy, rootBoundary) {
       }
     }
   }
-  const windowScrollbarX = getWindowScrollBarX(html);
-  if (windowScrollbarX <= 0) {
-    const doc = html.ownerDocument;
-    const body = doc.body;
-    const bodyStyles = getComputedStyle(body);
-    const bodyMarginInline = doc.compatMode === "CSS1Compat" ? parseFloat(bodyStyles.marginLeft) + parseFloat(bodyStyles.marginRight) || 0 : 0;
-    const reservedWidth = Math.abs(html.clientWidth - body.clientWidth - bodyMarginInline);
-    const gutter = getComputedStyle(html).scrollbarGutter === "stable both-edges" ? reservedWidth / 2 : reservedWidth;
-    if (gutter <= SCROLLBAR_MAX) {
-      width -= gutter;
+  const htmlRect = html.getBoundingClientRect();
+  const windowScrollbarX = getWindowScrollBarX(html, htmlRect);
+  const reservedWidth = win.document.compatMode === "BackCompat" ? width - html.clientWidth : html.clientWidth - html.offsetWidth * getCurrentCSSZoom(html);
+  if (windowScrollbarX <= 0 && reservedWidth > 0 && reservedWidth / getCurrentCSSZoom(html.ownerDocument.body || html) <= SCROLLBAR_MAX) {
+    const scrollbarGutter = getComputedStyle2(html).scrollbarGutter;
+    if (scrollbarGutter && scrollbarGutter !== "auto") {
+      width -= reservedWidth;
     }
   }
   return {
@@ -6012,7 +6243,7 @@ function getClippingElementAncestors(element, cache) {
   if (cachedResult) {
     return cachedResult;
   }
-  let result = getOverflowAncestors(element, [], false).filter((el) => isElement(el) && getNodeName(el) !== "body");
+  let result = getOverflowAncestors(element, [], false).filter((el) => isElement(el) && !isLastTraversableNode(el));
   let lastKeptComputedStyle = null;
   const elementIsFixed = getComputedStyle2(element).position === "fixed";
   let currentNode = elementIsFixed ? getParentNode(element) : element;
@@ -6025,6 +6256,11 @@ function getClippingElementAncestors(element, cache) {
       result = result.filter((ancestor) => ancestor !== currentNode);
     } else {
       lastKeptComputedStyle = computedStyle;
+    }
+    if (isTopLayer(currentNode)) {
+      const externalAncestors = getOverflowAncestors(currentNode, [], false);
+      result = result.filter((ancestor) => !externalAncestors.includes(ancestor));
+      break;
     }
     currentNode = getParentNode(currentNode);
   }
@@ -6069,8 +6305,8 @@ function getDimensions(element) {
     height
   };
 }
-function getRectRelativeToOffsetParent(element, offsetParent, strategy) {
-  const isOffsetParentAnElement = isHTMLElement(offsetParent);
+function getRectRelativeToOffsetParent(element, offsetParent, strategy, floating) {
+  const isOffsetParentAnHTMLElement = isHTMLElement(offsetParent);
   const documentElement = getDocumentElement(offsetParent);
   const isFixed = strategy === "fixed";
   const rect = getBoundingClientRect(element, true, isFixed, offsetParent);
@@ -6078,28 +6314,28 @@ function getRectRelativeToOffsetParent(element, offsetParent, strategy) {
     scrollLeft: 0,
     scrollTop: 0
   };
-  const offsets = createCoords(0);
-  if (isOffsetParentAnElement || !isFixed) {
+  let offsetX = 0;
+  let offsetY = 0;
+  if (isOffsetParentAnHTMLElement || !isFixed) {
     if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
       scroll = getNodeScroll(offsetParent);
     }
-    if (isOffsetParentAnElement) {
+    if (isOffsetParentAnHTMLElement) {
       const offsetRect = getBoundingClientRect(offsetParent, true, isFixed, offsetParent);
-      offsets.x = offsetRect.x + offsetParent.clientLeft;
-      offsets.y = offsetRect.y + offsetParent.clientTop;
+      offsetX = offsetRect.x + offsetParent.clientLeft;
+      offsetY = offsetRect.y + offsetParent.clientTop;
     }
   }
-  if (!isOffsetParentAnElement && documentElement) {
-    offsets.x = getWindowScrollBarX(documentElement);
+  if (!isOffsetParentAnHTMLElement) {
+    offsetX = getWindowScrollBarX(documentElement);
   }
-  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
-  const x = rect.left + scroll.scrollLeft - offsets.x - htmlOffset.x;
-  const y = rect.top + scroll.scrollTop - offsets.y - htmlOffset.y;
+  const htmlOffset = !isOffsetParentAnHTMLElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
+  const zoom = isElement(offsetParent) ? 1 : getCurrentCSSZoom(floating);
   return {
-    x,
-    y,
-    width: rect.width,
-    height: rect.height
+    x: (rect.left + scroll.scrollLeft - offsetX - htmlOffset.x) / zoom,
+    y: (rect.top + scroll.scrollTop - offsetY - htmlOffset.y) / zoom,
+    width: rect.width / zoom,
+    height: rect.height / zoom
   };
 }
 function isStaticPositioned(element) {
@@ -6147,7 +6383,7 @@ var getElementRects = async function(data) {
   const getDimensionsFn = this.getDimensions;
   const floatingDimensions = await getDimensionsFn(data.floating);
   return {
-    reference: getRectRelativeToOffsetParent(data.reference, await getOffsetParentFn(data.floating), data.strategy),
+    reference: getRectRelativeToOffsetParent(data.reference, await getOffsetParentFn(data.floating), data.strategy, data.floating),
     floating: {
       x: 0,
       y: 0,
@@ -6212,7 +6448,7 @@ function observeMove(element, onMove, ancestorResize) {
     const rootMargin = -insetTop + "px " + -insetRight + "px " + -insetBottom + "px " + -insetLeft + "px";
     const options = {
       rootMargin,
-      threshold: max(0, min(1, threshold)) || 1
+      threshold: clamp2(0, threshold, 1) || 1
     };
     let isFirstUpdate = true;
     function handleObserve(entries) {
@@ -6274,16 +6510,48 @@ function autoUpdate(reference, floating, update, options) {
   const cleanupIo = referenceEl && layoutShift ? observeMove(referenceEl, update, ancestorResize) : null;
   let reobserveFrame = -1;
   let resizeObserver = null;
+  let floatingWidth = -1;
+  let floatingHeight = -1;
+  let reobserveAfterReferenceResize = false;
   if (elementResize) {
-    resizeObserver = new ResizeObserver((_ref) => {
-      let [firstEntry] = _ref;
-      if (firstEntry && firstEntry.target === referenceEl && resizeObserver && floating) {
+    resizeObserver = new ResizeObserver((entries) => {
+      let changed = false;
+      let referenceResized = false;
+      entries.forEach((_ref) => {
+        let {
+          target,
+          contentRect
+        } = _ref;
+        if (target !== floating) {
+          changed = true;
+          referenceResized = true;
+          return;
+        }
+        if (reobserveAfterReferenceResize) {
+          reobserveAfterReferenceResize = false;
+          changed = true;
+        }
+        const {
+          width,
+          height
+        } = contentRect;
+        if (width !== floatingWidth || height !== floatingHeight) {
+          changed = true;
+        }
+        floatingWidth = width;
+        floatingHeight = height;
+      });
+      if (!changed) {
+        return;
+      }
+      if (resizeObserver && floating) {
         resizeObserver.unobserve(floating);
         cancelAnimationFrame(reobserveFrame);
         reobserveFrame = requestAnimationFrame(() => {
           var _resizeObserver;
           (_resizeObserver = resizeObserver) == null || _resizeObserver.observe(floating);
         });
+        reobserveAfterReferenceResize = referenceResized;
       }
       update();
     });
@@ -6295,7 +6563,8 @@ function autoUpdate(reference, floating, update, options) {
     }
   }
   let frameId;
-  let prevRefRect = animationFrame ? getBoundingClientRect(reference) : null;
+  let prevRefRect = null;
+  let animationFrameStopped = false;
   if (animationFrame) {
     frameLoop();
   }
@@ -6305,7 +6574,9 @@ function autoUpdate(reference, floating, update, options) {
       update();
     }
     prevRefRect = nextRefRect;
-    frameId = requestAnimationFrame(frameLoop);
+    if (!animationFrameStopped) {
+      frameId = requestAnimationFrame(frameLoop);
+    }
   }
   update();
   return () => {
@@ -6318,6 +6589,7 @@ function autoUpdate(reference, floating, update, options) {
     (_resizeObserver2 = resizeObserver) == null || _resizeObserver2.disconnect();
     resizeObserver = null;
     if (animationFrame) {
+      animationFrameStopped = true;
       cancelAnimationFrame(frameId);
     }
   };
@@ -6344,13 +6616,13 @@ var computePosition2 = (reference, floating, options) => {
 };
 
 // node_modules/@floating-ui/react-dom/dist/floating-ui.react-dom.mjs
-var React28 = __toESM(require_react(), 1);
-var import_react2 = __toESM(require_react(), 1);
+var React29 = __toESM(require_react(), 1);
+var import_react3 = __toESM(require_react(), 1);
 var ReactDOM2 = __toESM(require_react_dom(), 1);
 var isClient = typeof document !== "undefined";
 var noop = function noop2() {
 };
-var index = isClient ? import_react2.useLayoutEffect : noop;
+var index = isClient ? import_react3.useLayoutEffect : noop;
 function deepEqual(a, b) {
   if (a === b) {
     return true;
@@ -6409,9 +6681,13 @@ function roundByDPR(element, value) {
   const dpr = getDPR(element);
   return Math.round(value * dpr) / dpr;
 }
+var SafeReact = {
+  ...React29
+};
+var useInsertionEffect2 = SafeReact.useInsertionEffect || ((fn) => fn());
 function useLatestRef(value) {
-  const ref = React28.useRef(value);
-  index(() => {
+  const ref = React29.useRef(value);
+  useInsertionEffect2(() => {
     ref.current = value;
   });
   return ref;
@@ -6433,7 +6709,7 @@ function useFloating(options) {
     whileElementsMounted,
     open
   } = options;
-  const [data, setData] = React28.useState({
+  const [data, setData] = React29.useState({
     x: 0,
     y: 0,
     strategy,
@@ -6441,19 +6717,19 @@ function useFloating(options) {
     middlewareData: {},
     isPositioned: false
   });
-  const [latestMiddleware, setLatestMiddleware] = React28.useState(middleware);
+  const [latestMiddleware, setLatestMiddleware] = React29.useState(middleware);
   if (!deepEqual(latestMiddleware, middleware)) {
     setLatestMiddleware(middleware);
   }
-  const [_reference, _setReference] = React28.useState(null);
-  const [_floating, _setFloating] = React28.useState(null);
-  const setReference = React28.useCallback((node) => {
+  const [_reference, _setReference] = React29.useState(null);
+  const [_floating, _setFloating] = React29.useState(null);
+  const setReference = React29.useCallback((node) => {
     if (node !== referenceRef.current) {
       referenceRef.current = node;
       _setReference(node);
     }
   }, []);
-  const setFloating = React28.useCallback((node) => {
+  const setFloating = React29.useCallback((node) => {
     if (node !== floatingRef.current) {
       floatingRef.current = node;
       _setFloating(node);
@@ -6461,33 +6737,32 @@ function useFloating(options) {
   }, []);
   const referenceEl = externalReference || _reference;
   const floatingEl = externalFloating || _floating;
-  const referenceRef = React28.useRef(null);
-  const floatingRef = React28.useRef(null);
-  const dataRef = React28.useRef(data);
+  const referenceRef = React29.useRef(null);
+  const floatingRef = React29.useRef(null);
+  const dataRef = React29.useRef(data);
   const hasWhileElementsMounted = whileElementsMounted != null;
   const whileElementsMountedRef = useLatestRef(whileElementsMounted);
-  const platformRef = useLatestRef(platform2);
-  const openRef = useLatestRef(open);
-  const update = React28.useCallback(() => {
+  const configRef = useLatestRef({
+    placement,
+    strategy,
+    middleware: latestMiddleware,
+    ...platform2 && {
+      platform: platform2
+    },
+    open
+  });
+  const update = React29.useCallback(() => {
     if (!referenceRef.current || !floatingRef.current) {
       return;
     }
-    const config = {
-      placement,
-      strategy,
-      middleware: latestMiddleware
-    };
-    if (platformRef.current) {
-      config.platform = platformRef.current;
-    }
-    computePosition2(referenceRef.current, floatingRef.current, config).then((data2) => {
+    computePosition2(referenceRef.current, floatingRef.current, configRef.current).then((data2) => {
       const fullData = {
         ...data2,
         // The floating element's position may be recomputed while it's closed
         // but still mounted (such as when transitioning out). To ensure
         // `isPositioned` will be `false` initially on the next open, avoid
         // setting it to `true` when `open === false` (must be specified).
-        isPositioned: openRef.current !== false
+        isPositioned: configRef.current.open !== false
       };
       if (isMountedRef.current && !deepEqual(dataRef.current, fullData)) {
         dataRef.current = fullData;
@@ -6496,7 +6771,7 @@ function useFloating(options) {
         });
       }
     });
-  }, [latestMiddleware, placement, strategy, platformRef, openRef]);
+  }, [configRef]);
   index(() => {
     if (open === false && dataRef.current.isPositioned) {
       dataRef.current.isPositioned = false;
@@ -6506,34 +6781,42 @@ function useFloating(options) {
       }));
     }
   }, [open]);
-  const isMountedRef = React28.useRef(false);
+  const isMountedRef = React29.useRef(false);
   index(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };
   }, []);
+  const skipConfigUpdateRef = React29.useRef(false);
   index(() => {
     if (referenceEl) referenceRef.current = referenceEl;
     if (floatingEl) floatingRef.current = floatingEl;
     if (referenceEl && floatingEl) {
+      skipConfigUpdateRef.current = true;
       if (whileElementsMountedRef.current) {
         return whileElementsMountedRef.current(referenceEl, floatingEl, update);
       }
       update();
     }
   }, [referenceEl, floatingEl, update, whileElementsMountedRef, hasWhileElementsMounted]);
-  const refs = React28.useMemo(() => ({
+  index(() => {
+    if (referenceEl && floatingEl && !skipConfigUpdateRef.current) {
+      update();
+    }
+    skipConfigUpdateRef.current = false;
+  }, [referenceEl, floatingEl, update, hasWhileElementsMounted, placement, strategy, latestMiddleware]);
+  const refs = React29.useMemo(() => ({
     reference: referenceRef,
     floating: floatingRef,
     setReference,
     setFloating
   }), [setReference, setFloating]);
-  const elements = React28.useMemo(() => ({
+  const elements = React29.useMemo(() => ({
     reference: referenceEl,
     floating: floatingEl
   }), [referenceEl, floatingEl]);
-  const floatingStyles = React28.useMemo(() => {
+  const floatingStyles = React29.useMemo(() => {
     const initialStyles = {
       position: strategy,
       left: 0,
@@ -6559,7 +6842,7 @@ function useFloating(options) {
       top: y
     };
   }, [strategy, transform, elements.floating, data.x, data.y]);
-  return React28.useMemo(() => ({
+  return React29.useMemo(() => ({
     ...data,
     update,
     refs,
@@ -6567,100 +6850,47 @@ function useFloating(options) {
     floatingStyles
   }), [data, update, refs, elements, floatingStyles]);
 }
-var arrow$1 = (options) => {
-  function isRef(value) {
-    return {}.hasOwnProperty.call(value, "current");
+function isRef(value) {
+  return {}.hasOwnProperty.call(value, "current");
+}
+var arrow$1 = (options) => ({
+  name: "arrow",
+  options,
+  fn(state) {
+    const {
+      element,
+      padding
+    } = typeof options === "function" ? options(state) : options;
+    const el = element && isRef(element) ? element.current : element;
+    return el ? arrow2({
+      element: el,
+      padding
+    }).fn(state) : {};
   }
-  return {
-    name: "arrow",
-    options,
-    fn(state) {
-      const {
-        element,
-        padding
-      } = typeof options === "function" ? options(state) : options;
-      if (element && isRef(element)) {
-        if (element.current != null) {
-          return arrow2({
-            element: element.current,
-            padding
-          }).fn(state);
-        }
-        return {};
-      }
-      if (element) {
-        return arrow2({
-          element,
-          padding
-        }).fn(state);
-      }
-      return {};
-    }
-  };
-};
-var offset3 = (options, deps) => {
-  const result = offset2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var shift3 = (options, deps) => {
-  const result = shift2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var limitShift3 = (options, deps) => {
-  const result = limitShift2(options);
-  return {
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var flip3 = (options, deps) => {
-  const result = flip2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var size3 = (options, deps) => {
-  const result = size2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var hide3 = (options, deps) => {
-  const result = hide2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var arrow3 = (options, deps) => {
-  const result = arrow$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
+});
+var reactive = (base) => (options, deps) => ({
+  ...base(options),
+  options: [options, deps]
+});
+var offset3 = /* @__PURE__ */ reactive(offset2);
+var shift3 = /* @__PURE__ */ reactive(shift2);
+var limitShift3 = /* @__PURE__ */ reactive(limitShift2);
+var flip3 = /* @__PURE__ */ reactive(flip2);
+var size3 = /* @__PURE__ */ reactive(size2);
+var hide3 = /* @__PURE__ */ reactive(hide2);
+var arrow3 = /* @__PURE__ */ reactive(arrow$1);
 
 // node_modules/@radix-ui/react-popper/dist/index.mjs
 var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
-var __defProp25 = Object.defineProperty;
-var __name24 = (target, value) => __defProp25(target, "name", { value, configurable: true });
+var __defProp28 = Object.defineProperty;
+var __name27 = (target, value) => __defProp28(target, "name", { value, configurable: true });
 var Sticky = {
   Partial: "partial",
   Always: "always"
+};
+var CollisionStrategy = {
+  Flip: "flip",
+  Shift: "shift"
 };
 var UpdatePositionStrategy = {
   Optimized: "optimized",
@@ -6669,16 +6899,36 @@ var UpdatePositionStrategy = {
 var POPPER_NAME = "Popper";
 var [createPopperContext, createPopperScope] = createContextScope(POPPER_NAME);
 var [PopperProvider, usePopperContext] = createPopperContext(POPPER_NAME);
-var Popper = /* @__PURE__ */ __name24((props) => {
+var Popper = /* @__PURE__ */ __name27((props) => {
   const { __scopePopper, children } = props;
-  const [anchor, setAnchor] = React29.useState(null);
-  const [placementState, setPlacementState] = React29.useState(void 0);
+  const anchorRef = React30.useRef(null);
+  const [anchorChangeListeners] = React30.useState(() => /* @__PURE__ */ new Set());
+  const [placementState, setPlacementState] = React30.useState(void 0);
+  const onAnchorChange = React30.useCallback(
+    (anchor) => {
+      anchorRef.current = anchor;
+      for (const listener of anchorChangeListeners) {
+        listener(anchor);
+      }
+    },
+    [anchorChangeListeners]
+  );
+  const subscribeToAnchorChange = React30.useCallback(
+    (listener) => {
+      anchorChangeListeners.add(listener);
+      return () => {
+        anchorChangeListeners.delete(listener);
+      };
+    },
+    [anchorChangeListeners]
+  );
   return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
     PopperProvider,
     {
       scope: __scopePopper,
-      anchor,
-      onAnchorChange: setAnchor,
+      anchorRef,
+      onAnchorChange,
+      subscribeToAnchorChange,
       placementState,
       setPlacementState,
       children
@@ -6686,13 +6936,13 @@ var Popper = /* @__PURE__ */ __name24((props) => {
   );
 }, "Popper");
 var ANCHOR_NAME = "PopperAnchor";
-var PopperAnchor = /* @__PURE__ */ React29.forwardRef(
-  /* @__PURE__ */ __name24(function PopperAnchor2(props, forwardedRef) {
+var PopperAnchor = /* @__PURE__ */ React30.forwardRef(
+  /* @__PURE__ */ __name27(function PopperAnchor2(props, forwardedRef) {
     const { __scopePopper, virtualRef, ...anchorProps } = props;
     const context = usePopperContext(ANCHOR_NAME, __scopePopper);
-    const ref = React29.useRef(null);
+    const ref = React30.useRef(null);
     const onAnchorChange = context.onAnchorChange;
-    const callbackRef = React29.useCallback(
+    const callbackRef = React30.useCallback(
       (node) => {
         ref.current = node;
         if (node) {
@@ -6702,15 +6952,10 @@ var PopperAnchor = /* @__PURE__ */ React29.forwardRef(
       [onAnchorChange]
     );
     const composedRefs = useComposedRefs(forwardedRef, callbackRef);
-    const anchorRef = React29.useRef(null);
-    React29.useEffect(() => {
-      if (!virtualRef) {
-        return;
-      }
-      const previousAnchor = anchorRef.current;
-      anchorRef.current = virtualRef.current;
-      if (previousAnchor !== anchorRef.current) {
-        onAnchorChange(anchorRef.current);
+    React30.useEffect(() => {
+      const desiredAnchor = virtualRef?.current || ref.current;
+      if (context.anchorRef.current !== desiredAnchor) {
+        onAnchorChange(desiredAnchor);
       }
     });
     const sideAndAlign = context.placementState && getSideAndAlignFromPlacement(context.placementState);
@@ -6729,8 +6974,8 @@ var PopperAnchor = /* @__PURE__ */ React29.forwardRef(
 );
 var CONTENT_NAME2 = "PopperContent";
 var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME2);
-var PopperContent = /* @__PURE__ */ React29.forwardRef(
-  /* @__PURE__ */ __name24(function PopperContent2(props, forwardedRef) {
+var PopperContent = /* @__PURE__ */ React30.forwardRef(
+  /* @__PURE__ */ __name27(function PopperContent2(props, forwardedRef) {
     const {
       __scopePopper,
       side = "bottom",
@@ -6741,6 +6986,7 @@ var PopperContent = /* @__PURE__ */ React29.forwardRef(
       avoidCollisions = true,
       collisionBoundary = [],
       collisionPadding: collisionPaddingProp = 0,
+      collisionStrategy = CollisionStrategy.Flip,
       sticky = Sticky.Partial,
       hideWhenDetached = false,
       updatePositionStrategy = UpdatePositionStrategy.Optimized,
@@ -6748,9 +6994,15 @@ var PopperContent = /* @__PURE__ */ React29.forwardRef(
       ...contentProps
     } = props;
     const context = usePopperContext(CONTENT_NAME2, __scopePopper);
-    const [content, setContent] = React29.useState(null);
+    const [anchor, setAnchor] = React30.useState(null);
+    const { anchorRef, subscribeToAnchorChange } = context;
+    useLayoutEffect2(() => {
+      setAnchor(anchorRef.current);
+      return subscribeToAnchorChange(setAnchor);
+    }, [anchorRef, subscribeToAnchorChange]);
+    const [content, setContent] = React30.useState(null);
     const composedRefs = useComposedRefs(forwardedRef, setContent);
-    const [arrow4, setArrow] = React29.useState(null);
+    const [arrow4, setArrow] = React30.useState(null);
     const arrowSize = useSize(arrow4);
     const arrowWidth = arrowSize?.width ?? 0;
     const arrowHeight = arrowSize?.height ?? 0;
@@ -6768,29 +7020,29 @@ var PopperContent = /* @__PURE__ */ React29.forwardRef(
       // default to `fixed` strategy so users don't have to pick and we also avoid focus scroll issues
       strategy: "fixed",
       placement: desiredPlacement,
-      whileElementsMounted: /* @__PURE__ */ __name24((...args) => {
+      whileElementsMounted: /* @__PURE__ */ __name27((...args) => {
         const cleanup = autoUpdate(...args, {
           animationFrame: updatePositionStrategy === UpdatePositionStrategy.Always
         });
         return cleanup;
       }, "whileElementsMounted"),
       elements: {
-        reference: context.anchor
+        reference: anchor
       },
       middleware: [
         offset3({ mainAxis: sideOffset + arrowHeight, alignmentAxis: alignOffset }),
         avoidCollisions && shift3({
           mainAxis: true,
-          crossAxis: false,
+          crossAxis: collisionStrategy === CollisionStrategy.Shift,
           // Spread rather than passing `limiter: undefined`, which
           // `exactOptionalPropertyTypes` rejects for Floating UI's optional option.
           ...sticky === Sticky.Partial ? { limiter: limitShift3() } : {},
           ...detectOverflowOptions
         }),
-        avoidCollisions && flip3({ ...detectOverflowOptions }),
+        avoidCollisions && collisionStrategy === CollisionStrategy.Flip && flip3({ ...detectOverflowOptions }),
         size3({
           ...detectOverflowOptions,
-          apply: /* @__PURE__ */ __name24(({ elements, rects, availableWidth, availableHeight }) => {
+          apply: /* @__PURE__ */ __name27(({ elements, rects, availableWidth, availableHeight }) => {
             const { width: anchorWidth, height: anchorHeight } = rects.reference;
             const contentStyle = elements.floating.style;
             contentStyle.setProperty("--radix-popper-available-width", `${availableWidth}px`);
@@ -6836,7 +7088,7 @@ var PopperContent = /* @__PURE__ */ React29.forwardRef(
     const arrowX = middlewareData.arrow?.x;
     const arrowY = middlewareData.arrow?.y;
     const cannotCenterArrow = middlewareData.arrow?.centerOffset !== 0;
-    const [contentZIndex, setContentZIndex] = React29.useState();
+    const [contentZIndex, setContentZIndex] = React30.useState();
     useLayoutEffect2(() => {
       if (content) setContentZIndex(window.getComputedStyle(content).zIndex);
     }, [content]);
@@ -6899,8 +7151,8 @@ var PopperContent = /* @__PURE__ */ React29.forwardRef(
 function isNotNull(value) {
   return value !== null;
 }
-__name24(isNotNull, "isNotNull");
-var transformOrigin = /* @__PURE__ */ __name24((options) => ({
+__name27(isNotNull, "isNotNull");
+var transformOrigin = /* @__PURE__ */ __name27((options) => ({
   name: "transformOrigin",
   options,
   fn(data) {
@@ -6935,29 +7187,113 @@ function getSideAndAlignFromPlacement(placement) {
   const [side, align = "center"] = placement.split("-");
   return [side, align];
 }
-__name24(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
+__name27(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
 
 // node_modules/@radix-ui/react-portal/dist/index.mjs
-var React30 = __toESM(require_react(), 1);
+var React31 = __toESM(require_react(), 1);
 var ReactDOM3 = __toESM(require_react_dom(), 1);
 var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
-var __defProp26 = Object.defineProperty;
-var __name25 = (target, value) => __defProp26(target, "name", { value, configurable: true });
-var Portal = /* @__PURE__ */ React30.forwardRef(
-  /* @__PURE__ */ __name25(function Portal2(props, forwardedRef) {
+var __defProp29 = Object.defineProperty;
+var __name28 = (target, value) => __defProp29(target, "name", { value, configurable: true });
+var PortalContext = React31.createContext(null);
+var Portal = /* @__PURE__ */ React31.forwardRef(
+  /* @__PURE__ */ __name28(function Portal2(props, forwardedRef) {
     const { container: containerProp, ...portalProps } = props;
-    const [mounted, setMounted] = React30.useState(false);
-    useLayoutEffect2(() => setMounted(true), []);
-    const container = containerProp || mounted && globalThis?.document?.body;
-    return container ? ReactDOM3.createPortal(/* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
+    const contextContainer = React31.useContext(PortalContext);
+    const registry = React31.useContext(PortalRegistryContext);
+    const unregisterRef = React31.useRef(null);
+    const registerElement = React31.useCallback(
+      (element) => {
+        unregisterRef.current?.();
+        unregisterRef.current = element && registry ? registry.register(element) : null;
+      },
+      [registry]
+    );
+    const composedRefs = useComposedRefs(forwardedRef, registerElement);
+    const isHydrated = useIsHydrated3();
+    if (!isHydrated) {
+      return null;
+    }
+    const container = containerProp || contextContainer || globalThis?.document?.body || null;
+    return container ? ReactDOM3.createPortal(/* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Primitive.div, { ...portalProps, ref: composedRefs }), container) : null;
   }, "Portal")
 );
+var PortalRegistryContext = React31.createContext(null);
+function PortalRegistryProvider({ registry, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PortalRegistryContext.Provider, { value: registry, children });
+}
+__name28(PortalRegistryProvider, "PortalRegistryProvider");
+function usePortalRegistry() {
+  const parentRegistry = React31.useContext(PortalRegistryContext);
+  const [registry] = React31.useState(() => {
+    const elements = /* @__PURE__ */ new Set();
+    const subscriptions = /* @__PURE__ */ new Set();
+    return {
+      elements,
+      register(element) {
+        elements.add(element);
+        for (const subscription of subscriptions) {
+          notifySubscription(subscription, element);
+        }
+        const unregisterFromParent = parentRegistry?.register(element);
+        return () => {
+          elements.delete(element);
+          for (const { cleanups } of subscriptions) {
+            cleanups.get(element)?.();
+            cleanups.delete(element);
+          }
+          unregisterFromParent?.();
+        };
+      },
+      subscribe(listener) {
+        const subscription = { listener, cleanups: /* @__PURE__ */ new Map() };
+        subscriptions.add(subscription);
+        for (const element of elements) {
+          notifySubscription(subscription, element);
+        }
+        return () => {
+          subscriptions.delete(subscription);
+        };
+      }
+    };
+  });
+  return registry;
+}
+__name28(usePortalRegistry, "usePortalRegistry");
+function notifySubscription(subscription, element) {
+  const cleanup = subscription.listener(element);
+  if (cleanup) {
+    subscription.cleanups.set(element, cleanup);
+  }
+}
+__name28(notifySubscription, "notifySubscription");
+var useSyncExternalStore = React31[" useSyncExternalStore ".trim().toString()];
+function subscribe2() {
+  return () => {
+  };
+}
+__name28(subscribe2, "subscribe");
+function useIsHydratedModern2() {
+  return useSyncExternalStore(
+    subscribe2,
+    () => true,
+    () => false
+  );
+}
+__name28(useIsHydratedModern2, "useIsHydratedModern");
+function useIsHydratedLegacy() {
+  const [isHydrated, setIsHydrated] = React31.useState(false);
+  useLayoutEffect2(() => setIsHydrated(true), []);
+  return isHydrated;
+}
+__name28(useIsHydratedLegacy, "useIsHydratedLegacy");
+var useIsHydrated3 = typeof useSyncExternalStore === "function" ? useIsHydratedModern2 : useIsHydratedLegacy;
 
 // node_modules/@radix-ui/react-visually-hidden/dist/index.mjs
-var React31 = __toESM(require_react(), 1);
+var React32 = __toESM(require_react(), 1);
 var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
-var __defProp27 = Object.defineProperty;
-var __name26 = (target, value) => __defProp27(target, "name", { value, configurable: true });
+var __defProp30 = Object.defineProperty;
+var __name29 = (target, value) => __defProp30(target, "name", { value, configurable: true });
 var VISUALLY_HIDDEN_STYLES = Object.freeze({
   // See: https://github.com/twbs/bootstrap/blob/main/scss/mixins/_visually-hidden.scss
   position: "absolute",
@@ -6971,8 +7307,8 @@ var VISUALLY_HIDDEN_STYLES = Object.freeze({
   whiteSpace: "nowrap",
   wordWrap: "normal"
 });
-var VisuallyHidden = /* @__PURE__ */ React31.forwardRef(
-  /* @__PURE__ */ __name26(function VisuallyHidden2(props, forwardedRef) {
+var VisuallyHidden = /* @__PURE__ */ React32.forwardRef(
+  /* @__PURE__ */ __name29(function VisuallyHidden2(props, forwardedRef) {
     return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       Primitive.span,
       {
@@ -6986,8 +7322,8 @@ var VisuallyHidden = /* @__PURE__ */ React31.forwardRef(
 
 // node_modules/@radix-ui/react-tooltip/dist/index.mjs
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
-var __defProp28 = Object.defineProperty;
-var __name27 = (target, value) => __defProp28(target, "name", { value, configurable: true });
+var __defProp31 = Object.defineProperty;
+var __name30 = (target, value) => __defProp31(target, "name", { value, configurable: true });
 var [createTooltipContext, createTooltipScope] = createContextScope("Tooltip", [
   createPopperScope
 ]);
@@ -6996,7 +7332,7 @@ var PROVIDER_NAME = "TooltipProvider";
 var DEFAULT_DELAY_DURATION = 700;
 var TOOLTIP_OPEN = "tooltip.open";
 var [TooltipProviderContextProvider, useTooltipProviderContext] = createTooltipContext(PROVIDER_NAME);
-var TooltipProvider = /* @__PURE__ */ __name27((props) => {
+var TooltipProvider = /* @__PURE__ */ __name30((props) => {
   const {
     __scopeTooltip,
     delayDuration = DEFAULT_DELAY_DURATION,
@@ -7004,10 +7340,10 @@ var TooltipProvider = /* @__PURE__ */ __name27((props) => {
     disableHoverableContent = false,
     children
   } = props;
-  const isOpenDelayedRef = React32.useRef(true);
-  const isPointerInTransitRef = React32.useRef(false);
-  const skipDelayTimerRef = React32.useRef(0);
-  React32.useEffect(() => {
+  const isOpenDelayedRef = React33.useRef(true);
+  const isPointerInTransitRef = React33.useRef(false);
+  const skipDelayTimerRef = React33.useRef(0);
+  React33.useEffect(() => {
     const skipDelayTimer = skipDelayTimerRef.current;
     return () => window.clearTimeout(skipDelayTimer);
   }, []);
@@ -7017,12 +7353,12 @@ var TooltipProvider = /* @__PURE__ */ __name27((props) => {
       scope: __scopeTooltip,
       isOpenDelayedRef,
       delayDuration,
-      onOpen: React32.useCallback(() => {
+      onOpen: React33.useCallback(() => {
         if (skipDelayDuration <= 0) return;
         window.clearTimeout(skipDelayTimerRef.current);
         isOpenDelayedRef.current = false;
       }, [skipDelayDuration]),
-      onClose: React32.useCallback(() => {
+      onClose: React33.useCallback(() => {
         if (skipDelayDuration <= 0) return;
         window.clearTimeout(skipDelayTimerRef.current);
         skipDelayTimerRef.current = window.setTimeout(
@@ -7031,7 +7367,7 @@ var TooltipProvider = /* @__PURE__ */ __name27((props) => {
         );
       }, [skipDelayDuration]),
       isPointerInTransitRef,
-      onPointerInTransitChange: React32.useCallback((inTransit) => {
+      onPointerInTransitChange: React33.useCallback((inTransit) => {
         isPointerInTransitRef.current = inTransit;
       }, []),
       disableHoverableContent,
@@ -7041,7 +7377,7 @@ var TooltipProvider = /* @__PURE__ */ __name27((props) => {
 }, "TooltipProvider");
 var TOOLTIP_NAME = "Tooltip";
 var [TooltipContextProvider, useTooltipContext] = createTooltipContext(TOOLTIP_NAME);
-var Tooltip = /* @__PURE__ */ __name27((props) => {
+var Tooltip = /* @__PURE__ */ __name30((props) => {
   const {
     __scopeTooltip,
     children,
@@ -7053,17 +7389,36 @@ var Tooltip = /* @__PURE__ */ __name27((props) => {
   } = props;
   const providerContext = useTooltipProviderContext(TOOLTIP_NAME, props.__scopeTooltip);
   const popperScope = usePopperScope(__scopeTooltip);
-  const [trigger, setTrigger] = React32.useState(null);
-  const [contentIdState, setContentId] = React32.useState(void 0);
+  const triggerRef = React33.useRef(null);
+  const [triggerChangeListeners] = React33.useState(() => /* @__PURE__ */ new Set());
+  const onTriggerChange = React33.useCallback(
+    (trigger) => {
+      triggerRef.current = trigger;
+      for (const listener of triggerChangeListeners) {
+        listener(trigger);
+      }
+    },
+    [triggerChangeListeners]
+  );
+  const subscribeToTriggerChange = React33.useCallback(
+    (listener) => {
+      triggerChangeListeners.add(listener);
+      return () => {
+        triggerChangeListeners.delete(listener);
+      };
+    },
+    [triggerChangeListeners]
+  );
+  const [contentIdState, setContentId] = React33.useState(void 0);
   const generatedContentId = useId();
-  const openTimerRef = React32.useRef(0);
+  const openTimerRef = React33.useRef(0);
   const disableHoverableContent = disableHoverableContentProp ?? providerContext.disableHoverableContent;
   const delayDuration = delayDurationProp ?? providerContext.delayDuration;
-  const wasOpenDelayedRef = React32.useRef(false);
+  const wasOpenDelayedRef = React33.useRef(false);
   const [open, setOpen] = useControllableState({
     prop: openProp,
     defaultProp: defaultOpen ?? false,
-    onChange: /* @__PURE__ */ __name27((open2) => {
+    onChange: /* @__PURE__ */ __name30((open2) => {
       if (open2) {
         providerContext.onOpen();
         document.dispatchEvent(new CustomEvent(TOOLTIP_OPEN));
@@ -7074,21 +7429,21 @@ var Tooltip = /* @__PURE__ */ __name27((props) => {
     }, "onChange"),
     caller: TOOLTIP_NAME
   });
-  const stateAttribute = React32.useMemo(() => {
+  const stateAttribute = React33.useMemo(() => {
     return open ? wasOpenDelayedRef.current ? "delayed-open" : "instant-open" : "closed";
   }, [open]);
-  const handleOpen = React32.useCallback(() => {
+  const handleOpen = React33.useCallback(() => {
     window.clearTimeout(openTimerRef.current);
     openTimerRef.current = 0;
     wasOpenDelayedRef.current = false;
     setOpen(true);
   }, [setOpen]);
-  const handleClose = React32.useCallback(() => {
+  const handleClose = React33.useCallback(() => {
     window.clearTimeout(openTimerRef.current);
     openTimerRef.current = 0;
     setOpen(false);
   }, [setOpen]);
-  const handleDelayedOpen = React32.useCallback(() => {
+  const handleDelayedOpen = React33.useCallback(() => {
     window.clearTimeout(openTimerRef.current);
     openTimerRef.current = window.setTimeout(() => {
       wasOpenDelayedRef.current = true;
@@ -7096,7 +7451,7 @@ var Tooltip = /* @__PURE__ */ __name27((props) => {
       openTimerRef.current = 0;
     }, delayDuration);
   }, [delayDuration, setOpen]);
-  React32.useEffect(() => {
+  React33.useEffect(() => {
     return () => {
       if (openTimerRef.current) {
         window.clearTimeout(openTimerRef.current);
@@ -7113,13 +7468,14 @@ var Tooltip = /* @__PURE__ */ __name27((props) => {
       setContentId,
       open,
       stateAttribute,
-      trigger,
-      onTriggerChange: setTrigger,
-      onTriggerEnter: React32.useCallback(() => {
+      triggerRef,
+      onTriggerChange,
+      subscribeToTriggerChange,
+      onTriggerEnter: React33.useCallback(() => {
         if (providerContext.isOpenDelayedRef.current) handleDelayedOpen();
         else handleOpen();
       }, [providerContext.isOpenDelayedRef, handleDelayedOpen, handleOpen]),
-      onTriggerLeave: React32.useCallback(() => {
+      onTriggerLeave: React33.useCallback(() => {
         if (disableHoverableContent) {
           handleClose();
         } else {
@@ -7135,18 +7491,26 @@ var Tooltip = /* @__PURE__ */ __name27((props) => {
   ) });
 }, "Tooltip");
 var TRIGGER_NAME3 = "TooltipTrigger";
-var TooltipTrigger = /* @__PURE__ */ React32.forwardRef(
-  /* @__PURE__ */ __name27(function TooltipTrigger2(props, forwardedRef) {
+var TooltipTrigger = /* @__PURE__ */ React33.forwardRef(
+  /* @__PURE__ */ __name30(function TooltipTrigger2(props, forwardedRef) {
     const { __scopeTooltip, "aria-describedby": ariaDescribedby, ...triggerProps } = props;
     const context = useTooltipContext(TRIGGER_NAME3, __scopeTooltip);
     const providerContext = useTooltipProviderContext(TRIGGER_NAME3, __scopeTooltip);
     const popperScope = usePopperScope(__scopeTooltip);
-    const ref = React32.useRef(null);
-    const composedRefs = useComposedRefs(forwardedRef, ref, context.onTriggerChange);
-    const isPointerDownRef = React32.useRef(false);
-    const hasPointerMoveOpenedRef = React32.useRef(false);
-    const handlePointerUp = React32.useCallback(() => isPointerDownRef.current = false, []);
-    React32.useEffect(() => {
+    const onTriggerChange = context.onTriggerChange;
+    const triggerRef = React33.useCallback(
+      (node) => {
+        if (node) {
+          onTriggerChange(node);
+        }
+      },
+      [onTriggerChange]
+    );
+    const composedRefs = useComposedRefs(forwardedRef, triggerRef);
+    const isPointerDownRef = React33.useRef(false);
+    const hasPointerMoveOpenedRef = React33.useRef(false);
+    const handlePointerUp = React33.useCallback(() => isPointerDownRef.current = false, []);
+    React33.useEffect(() => {
       return () => document.removeEventListener("pointerup", handlePointerUp);
     }, [handlePointerUp]);
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(PopperAnchor, { asChild: true, ...popperScope, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
@@ -7187,34 +7551,39 @@ var PORTAL_NAME = "TooltipPortal";
 var [PortalProvider, usePortalContext] = createTooltipContext(PORTAL_NAME, {
   forceMount: void 0
 });
-var TooltipPortal = /* @__PURE__ */ __name27((props) => {
+var TooltipPortal = /* @__PURE__ */ __name30((props) => {
   const { __scopeTooltip, forceMount, children, container } = props;
   const context = useTooltipContext(PORTAL_NAME, __scopeTooltip);
   return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(PortalProvider, { scope: __scopeTooltip, forceMount, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Presence, { present: forceMount || context.open, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Portal, { asChild: true, container, children }) }) });
 }, "TooltipPortal");
 var CONTENT_NAME3 = "TooltipContent";
-var TooltipContent = /* @__PURE__ */ React32.forwardRef(
-  /* @__PURE__ */ __name27(function TooltipContent2(props, forwardedRef) {
+var TooltipContent = /* @__PURE__ */ React33.forwardRef(
+  /* @__PURE__ */ __name30(function TooltipContent2(props, forwardedRef) {
     const portalContext = usePortalContext(CONTENT_NAME3, props.__scopeTooltip);
     const { forceMount = portalContext.forceMount, side = "top", ...contentProps } = props;
     const context = useTooltipContext(CONTENT_NAME3, props.__scopeTooltip);
     return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Presence, { present: forceMount || context.open, children: context.disableHoverableContent ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(TooltipContentImpl, { side, ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(TooltipContentHoverable, { side, ...contentProps, ref: forwardedRef }) });
   }, "TooltipContent")
 );
-var TooltipContentHoverable = /* @__PURE__ */ React32.forwardRef(/* @__PURE__ */ __name27(function TooltipContentHoverable2(props, forwardedRef) {
+var TooltipContentHoverable = /* @__PURE__ */ React33.forwardRef(/* @__PURE__ */ __name30(function TooltipContentHoverable2(props, forwardedRef) {
   const context = useTooltipContext(CONTENT_NAME3, props.__scopeTooltip);
   const providerContext = useTooltipProviderContext(CONTENT_NAME3, props.__scopeTooltip);
-  const ref = React32.useRef(null);
+  const ref = React33.useRef(null);
   const composedRefs = useComposedRefs(forwardedRef, ref);
-  const [pointerGraceArea, setPointerGraceArea] = React32.useState(null);
-  const { trigger, onClose } = context;
+  const [pointerGraceArea, setPointerGraceArea] = React33.useState(null);
+  const { triggerRef, subscribeToTriggerChange, onClose } = context;
   const content = ref.current;
+  const [trigger, setTrigger] = React33.useState(null);
+  useLayoutEffect2(() => {
+    setTrigger(triggerRef.current);
+    return subscribeToTriggerChange(setTrigger);
+  }, [triggerRef, subscribeToTriggerChange]);
   const { onPointerInTransitChange } = providerContext;
-  const handleRemoveGraceArea = React32.useCallback(() => {
+  const handleRemoveGraceArea = React33.useCallback(() => {
     setPointerGraceArea(null);
     onPointerInTransitChange(false);
   }, [onPointerInTransitChange]);
-  const handleCreateGraceArea = React32.useCallback(
+  const handleCreateGraceArea = React33.useCallback(
     (event, hoverTarget) => {
       const currentTarget = event.currentTarget;
       const exitPoint = { x: event.clientX, y: event.clientY };
@@ -7227,13 +7596,13 @@ var TooltipContentHoverable = /* @__PURE__ */ React32.forwardRef(/* @__PURE__ */
     },
     [onPointerInTransitChange]
   );
-  React32.useEffect(() => {
+  React33.useEffect(() => {
     return () => handleRemoveGraceArea();
   }, [handleRemoveGraceArea]);
-  React32.useEffect(() => {
+  React33.useEffect(() => {
     if (trigger && content) {
-      const handleTriggerLeave = /* @__PURE__ */ __name27((event) => handleCreateGraceArea(event, content), "handleTriggerLeave");
-      const handleContentLeave = /* @__PURE__ */ __name27((event) => handleCreateGraceArea(event, trigger), "handleContentLeave");
+      const handleTriggerLeave = /* @__PURE__ */ __name30((event) => handleCreateGraceArea(event, content), "handleTriggerLeave");
+      const handleContentLeave = /* @__PURE__ */ __name30((event) => handleCreateGraceArea(event, trigger), "handleContentLeave");
       trigger.addEventListener("pointerleave", handleTriggerLeave);
       content.addEventListener("pointerleave", handleContentLeave);
       return () => {
@@ -7242,12 +7611,12 @@ var TooltipContentHoverable = /* @__PURE__ */ React32.forwardRef(/* @__PURE__ */
       };
     }
   }, [trigger, content, handleCreateGraceArea, handleRemoveGraceArea]);
-  React32.useEffect(() => {
+  React33.useEffect(() => {
     if (pointerGraceArea) {
-      const handleTrackPointerGrace = /* @__PURE__ */ __name27((event) => {
+      const handleTrackPointerGrace = /* @__PURE__ */ __name30((event) => {
         const target = event.target;
         const pointerPosition = { x: event.clientX, y: event.clientY };
-        const hasEnteredTarget = trigger?.contains(target) || content?.contains(target);
+        const hasEnteredTarget = triggerRef.current?.contains(target) || content?.contains(target);
         const isPointerOutsideGraceArea = !isPointInPolygon(pointerPosition, pointerGraceArea);
         if (hasEnteredTarget) {
           handleRemoveGraceArea();
@@ -7259,13 +7628,13 @@ var TooltipContentHoverable = /* @__PURE__ */ React32.forwardRef(/* @__PURE__ */
       document.addEventListener("pointermove", handleTrackPointerGrace);
       return () => document.removeEventListener("pointermove", handleTrackPointerGrace);
     }
-  }, [trigger, content, pointerGraceArea, onClose, handleRemoveGraceArea]);
+  }, [triggerRef, content, pointerGraceArea, onClose, handleRemoveGraceArea]);
   return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(TooltipContentImpl, { ...props, ref: composedRefs });
 }, "TooltipContentHoverable"));
 var Slottable3 = createSlottable("TooltipContent");
-var TooltipContentImpl = /* @__PURE__ */ React32.forwardRef(
+var TooltipContentImpl = /* @__PURE__ */ React33.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name27(function TooltipContentImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name30(function TooltipContentImpl2(props, forwardedRef) {
     const {
       __scopeTooltip,
       children,
@@ -7278,24 +7647,24 @@ var TooltipContentImpl = /* @__PURE__ */ React32.forwardRef(
     const context = useTooltipContext(CONTENT_NAME3, __scopeTooltip);
     const popperScope = usePopperScope(__scopeTooltip);
     const { onClose } = context;
-    const [contentNode, setContentNode] = React32.useState(null);
+    const [contentNode, setContentNode] = React33.useState(null);
     const composedRefs = useComposedRefs(forwardedRef, setContentNode);
     useFocusScopeBranch(contentNode);
-    React32.useEffect(() => {
+    React33.useEffect(() => {
       document.addEventListener(TOOLTIP_OPEN, onClose);
       return () => document.removeEventListener(TOOLTIP_OPEN, onClose);
     }, [onClose]);
-    React32.useEffect(() => {
-      if (context.trigger) {
-        const handleScroll2 = /* @__PURE__ */ __name27((event) => {
-          if (event.target instanceof Node && event.target.contains(context.trigger)) {
-            onClose();
-          }
-        }, "handleScroll");
-        window.addEventListener("scroll", handleScroll2, { capture: true });
-        return () => window.removeEventListener("scroll", handleScroll2, { capture: true });
-      }
-    }, [context.trigger, onClose]);
+    const { triggerRef } = context;
+    React33.useEffect(() => {
+      const handleScroll2 = /* @__PURE__ */ __name30((event) => {
+        const trigger = triggerRef.current;
+        if (trigger && event.target instanceof Node && event.target.contains(trigger)) {
+          onClose();
+        }
+      }, "handleScroll");
+      window.addEventListener("scroll", handleScroll2, { capture: true });
+      return () => window.removeEventListener("scroll", handleScroll2, { capture: true });
+    }, [triggerRef, onClose]);
     const { setContentId } = context;
     useLayoutEffect2(() => {
       setContentId(idProp);
@@ -7360,7 +7729,7 @@ function getExitSideFromRect(point, rect) {
       throw new Error("unreachable");
   }
 }
-__name27(getExitSideFromRect, "getExitSideFromRect");
+__name30(getExitSideFromRect, "getExitSideFromRect");
 function getPaddedExitPoints(exitPoint, exitSide, padding = 5) {
   const paddedExitPoints = [];
   switch (exitSide) {
@@ -7391,7 +7760,7 @@ function getPaddedExitPoints(exitPoint, exitSide, padding = 5) {
   }
   return paddedExitPoints;
 }
-__name27(getPaddedExitPoints, "getPaddedExitPoints");
+__name30(getPaddedExitPoints, "getPaddedExitPoints");
 function getPointsFromRect(rect) {
   const { top, right, bottom, left } = rect;
   return [
@@ -7401,7 +7770,7 @@ function getPointsFromRect(rect) {
     { x: left, y: bottom }
   ];
 }
-__name27(getPointsFromRect, "getPointsFromRect");
+__name30(getPointsFromRect, "getPointsFromRect");
 function isPointInPolygon(point, polygon) {
   const { x, y } = point;
   let inside = false;
@@ -7417,7 +7786,7 @@ function isPointInPolygon(point, polygon) {
   }
   return inside;
 }
-__name27(isPointInPolygon, "isPointInPolygon");
+__name30(isPointInPolygon, "isPointInPolygon");
 function getHull(points) {
   const newPoints = points.slice();
   newPoints.sort((a, b) => {
@@ -7429,7 +7798,7 @@ function getHull(points) {
   });
   return getHullPresorted(newPoints);
 }
-__name27(getHull, "getHull");
+__name30(getHull, "getHull");
 function getHullPresorted(points) {
   if (points.length <= 1) return points.slice();
   const upperHull = [];
@@ -7462,7 +7831,7 @@ function getHullPresorted(points) {
     return upperHull.concat(lowerHull);
   }
 }
-__name27(getHullPresorted, "getHullPresorted");
+__name30(getHullPresorted, "getHullPresorted");
 function concatAriaDescribedby2(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
@@ -7473,7 +7842,7 @@ function concatAriaDescribedby2(...values) {
   }
   return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
 }
-__name27(concatAriaDescribedby2, "concatAriaDescribedby");
+__name30(concatAriaDescribedby2, "concatAriaDescribedby");
 
 // src/ui/components/ui/Controls.tsx
 var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
@@ -7546,8 +7915,8 @@ function Field({ label, children }) {
 var clockListeners = /* @__PURE__ */ new Set();
 var clockTimer = null;
 function useNow(active = true, step = 1e3) {
-  const [now, setNow] = (0, import_react3.useState)(() => Math.floor(Date.now() / step) * step);
-  (0, import_react3.useEffect)(() => {
+  const [now, setNow] = (0, import_react4.useState)(() => Math.floor(Date.now() / step) * step);
+  (0, import_react4.useEffect)(() => {
     if (!active) return;
     const listener = (t) => setNow(Math.floor(t / step) * step);
     clockListeners.add(listener);
@@ -7563,7 +7932,7 @@ function useNow(active = true, step = 1e3) {
   }, [active, step]);
   return now;
 }
-var Duration = (0, import_react3.memo)(function Duration2({ since, until }) {
+var Duration = (0, import_react4.memo)(function Duration2({ since, until }) {
   const now = useNow(since !== null && until === null);
   if (since === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: new Date(since).toLocaleString(), children: formatDuration((until ?? now) - since) });
@@ -7581,24 +7950,24 @@ function isTypingTarget(target) {
 }
 
 // node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs
-var React42 = __toESM(require_react(), 1);
+var React43 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-menu/dist/index.mjs
-var React41 = __toESM(require_react(), 1);
+var React42 = __toESM(require_react(), 1);
 
 // node_modules/@radix-ui/react-focus-guards/dist/index.mjs
-var React33 = __toESM(require_react(), 1);
-var __defProp29 = Object.defineProperty;
-var __name28 = (target, value) => __defProp29(target, "name", { value, configurable: true });
+var React34 = __toESM(require_react(), 1);
+var __defProp32 = Object.defineProperty;
+var __name31 = (target, value) => __defProp32(target, "name", { value, configurable: true });
 var count2 = 0;
 var guards = null;
 function FocusGuards(props) {
   useFocusGuards();
   return props.children;
 }
-__name28(FocusGuards, "FocusGuards");
+__name31(FocusGuards, "FocusGuards");
 function useFocusGuards() {
-  React33.useEffect(() => {
+  React34.useEffect(() => {
     if (!guards) {
       guards = { start: createFocusGuard(), end: createFocusGuard() };
     }
@@ -7620,7 +7989,7 @@ function useFocusGuards() {
     };
   }, []);
 }
-__name28(useFocusGuards, "useFocusGuards");
+__name31(useFocusGuards, "useFocusGuards");
 function createFocusGuard() {
   const element = document.createElement("span");
   element.setAttribute("data-radix-focus-guard", "");
@@ -7631,128 +8000,498 @@ function createFocusGuard() {
   element.style.pointerEvents = "none";
   return element;
 }
-__name28(createFocusGuard, "createFocusGuard");
+__name31(createFocusGuard, "createFocusGuard");
 
-// node_modules/aria-hidden/dist/es2015/index.js
-var getDefaultParent = function(originalTarget) {
-  if (typeof document === "undefined") {
-    return null;
-  }
-  var sampleTarget = Array.isArray(originalTarget) ? originalTarget[0] : originalTarget;
-  return sampleTarget.ownerDocument.body;
-};
+// node_modules/@radix-ui/utils/dist/aria-hidden.mjs
+var __defProp33 = Object.defineProperty;
+var __name32 = (target, value) => __defProp33(target, "name", { value, configurable: true });
 var counterMap = /* @__PURE__ */ new WeakMap();
 var uncontrolledNodes = /* @__PURE__ */ new WeakMap();
-var markerMap = {};
 var lockCount = 0;
-var unwrapHost = function(node) {
-  return node && (node.host || unwrapHost(node.parentNode));
-};
-var correctTargets = function(parent, targets) {
-  return targets.map(function(target) {
-    if (parent.contains(target)) {
-      return target;
+var markerMap = /* @__PURE__ */ new Map();
+var SKIPPED_ELEMENTS = /* @__PURE__ */ new Set([
+  //
+  "link",
+  "meta",
+  "noscript",
+  "script",
+  "style",
+  "template"
+]);
+var EXCLUDED_SELECTOR = "[aria-live], [data-radix-aria-hidden-exclude]";
+var EXCLUDED_ELEMENT_MOUNT_EVENT = "radix-aria-hidden-exclude-mount";
+var EXCLUDED_ELEMENT_UNMOUNT_EVENT = "radix-aria-hidden-exclude-unmount";
+function notifyExcludedElementMounted(element) {
+  dispatchEvent(
+    element,
+    new Event(EXCLUDED_ELEMENT_MOUNT_EVENT, { bubbles: true, composed: true })
+  );
+}
+__name32(notifyExcludedElementMounted, "notifyExcludedElementMounted");
+function notifyExcludedElementUnmounting(element) {
+  dispatchEvent(
+    element,
+    new Event(EXCLUDED_ELEMENT_UNMOUNT_EVENT, { bubbles: true, composed: true })
+  );
+}
+__name32(notifyExcludedElementUnmounting, "notifyExcludedElementUnmounting");
+var nativeDom;
+function getNativeDomMembers() {
+  const getNativeGetter = /* @__PURE__ */ __name32((prototype, name) => Object.getOwnPropertyDescriptor(prototype, name).get, "getNativeGetter");
+  return {
+    nodeType: getNativeGetter(Node.prototype, "nodeType"),
+    parentNode: getNativeGetter(Node.prototype, "parentNode"),
+    parentElement: getNativeGetter(Node.prototype, "parentElement"),
+    isConnected: getNativeGetter(Node.prototype, "isConnected"),
+    contains: Node.prototype.contains,
+    localName: getNativeGetter(Element.prototype, "localName"),
+    firstElementChild: getNativeGetter(Element.prototype, "firstElementChild"),
+    nextElementSibling: getNativeGetter(Element.prototype, "nextElementSibling"),
+    getAttribute: Element.prototype.getAttribute,
+    setAttribute: Element.prototype.setAttribute,
+    removeAttribute: Element.prototype.removeAttribute,
+    querySelectorAll: Element.prototype.querySelectorAll,
+    getElementsByTagName: Element.prototype.getElementsByTagName,
+    addEventListener: EventTarget.prototype.addEventListener,
+    removeEventListener: EventTarget.prototype.removeEventListener,
+    dispatchEvent: EventTarget.prototype.dispatchEvent
+  };
+}
+__name32(getNativeDomMembers, "getNativeDomMembers");
+function getNativeDom() {
+  nativeDom ??= getNativeDomMembers();
+  return nativeDom;
+}
+__name32(getNativeDom, "getNativeDom");
+function isElement2(node) {
+  return getNativeDom().nodeType.call(node) === Node.ELEMENT_NODE;
+}
+__name32(isElement2, "isElement");
+function getParentNode2(node) {
+  return getNativeDom().parentNode.call(node);
+}
+__name32(getParentNode2, "getParentNode");
+function getParentElement(node) {
+  return getNativeDom().parentElement.call(node);
+}
+__name32(getParentElement, "getParentElement");
+function isConnected(node) {
+  return getNativeDom().isConnected.call(node);
+}
+__name32(isConnected, "isConnected");
+function contains(node, other) {
+  return getNativeDom().contains.call(node, other);
+}
+__name32(contains, "contains");
+function getLocalName(element) {
+  return getNativeDom().localName.call(element);
+}
+__name32(getLocalName, "getLocalName");
+function getFirstElementChild(parent) {
+  return isElement2(parent) ? getNativeDom().firstElementChild.call(parent) : parent.firstElementChild;
+}
+__name32(getFirstElementChild, "getFirstElementChild");
+function getNextElementSibling(element) {
+  return getNativeDom().nextElementSibling.call(element);
+}
+__name32(getNextElementSibling, "getNextElementSibling");
+function getAttribute(element, name) {
+  return getNativeDom().getAttribute.call(element, name);
+}
+__name32(getAttribute, "getAttribute");
+function setAttribute(element, name, value) {
+  getNativeDom().setAttribute.call(element, name, value);
+}
+__name32(setAttribute, "setAttribute");
+function removeAttribute(element, name) {
+  getNativeDom().removeAttribute.call(element, name);
+}
+__name32(removeAttribute, "removeAttribute");
+function querySelectorAll(parent, selectors) {
+  return isElement2(parent) ? getNativeDom().querySelectorAll.call(parent, selectors) : parent.querySelectorAll(selectors);
+}
+__name32(querySelectorAll, "querySelectorAll");
+function getRenderingSlots(root) {
+  const renderingSlots = [];
+  const addIfRendering = /* @__PURE__ */ __name32((slot) => {
+    if ("assignedNodes" in slot && typeof slot.assignedNodes === "function" && slot.assignedNodes().length > 0) {
+      renderingSlots.push(slot);
     }
-    var correctedTarget = unwrapHost(target);
-    if (correctedTarget && parent.contains(correctedTarget)) {
-      return correctedTarget;
-    }
-    console.error("aria-hidden", target, "in not contained inside", parent, ". Doing nothing");
-    return null;
-  }).filter(function(x) {
-    return Boolean(x);
-  });
-};
-var applyAttributeToOthers = function(originalTarget, parentNode, markerName, controlAttribute) {
-  var targets = correctTargets(parentNode, Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
-  if (!markerMap[markerName]) {
-    markerMap[markerName] = /* @__PURE__ */ new WeakMap();
+  }, "addIfRendering");
+  if (isElement2(root) && getLocalName(root) === "slot") {
+    addIfRendering(root);
   }
-  var markerCounter = markerMap[markerName];
-  var hiddenNodes = [];
-  var elementsToKeep = /* @__PURE__ */ new Set();
-  var elementsToStop = new Set(targets);
-  var keep = function(el) {
+  for (let child = getFirstElementChild(root); child !== null; child = getNextElementSibling(child)) {
+    if (getLocalName(child) === "slot") {
+      addIfRendering(child);
+    }
+    for (const slot of getNativeDom().getElementsByTagName.call(child, "slot")) {
+      addIfRendering(slot);
+    }
+  }
+  return renderingSlots;
+}
+__name32(getRenderingSlots, "getRenderingSlots");
+function addEventListener(target, type, listener) {
+  getNativeDom().addEventListener.call(target, type, listener);
+}
+__name32(addEventListener, "addEventListener");
+function removeEventListener(target, type, listener) {
+  getNativeDom().removeEventListener.call(target, type, listener);
+}
+__name32(removeEventListener, "removeEventListener");
+function dispatchEvent(target, event) {
+  getNativeDom().dispatchEvent.call(target, event);
+}
+__name32(dispatchEvent, "dispatchEvent");
+function getContainingShadowRoot(node) {
+  const parent = getParentNode2(node);
+  if (!parent) {
+    return null;
+  }
+  if (getNativeDom().nodeType.call(parent) === Node.DOCUMENT_FRAGMENT_NODE) {
+    return parent.host ? parent : null;
+  }
+  return getContainingShadowRoot(parent);
+}
+__name32(getContainingShadowRoot, "getContainingShadowRoot");
+function unwrapHost(node) {
+  return getContainingShadowRoot(node)?.host ?? null;
+}
+__name32(unwrapHost, "unwrapHost");
+function getEventTarget(event) {
+  return event.composedPath()[0] ?? event.target;
+}
+__name32(getEventTarget, "getEventTarget");
+function getComposedParentElement(node) {
+  const parent = getParentNode2(node);
+  if (parent && getNativeDom().nodeType.call(parent) === Node.DOCUMENT_FRAGMENT_NODE) {
+    return parent.host ?? null;
+  }
+  return getParentElement(node);
+}
+__name32(getComposedParentElement, "getComposedParentElement");
+function getCorrectedTarget(parent, target) {
+  if (contains(parent, target)) {
+    return target;
+  }
+  const host = unwrapHost(target);
+  return host && contains(parent, host) ? host : null;
+}
+__name32(getCorrectedTarget, "getCorrectedTarget");
+function correctTargets(parent, targets) {
+  const correctedTargets = /* @__PURE__ */ new Map();
+  for (const target of targets) {
+    const correctedTarget = getCorrectedTarget(parent, target);
+    if (correctedTarget) {
+      correctedTargets.set(target, correctedTarget);
+    } else if (IS_DEVELOPMENT) {
+      console.error("aria-hidden", target, "in not contained inside", parent, ". Doing nothing");
+    }
+  }
+  return correctedTargets;
+}
+__name32(correctTargets, "correctTargets");
+function applyAttributeToOthers(originalTargets, parentNode, markerName, controlAttribute) {
+  const targets = correctTargets(parentNode, originalTargets);
+  const markerCounter = markerMap.get(markerName) ?? /* @__PURE__ */ new WeakMap();
+  markerMap.set(markerName, markerCounter);
+  const hiddenNodes = /* @__PURE__ */ new Set();
+  const visibleAncestors = /* @__PURE__ */ new WeakSet();
+  const keptTargets = new Map(targets);
+  for (const target of querySelectorAll(parentNode, EXCLUDED_SELECTOR)) {
+    keptTargets.set(target, target);
+  }
+  const shadowRoots = /* @__PURE__ */ new Set();
+  for (const [target, correctedTarget] of targets) {
+    if (correctedTarget === target) {
+      continue;
+    }
+    visibleAncestors.add(correctedTarget);
+    const shadowRoot = getContainingShadowRoot(target);
+    if (shadowRoot && !isInsideKeptElement(correctedTarget)) {
+      shadowRoots.add(shadowRoot);
+      keepExcludedElementsInShadowRoot(shadowRoot);
+    }
+  }
+  let elementsToKeep = /* @__PURE__ */ new Set();
+  let elementsToStop = /* @__PURE__ */ new Set();
+  let isReleased = false;
+  hideOutsideKeptTargets(parentNode, keptTargets.values());
+  for (const shadowRoot of shadowRoots) {
+    hideInsideShadowRoot(shadowRoot);
+  }
+  lockCount++;
+  addEventListener(parentNode, EXCLUDED_ELEMENT_MOUNT_EVENT, handleExcludedElementMount);
+  addEventListener(parentNode, EXCLUDED_ELEMENT_UNMOUNT_EVENT, handleExcludedElementUnmount);
+  const undo = /* @__PURE__ */ __name32(() => {
+    isReleased = true;
+    removeEventListener(parentNode, EXCLUDED_ELEMENT_MOUNT_EVENT, handleExcludedElementMount);
+    removeEventListener(parentNode, EXCLUDED_ELEMENT_UNMOUNT_EVENT, handleExcludedElementUnmount);
+    for (const node of hiddenNodes) {
+      unhideNode(node);
+    }
+    lockCount--;
+    if (!lockCount) {
+      counterMap = /* @__PURE__ */ new WeakMap();
+      uncontrolledNodes = /* @__PURE__ */ new WeakMap();
+      markerMap.clear();
+    }
+  }, "undo");
+  return Object.assign(undo, {
+    keep(element) {
+      if (!isReleased) {
+        keepAddedElement(element);
+      }
+      return () => releaseRemovedElement(element);
+    }
+  });
+  function hideOutsideKeptTargets(root, targetsToKeep) {
+    elementsToKeep = /* @__PURE__ */ new Set();
+    elementsToStop = new Set(keptTargets.keys());
+    for (const target of targetsToKeep) {
+      keep(target);
+    }
+    deep(root);
+    elementsToKeep.clear();
+    elementsToStop.clear();
+  }
+  __name32(hideOutsideKeptTargets, "hideOutsideKeptTargets");
+  function keepExcludedElementsInShadowRoot(shadowRoot) {
+    visibleAncestors.add(shadowRoot.host);
+    for (const element of querySelectorAll(shadowRoot, EXCLUDED_SELECTOR)) {
+      if (!keptTargets.has(element)) {
+        keptTargets.set(element, shadowRoot.host);
+      }
+    }
+  }
+  __name32(keepExcludedElementsInShadowRoot, "keepExcludedElementsInShadowRoot");
+  function hideInsideShadowRoot(shadowRoot) {
+    const targetsInShadowRoot = getRenderingSlots(shadowRoot);
+    for (const target of keptTargets.keys()) {
+      if (contains(shadowRoot, target)) {
+        targetsInShadowRoot.push(target);
+      }
+    }
+    hideOutsideKeptTargets(shadowRoot, targetsInShadowRoot);
+  }
+  __name32(hideInsideShadowRoot, "hideInsideShadowRoot");
+  function containsRenderingSlot(shadowRoot, node) {
+    return shadowRoot !== null && contains(shadowRoot, node) && getRenderingSlots(node).length > 0;
+  }
+  __name32(containsRenderingSlot, "containsRenderingSlot");
+  function isInsideKeptElement(node) {
+    for (const target of keptTargets.keys()) {
+      if (contains(target, node)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  __name32(isInsideKeptElement, "isInsideKeptElement");
+  function hideNode(node) {
+    const attr = getAttribute(node, controlAttribute);
+    const alreadyHidden = controlAttribute === "inert" ? attr !== null : attr !== null && attr !== "false";
+    const counterValue = (counterMap.get(node) || 0) + 1;
+    const markerValue = (markerCounter.get(node) || 0) + 1;
+    counterMap.set(node, counterValue);
+    markerCounter.set(node, markerValue);
+    hiddenNodes.add(node);
+    if (counterValue === 1 && alreadyHidden) {
+      uncontrolledNodes.set(node, true);
+    }
+    if (markerValue === 1) {
+      setAttribute(node, markerName, "true");
+    }
+    if (!alreadyHidden) {
+      setAttribute(node, controlAttribute, "true");
+    }
+  }
+  __name32(hideNode, "hideNode");
+  function unhideNode(node) {
+    const counterValue = counterMap.get(node) - 1;
+    const markerValue = markerCounter.get(node) - 1;
+    counterMap.set(node, counterValue);
+    markerCounter.set(node, markerValue);
+    hiddenNodes.delete(node);
+    if (!counterValue) {
+      if (!uncontrolledNodes.has(node)) {
+        removeAttribute(node, controlAttribute);
+      }
+      uncontrolledNodes.delete(node);
+    }
+    if (!markerValue) {
+      removeAttribute(node, markerName);
+    }
+  }
+  __name32(unhideNode, "unhideNode");
+  function containsKeptTarget(node) {
+    for (const [target, correctedTarget] of keptTargets) {
+      if (contains(node, target) || correctedTarget !== target && contains(node, correctedTarget)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  __name32(containsKeptTarget, "containsKeptTarget");
+  function handleExcludedElementMount(event) {
+    keepAddedElement(getEventTarget(event));
+  }
+  __name32(handleExcludedElementMount, "handleExcludedElementMount");
+  function handleExcludedElementUnmount(event) {
+    releaseRemovedElement(getEventTarget(event));
+  }
+  __name32(handleExcludedElementUnmount, "handleExcludedElementUnmount");
+  function keepAddedElement(element) {
+    if (keptTargets.has(element)) {
+      return;
+    }
+    const correctedTarget = getCorrectedTarget(parentNode, element);
+    if (!correctedTarget) {
+      return;
+    }
+    let hiddenAncestor = null;
+    let isInsideVisibleAncestor = false;
+    let node = element;
+    while (node) {
+      if (hiddenNodes.has(node)) {
+        hiddenAncestor = node;
+        break;
+      }
+      if (visibleAncestors.has(node)) {
+        isInsideVisibleAncestor = true;
+      }
+      node = getParentElementInside(node);
+    }
+    if (!hiddenAncestor && !isInsideVisibleAncestor) {
+      return;
+    }
+    keptTargets.set(element, correctedTarget);
+    if (correctedTarget !== element) {
+      visibleAncestors.add(correctedTarget);
+    }
+    if (!hiddenAncestor) {
+      return;
+    }
+    unhideNode(hiddenAncestor);
+    if (contains(hiddenAncestor, element)) {
+      const isInsideShadowRoot = getContainingShadowRoot(hiddenAncestor) !== null;
+      hideOutsideKeptTargets(hiddenAncestor, [
+        element,
+        ...isInsideShadowRoot ? getRenderingSlots(hiddenAncestor) : []
+      ]);
+      return;
+    }
+    const shadowRoot = getContainingShadowRoot(element);
+    if (shadowRoot) {
+      keepExcludedElementsInShadowRoot(shadowRoot);
+    }
+    hideOutsideKeptTargets(hiddenAncestor, [correctedTarget]);
+    if (shadowRoot) {
+      hideInsideShadowRoot(shadowRoot);
+    }
+  }
+  __name32(keepAddedElement, "keepAddedElement");
+  function releaseRemovedElement(element) {
+    const correctedTarget = keptTargets.get(element);
+    if (!correctedTarget) {
+      return;
+    }
+    const ancestors = [];
+    let ancestor = getParentElementInside(element);
+    while (ancestor) {
+      ancestors.push(ancestor);
+      ancestor = getParentElementInside(ancestor);
+    }
+    const shadowRoot = correctedTarget === element ? null : getContainingShadowRoot(element);
+    queueMicrotask(() => {
+      if (isReleased || isConnected(element)) {
+        return;
+      }
+      keptTargets.delete(element);
+      for (const [target, correctedTarget2] of keptTargets) {
+        if (correctedTarget2 !== target && !isConnected(target)) {
+          keptTargets.delete(target);
+        }
+      }
+      let nodeToHide = null;
+      for (const ancestor2 of ancestors) {
+        if (!isConnected(ancestor2)) {
+          continue;
+        }
+        if (containsKeptTarget(ancestor2) || isInsideKeptElement(ancestor2)) {
+          break;
+        }
+        if (visibleAncestors.has(ancestor2) && !containsRenderingSlot(shadowRoot, ancestor2)) {
+          nodeToHide = ancestor2;
+        }
+      }
+      if (!nodeToHide) {
+        return;
+      }
+      const isShadowRootHidden = shadowRoot !== null && contains(nodeToHide, correctedTarget);
+      for (const node of hiddenNodes) {
+        if (contains(nodeToHide, node) || isShadowRootHidden && contains(shadowRoot, node)) {
+          unhideNode(node);
+        }
+      }
+      hideNode(nodeToHide);
+    });
+  }
+  __name32(releaseRemovedElement, "releaseRemovedElement");
+  function getParentElementInside(node) {
+    return getParentNode2(node) === parentNode ? null : getComposedParentElement(node);
+  }
+  __name32(getParentElementInside, "getParentElementInside");
+  function keep(el) {
     if (!el || elementsToKeep.has(el)) {
       return;
     }
     elementsToKeep.add(el);
-    keep(el.parentNode);
-  };
-  targets.forEach(keep);
-  var deep = function(parent) {
+    keep(getParentNode2(el));
+  }
+  __name32(keep, "keep");
+  function deep(parent) {
     if (!parent || elementsToStop.has(parent)) {
       return;
     }
-    Array.prototype.forEach.call(parent.children, function(node) {
+    visibleAncestors.add(parent);
+    for (let node = getFirstElementChild(parent); node !== null; node = getNextElementSibling(node)) {
+      if (SKIPPED_ELEMENTS.has(getLocalName(node))) {
+        continue;
+      }
       if (elementsToKeep.has(node)) {
         deep(node);
       } else {
         try {
-          var attr = node.getAttribute(controlAttribute);
-          var alreadyHidden = attr !== null && attr !== "false";
-          var counterValue = (counterMap.get(node) || 0) + 1;
-          var markerValue = (markerCounter.get(node) || 0) + 1;
-          counterMap.set(node, counterValue);
-          markerCounter.set(node, markerValue);
-          hiddenNodes.push(node);
-          if (counterValue === 1 && alreadyHidden) {
-            uncontrolledNodes.set(node, true);
-          }
-          if (markerValue === 1) {
-            node.setAttribute(markerName, "true");
-          }
-          if (!alreadyHidden) {
-            node.setAttribute(controlAttribute, "true");
-          }
+          hideNode(node);
         } catch (e) {
-          console.error("aria-hidden: cannot operate on ", node, e);
+          if (IS_DEVELOPMENT) {
+            console.error("aria-hidden: cannot operate on ", node, e);
+          }
         }
       }
-    });
-  };
-  deep(parentNode);
-  elementsToKeep.clear();
-  lockCount++;
-  return function() {
-    hiddenNodes.forEach(function(node) {
-      var counterValue = counterMap.get(node) - 1;
-      var markerValue = markerCounter.get(node) - 1;
-      counterMap.set(node, counterValue);
-      markerCounter.set(node, markerValue);
-      if (!counterValue) {
-        if (!uncontrolledNodes.has(node)) {
-          node.removeAttribute(controlAttribute);
-        }
-        uncontrolledNodes.delete(node);
-      }
-      if (!markerValue) {
-        node.removeAttribute(markerName);
-      }
-    });
-    lockCount--;
-    if (!lockCount) {
-      counterMap = /* @__PURE__ */ new WeakMap();
-      counterMap = /* @__PURE__ */ new WeakMap();
-      uncontrolledNodes = /* @__PURE__ */ new WeakMap();
-      markerMap = {};
     }
-  };
-};
-var hideOthers = function(originalTarget, parentNode, markerName) {
-  if (markerName === void 0) {
-    markerName = "data-aria-hidden";
   }
-  var targets = Array.from(Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
-  var activeParentNode = parentNode || getDefaultParent(originalTarget);
-  if (!activeParentNode) {
-    return function() {
-      return null;
-    };
-  }
-  targets.push.apply(targets, Array.from(activeParentNode.querySelectorAll("[aria-live], script")));
-  return applyAttributeToOthers(targets, activeParentNode, markerName, "aria-hidden");
-};
+  __name32(deep, "deep");
+}
+__name32(applyAttributeToOthers, "applyAttributeToOthers");
+function hideOthers(originalTargets, parentNode, markerName = "data-aria-hidden") {
+  return applyAttributeToOthers(originalTargets, parentNode, markerName, "aria-hidden");
+}
+__name32(hideOthers, "hideOthers");
+function inertOthers(originalTargets, parentNode, markerName = "data-inert-ed") {
+  return applyAttributeToOthers(originalTargets, parentNode, markerName, "inert");
+}
+__name32(inertOthers, "inertOthers");
+function supportsInert() {
+  return typeof HTMLElement !== "undefined" && HTMLElement.prototype.hasOwnProperty("inert");
+}
+__name32(supportsInert, "supportsInert");
+function suppressOthers(originalTargets, parentNode, markerName = "data-suppressed") {
+  return (supportsInert() ? inertOthers : hideOthers)(originalTargets, parentNode, markerName);
+}
+__name32(suppressOthers, "suppressOthers");
 
 // node_modules/tslib/tslib.es6.mjs
 var __assign = function() {
@@ -7787,10 +8526,10 @@ function __spreadArray(to, from, pack) {
 }
 
 // node_modules/react-remove-scroll/dist/es2015/Combination.js
-var React40 = __toESM(require_react());
+var React41 = __toESM(require_react());
 
 // node_modules/react-remove-scroll/dist/es2015/UI.js
-var React36 = __toESM(require_react());
+var React37 = __toESM(require_react());
 
 // node_modules/react-remove-scroll-bar/dist/es2015/constants.js
 var zeroRightClassName = "right-scroll-bar-position";
@@ -7809,9 +8548,9 @@ function assignRef(ref, value) {
 }
 
 // node_modules/use-callback-ref/dist/es2015/useRef.js
-var import_react4 = __toESM(require_react());
+var import_react5 = __toESM(require_react());
 function useCallbackRef2(initialValue, callback) {
-  var ref = (0, import_react4.useState)(function() {
+  var ref = (0, import_react5.useState)(function() {
     return {
       // value
       value: initialValue,
@@ -7837,8 +8576,8 @@ function useCallbackRef2(initialValue, callback) {
 }
 
 // node_modules/use-callback-ref/dist/es2015/useMergeRef.js
-var React34 = __toESM(require_react());
-var useIsomorphicLayoutEffect = typeof window !== "undefined" ? React34.useLayoutEffect : React34.useEffect;
+var React35 = __toESM(require_react());
+var useIsomorphicLayoutEffect = typeof window !== "undefined" ? React35.useLayoutEffect : React35.useEffect;
 var currentValues = /* @__PURE__ */ new WeakMap();
 function useMergeRefs(refs, defaultValue) {
   var callbackRef = useCallbackRef2(defaultValue || null, function(newValue) {
@@ -7955,7 +8694,7 @@ function createSidecarMedium(options) {
 }
 
 // node_modules/use-sidecar/dist/es2015/exports.js
-var React35 = __toESM(require_react());
+var React36 = __toESM(require_react());
 var SideCar = function(_a) {
   var sideCar = _a.sideCar, rest = __rest(_a, ["sideCar"]);
   if (!sideCar) {
@@ -7965,7 +8704,7 @@ var SideCar = function(_a) {
   if (!Target) {
     throw new Error("Sidecar medium not found");
   }
-  return React35.createElement(Target, __assign({}, rest));
+  return React36.createElement(Target, __assign({}, rest));
 };
 SideCar.isSideCarExport = true;
 function exportSidecar(medium, exported) {
@@ -7980,9 +8719,9 @@ var effectCar = createSidecarMedium();
 var nothing = function() {
   return;
 };
-var RemoveScroll = React36.forwardRef(function(props, parentRef) {
-  var ref = React36.useRef(null);
-  var _a = React36.useState({
+var RemoveScroll = React37.forwardRef(function(props, parentRef) {
+  var ref = React37.useRef(null);
+  var _a = React37.useState({
     onScrollCapture: nothing,
     onWheelCapture: nothing,
     onTouchMoveCapture: nothing
@@ -7991,11 +8730,11 @@ var RemoveScroll = React36.forwardRef(function(props, parentRef) {
   var SideCar2 = sideCar;
   var containerRef = useMergeRefs([ref, parentRef]);
   var containerProps = __assign(__assign({}, rest), callbacks);
-  return React36.createElement(
-    React36.Fragment,
+  return React37.createElement(
+    React37.Fragment,
     null,
-    enabled && React36.createElement(SideCar2, { sideCar: effectCar, removeScrollBar, shards, noRelative, noIsolation, inert, setCallbacks, allowPinchZoom: !!allowPinchZoom, lockRef: ref, gapMode }),
-    forwardProps ? React36.cloneElement(React36.Children.only(children), __assign(__assign({}, containerProps), { ref: containerRef })) : React36.createElement(Container, __assign({}, containerProps, { className, ref: containerRef }), children)
+    enabled && React37.createElement(SideCar2, { sideCar: effectCar, removeScrollBar, shards, noRelative, noIsolation, inert, setCallbacks, allowPinchZoom: !!allowPinchZoom, lockRef: ref, gapMode }),
+    forwardProps ? React37.cloneElement(React37.Children.only(children), __assign(__assign({}, containerProps), { ref: containerRef })) : React37.createElement(Container, __assign({}, containerProps, { className, ref: containerRef }), children)
   );
 });
 RemoveScroll.defaultProps = {
@@ -8009,13 +8748,13 @@ RemoveScroll.classNames = {
 };
 
 // node_modules/react-remove-scroll/dist/es2015/SideEffect.js
-var React39 = __toESM(require_react());
+var React40 = __toESM(require_react());
 
 // node_modules/react-remove-scroll-bar/dist/es2015/component.js
-var React38 = __toESM(require_react());
+var React39 = __toESM(require_react());
 
 // node_modules/react-style-singleton/dist/es2015/hook.js
-var React37 = __toESM(require_react());
+var React38 = __toESM(require_react());
 
 // node_modules/get-nonce/dist/es2015/index.js
 var currentNonce;
@@ -8079,7 +8818,7 @@ var stylesheetSingleton = function() {
 var styleHookSingleton = function() {
   var sheet = stylesheetSingleton();
   return function(styles, isDynamic) {
-    React37.useEffect(function() {
+    React38.useEffect(function() {
       sheet.add(styles);
       return function() {
         sheet.remove();
@@ -8153,7 +8892,7 @@ var getCurrentUseCounter = function() {
   return isFinite(counter) ? counter : 0;
 };
 var useLockAttribute = function() {
-  React38.useEffect(function() {
+  React39.useEffect(function() {
     document.body.setAttribute(lockAttribute, (getCurrentUseCounter() + 1).toString());
     return function() {
       var newCounter = getCurrentUseCounter() - 1;
@@ -8168,10 +8907,10 @@ var useLockAttribute = function() {
 var RemoveScrollBar = function(_a) {
   var noRelative = _a.noRelative, noImportant = _a.noImportant, _b = _a.gapMode, gapMode = _b === void 0 ? "margin" : _b;
   useLockAttribute();
-  var gap = React38.useMemo(function() {
+  var gap = React39.useMemo(function() {
     return getGapWidth(gapMode);
   }, [gapMode]);
-  return React38.createElement(Style, { styles: getStyles(gap, !noRelative, gapMode, !noImportant ? "!important" : "") });
+  return React39.createElement(Style, { styles: getStyles(gap, !noRelative, gapMode, !noImportant ? "!important" : "") });
 };
 
 // node_modules/react-remove-scroll/dist/es2015/aggresiveCapture.js
@@ -8312,16 +9051,16 @@ var generateStyle = function(id) {
 var idCounter = 0;
 var lockStack = [];
 function RemoveScrollSideCar(props) {
-  var shouldPreventQueue = React39.useRef([]);
-  var touchStartRef = React39.useRef([0, 0]);
-  var activeAxis = React39.useRef();
-  var id = React39.useState(idCounter++)[0];
-  var Style2 = React39.useState(styleSingleton)[0];
-  var lastProps = React39.useRef(props);
-  React39.useEffect(function() {
+  var shouldPreventQueue = React40.useRef([]);
+  var touchStartRef = React40.useRef([0, 0]);
+  var activeAxis = React40.useRef();
+  var id = React40.useState(idCounter++)[0];
+  var Style2 = React40.useState(styleSingleton)[0];
+  var lastProps = React40.useRef(props);
+  React40.useEffect(function() {
     lastProps.current = props;
   }, [props]);
-  React39.useEffect(function() {
+  React40.useEffect(function() {
     if (props.inert) {
       document.body.classList.add("block-interactivity-".concat(id));
       var allow_1 = __spreadArray([props.lockRef.current], (props.shards || []).map(extractRef), true).filter(Boolean);
@@ -8337,7 +9076,7 @@ function RemoveScrollSideCar(props) {
     }
     return;
   }, [props.inert, props.lockRef.current, props.shards]);
-  var shouldCancelEvent = React39.useCallback(function(event, parent) {
+  var shouldCancelEvent = React40.useCallback(function(event, parent) {
     if ("touches" in event && event.touches.length === 2 || event.type === "wheel" && event.ctrlKey) {
       return !lastProps.current.allowPinchZoom;
     }
@@ -8379,7 +9118,7 @@ function RemoveScrollSideCar(props) {
     var cancelingAxis = activeAxis.current || currentAxis;
     return handleScroll(cancelingAxis, parent, event, cancelingAxis === "h" ? deltaX : deltaY, true);
   }, []);
-  var shouldPrevent = React39.useCallback(function(_event) {
+  var shouldPrevent = React40.useCallback(function(_event) {
     var event = _event;
     if (!lockStack.length || lockStack[lockStack.length - 1] !== Style2) {
       return;
@@ -8406,7 +9145,7 @@ function RemoveScrollSideCar(props) {
       }
     }
   }, []);
-  var shouldCancel = React39.useCallback(function(name, delta, target, should) {
+  var shouldCancel = React40.useCallback(function(name, delta, target, should) {
     var event = { name, delta, target, should, shadowParent: getOutermostShadowParent(target) };
     shouldPreventQueue.current.push(event);
     setTimeout(function() {
@@ -8415,17 +9154,17 @@ function RemoveScrollSideCar(props) {
       });
     }, 1);
   }, []);
-  var scrollTouchStart = React39.useCallback(function(event) {
+  var scrollTouchStart = React40.useCallback(function(event) {
     touchStartRef.current = getTouchXY(event);
     activeAxis.current = void 0;
   }, []);
-  var scrollWheel = React39.useCallback(function(event) {
+  var scrollWheel = React40.useCallback(function(event) {
     shouldCancel(event.type, getDeltaXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
   }, []);
-  var scrollTouchMove = React39.useCallback(function(event) {
+  var scrollTouchMove = React40.useCallback(function(event) {
     shouldCancel(event.type, getTouchXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
   }, []);
-  React39.useEffect(function() {
+  React40.useEffect(function() {
     lockStack.push(Style2);
     props.setCallbacks({
       onScrollCapture: scrollWheel,
@@ -8445,11 +9184,11 @@ function RemoveScrollSideCar(props) {
     };
   }, []);
   var removeScrollBar = props.removeScrollBar, inert = props.inert;
-  return React39.createElement(
-    React39.Fragment,
+  return React40.createElement(
+    React40.Fragment,
     null,
-    inert ? React39.createElement(Style2, { styles: generateStyle(id) }) : null,
-    removeScrollBar ? React39.createElement(RemoveScrollBar, { noRelative: props.noRelative, gapMode: props.gapMode }) : null
+    inert ? React40.createElement(Style2, { styles: generateStyle(id) }) : null,
+    removeScrollBar ? React40.createElement(RemoveScrollBar, { noRelative: props.noRelative, gapMode: props.gapMode }) : null
   );
 }
 function getOutermostShadowParent(node) {
@@ -8468,16 +9207,16 @@ function getOutermostShadowParent(node) {
 var sidecar_default = exportSidecar(effectCar, RemoveScrollSideCar);
 
 // node_modules/react-remove-scroll/dist/es2015/Combination.js
-var ReactRemoveScroll = React40.forwardRef(function(props, ref) {
-  return React40.createElement(RemoveScroll, __assign({}, props, { ref, sideCar: sidecar_default }));
+var ReactRemoveScroll = React41.forwardRef(function(props, ref) {
+  return React41.createElement(RemoveScroll, __assign({}, props, { ref, sideCar: sidecar_default }));
 });
 ReactRemoveScroll.classNames = RemoveScroll.classNames;
 var Combination_default = ReactRemoveScroll;
 
 // node_modules/@radix-ui/react-menu/dist/index.mjs
 var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
-var __defProp30 = Object.defineProperty;
-var __name29 = (target, value) => __defProp30(target, "name", { value, configurable: true });
+var __defProp34 = Object.defineProperty;
+var __name33 = (target, value) => __defProp34(target, "name", { value, configurable: true });
 var SELECTION_KEYS = ["Enter", " "];
 var FIRST_KEYS = ["ArrowDown", "PageUp", "Home"];
 var LAST_KEYS = ["ArrowUp", "PageDown", "End"];
@@ -8497,20 +9236,20 @@ var usePopperScope2 = createPopperScope();
 var useRovingFocusGroupScope3 = createRovingFocusGroupScope();
 var [MenuProvider, useMenuContext] = createMenuContext(MENU_NAME);
 var [MenuRootProvider, useMenuRootContext] = createMenuContext(MENU_NAME);
-var Menu = /* @__PURE__ */ __name29((props) => {
+var Menu = /* @__PURE__ */ __name33((props) => {
   const { __scopeMenu, open = false, children, dir, onOpenChange, modal = true } = props;
   const popperScope = usePopperScope2(__scopeMenu);
-  const [content, setContent] = React41.useState(null);
-  const isUsingKeyboardRef = React41.useRef(false);
+  const [content, setContent] = React42.useState(null);
+  const isUsingKeyboardRef = React42.useRef(false);
   const handleOpenChange = useCallbackRef(onOpenChange);
   const direction = useDirection(dir);
-  React41.useEffect(() => {
-    const handleKeyDown = /* @__PURE__ */ __name29(() => {
+  React42.useEffect(() => {
+    const handleKeyDown = /* @__PURE__ */ __name33(() => {
       isUsingKeyboardRef.current = true;
       document.addEventListener("pointerdown", handlePointer, { capture: true, once: true });
       document.addEventListener("pointermove", handlePointer, { capture: true, once: true });
     }, "handleKeyDown");
-    const handlePointer = /* @__PURE__ */ __name29(() => isUsingKeyboardRef.current = false, "handlePointer");
+    const handlePointer = /* @__PURE__ */ __name33(() => isUsingKeyboardRef.current = false, "handlePointer");
     document.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => {
       document.removeEventListener("keydown", handleKeyDown, { capture: true });
@@ -8518,11 +9257,11 @@ var Menu = /* @__PURE__ */ __name29((props) => {
       document.removeEventListener("pointermove", handlePointer, { capture: true });
     };
   }, []);
-  React41.useEffect(() => {
+  React42.useEffect(() => {
     if (!open) {
       return;
     }
-    const handleBlur = /* @__PURE__ */ __name29(() => handleOpenChange(false), "handleBlur");
+    const handleBlur = /* @__PURE__ */ __name33(() => handleOpenChange(false), "handleBlur");
     window.addEventListener("blur", handleBlur);
     return () => window.removeEventListener("blur", handleBlur);
   }, [open, handleOpenChange]);
@@ -8538,7 +9277,7 @@ var Menu = /* @__PURE__ */ __name29((props) => {
         MenuRootProvider,
         {
           scope: __scopeMenu,
-          onClose: React41.useCallback(() => handleOpenChange(false), [handleOpenChange]),
+          onClose: React42.useCallback(() => handleOpenChange(false), [handleOpenChange]),
           isUsingKeyboardRef,
           dir: direction,
           modal,
@@ -8548,8 +9287,8 @@ var Menu = /* @__PURE__ */ __name29((props) => {
     }
   ) });
 }, "Menu");
-var MenuAnchor = /* @__PURE__ */ React41.forwardRef(
-  /* @__PURE__ */ __name29(function MenuAnchor2(props, forwardedRef) {
+var MenuAnchor = /* @__PURE__ */ React42.forwardRef(
+  /* @__PURE__ */ __name33(function MenuAnchor2(props, forwardedRef) {
     const { __scopeMenu, ...anchorProps } = props;
     const popperScope = usePopperScope2(__scopeMenu);
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PopperAnchor, { ...popperScope, ...anchorProps, ref: forwardedRef });
@@ -8559,15 +9298,15 @@ var PORTAL_NAME2 = "MenuPortal";
 var [PortalProvider2, usePortalContext2] = createMenuContext(PORTAL_NAME2, {
   forceMount: void 0
 });
-var MenuPortal = /* @__PURE__ */ __name29((props) => {
+var MenuPortal = /* @__PURE__ */ __name33((props) => {
   const { __scopeMenu, forceMount, children, container } = props;
   const context = useMenuContext(PORTAL_NAME2, __scopeMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PortalProvider2, { scope: __scopeMenu, forceMount, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Presence, { present: forceMount || context.open, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Portal, { asChild: true, container, children }) }) });
 }, "MenuPortal");
 var CONTENT_NAME4 = "MenuContent";
 var [MenuContentProvider, useMenuContentContext] = createMenuContext(CONTENT_NAME4);
-var MenuContent = /* @__PURE__ */ React41.forwardRef(
-  /* @__PURE__ */ __name29(function MenuContent2(props, forwardedRef) {
+var MenuContent = /* @__PURE__ */ React42.forwardRef(
+  /* @__PURE__ */ __name33(function MenuContent2(props, forwardedRef) {
     const portalContext = usePortalContext2(CONTENT_NAME4, props.__scopeMenu);
     const { forceMount = portalContext.forceMount, ...contentProps } = props;
     const context = useMenuContext(CONTENT_NAME4, props.__scopeMenu);
@@ -8575,17 +9314,36 @@ var MenuContent = /* @__PURE__ */ React41.forwardRef(
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Collection2.Provider, { scope: props.__scopeMenu, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Presence, { present: forceMount || context.open, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Collection2.Slot, { scope: props.__scopeMenu, children: rootContext.modal ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MenuRootContentModal, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MenuRootContentNonModal, { ...contentProps, ref: forwardedRef }) }) }) });
   }, "MenuContent")
 );
-var MenuRootContentModal = /* @__PURE__ */ React41.forwardRef(
+var MenuRootContentModal = /* @__PURE__ */ React42.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name29(function MenuRootContentModal2(props, forwardedRef) {
+  /* @__PURE__ */ __name33(function MenuRootContentModal2(props, forwardedRef) {
     const context = useMenuContext(CONTENT_NAME4, props.__scopeMenu);
-    const ref = React41.useRef(null);
+    const ref = React42.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, ref);
-    React41.useEffect(() => {
+    const portalRegistry = usePortalRegistry();
+    React42.useEffect(() => {
       const content = ref.current;
-      if (content) return hideOthers(content);
-    }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+      if (content) {
+        const ownerDocument = content.ownerDocument;
+        const portalledElements = [...portalRegistry.elements].filter(
+          (element) => element.ownerDocument === ownerDocument
+        );
+        const hiddenOthers = hideOthers(
+          /* @__PURE__ */ new Set([content, ...portalledElements]),
+          ownerDocument.body
+        );
+        const unsubscribe = portalRegistry.subscribe((element) => {
+          if (element.ownerDocument === ownerDocument) {
+            return hiddenOthers.keep(element);
+          }
+        });
+        return () => {
+          unsubscribe();
+          hiddenOthers();
+        };
+      }
+    }, [portalRegistry]);
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PortalRegistryProvider, { registry: portalRegistry, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
       MenuContentImpl,
       {
         ...props,
@@ -8600,10 +9358,10 @@ var MenuRootContentModal = /* @__PURE__ */ React41.forwardRef(
         ),
         onDismiss: () => context.onOpenChange(false)
       }
-    );
+    ) });
   }, "MenuRootContentModal")
 );
-var MenuRootContentNonModal = /* @__PURE__ */ React41.forwardRef(/* @__PURE__ */ __name29(function MenuRootContentNonModal2(props, forwardedRef) {
+var MenuRootContentNonModal = /* @__PURE__ */ React42.forwardRef(/* @__PURE__ */ __name33(function MenuRootContentNonModal2(props, forwardedRef) {
   const context = useMenuContext(CONTENT_NAME4, props.__scopeMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
     MenuContentImpl,
@@ -8618,9 +9376,9 @@ var MenuRootContentNonModal = /* @__PURE__ */ React41.forwardRef(/* @__PURE__ */
   );
 }, "MenuRootContentNonModal"));
 var Slot2 = createSlot("MenuContent.ScrollLock");
-var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
+var MenuContentImpl = /* @__PURE__ */ React42.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name29(function MenuContentImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name33(function MenuContentImpl2(props, forwardedRef) {
     const {
       __scopeMenu,
       loop = false,
@@ -8642,9 +9400,9 @@ var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
     const popperScope = usePopperScope2(__scopeMenu);
     const rovingFocusGroupScope = useRovingFocusGroupScope3(__scopeMenu);
     const getItems = useCollection2(__scopeMenu);
-    const [currentItemId, setCurrentItemId] = React41.useState(null);
-    const contentRef = React41.useRef(null);
-    const [branchNode, setBranchNode] = React41.useState(null);
+    const [currentItemId, setCurrentItemId] = React42.useState(null);
+    const contentRef = React42.useRef(null);
+    const [branchNode, setBranchNode] = React42.useState(null);
     useFocusScopeBranch(branchNode);
     const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry();
     const isModal = Boolean(trapFocus || disableOutsideScroll);
@@ -8654,23 +9412,23 @@ var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
       context.onContentChange,
       setBranchNode
     );
-    const timerRef = React41.useRef(0);
-    const searchRef = React41.useRef("");
-    const pointerGraceTimerRef = React41.useRef(0);
-    const pointerGraceIntentRef = React41.useRef(null);
-    const pointerDirRef = React41.useRef("right");
-    const lastPointerXRef = React41.useRef(0);
-    const shards = React41.useMemo(
+    const timerRef = React42.useRef(0);
+    const searchRef = React42.useRef("");
+    const pointerGraceTimerRef = React42.useRef(0);
+    const pointerGraceIntentRef = React42.useRef(null);
+    const pointerDirRef = React42.useRef("right");
+    const lastPointerXRef = React42.useRef(0);
+    const shards = React42.useMemo(
       () => disableOutsideScroll ? [contentRef, ...branchNodes.map((node) => ({ current: node }))] : [],
       [contentRef, branchNodes, disableOutsideScroll]
     );
-    const ScrollLockWrapper = disableOutsideScroll ? Combination_default : React41.Fragment;
+    const ScrollLockWrapper = disableOutsideScroll ? Combination_default : React42.Fragment;
     const scrollLockWrapperProps = disableOutsideScroll ? {
       as: Slot2,
       allowPinchZoom: true,
       shards
     } : void 0;
-    const handleTypeaheadSearch = /* @__PURE__ */ __name29((key) => {
+    const handleTypeaheadSearch = /* @__PURE__ */ __name33((key) => {
       const search = searchRef.current + key;
       const items = getItems().filter((item) => !item.disabled);
       const currentItem = document.activeElement;
@@ -8683,18 +9441,22 @@ var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
         window.clearTimeout(timerRef.current);
         if (value !== "") timerRef.current = window.setTimeout(() => updateSearch(""), 1e3);
       }
-      __name29(updateSearch, "updateSearch");
+      __name33(updateSearch, "updateSearch");
       updateSearch(search);
       if (newItem) {
         setTimeout(() => newItem.focus());
       }
     }, "handleTypeaheadSearch");
-    React41.useEffect(() => {
+    React42.useEffect(() => {
       return () => window.clearTimeout(timerRef.current);
     }, []);
     useFocusGuards();
-    const isPointerMovingToSubmenu = React41.useCallback((event) => {
-      const isMovingTowards = pointerDirRef.current === pointerGraceIntentRef.current?.side;
+    const isPointerMovingToSubmenu = React42.useCallback((event) => {
+      let pointerDir = pointerDirRef.current;
+      if (event.type === "pointerleave" && event.clientX !== lastPointerXRef.current) {
+        pointerDir = event.clientX > lastPointerXRef.current ? "right" : "left";
+      }
+      const isMovingTowards = pointerDir === pointerGraceIntentRef.current?.side;
       return isMovingTowards && isPointerInGraceArea(event, pointerGraceIntentRef.current?.area);
     }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
@@ -8702,28 +9464,28 @@ var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
       {
         scope: __scopeMenu,
         searchRef,
-        onItemEnter: React41.useCallback(
+        onItemEnter: React42.useCallback(
           (event) => {
-            if (isPointerMovingToSubmenu(event)) event.preventDefault();
+            if (!context.open || isPointerMovingToSubmenu(event)) event.preventDefault();
           },
-          [isPointerMovingToSubmenu]
+          [context.open, isPointerMovingToSubmenu]
         ),
-        onItemLeave: React41.useCallback(
+        onItemLeave: React42.useCallback(
           (event) => {
-            if (isPointerMovingToSubmenu(event)) return;
+            if (!context.open || isPointerMovingToSubmenu(event)) return;
             contentRef.current?.focus();
             setCurrentItemId(null);
           },
-          [isPointerMovingToSubmenu]
+          [context.open, isPointerMovingToSubmenu]
         ),
-        onTriggerLeave: React41.useCallback(
+        onTriggerLeave: React42.useCallback(
           (event) => {
             if (isPointerMovingToSubmenu(event)) event.preventDefault();
           },
           [isPointerMovingToSubmenu]
         ),
         pointerGraceTimerRef,
-        onPointerGraceIntentChange: React41.useCallback((intent) => {
+        onPointerGraceIntentChange: React42.useCallback((intent) => {
           pointerGraceIntentRef.current = intent;
         }, []),
         children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(FocusScopeBranchProvider, { registry: isModal ? branchRegistry : null, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ScrollLockWrapper, { ...scrollLockWrapperProps, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
@@ -8821,24 +9583,24 @@ var MenuContentImpl = /* @__PURE__ */ React41.forwardRef(
     );
   }, "MenuContentImpl")
 );
-var MenuLabel = /* @__PURE__ */ React41.forwardRef(
-  /* @__PURE__ */ __name29(function MenuLabel2(props, forwardedRef) {
+var MenuLabel = /* @__PURE__ */ React42.forwardRef(
+  /* @__PURE__ */ __name33(function MenuLabel2(props, forwardedRef) {
     const { __scopeMenu, ...labelProps } = props;
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Primitive.div, { ...labelProps, ref: forwardedRef });
   }, "MenuLabel")
 );
 var ITEM_NAME3 = "MenuItem";
 var ITEM_SELECT = "menu.itemSelect";
-var MenuItem = /* @__PURE__ */ React41.forwardRef(
+var MenuItem = /* @__PURE__ */ React42.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name29(function MenuItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name33(function MenuItem2(props, forwardedRef) {
     const { disabled = false, onSelect, ...itemProps } = props;
-    const ref = React41.useRef(null);
+    const ref = React42.useRef(null);
     const rootContext = useMenuRootContext(ITEM_NAME3, props.__scopeMenu);
     const contentContext = useMenuContentContext(ITEM_NAME3, props.__scopeMenu);
     const composedRefs = useComposedRefs(forwardedRef, ref);
-    const isPointerDownRef = React41.useRef(false);
-    const handleSelect = /* @__PURE__ */ __name29(() => {
+    const isPointerDownRef = React42.useRef(false);
+    const handleSelect = /* @__PURE__ */ __name33(() => {
       const menuItem = ref.current;
       if (!disabled && menuItem) {
         const itemSelectEvent = new CustomEvent(ITEM_SELECT, { bubbles: true, cancelable: true });
@@ -8882,16 +9644,16 @@ var MenuItem = /* @__PURE__ */ React41.forwardRef(
     );
   }, "MenuItem")
 );
-var MenuItemImpl = /* @__PURE__ */ React41.forwardRef(
-  /* @__PURE__ */ __name29(function MenuItemImpl2(props, forwardedRef) {
+var MenuItemImpl = /* @__PURE__ */ React42.forwardRef(
+  /* @__PURE__ */ __name33(function MenuItemImpl2(props, forwardedRef) {
     const { __scopeMenu, disabled = false, textValue, ...itemProps } = props;
     const contentContext = useMenuContentContext(ITEM_NAME3, __scopeMenu);
     const rovingFocusGroupScope = useRovingFocusGroupScope3(__scopeMenu);
-    const ref = React41.useRef(null);
+    const ref = React42.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, ref);
-    const [isFocused, setIsFocused] = React41.useState(false);
-    const [textContent, setTextContent] = React41.useState("");
-    React41.useEffect(() => {
+    const [isFocused, setIsFocused] = React42.useState(false);
+    const [textContent, setTextContent] = React42.useState("");
+    React42.useEffect(() => {
       const menuItem = ref.current;
       if (menuItem) {
         setTextContent((menuItem.textContent ?? "").trim());
@@ -8938,9 +9700,9 @@ var MenuItemImpl = /* @__PURE__ */ React41.forwardRef(
     );
   }, "MenuItemImpl")
 );
-var MenuCheckboxItem = /* @__PURE__ */ React41.forwardRef(
+var MenuCheckboxItem = /* @__PURE__ */ React42.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name29(function MenuCheckboxItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name33(function MenuCheckboxItem2(props, forwardedRef) {
     const { checked = false, onCheckedChange, ...checkboxItemProps } = props;
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ItemIndicatorProvider, { scope: props.__scopeMenu, checked, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
       MenuItem,
@@ -8962,7 +9724,7 @@ var MenuCheckboxItem = /* @__PURE__ */ React41.forwardRef(
 var RADIO_GROUP_NAME = "MenuRadioGroup";
 var [RadioGroupProvider, useRadioGroupContext] = createMenuContext(
   RADIO_GROUP_NAME,
-  { value: void 0, onValueChange: /* @__PURE__ */ __name29(() => {
+  { value: void 0, onValueChange: /* @__PURE__ */ __name33(() => {
   }, "onValueChange") }
 );
 var ITEM_INDICATOR_NAME = "MenuItemIndicator";
@@ -8970,9 +9732,9 @@ var [ItemIndicatorProvider, useItemIndicatorContext] = createMenuContext(
   ITEM_INDICATOR_NAME,
   { checked: false }
 );
-var MenuItemIndicator = /* @__PURE__ */ React41.forwardRef(
+var MenuItemIndicator = /* @__PURE__ */ React42.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name29(function MenuItemIndicator2(props, forwardedRef) {
+  /* @__PURE__ */ __name33(function MenuItemIndicator2(props, forwardedRef) {
     const { __scopeMenu, forceMount, ...itemIndicatorProps } = props;
     const indicatorContext = useItemIndicatorContext(ITEM_INDICATOR_NAME, __scopeMenu);
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
@@ -8991,8 +9753,8 @@ var MenuItemIndicator = /* @__PURE__ */ React41.forwardRef(
     );
   }, "MenuItemIndicator")
 );
-var MenuSeparator = /* @__PURE__ */ React41.forwardRef(
-  /* @__PURE__ */ __name29(function MenuSeparator2(props, forwardedRef) {
+var MenuSeparator = /* @__PURE__ */ React42.forwardRef(
+  /* @__PURE__ */ __name33(function MenuSeparator2(props, forwardedRef) {
     const { __scopeMenu, ...separatorProps } = props;
     return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
       Primitive.div,
@@ -9010,15 +9772,15 @@ var [MenuSubProvider, useMenuSubContext] = createMenuContext(SUB_NAME);
 function getOpenState(open) {
   return open ? "open" : "closed";
 }
-__name29(getOpenState, "getOpenState");
+__name33(getOpenState, "getOpenState");
 function isIndeterminate(checked) {
   return checked === "indeterminate";
 }
-__name29(isIndeterminate, "isIndeterminate");
+__name33(isIndeterminate, "isIndeterminate");
 function getCheckedState(checked) {
   return isIndeterminate(checked) ? "indeterminate" : checked ? "checked" : "unchecked";
 }
-__name29(getCheckedState, "getCheckedState");
+__name33(getCheckedState, "getCheckedState");
 function focusFirst3(candidates) {
   const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
   for (const candidate of candidates) {
@@ -9027,11 +9789,11 @@ function focusFirst3(candidates) {
     if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
   }
 }
-__name29(focusFirst3, "focusFirst");
+__name33(focusFirst3, "focusFirst");
 function wrapArray2(array, startIndex) {
   return array.map((_, index2) => array[(startIndex + index2) % array.length]);
 }
-__name29(wrapArray2, "wrapArray");
+__name33(wrapArray2, "wrapArray");
 function getNextMatch(values, search, currentMatch) {
   const isRepeated = search.length > 1 && Array.from(search).every((char) => char === search[0]);
   const normalizedSearch = isRepeated ? search[0] : search;
@@ -9044,7 +9806,7 @@ function getNextMatch(values, search, currentMatch) {
   );
   return nextMatch !== currentMatch ? nextMatch : void 0;
 }
-__name29(getNextMatch, "getNextMatch");
+__name33(getNextMatch, "getNextMatch");
 function isPointInPolygon2(point, polygon) {
   const { x, y } = point;
   let inside = false;
@@ -9060,22 +9822,22 @@ function isPointInPolygon2(point, polygon) {
   }
   return inside;
 }
-__name29(isPointInPolygon2, "isPointInPolygon");
+__name33(isPointInPolygon2, "isPointInPolygon");
 function isPointerInGraceArea(event, area) {
   if (!area) return false;
   const cursorPos = { x: event.clientX, y: event.clientY };
   return isPointInPolygon2(cursorPos, area);
 }
-__name29(isPointerInGraceArea, "isPointerInGraceArea");
+__name33(isPointerInGraceArea, "isPointerInGraceArea");
 function whenMouse(handler) {
   return (event) => event.pointerType === "mouse" ? handler(event) : void 0;
 }
-__name29(whenMouse, "whenMouse");
+__name33(whenMouse, "whenMouse");
 
 // node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs
 var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
-var __defProp31 = Object.defineProperty;
-var __name30 = (target, value) => __defProp31(target, "name", { value, configurable: true });
+var __defProp35 = Object.defineProperty;
+var __name34 = (target, value) => __defProp35(target, "name", { value, configurable: true });
 var DROPDOWN_MENU_NAME = "DropdownMenu";
 var [createDropdownMenuContext, createDropdownMenuScope] = createContextScope(
   DROPDOWN_MENU_NAME,
@@ -9083,7 +9845,7 @@ var [createDropdownMenuContext, createDropdownMenuScope] = createContextScope(
 );
 var useMenuScope = createMenuScope();
 var [DropdownMenuProvider, useDropdownMenuContext] = createDropdownMenuContext(DROPDOWN_MENU_NAME);
-var DropdownMenu = /* @__PURE__ */ __name30((props) => {
+var DropdownMenu = /* @__PURE__ */ __name34((props) => {
   const {
     __scopeDropdownMenu,
     children,
@@ -9094,7 +9856,7 @@ var DropdownMenu = /* @__PURE__ */ __name30((props) => {
     modal = true
   } = props;
   const menuScope = useMenuScope(__scopeDropdownMenu);
-  const triggerRef = React42.useRef(null);
+  const triggerRef = React43.useRef(null);
   const [open, setOpen] = useControllableState({
     prop: openProp,
     defaultProp: defaultOpen ?? false,
@@ -9110,16 +9872,16 @@ var DropdownMenu = /* @__PURE__ */ __name30((props) => {
       contentId: useId(),
       open,
       onOpenChange: setOpen,
-      onOpenToggle: React42.useCallback(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
+      onOpenToggle: React43.useCallback(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
       modal,
       children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Menu, { ...menuScope, open, onOpenChange: setOpen, dir, modal, children })
     }
   );
 }, "DropdownMenu");
 var TRIGGER_NAME4 = "DropdownMenuTrigger";
-var DropdownMenuTrigger = /* @__PURE__ */ React42.forwardRef(
+var DropdownMenuTrigger = /* @__PURE__ */ React43.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name30(function DropdownMenuTrigger2(props, forwardedRef) {
+  /* @__PURE__ */ __name34(function DropdownMenuTrigger2(props, forwardedRef) {
     const { __scopeDropdownMenu, disabled = false, ...triggerProps } = props;
     const context = useDropdownMenuContext(TRIGGER_NAME4, __scopeDropdownMenu);
     const menuScope = useMenuScope(__scopeDropdownMenu);
@@ -9153,19 +9915,19 @@ var DropdownMenuTrigger = /* @__PURE__ */ React42.forwardRef(
     ) });
   }, "DropdownMenuTrigger")
 );
-var DropdownMenuPortal = /* @__PURE__ */ __name30((props) => {
+var DropdownMenuPortal = /* @__PURE__ */ __name34((props) => {
   const { __scopeDropdownMenu, ...portalProps } = props;
   const menuScope = useMenuScope(__scopeDropdownMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuPortal, { ...menuScope, ...portalProps });
 }, "DropdownMenuPortal");
 var CONTENT_NAME5 = "DropdownMenuContent";
-var DropdownMenuContent = /* @__PURE__ */ React42.forwardRef(
+var DropdownMenuContent = /* @__PURE__ */ React43.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name30(function DropdownMenuContent2(props, forwardedRef) {
+  /* @__PURE__ */ __name34(function DropdownMenuContent2(props, forwardedRef) {
     const { __scopeDropdownMenu, ...contentProps } = props;
     const context = useDropdownMenuContext(CONTENT_NAME5, __scopeDropdownMenu);
     const menuScope = useMenuScope(__scopeDropdownMenu);
-    const hasInteractedOutsideRef = React42.useRef(false);
+    const hasInteractedOutsideRef = React43.useRef(false);
     return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
       MenuContent,
       {
@@ -9200,33 +9962,33 @@ var DropdownMenuContent = /* @__PURE__ */ React42.forwardRef(
     );
   }, "DropdownMenuContent")
 );
-var DropdownMenuLabel = /* @__PURE__ */ React42.forwardRef(
+var DropdownMenuLabel = /* @__PURE__ */ React43.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name30(function DropdownMenuLabel2(props, forwardedRef) {
+  /* @__PURE__ */ __name34(function DropdownMenuLabel2(props, forwardedRef) {
     const { __scopeDropdownMenu, ...labelProps } = props;
     const menuScope = useMenuScope(__scopeDropdownMenu);
     return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuLabel, { ...menuScope, ...labelProps, ref: forwardedRef });
   }, "DropdownMenuLabel")
 );
-var DropdownMenuItem = /* @__PURE__ */ React42.forwardRef(
+var DropdownMenuItem = /* @__PURE__ */ React43.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name30(function DropdownMenuItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name34(function DropdownMenuItem2(props, forwardedRef) {
     const { __scopeDropdownMenu, ...itemProps } = props;
     const menuScope = useMenuScope(__scopeDropdownMenu);
     return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuItem, { ...menuScope, ...itemProps, ref: forwardedRef });
   }, "DropdownMenuItem")
 );
-var DropdownMenuCheckboxItem = /* @__PURE__ */ React42.forwardRef(/* @__PURE__ */ __name30(function DropdownMenuCheckboxItem2(props, forwardedRef) {
+var DropdownMenuCheckboxItem = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ __name34(function DropdownMenuCheckboxItem2(props, forwardedRef) {
   const { __scopeDropdownMenu, ...checkboxItemProps } = props;
   const menuScope = useMenuScope(__scopeDropdownMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuCheckboxItem, { ...menuScope, ...checkboxItemProps, ref: forwardedRef });
 }, "DropdownMenuCheckboxItem"));
-var DropdownMenuItemIndicator = /* @__PURE__ */ React42.forwardRef(/* @__PURE__ */ __name30(function DropdownMenuItemIndicator2(props, forwardedRef) {
+var DropdownMenuItemIndicator = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ __name34(function DropdownMenuItemIndicator2(props, forwardedRef) {
   const { __scopeDropdownMenu, ...itemIndicatorProps } = props;
   const menuScope = useMenuScope(__scopeDropdownMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuItemIndicator, { ...menuScope, ...itemIndicatorProps, ref: forwardedRef });
 }, "DropdownMenuItemIndicator"));
-var DropdownMenuSeparator = /* @__PURE__ */ React42.forwardRef(/* @__PURE__ */ __name30(function DropdownMenuSeparator2(props, forwardedRef) {
+var DropdownMenuSeparator = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ __name34(function DropdownMenuSeparator2(props, forwardedRef) {
   const { __scopeDropdownMenu, ...separatorProps } = props;
   const menuScope = useMenuScope(__scopeDropdownMenu);
   return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MenuSeparator, { ...menuScope, ...separatorProps, ref: forwardedRef });
@@ -9308,14 +10070,14 @@ __export(dist_exports12, {
   WarningProvider: () => WarningProvider,
   createDialogScope: () => createDialogScope
 });
-var React43 = __toESM(require_react(), 1);
+var React44 = __toESM(require_react(), 1);
 var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
-var __defProp32 = Object.defineProperty;
-var __name31 = (target, value) => __defProp32(target, "name", { value, configurable: true });
+var __defProp36 = Object.defineProperty;
+var __name35 = (target, value) => __defProp36(target, "name", { value, configurable: true });
 var DIALOG_NAME = "Dialog";
 var [createDialogContext, createDialogScope] = createContextScope(DIALOG_NAME);
 var [DialogProvider, useDialogContext] = createDialogContext(DIALOG_NAME);
-var Dialog = /* @__PURE__ */ __name31((props) => {
+var Dialog = /* @__PURE__ */ __name35((props) => {
   const {
     __scopeDialog,
     children,
@@ -9324,8 +10086,8 @@ var Dialog = /* @__PURE__ */ __name31((props) => {
     onOpenChange,
     modal = true
   } = props;
-  const triggerRef = React43.useRef(null);
-  const contentRef = React43.useRef(null);
+  const triggerRef = React44.useRef(null);
+  const contentRef = React44.useRef(null);
   const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry();
   const [open, setOpen] = useControllableState({
     prop: openProp,
@@ -9333,24 +10095,39 @@ var Dialog = /* @__PURE__ */ __name31((props) => {
     onChange: onOpenChange,
     caller: DIALOG_NAME
   });
-  const [titleCount, setTitleCount] = React43.useState(0);
-  const [descriptionCount, setDescriptionCount] = React43.useState(0);
+  const defaultTitleId = useId();
+  const defaultContentId = useId();
+  const [titleId, setTitleId] = React44.useState(defaultTitleId);
+  const [contentId, setContentId] = React44.useState(defaultContentId);
+  const [descriptionIds, setDescriptionIds] = React44.useState(() => /* @__PURE__ */ new Set());
+  const [titleCount, setTitleCount] = React44.useState(0);
+  if (IS_DEVELOPMENT) {
+    const hasMultipleTitles = titleCount > 1;
+    React44.useEffect(() => {
+      warning(
+        !hasMultipleTitles,
+        "Dialog has multiple titles. This is not supported and will lead to accessibility issues."
+      );
+    }, [hasMultipleTitles]);
+  }
   return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
     DialogProvider,
     {
       scope: __scopeDialog,
       triggerRef,
       contentRef,
-      contentId: useId(),
-      titleId: useId(),
-      descriptionId: useId(),
+      contentId: contentId || defaultContentId,
+      setContentId,
+      titleId: titleId || defaultTitleId,
+      setTitleId,
+      descriptionIds,
+      setDescriptionIds,
       titlePresent: titleCount > 0,
-      descriptionPresent: descriptionCount > 0,
+      descriptionPresent: descriptionIds.size > 0,
       setTitleCount,
-      setDescriptionCount,
       open,
       onOpenChange: setOpen,
-      onOpenToggle: React43.useCallback(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
+      onOpenToggle: React44.useCallback(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
       modal,
       branchNodes,
       branchRegistry,
@@ -9359,8 +10136,8 @@ var Dialog = /* @__PURE__ */ __name31((props) => {
   );
 }, "Dialog");
 var TRIGGER_NAME5 = "DialogTrigger";
-var DialogTrigger = /* @__PURE__ */ React43.forwardRef(
-  /* @__PURE__ */ __name31(function DialogTrigger2(props, forwardedRef) {
+var DialogTrigger = /* @__PURE__ */ React44.forwardRef(
+  /* @__PURE__ */ __name35(function DialogTrigger2(props, forwardedRef) {
     const { __scopeDialog, ...triggerProps } = props;
     const context = useDialogContext(TRIGGER_NAME5, __scopeDialog);
     const composedTriggerRef = useComposedRefs(forwardedRef, context.triggerRef);
@@ -9383,14 +10160,14 @@ var PORTAL_NAME3 = "DialogPortal";
 var [PortalProvider3, usePortalContext3] = createDialogContext(PORTAL_NAME3, {
   forceMount: void 0
 });
-var DialogPortal = /* @__PURE__ */ __name31((props) => {
+var DialogPortal = /* @__PURE__ */ __name35((props) => {
   const { __scopeDialog, forceMount, children, container } = props;
   const context = useDialogContext(PORTAL_NAME3, __scopeDialog);
-  return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(PortalProvider3, { scope: __scopeDialog, forceMount, children: React43.Children.map(children, (child) => /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Presence, { present: forceMount || context.open, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Portal, { asChild: true, container, children: child }) })) });
+  return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(PortalProvider3, { scope: __scopeDialog, forceMount, children: React44.Children.map(children, (child) => /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Presence, { present: forceMount || context.open, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Portal, { asChild: true, container, children: child }) })) });
 }, "DialogPortal");
 var OVERLAY_NAME = "DialogOverlay";
-var DialogOverlay = /* @__PURE__ */ React43.forwardRef(
-  /* @__PURE__ */ __name31(function DialogOverlay2(props, forwardedRef) {
+var DialogOverlay = /* @__PURE__ */ React44.forwardRef(
+  /* @__PURE__ */ __name35(function DialogOverlay2(props, forwardedRef) {
     const portalContext = usePortalContext3(OVERLAY_NAME, props.__scopeDialog);
     const { forceMount = portalContext.forceMount, ...overlayProps } = props;
     const context = useDialogContext(OVERLAY_NAME, props.__scopeDialog);
@@ -9398,9 +10175,9 @@ var DialogOverlay = /* @__PURE__ */ React43.forwardRef(
   }, "DialogOverlay")
 );
 var Slot3 = createSlot("DialogOverlay.RemoveScroll");
-var DialogOverlayImpl = /* @__PURE__ */ React43.forwardRef(
+var DialogOverlayImpl = /* @__PURE__ */ React44.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name31(function DialogOverlayImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name35(function DialogOverlayImpl2(props, forwardedRef) {
     const { __scopeDialog, ...overlayProps } = props;
     const context = useDialogContext(OVERLAY_NAME, __scopeDialog);
     const registerDismissableSurface = useDismissableLayerSurface();
@@ -9415,7 +10192,7 @@ var DialogOverlayImpl = /* @__PURE__ */ React43.forwardRef(
         {
           as: Slot3,
           allowPinchZoom: true,
-          shards: React43.useMemo(
+          shards: React44.useMemo(
             () => [context.contentRef, ...context.branchNodes.map((node) => ({ current: node }))],
             [context.contentRef, context.branchNodes]
           ),
@@ -9434,25 +10211,44 @@ var DialogOverlayImpl = /* @__PURE__ */ React43.forwardRef(
   }, "DialogOverlayImpl")
 );
 var CONTENT_NAME6 = "DialogContent";
-var DialogContent = /* @__PURE__ */ React43.forwardRef(
-  /* @__PURE__ */ __name31(function DialogContent2(props, forwardedRef) {
+var DialogContent = /* @__PURE__ */ React44.forwardRef(
+  /* @__PURE__ */ __name35(function DialogContent2(props, forwardedRef) {
     const portalContext = usePortalContext3(CONTENT_NAME6, props.__scopeDialog);
     const { forceMount = portalContext.forceMount, ...contentProps } = props;
     const context = useDialogContext(CONTENT_NAME6, props.__scopeDialog);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Presence, { present: forceMount || context.open, children: context.modal ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(DialogContentModal, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(DialogContentNonModal, { ...contentProps, ref: forwardedRef }) });
   }, "DialogContent")
 );
-var DialogContentModal = /* @__PURE__ */ React43.forwardRef(
+var DialogContentModal = /* @__PURE__ */ React44.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name31(function DialogContentModal2(props, forwardedRef) {
+  /* @__PURE__ */ __name35(function DialogContentModal2(props, forwardedRef) {
     const context = useDialogContext(CONTENT_NAME6, props.__scopeDialog);
-    const contentRef = React43.useRef(null);
+    const contentRef = React44.useRef(null);
     const composedRefs = useComposedRefs(forwardedRef, context.contentRef, contentRef);
-    React43.useEffect(() => {
+    const portalRegistry = usePortalRegistry();
+    React44.useEffect(() => {
       const content = contentRef.current;
-      if (content) return hideOthers(content);
-    }, []);
-    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+      if (content) {
+        const ownerDocument = content.ownerDocument;
+        const portalledElements = [...portalRegistry.elements].filter(
+          (element) => element.ownerDocument === ownerDocument
+        );
+        const hiddenOthers = hideOthers(
+          /* @__PURE__ */ new Set([content, ...portalledElements]),
+          ownerDocument.body
+        );
+        const unsubscribe = portalRegistry.subscribe((element) => {
+          if (element.ownerDocument === ownerDocument) {
+            return hiddenOthers.keep(element);
+          }
+        });
+        return () => {
+          unsubscribe();
+          hiddenOthers();
+        };
+      }
+    }, [portalRegistry]);
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(PortalRegistryProvider, { registry: portalRegistry, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
       DialogContentImpl,
       {
         ...props,
@@ -9474,15 +10270,15 @@ var DialogContentModal = /* @__PURE__ */ React43.forwardRef(
           (event) => event.preventDefault()
         )
       }
-    );
+    ) });
   }, "DialogContentModal")
 );
-var DialogContentNonModal = /* @__PURE__ */ React43.forwardRef(
+var DialogContentNonModal = /* @__PURE__ */ React44.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name31(function DialogContentNonModal2(props, forwardedRef) {
+  /* @__PURE__ */ __name35(function DialogContentNonModal2(props, forwardedRef) {
     const context = useDialogContext(CONTENT_NAME6, props.__scopeDialog);
-    const hasInteractedOutsideRef = React43.useRef(false);
-    const hasPointerDownOutsideRef = React43.useRef(false);
+    const hasInteractedOutsideRef = React44.useRef(false);
+    const hasPointerDownOutsideRef = React44.useRef(false);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
       DialogContentImpl,
       {
@@ -9518,9 +10314,9 @@ var DialogContentNonModal = /* @__PURE__ */ React43.forwardRef(
     );
   }, "DialogContentNonModal")
 );
-var DialogContentImpl = /* @__PURE__ */ React43.forwardRef(
+var DialogContentImpl = /* @__PURE__ */ React44.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name31(function DialogContentImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name35(function DialogContentImpl2(props, forwardedRef) {
     const {
       __scopeDialog,
       trapFocus,
@@ -9528,10 +10324,16 @@ var DialogContentImpl = /* @__PURE__ */ React43.forwardRef(
       onCloseAutoFocus,
       "aria-describedby": ariaDescribedby,
       children,
+      id: idProp,
       ...contentProps
     } = props;
     const context = useDialogContext(CONTENT_NAME6, __scopeDialog);
     useFocusGuards();
+    const { setContentId } = context;
+    useLayoutEffect2(() => {
+      setContentId(toValidId(idProp) || void 0);
+      return () => setContentId(void 0);
+    }, [idProp, setContentId]);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(FocusScopeBranchProvider, { registry: context.branchRegistry, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
       FocusScope,
       {
@@ -9547,7 +10349,7 @@ var DialogContentImpl = /* @__PURE__ */ React43.forwardRef(
             role: "dialog",
             id: context.contentId,
             "aria-labelledby": context.titlePresent ? context.titleId : void 0,
-            "aria-describedby": context.descriptionPresent ? concatAriaDescribedby3(ariaDescribedby, context.descriptionId) : ariaDescribedby,
+            "aria-describedby": context.descriptionPresent ? concatAriaDescribedby3(ariaDescribedby, ...context.descriptionIds) : ariaDescribedby,
             "data-state": getState2(context.open),
             ...contentProps,
             ref: forwardedRef,
@@ -9560,34 +10362,53 @@ var DialogContentImpl = /* @__PURE__ */ React43.forwardRef(
     ) });
   }, "DialogContentImpl")
 );
-var DialogTitle = /* @__PURE__ */ React43.forwardRef(
-  /* @__PURE__ */ __name31(function DialogTitle2(props, forwardedRef) {
-    const { __scopeDialog, ...titleProps } = props;
+var DialogTitle = /* @__PURE__ */ React44.forwardRef(
+  /* @__PURE__ */ __name35(function DialogTitle2(props, forwardedRef) {
+    const { __scopeDialog, id: idProp, ...titleProps } = props;
     const context = useDialogContext("DialogTitle", __scopeDialog);
-    const { setTitleCount } = context;
+    const { setTitleCount, setTitleId } = context;
     useLayoutEffect2(() => {
       setTitleCount((count3) => count3 + 1);
       return () => setTitleCount((count3) => count3 - 1);
     }, [setTitleCount]);
+    useLayoutEffect2(() => {
+      setTitleId(toValidId(idProp) || void 0);
+      return () => setTitleId(void 0);
+    }, [idProp, setTitleId]);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Primitive.h2, { id: context.titleId, ...titleProps, ref: forwardedRef });
   }, "DialogTitle")
 );
-var DialogDescription = /* @__PURE__ */ React43.forwardRef(
+var DialogDescription = /* @__PURE__ */ React44.forwardRef(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name31(function DialogDescription2(props, forwardedRef) {
-    const { __scopeDialog, ...descriptionProps } = props;
+  /* @__PURE__ */ __name35(function DialogDescription2(props, forwardedRef) {
+    const { __scopeDialog, id: idProp, ...descriptionProps } = props;
     const context = useDialogContext("DialogDescription", __scopeDialog);
-    const { setDescriptionCount } = context;
+    const { setDescriptionIds } = context;
+    const generatedId = useId();
+    const id = toValidId(idProp) || generatedId;
     useLayoutEffect2(() => {
-      setDescriptionCount((count3) => count3 + 1);
-      return () => setDescriptionCount((count3) => count3 - 1);
-    }, [setDescriptionCount]);
-    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Primitive.p, { id: context.descriptionId, ...descriptionProps, ref: forwardedRef });
+      setDescriptionIds((descriptionIds) => {
+        if (descriptionIds.has(id)) {
+          return descriptionIds;
+        }
+        const newDescriptionIds = new Set(descriptionIds);
+        newDescriptionIds.add(id);
+        return newDescriptionIds;
+      });
+      return () => {
+        setDescriptionIds((descriptionIds) => {
+          const newDescriptionIds = new Set(descriptionIds);
+          newDescriptionIds.delete(id);
+          return newDescriptionIds.size === descriptionIds.size ? descriptionIds : newDescriptionIds;
+        });
+      };
+    }, [setDescriptionIds, id]);
+    return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Primitive.p, { id, ...descriptionProps, ref: forwardedRef });
   }, "DialogDescription")
 );
 var CLOSE_NAME = "DialogClose";
-var DialogClose = /* @__PURE__ */ React43.forwardRef(
-  /* @__PURE__ */ __name31(function DialogClose2(props, forwardedRef) {
+var DialogClose = /* @__PURE__ */ React44.forwardRef(
+  /* @__PURE__ */ __name35(function DialogClose2(props, forwardedRef) {
     const { __scopeDialog, ...closeProps } = props;
     const context = useDialogContext(CLOSE_NAME, __scopeDialog);
     return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
@@ -9601,27 +10422,38 @@ var DialogClose = /* @__PURE__ */ React43.forwardRef(
     );
   }, "DialogClose")
 );
-var WarningProvider = /* @__PURE__ */ __name31((props) => {
+var WarningProvider = /* @__PURE__ */ __name35((props) => {
   return props.children;
 }, "WarningProvider");
 function concatAriaDescribedby3(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
-    if (typeof value !== "string") continue;
-    for (const id of String(value).trim().split(/\s+/)) {
-      if (id) ids.add(id);
+    if (typeof value !== "string") {
+      continue;
+    }
+    for (const id of value.trim().split(/\s+/)) {
+      if (id) {
+        ids.add(id);
+      }
     }
   }
   return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
 }
-__name31(concatAriaDescribedby3, "concatAriaDescribedby");
+__name35(concatAriaDescribedby3, "concatAriaDescribedby");
 function getState2(open) {
   return open ? "open" : "closed";
 }
-__name31(getState2, "getState");
+__name35(getState2, "getState");
+function toValidId(value) {
+  if (typeof value === "number") {
+    return String(value);
+  }
+  return value;
+}
+__name35(toValidId, "toValidId");
 
 // src/ui/components/overlays.tsx
-var import_react5 = __toESM(require_react(), 1);
+var import_react6 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 function Dialog2({ title, children, footer, onClose, wide }) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Dialog, { open: true, onOpenChange: (open) => !open && onClose(), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(DialogPortal, { children: [
@@ -9674,7 +10506,7 @@ function Toasts({ toasts, onDismiss }) {
   ] }) }, toast.id)) });
 }
 function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
-  const [dragging, setDragging] = (0, import_react5.useState)(false);
+  const [dragging, setDragging] = (0, import_react6.useState)(false);
   const onPointerDown = (event) => {
     event.preventDefault();
     const start = direction === "v" ? event.clientX : event.clientY;
@@ -9717,22 +10549,22 @@ function newRequestId() {
 }
 
 // src/ui/state/app-context.tsx
-var import_react6 = __toESM(require_react(), 1);
+var import_react7 = __toESM(require_react(), 1);
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
-var AppContext = (0, import_react6.createContext)(null);
+var AppContext = (0, import_react7.createContext)(null);
 function AppProvider({ client, viewStore, surface, children }) {
-  const [toasts, setToasts] = (0, import_react6.useState)([]);
-  const [confirm, setConfirm] = (0, import_react6.useState)(null);
-  const [manual, setManual] = (0, import_react6.useState)(null);
-  const [dialog, setDialog] = (0, import_react6.useState)(null);
-  const counter = (0, import_react6.useRef)(0);
-  const inFlight = (0, import_react6.useRef)(/* @__PURE__ */ new Set());
-  const toast = (0, import_react6.useCallback)((text, tone = "running") => {
+  const [toasts, setToasts] = (0, import_react7.useState)([]);
+  const [confirm, setConfirm] = (0, import_react7.useState)(null);
+  const [manual, setManual] = (0, import_react7.useState)(null);
+  const [dialog, setDialog] = (0, import_react7.useState)(null);
+  const counter = (0, import_react7.useRef)(0);
+  const inFlight = (0, import_react7.useRef)(/* @__PURE__ */ new Set());
+  const toast = (0, import_react7.useCallback)((text, tone = "running") => {
     const id = ++counter.current;
     setToasts((list) => [...list.slice(-4), { id, tone, text }]);
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), tone === "failed" ? 9e3 : 5e3);
   }, []);
-  const runCommand = (0, import_react6.useCallback)(
+  const runCommand = (0, import_react7.useCallback)(
     async (kind, params, confirmSpec) => {
       const key = `${kind}:${JSON.stringify(params)}`;
       if (inFlight.current.has(key)) return null;
@@ -9756,16 +10588,16 @@ function AppProvider({ client, viewStore, surface, children }) {
     },
     [client, toast]
   );
-  const confirmAction = (0, import_react6.useCallback)(async (spec) => {
+  const confirmAction = (0, import_react7.useCallback)(async (spec) => {
     const ok = await new Promise((resolve) => setConfirm({ ...spec, resolve }));
     setConfirm(null);
     return ok;
   }, []);
-  const openDialog = (0, import_react6.useCallback)((render) => {
+  const openDialog = (0, import_react7.useCallback)((render) => {
     const close = () => setDialog(null);
     setDialog(render(close));
   }, []);
-  const value = (0, import_react6.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
+  const value = (0, import_react7.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
   return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AppContext.Provider, { value, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(TooltipProvider2, { children: [
     children,
     dialog,
@@ -9798,17 +10630,17 @@ function ManualStepDialog({ step, onClose, onCopied }) {
   );
 }
 function useApp() {
-  const value = (0, import_react6.useContext)(AppContext);
+  const value = (0, import_react7.useContext)(AppContext);
   if (!value) throw new Error("AppProvider missing");
   return value;
 }
 function useFlowView() {
   const { client } = useApp();
-  return (0, import_react6.useSyncExternalStore)(client.subscribe, client.getView);
+  return (0, import_react7.useSyncExternalStore)(client.subscribe, client.getView);
 }
 function useViewState() {
   const { viewStore } = useApp();
-  return (0, import_react6.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
+  return (0, import_react7.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
 }
 var LABELS = {
   "terminal.focus": "Open terminal",
@@ -9855,6 +10687,8 @@ export {
   DismissableLayer,
   FocusScope,
   Portal,
+  PortalRegistryProvider,
+  usePortalRegistry,
   Presence,
   useFocusGuards,
   Combination_default,
