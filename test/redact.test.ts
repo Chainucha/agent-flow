@@ -218,6 +218,18 @@ describe('redactLines', () => {
     assert.deepEqual(redactLines(['Enter password:', 'Connected to db']), ['Enter password:', 'Connected to db'])
   })
 
+  it('hides a secret in JSON whose quotes are escaped, however deep', () => {
+    let text = JSON.stringify({ user: 'ann', password: 'hunt"er22', token_count: '12' })
+    for (let depth = 1; depth <= 3; depth++) {
+      text = JSON.stringify(text)
+      const out = redact(text)
+      assert.doesNotMatch(out, /hunt|er22/)
+      let value: unknown = out
+      for (let i = 0; i <= depth; i++) value = JSON.parse(value as string)
+      assert.deepEqual(value, { user: 'ann', password: '[redacted]', token_count: '12' })
+    }
+  })
+
   it('redacts per-line secrets and keeps line structure', () => {
     assert.deepEqual(redactLines(['ok', 'GITHUB_TOKEN=abcdef123', '']), ['ok', 'GITHUB_TOKEN=[redacted]', ''])
     assert.deepEqual(redactLines([]), [])

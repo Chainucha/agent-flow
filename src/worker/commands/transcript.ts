@@ -1,6 +1,6 @@
 // Reads a worker's conversation with `orca orchestration worker-read` (transcript when Orca has
 // one, labelled terminal output otherwise) and normalizes it for the inspector.
-import { redactAndTruncate, redactLines, stripAnsi, truncate } from '../../shared/redact.ts'
+import { redactAndTruncate, redactJson, redactLines, stripAnsi, truncate } from '../../shared/redact.ts'
 import type { CliRunner } from '../cli/orca-cli.ts'
 
 export type ConversationBlock =
@@ -81,11 +81,21 @@ export function normalizeMessage(raw: unknown): ConversationMessage | null {
     const type = String(b?.type ?? '')
     if (type === 'text' && typeof b.text === 'string') blocks.push({ type: 'text', text: clean(b.text, TEXT_LIMIT) })
     else if ((type === 'thinking' || type === 'reasoning') && typeof b.text === 'string') blocks.push({ type: 'thinking', text: clean(b.text, TEXT_LIMIT) })
-    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: clean(typeof b.input === 'string' ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) })
+    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: toolInput(b.input ?? {}), ...callId(b.callId) })
     else if (type === 'tool-result') blocks.push({ type: 'tool-result', output: clean(typeof b.output === 'string' ? b.output : JSON.stringify(b.output ?? ''), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) })
   }
   if (!blocks.length) return null
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? 'assistant'), ts: typeof m.timestamp === 'number' ? m.timestamp : null, blocks }
+}
+
+/** Orca hands the input over as an object or as text, and that text is often JSON too. */
+function toolInput(input: unknown): string {
+  if (typeof input !== 'string') return truncate(redactJson(input), TOOL_LIMIT)
+  try {
+    return truncate(redactJson(JSON.parse(input)), TOOL_LIMIT)
+  } catch {
+    return clean(input, TOOL_LIMIT)
+  }
 }
 
 /** The id that ties a result to its call; left out when the source has none. */

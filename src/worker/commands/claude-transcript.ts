@@ -2,7 +2,7 @@
 // huge, so they are read backwards, only as far as the messages asked for; every text is redacted
 // before it leaves the worker.
 import { open, stat, type FileHandle } from 'node:fs/promises'
-import { redactAndTruncate } from '../../shared/redact.ts'
+import { redactAndTruncate, redactJson, truncate } from '../../shared/redact.ts'
 import { callId, type AgentOutput, type ConversationBlock, type ConversationMessage, type ImageRef } from './transcript.ts'
 
 const READ_CHUNK = 1024 * 1024
@@ -205,7 +205,7 @@ export function toMessage(entry: Record<string, unknown>): ConversationMessage |
           if (typeof raw.thinking === 'string' && raw.thinking.trim()) blocks.push({ type: 'thinking', text: redactAndTruncate(raw.thinking, TEXT_LIMIT) })
           break
         case 'tool_use':
-          blocks.push({ type: 'tool-call', name: String(raw.name ?? 'tool'), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT), ...callId(raw.id) })
+          blocks.push({ type: 'tool-call', name: String(raw.name ?? 'tool'), input: truncate(redactJson(raw.input ?? {}), TOOL_LIMIT), ...callId(raw.id) })
           break
         case 'tool_result': {
           const parts = Array.isArray(raw.content) ? (raw.content as Record<string, unknown>[]) : null

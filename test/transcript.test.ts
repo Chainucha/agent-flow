@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { normalizeMessage, readWorkerOutput } from '../src/worker/commands/transcript.ts'
+import { toMessage } from '../src/worker/commands/claude-transcript.ts'
 import { FakeCli } from './helpers/fake-context.ts'
 
 const msg = (id: string, blocks: unknown[], role = 'assistant') => ({ id, role, timestamp: 1, source: 'transcript', blocks })
@@ -18,6 +19,30 @@ describe('normalizeMessage', () => {
     assert.deepEqual(m.blocks[0], { type: 'text', text: 'done, token=[redacted]' })
     assert.deepEqual(m.blocks[2], { type: 'tool-call', name: 'shell', input: '{"command":"ls"}' })
     assert.deepEqual(m.blocks[3], { type: 'tool-result', output: 'a\nb', isError: true })
+  })
+
+  it('hides a password in a command, also in JSON within it, and keeps the input valid JSON', () => {
+    const commands = [`curl -d '{"password":"hunter22"}' x`, String.raw`curl -d "{\"password\": \"hunter22\"}" x`, 'mysql --password "hunter22" x', 'export API_KEY="hunter22 x"']
+    for (const command of commands) {
+      const input = { command, env: { password: 'hunter22' }, timeout: 5 }
+      const blocks = [
+        ...normalizeMessage(msg('m1', [{ type: 'tool-call', name: 'Bash', input }, { type: 'tool-call', name: 'Bash', input: JSON.stringify(input) }]))!.blocks,
+        ...toMessage({ type: 'assistant', uuid: 'u', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input }] } })!.blocks
+      ]
+      assert.equal(blocks.length, 3)
+      for (const block of blocks) {
+        const shown = block.type === 'tool-call' ? block.input : ''
+        assert.doesNotMatch(shown, /hunter22/)
+        const parsed = JSON.parse(shown) as typeof input
+        assert.deepEqual([parsed.command.split(' ')[0], parsed.env, parsed.timeout], [command.split(' ')[0], { password: '[redacted]' }, 5])
+      }
+    }
+  })
+
+  it('leaves tool input without a secret as it is', () => {
+    const inputs = ['*** Begin Patch\n+x', '{"command": "ls",  "n": 1}', '42']
+    const m = normalizeMessage(msg('m1', inputs.map((input) => ({ type: 'tool-call', name: 'x', input }))))!
+    assert.deepEqual(m.blocks.map((b) => b.type === 'tool-call' && b.input), [inputs[0], '{"command":"ls","n":1}', '42'])
   })
 
   it('keeps the id that ties a result to its call', () => {

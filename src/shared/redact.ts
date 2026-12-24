@@ -95,6 +95,13 @@ function redactQuotedKeys(text: string): string {
   })
 }
 
+/** The same within a string, where the quotes are escaped: `\"password\": \"…\"`, with more backslashes when nested deeper. */
+const ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, 'g')
+
+function redactEscapedKeys(text: string): string {
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep, value]) => (value && !alreadyRedacted(value) && isSensitiveKey(key!) ? `${q}${key}${q}${sep}${q}${REDACTED}${q}` : null))
+}
+
 /** `--password x`, `--api-key=x`, `--token "a b"`. */
 const CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, 'g')
 
@@ -130,9 +137,15 @@ export function redact(text: string): string {
   let out = text
   for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement)
   out = redactQuotedKeys(out)
+  out = redactEscapedKeys(out)
   out = redactCliFlags(out)
   out = redactAssignments(out)
   return out
+}
+
+/** As JSON text. Each string is redacted before JSON escapes its quotes, which would hide `--password "x"` from the rules. */
+export function redactJson(value: unknown): string {
+  return redact(JSON.stringify(value, (_key, leaf: unknown) => (typeof leaf === 'string' ? redact(leaf) : leaf)))
 }
 
 export function redactNullable(text: string | null | undefined): string | null {
