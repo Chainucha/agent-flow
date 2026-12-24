@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-6PJPV3GT.js";
+} from "./chunk-3E5IQV6D.js";
 import {
   followRow
 } from "./chunk-ME2I4Y7J.js";
@@ -10,7 +10,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-PQMF7QKD.js";
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Chip,
@@ -31,7 +31,7 @@ import {
   taskTime,
   timeAgo,
   useNow
-} from "./chunk-43EGSGKT.js";
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/graph/agent-name.ts
 function agentName(agent, state) {
@@ -133,6 +133,13 @@ function eventText(event, state) {
 function isError(event) {
   return wordingOf(event).error === true;
 }
+function isFailureOf({ targetId, ts }, workerId, { agents }) {
+  if (targetId === workerId) return true;
+  const startedAt = agents[workerId]?.startedAt ?? null;
+  if (!targetId) return startedAt === null || ts >= startedAt;
+  const before = agents[targetId]?.startedAt ?? null;
+  return startedAt !== null && before !== null && before < startedAt && ts >= startedAt;
+}
 function reason(event, state) {
   switch (event.kind) {
     case "command.failed":
@@ -142,6 +149,8 @@ function reason(event, state) {
     case "task.failed":
     case "agent.failed": {
       const task = state.tasks[state.agents[event.entityId]?.taskId ?? event.entityId];
+      const last = task?.assigneeAgentId;
+      if (last && (event.kind === "agent.failed" ? event.entityId !== last : !isFailureOf(event, last, state))) return null;
       return task?.state === "FAILED" && task.result?.message?.trim().split("\n")[0] || null;
     }
     default:
@@ -891,7 +900,7 @@ function taskNode(task, state, extra = {}) {
       asksYou: taskAsksYou(task, state),
       chips,
       details,
-      ...taskTime(task, owner),
+      ...taskTime(task, state),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,
@@ -1347,6 +1356,7 @@ function formatElapsed(ms) {
 export {
   agentName,
   isError,
+  isFailureOf,
   messageTypeText,
   timelineEntries,
   entryMatches,

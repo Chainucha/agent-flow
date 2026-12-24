@@ -2,15 +2,15 @@ import {
   shortcutKey,
   useKeyHint,
   useSingleKeys
-} from "./chunks/chunk-LNJ3X3NC.js";
+} from "./chunks/chunk-CQTV6NF5.js";
 import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-2AQ7CMQR.js";
+} from "./chunks/chunk-55XQRTNK.js";
 import {
   AgentLogo
-} from "./chunks/chunk-YCFW5ACY.js";
+} from "./chunks/chunk-BWLCZTPV.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -65,14 +65,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-Z6WQW7I4.js";
+} from "./chunks/chunk-LQZ6QNJP.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-6PJPV3GT.js";
+} from "./chunks/chunk-3E5IQV6D.js";
 import {
   closeInspector,
   goOnInInspector,
@@ -84,8 +84,8 @@ import {
 } from "./chunks/chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunks/chunk-Q467LZXU.js";
-import "./chunks/chunk-FQMBGCPI.js";
+} from "./chunks/chunk-4EPY5YPN.js";
+import "./chunks/chunk-BLZVXWDY.js";
 import {
   AppProvider,
   newRequestId,
@@ -93,7 +93,7 @@ import {
   useFlowView,
   useToasts,
   useViewState
-} from "./chunks/chunk-PQMF7QKD.js";
+} from "./chunks/chunk-OQ2OND7C.js";
 import {
   Button,
   Chip,
@@ -140,7 +140,7 @@ import {
   taskStatus,
   timeAgo,
   useNow
-} from "./chunks/chunk-43EGSGKT.js";
+} from "./chunks/chunk-3PZJK6H4.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26982,18 +26982,18 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-WTV746IH.js");
+var dialogs = () => import("./chunks/ActionDialogs-5DCQB2CC.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-3JCNUPE5.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-SD7HM3UN.js"), "ProjectsDialog");
-var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-QCVNOOS7.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-DWBH3RHT.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-JJVWKIOX.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BSDUV3PS.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-REIMHXHP.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-3KIJ6ZMA.js"), "ProjectsDialog");
+var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-OVPWRX7D.js"), "ShortcutsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-35CRIMAF.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-CUFCXDEF.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-MTCDN45S.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -27434,14 +27434,14 @@ function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepI
       const node = taskNode(task, state);
       highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent);
       nodes.push(node);
-      const status = taskStatus(task);
+      const { status } = taskStanding(task, state);
       const liveOwner = Boolean(owner?.live);
       const deps = task.deps.filter((dep) => ids.has(dep));
       if (deps.length) {
         for (const dep of deps) {
           const depTask = state.tasks[dep];
           const category = task.kind === "review" ? "review" : task.kind === "test" ? "testing" : task.kind === "merge" ? "merge" : "dependency";
-          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task), activity, liveOwner));
+          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task, state), activity, liveOwner));
         }
       } else if (task.parentId && ids.has(task.parentId)) {
         edges.push(edge(task.parentId, task.id, "hierarchy", status, activity, liveOwner));
@@ -27500,13 +27500,13 @@ function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepI
   }
   return { nodes, edges };
 }
-function depEdgeStatus(dep, task) {
+function depEdgeStatus(dep, task, state) {
   if (!dep) return "ready";
   const depStatus = taskStatus(dep);
   if (depStatus === "failed") return "failed";
   if (depStatus === "cancelled") return "cancelled";
   if (depStatus !== "done") return "blocked";
-  return taskStatus(task) === "done" ? "done" : taskStatus(task);
+  return taskStanding(task, state).status;
 }
 function highlight(node, search, ...values) {
   if (!search.trim()) return;
@@ -30024,12 +30024,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react37 = __toESM(require_react(), 1);
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-A27ICEDK.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-NDT3D5KD.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react37.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-A27ICEDK.js");
+  void import("./chunks/AgentChat-NDT3D5KD.js");
 }
 
 // src/ui/chat/last-output.ts

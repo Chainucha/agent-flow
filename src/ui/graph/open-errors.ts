@@ -3,44 +3,60 @@
 import type { FlowEvent } from '../../shared/events.ts'
 import type { FlowState } from '../../shared/model.ts'
 import { attentionItems, type AttentionItem } from './attention.ts'
-import { isError } from './event-text.ts'
+import { isError, isFailureOf } from './event-text.ts'
 
 /** Ids of the rows made here. */
 const OPEN = 'open:'
-const FAILURES: readonly FlowEvent['kind'][] = ['task.failed', 'agent.failed']
 /** Orca is asked every few seconds; it can tell of the task a while after its worker. */
 const TOGETHER_MS = 5 * 60_000
-/** What a new attempt starts with. A failure from before it is another failure. */
-const NEW_ATTEMPT: readonly FlowEvent['kind'][] = ['task.assigned', 'task.started', 'task.retried', 'agent.created', 'agent.started']
 
 /** `now`: null for a replay, where nothing needs anyone any more. */
 export function errorEvents(events: readonly FlowEvent[], state: FlowState, now: number | null): FlowEvent[] {
   const errors = events.filter(isError)
   const tasks = errors.filter((event) => event.kind === 'task.failed')
   // A worker that fails takes its task along: two records of one failure. The task has the reason.
-  const recorded = errors.filter((event) => event.kind !== 'agent.failed' || !tasks.some((failed) => failed.entityId === state.agents[event.entityId]?.taskId && Math.abs(failed.ts - event.ts) <= TOGETHER_MS))
+  const withItsTask = (event: FlowEvent) => tasks.some((task) => task.entityId === state.agents[event.entityId]?.taskId && isFailureOf(task, event.entityId, state) && Math.abs(task.ts - event.ts) <= TOGETHER_MS)
+  const recorded = errors.filter((event) => event.kind !== 'agent.failed' || !withItsTask(event))
   if (now === null) return recorded
   const missing = attentionItems(state, now).flatMap((item) => (isRecorded(item, events, state) ? [] : (asEvent(item, state) ?? [])))
   return [...recorded, ...missing]
 }
 
-/** Those of `errors` that the list `before` does not show. A failure whose record was dropped comes back as a row made here: that is not news. */
-export function newErrors(errors: readonly FlowEvent[], before: readonly FlowEvent[]): FlowEvent[] {
+/**
+ * Those of `errors` that the list `before` does not show. One failure can change its row: from the worker to its task,
+ * or to a row made here when its record was dropped. That is not news.
+ */
+export function newErrors(errors: readonly FlowEvent[], before: readonly FlowEvent[], state: FlowState): FlowEvent[] {
   const ids = new Set(before.map((event) => event.id))
-  const about = new Set(before.map((event) => event.entityId))
-  return errors.filter((event) => !ids.has(event.id) && !(event.id.startsWith(OPEN) && about.has(event.entityId)))
+  const failed = new Set(before.map((event) => whoFailed(event, state)))
+  return errors.filter((event) => {
+    if (ids.has(event.id) || ids.has(event.id.slice(OPEN.length))) return false
+    const who = whoFailed(event, state)
+    // A worker fails once: another try has another worker. An agent someone talks to can fail again.
+    const once = event.id.startsWith(OPEN) || event.kind === 'task.failed' || Boolean(state.agents[who ?? '']?.taskId)
+    return who === null || !once || !failed.has(who)
+  })
+}
+
+/** The worker or agent a failure is about, or the task when nobody had it. */
+function whoFailed({ kind, entityId, targetId }: FlowEvent, state: FlowState): string | null {
+  if (kind === 'agent.failed') return entityId
+  return kind === 'task.failed' ? (targetId ?? state.tasks[entityId]?.assigneeAgentId ?? entityId) : null
 }
 
 /**
- * Times do not tell whether a failure was recorded: the record has the time Agent Flow saw it, the task the time Orca
- * reports, and an agent's last change can move on after it failed. The order of the events does.
+ * Told by who failed, not by when: a record has the time Agent Flow saw it, a task the time Orca reports, and an
+ * agent's last change can move on after it failed.
  */
-function isRecorded({ kind, selectId, covers }: AttentionItem, events: readonly FlowEvent[], state: FlowState): boolean {
-  // The worker gives the event of a decision the decision's own id.
+function isRecorded({ kind, selectId, agentId, covers }: AttentionItem, events: readonly FlowEvent[], state: FlowState): boolean {
+  // The worker process gives the event of a decision the decision's own id.
   if (kind === 'gate') return events.some((event) => event.id === selectId)
-  const ids = new Set([selectId, ...covers, state.agents[selectId]?.taskId])
-  const last = events.filter((event) => ids.has(event.entityId) && (FAILURES.includes(event.kind) || NEW_ATTEMPT.includes(event.kind))).sort((a, b) => a.ts - b.ts || a.seq - b.seq).at(-1)
-  return last !== undefined && FAILURES.includes(last.kind)
+  const who = agentId ?? selectId
+  const taskId = kind === 'failed-task' ? selectId : state.agents[selectId]?.taskId
+  return events.some((event) => {
+    if (event.kind === 'agent.failed') return event.entityId === who || covers.includes(event.entityId)
+    return event.kind === 'task.failed' && event.entityId === taskId && isFailureOf(event, who, state)
+  })
 }
 
 function asEvent({ kind, selectId, agentId, since, title }: AttentionItem, state: FlowState): FlowEvent | null {

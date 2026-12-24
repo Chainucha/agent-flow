@@ -86,6 +86,16 @@ export function isError(event: FlowEvent): boolean {
   return wordingOf(event).error === true
 }
 
+/** Whether a task's failure is that of this worker, and not of an earlier or a later one. */
+export function isFailureOf({ targetId, ts }: FlowEvent, workerId: string, { agents }: Pick<FlowState, 'agents'>): boolean {
+  if (targetId === workerId) return true
+  const startedAt = agents[workerId]?.startedAt ?? null
+  if (!targetId) return startedAt === null || ts >= startedAt
+  // A worker that fails at once: the task failed before Orca named it, so the event still names the one before.
+  const before = agents[targetId]?.startedAt ?? null
+  return startedAt !== null && before !== null && before < startedAt && ts >= startedAt
+}
+
 function reason(event: FlowEvent, state: FlowState): string | null {
   switch (event.kind) {
     case 'command.failed':
@@ -95,6 +105,9 @@ function reason(event: FlowEvent, state: FlowState): string | null {
     case 'task.failed':
     case 'agent.failed': {
       const task = state.tasks[state.agents[event.entityId]?.taskId ?? event.entityId]
+      // The task keeps the reason of its last try only.
+      const last = task?.assigneeAgentId
+      if (last && (event.kind === 'agent.failed' ? event.entityId !== last : !isFailureOf(event, last, state))) return null
       return (task?.state === 'FAILED' && task.result?.message?.trim().split('\n')[0]) || null
     }
     default:
