@@ -25,7 +25,7 @@ export function Toolbar() {
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0))
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === 'working').length
   const showSummary = surface !== 'panel' && view.filters.runId !== 'all'
-  const connection = flow.mode === 'replay' ? 'Replay' : flow.status === 'live' ? (running ? `${running} running` : 'Live') : flow.lostAt === null ? 'Connecting…' : 'Not connected'
+  const connection = flow.mode === 'replay' ? 'Replay' : flow.status === 'live' ? (running ? `${running} running` : 'Live') : flow.lost === null ? 'Connecting…' : 'Not connected'
   const attention = flow.mode === 'live' ? attentionItems(flow.state, Date.now()).length : 0
   // One column shows the list with its search, or something else over it.
   const searchAway = useLayout() === 'compact' && (view.compactView !== 'agents' || Boolean(view.selectedId))
@@ -79,7 +79,7 @@ export function Toolbar() {
       {surface === 'panel' ? <Button size="sm" iconOnly icon="external" title="Open full board in the browser" aria-label="Open full board" onClick={() => void openDashboard()} /> : null}
       <StartRunButton iconOnly={level >= 1} />
       <span className="af-conn" title={flow.error ?? connection}>
-        <span className={`af-dot ${flow.status === 'live' && running ? 'pulse' : ''}`} data-status={flow.status === 'live' ? (running ? 'running' : 'done') : flow.lostAt === null ? 'blocked' : 'failed'} />
+        <span className={`af-dot ${flow.status === 'live' && running ? 'pulse' : ''}`} data-status={flow.status === 'live' ? (running ? 'running' : 'done') : flow.lost === null ? 'blocked' : 'failed'} />
         <span className={level >= 2 ? 'af-sr-only' : undefined}>{connection}</span>
       </span>
       <MoreMenu level={level} actions={actions} />

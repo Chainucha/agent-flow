@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-KVO2R26Y.js";
+} from "./chunks/chunk-BXA2VUI3.js";
 import {
   AgentLogo
-} from "./chunks/chunk-TLP3O75L.js";
+} from "./chunks/chunk-VZ7PUYKK.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -53,14 +53,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-ATYZBUT2.js";
+} from "./chunks/chunk-HC3CO7Y6.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-OOCAR7UD.js";
+} from "./chunks/chunk-76UL6LPN.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -71,8 +71,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-U4DNYSOB.js";
-import "./chunks/chunk-BI5NAW7E.js";
+} from "./chunks/chunk-UUBZECCC.js";
+import "./chunks/chunk-FWUORQPB.js";
 import {
   AppProvider,
   Button,
@@ -107,6 +107,7 @@ import {
   clock,
   failureOf,
   formatTokens,
+  holdClock,
   isFinished,
   isTypingTarget,
   newRequestId,
@@ -122,7 +123,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-VRXPETPU.js";
+} from "./chunks/chunk-DV62EGY2.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -14017,12 +14018,12 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState23 = React.useState;
-    var useEffect20 = React.useEffect;
+    var useState24 = React.useState;
+    var useEffect21 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
-      var value2 = getSnapshot(), _useState = useState23({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+      var value2 = getSnapshot(), _useState = useState24({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect6(
         function() {
           inst.value = value2;
@@ -14031,7 +14032,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value2, getSnapshot]
       );
-      useEffect20(
+      useEffect21(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -14094,7 +14095,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore2 = shim.useSyncExternalStore;
     var useRef14 = React.useRef;
-    var useEffect20 = React.useEffect;
+    var useEffect21 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14138,7 +14139,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
-      useEffect20(
+      useEffect21(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -17663,7 +17664,7 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react48 = __toESM(require_react(), 1);
+var import_react49 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
@@ -26964,17 +26965,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-LUYYW2UW.js");
+var dialogs = () => import("./chunks/ActionDialogs-AZFO2LME.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-3GFSJC6J.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-2CLISRJD.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-XOYYOJUO.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-GU7YDPUP.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-ELIBACKA.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-GUPNJOZQ.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-DH7WJ4E6.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-MHY45BEA.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-BZ4O62VT.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-4YK2IGWV.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -29885,12 +29886,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react36 = __toESM(require_react(), 1);
 var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react36.lazy)(() => import("./chunks/AgentChat-HLLF77DZ.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react36.lazy)(() => import("./chunks/AgentChat-NKCP5ARM.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(import_react36.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-HLLF77DZ.js");
+  void import("./chunks/AgentChat-NKCP5ARM.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -31000,7 +31001,7 @@ function Toolbar() {
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === "working").length;
   const showSummary = surface !== "panel" && view.filters.runId !== "all";
-  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.lostAt === null ? "Connecting\u2026" : "Not connected";
+  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.lost === null ? "Connecting\u2026" : "Not connected";
   const attention = flow.mode === "live" ? attentionItems(flow.state, Date.now()).length : 0;
   const searchAway = useLayout() === "compact" && (view.compactView !== "agents" || Boolean(view.selectedId));
   const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary, searchAway].join("|"));
@@ -31056,7 +31057,7 @@ function Toolbar() {
     surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(StartRunButton, { iconOnly: level >= 1 }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.lostAt === null ? "blocked" : "failed" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.lost === null ? "blocked" : "failed" }),
       /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: level >= 2 ? "af-sr-only" : void 0, children: connection })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(MoreMenu, { level, actions })
@@ -31064,16 +31065,25 @@ function Toolbar() {
 }
 
 // src/ui/components/ConnectionNotice.tsx
+var import_react45 = __toESM(require_react(), 1);
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var BREAK_MS = 4e3;
 function ConnectionNotice() {
-  const { lostAt, mode } = useFlowView();
-  const now3 = useNow(lostAt !== null);
-  if (lostAt === null || mode === "replay" || now3 - lostAt < BREAK_MS) return null;
+  const { lost: now3, mode } = useFlowView();
+  const lost = mode === "live" ? now3 : null;
+  const [told, setTold] = (0, import_react45.useState)(null);
+  (0, import_react45.useEffect)(() => {
+    if (!lost) return;
+    const timer2 = setTimeout(() => setTold(lost), lost.noticedAt + BREAK_MS - Date.now());
+    return () => clearTimeout(timer2);
+  }, [lost]);
+  const since = lost && told === lost ? lost.since : null;
+  (0, import_react45.useEffect)(() => since === null ? void 0 : holdClock(since), [since]);
+  if (since === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-banner af-lost", role: "alert", children: [
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("b", { children: [
       "Not connected since ",
-      clock(lostAt),
+      clock(since),
       "."
     ] }),
     " The board shows how things were then, and your agents may have moved on. It catches up by itself when Orca answers again."
@@ -31081,7 +31091,7 @@ function ConnectionNotice() {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react45 = __toESM(require_react(), 1);
+var import_react46 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -31123,12 +31133,12 @@ var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react45.useRef)(null);
-  const queue = (0, import_react45.useRef)([]);
-  const timer2 = (0, import_react45.useRef)(null);
-  const [polite, setPolite] = (0, import_react45.useState)("");
-  const [urgent, setUrgent] = (0, import_react45.useState)("");
-  (0, import_react45.useEffect)(() => {
+  const previous = (0, import_react46.useRef)(null);
+  const queue = (0, import_react46.useRef)([]);
+  const timer2 = (0, import_react46.useRef)(null);
+  const [polite, setPolite] = (0, import_react46.useState)("");
+  const [urgent, setUrgent] = (0, import_react46.useState)("");
+  (0, import_react46.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -31145,8 +31155,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react45.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react45.useEffect)(() => {
+  (0, import_react46.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react46.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -31161,13 +31171,13 @@ function LiveAnnouncer() {
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react46 = __toESM(require_react(), 1);
+var import_react47 = __toESM(require_react(), 1);
 var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react46.useState)(null);
-  (0, import_react46.useEffect)(() => {
+  const [url, setUrl] = (0, import_react47.useState)(null);
+  (0, import_react47.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -31207,7 +31217,7 @@ function StarPrompt() {
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react47 = __toESM(require_react(), 1);
+var import_react48 = __toESM(require_react(), 1);
 var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
@@ -31220,9 +31230,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react47.useState)(null);
-  const [busy, setBusy] = (0, import_react47.useState)(false);
-  (0, import_react47.useEffect)(() => {
+  const [info, setInfo] = (0, import_react48.useState)(null);
+  const [busy, setBusy] = (0, import_react48.useState)(false);
+  (0, import_react48.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -31334,7 +31344,7 @@ function App() {
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
   const rightWidth = Math.min(panels.rightWidth, maxRight);
   const caps = flow.state.capabilities;
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, "data-lost": flow.mode === "live" && flow.lostAt !== null || void 0, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, "data-lost": flow.mode === "live" && flow.lost !== null || void 0, children: [
     /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(LiveAnnouncer, {}),
     /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(StarPrompt, {}),
     /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
@@ -31518,11 +31528,14 @@ function emptyState() {
 
 // src/ui/state/viewer-ping.ts
 var VIEWER_PING_MS = 3e4;
-function startViewerPing(transport, onUnanswered) {
+var ANSWER_MS = 1e4;
+function startViewerPing(transport, onResult) {
   if (typeof document === "undefined") return () => void 0;
   const ping = () => {
     if (document.visibilityState !== "visible") return;
-    void transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} }).then((response) => response.ok || onUnanswered());
+    const answer = transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} }).then((response) => response.ok);
+    const tooLate = new Promise((resolve) => setTimeout(() => resolve(false), ANSWER_MS));
+    void Promise.race([answer, tooLate]).then(onResult);
   };
   const onVisibility = () => {
     if (document.visibilityState === "visible") ping();
@@ -31541,7 +31554,11 @@ var FlowClient = class {
     this.transport = transport;
   }
   live = { state: emptyState(), events: [] };
-  view = { state: emptyState(), events: [], status: "connecting", error: null, lostAt: null, mode: "live", replay: null, loaded: false, revision: 0 };
+  view = { state: emptyState(), events: [], status: "connecting", error: null, lost: null, mode: "live", replay: null, loaded: false, revision: 0 };
+  /** Two things keep the state right, and each can fail alone: the news stream and the last full copy. Orca's panel has no word on its stream. */
+  stream = "live";
+  copyFailed = false;
+  heardAt = 0;
   listeners = /* @__PURE__ */ new Set();
   unsubscribe = null;
   resyncing = false;
@@ -31551,12 +31568,16 @@ var FlowClient = class {
   replayRecord = null;
   outputListeners = /* @__PURE__ */ new Set();
   start() {
-    const stopPing = startViewerPing(this.transport, () => void this.resync());
+    const stopPing = startViewerPing(this.transport, (answered) => answered ? this.heard() : void this.resync());
     const unsubscribe = this.transport.subscribe({
       delta: (delta) => this.onDelta(delta),
       resync: () => void this.resync(),
       output: (agentId) => this.outputListeners.forEach((listener) => listener(agentId)),
-      status: (status) => this.update({ status: status === "live" && !this.view.loaded ? "connecting" : status })
+      heard: () => this.heard(),
+      status: (status) => {
+        this.stream = status;
+        this.update({});
+      }
     });
     this.unsubscribe = () => {
       unsubscribe();
@@ -31589,10 +31610,13 @@ var FlowClient = class {
     try {
       const snapshot = await this.transport.snapshot();
       this.live = { state: snapshot.state, events: snapshot.events };
-      if (this.view.mode === "live") this.update({ state: snapshot.state, events: snapshot.events, error: null, status: "live", loaded: true });
-      else this.update({ error: null, status: "live", loaded: true });
+      this.copyFailed = false;
+      this.heard();
+      if (this.view.mode === "live") this.update({ state: snapshot.state, events: snapshot.events, error: null, loaded: true });
+      else this.update({ error: null, loaded: true });
     } catch (error) {
-      this.update({ error: error.message, status: "offline" });
+      this.copyFailed = true;
+      this.update({ error: error.message });
       this.retry = setTimeout(() => void this.resync(), 3e3);
     } finally {
       this.resyncing = false;
@@ -31639,7 +31663,11 @@ var FlowClient = class {
     state.messages = record.messages.filter((message) => atEnd || message.createdAt <= until);
     return { state, events: shown };
   }
+  heard() {
+    this.heardAt = Date.now();
+  }
   onDelta(delta) {
+    this.heard();
     const current = this.live.state;
     if (delta.fromSeq !== current.seq) {
       void this.resync();
@@ -31665,7 +31693,9 @@ var FlowClient = class {
   }
   update(partial) {
     const next = { ...this.view, ...partial, revision: this.view.revision + 1 };
-    this.view = { ...next, lostAt: next.status === "live" || !next.loaded ? null : next.lostAt ?? Date.now() };
+    const status = this.copyFailed ? "offline" : next.loaded ? this.stream : "connecting";
+    const upToDate = status === "live" || status === "connecting";
+    this.view = { ...next, status, lost: upToDate || !next.loaded ? null : next.lost ?? { since: this.heardAt, noticedAt: Date.now() } };
     for (const listener of this.listeners) listener();
   }
 };
@@ -31688,16 +31718,20 @@ function readToken() {
   }
 }
 var UNREACHABLE = "Agent Flow does not answer. Check that Orca is open.";
+var SNAPSHOT_MS = 2e4;
+var RECONNECT_MAX_MS = 5e3;
 function createHttpTransport(token) {
   const headers = { Authorization: `Bearer ${token}` };
   return {
     kind: "http",
     async snapshot() {
-      const res = await fetch("/api/snapshot", { headers, cache: "no-store" }).catch(() => {
+      const res = await fetch("/api/snapshot", { headers, cache: "no-store", signal: AbortSignal.timeout(SNAPSHOT_MS) }).catch(() => {
         throw new Error(UNREACHABLE);
       });
       if (!res.ok) throw new Error(res.status === 401 ? "The dashboard link is missing its token or the token is wrong." : `Snapshot failed (${res.status}).`);
-      return await res.json();
+      return await res.json().catch(() => {
+        throw new Error(UNREACHABLE);
+      });
     },
     async command(request) {
       try {
@@ -31722,7 +31756,7 @@ function createHttpTransport(token) {
             attempt = 0;
             setStatus("live");
             handlers.resync();
-            await readStream(res.body, (event, data) => {
+            await readStream(res.body, () => handlers.heard?.(), (event, data) => {
               if (event === "delta") handlers.delta(JSON.parse(data));
               else if (event === "output") {
                 const agentId = JSON.parse(data).agentId;
@@ -31734,7 +31768,7 @@ function createHttpTransport(token) {
           }
           attempt++;
           setStatus(attempt > 5 ? "offline" : "reconnecting");
-          await new Promise((resolve) => setTimeout(resolve, Math.min(15e3, 500 * 2 ** Math.min(attempt, 5))));
+          await new Promise((resolve) => setTimeout(resolve, Math.min(RECONNECT_MAX_MS, 500 * 2 ** Math.min(attempt, 5))));
         }
       };
       void connect();
@@ -31748,13 +31782,14 @@ function createHttpTransport(token) {
     }
   };
 }
-async function readStream(body, onEvent) {
+async function readStream(body, onChunk, onEvent) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   for (; ; ) {
     const { value: value2, done } = await reader.read();
     if (done) return;
+    onChunk();
     buffer += decoder.decode(value2, { stream: true });
     let index2;
     while ((index2 = buffer.indexOf("\n\n")) >= 0) {
@@ -31831,7 +31866,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_react49.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(App, {}) }) })
   );
 }
 void boot();

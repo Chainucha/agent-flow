@@ -36,7 +36,7 @@ export function App() {
   const rightWidth = Math.min(panels.rightWidth, maxRight)
   const caps = flow.state.capabilities
   return (
-    <div className={`af-app ${compact ? 'af-compact' : ''}`} data-lost={(flow.mode === 'live' && flow.lostAt !== null) || undefined}>
+    <div className={`af-app ${compact ? 'af-compact' : ''}`} data-lost={(flow.mode === 'live' && flow.lost !== null) || undefined}>
       <LiveAnnouncer />
       <StarPrompt />
       <div>

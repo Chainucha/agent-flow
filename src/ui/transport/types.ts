@@ -7,6 +7,8 @@ export type TransportHandlers = {
   delta: (delta: FlowDelta) => void
   resync: () => void
   status: (status: ConnectionStatus) => void
+  /** Any sign of life from the worker, also when it has no news. */
+  heard?: () => void
   /** An agent's conversation changed; views showing it fetch again. */
   output?: (agentId: string) => void
 }
