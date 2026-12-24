@@ -165,7 +165,9 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Type a caption and send with the image', act: async () => { b.click('textbox', /^Message /); b.type('[Test fixture] what is wrong here?'); await sleep(200); b.click('button', 'Send message') }, expect: `!T.css('.af-chat-attachment')`, check: async () => (await sent('agent.attach', (c) => c.params.done === true)).length >= 1 && (await sent('agent.prompt', (c) => Array.isArray(c.params.attachments) && c.params.attachments.length === 2 && String(c.params.text).includes('what is wrong'))).length === 1, settle: 3000 },
     ...promptActionSteps(b, sent),
     { name: 'The bottom panel starts as a bar of tabs', act: () => {}, expect: `T.css('.af-bottom').offsetHeight === 36 && !!T.tab('History') && !T.css('.af-bottom-body')` },
-    { name: 'Open it from the toolbar', act: () => b.toolbar('Show timeline'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
+    { name: 'Open it from the toolbar', act: () => b.toolbar('Timeline panel'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
+    { name: 'The menu says that it is on', act: async () => { b.click('button', 'More controls'); await sleep(300) }, expect: `T.menuText('Timeline panel').getAttribute('aria-checked') === 'true' && T.menuText('Inspector').getAttribute('aria-checked') !== null` },
+    { name: 'Esc closes the menu', act: () => b.key('Escape'), expect: `!T.open('menu') && !!T.css('.af-bottom-body')` },
     { name: 'Close it with its own button', act: () => b.click('button', 'Close panel'), expect: `T.css('.af-bottom').offsetHeight === 36` },
     { name: 'A click on “History” opens it there', act: () => b.click('tab', /^History/), expect: `T.text().includes('Pick two runs')`, settle: 3000 },
     {

@@ -11,7 +11,7 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
   const view = useViewState()
   const replaying = useFlowView().mode === 'replay'
   const projects = useProjectList()
-  const choice = (label: string, on: boolean, onSelect: () => void) => ({ label, icon: on ? 'check' : undefined, onSelect })
+  const choice = (label: string, on: boolean, onSelect: () => void) => ({ label, checked: on, onSelect })
   const groups: MenuEntry[][] = []
   if (level >= 4)
     groups.push([
@@ -33,7 +33,7 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
       choice('All projects', view.filters.projectKey === 'all', () => viewStore.setFilters({ projectKey: 'all' })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ])
-  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? ('check' as const) : icon, disabled, onSelect: onClick })))
+  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon, checked: pressed, disabled, onSelect: onClick })))
   return <Menu wide align="end" trigger={<MoreTrigger />} items={groups.flatMap((group, i) => (i ? ['separator' as const, ...group] : group))} />
 }
 
