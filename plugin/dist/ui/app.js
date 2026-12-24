@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-N6LC5ULR.js";
+} from "./chunks/chunk-BXA2VUI3.js";
 import {
   AgentLogo
-} from "./chunks/chunk-L5L7KZCO.js";
+} from "./chunks/chunk-VZ7PUYKK.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -55,14 +55,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-QNLNSGIG.js";
+} from "./chunks/chunk-H4ZAU4IV.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-DYVUPA27.js";
+} from "./chunks/chunk-76UL6LPN.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -73,8 +73,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-URTNDQFA.js";
-import "./chunks/chunk-PYVYZ6WB.js";
+} from "./chunks/chunk-UUBZECCC.js";
+import "./chunks/chunk-FWUORQPB.js";
 import {
   AppProvider,
   Button,
@@ -107,7 +107,9 @@ import {
   cardLabel,
   cardStatus,
   clock,
+  failureOf,
   formatTokens,
+  holdClock,
   isFinished,
   isTypingTarget,
   newRequestId,
@@ -123,7 +125,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-6BMMPU4M.js";
+} from "./chunks/chunk-DV62EGY2.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -14018,12 +14020,12 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState23 = React.useState;
+    var useState24 = React.useState;
     var useEffect22 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
-      var value2 = getSnapshot(), _useState = useState23({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+      var value2 = getSnapshot(), _useState = useState24({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect6(
         function() {
           inst.value = value2;
@@ -17664,7 +17666,7 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react48 = __toESM(require_react(), 1);
+var import_react49 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
@@ -26870,10 +26872,15 @@ function NodeResizer({ nodeId, isVisible = true, handleClassName, handleStyle, l
 var import_react19 = __toESM(require_react(), 1);
 
 // src/ui/actions/entity-actions.ts
-function actionsFor(entity, state, viewOnly = false) {
+var VIEW_ONLY = "View-only browser dashboard: use the Agent Flow panel in Orca, or turn on \u201CAllow controls from the browser dashboard\u201D in Agent Flow settings.";
+var REPLAY = "This is a saved run, and things may have changed since. Go back to live to act on it.";
+function whyNoActions({ mode, state }, host) {
+  if (mode === "replay") return REPLAY;
+  return host === "http" && state.capabilities.dashboardControls !== true ? VIEW_ONLY : null;
+}
+function actionsFor(entity, state, off = null) {
   const all = actionsForEntity(entity, state);
-  if (!viewOnly) return all;
-  return all.map((a) => ({ ...a, disabled: true, reason: "View-only browser dashboard: use the Agent Flow panel in Orca, or turn on \u201CAllow controls from the browser dashboard\u201D in Agent Flow settings." }));
+  return off ? all.map((a) => ({ ...a, disabled: true, reason: off })) : all;
 }
 function actionsForEntity(entity, state) {
   const caps = state.capabilities.commands;
@@ -26960,17 +26967,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-NV6CBOYU.js");
+var dialogs = () => import("./chunks/ActionDialogs-AZFO2LME.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-JLUTDXTJ.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-425PGFBK.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-OPGDPEOT.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-3ZIPUICA.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6RXF4X3J.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-GUPNJOZQ.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-DH7WJ4E6.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-MHY45BEA.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-BZ4O62VT.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-KFE6XIO6.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28139,14 +28146,13 @@ function truncate(text, max) {
 // src/ui/actions/batch-actions.ts
 var RETRYABLE = ["FAILED", "CANCELLED", "BLOCKED"];
 var NAMED = 3;
-function batchActionsFor(entities, state, viewOnly) {
+function batchActionsFor(entities, state, off) {
   const stop = /* @__PURE__ */ new Map();
   const retry = /* @__PURE__ */ new Map();
   const cancel = /* @__PURE__ */ new Map();
-  const viewOnlyReason = viewOnly ? "View-only browser dashboard." : null;
   const taskName = (id2) => state.tasks[id2].displayName ?? state.tasks[id2].title;
   for (const entity of entities) {
-    const actions = actionsFor(entity, state, viewOnly);
+    const actions = actionsFor(entity, state, off);
     const stopAction = actions.find((a) => a.id === "stop" && a.kind === "agent.stop" && !a.disabled);
     if (stopAction) stop.set(String(stopAction.params.agentId), { kind: "agent.stop", params: stopAction.params, name: agentName(state.agents[entity.id], state) });
     const cancelAction = actions.find((a) => a.id === "cancel" && a.kind === "task.cancel" && !a.disabled);
@@ -28154,13 +28160,13 @@ function batchActionsFor(entities, state, viewOnly) {
     const taskId = entity.type === "task" ? entity.id : entity.type === "agent" ? state.agents[entity.id]?.taskId : null;
     const task = taskId ? state.tasks[taskId] : void 0;
     const retryCap = state.capabilities.commands["task.retry"];
-    if (task && RETRYABLE.includes(task.state) && retryCap?.available && !viewOnly) retry.set(task.id, { kind: "task.retry", params: { taskId: task.id, runId: task.runId }, name: taskName(task.id) });
+    if (task && RETRYABLE.includes(task.state) && retryCap?.available && !off) retry.set(task.id, { kind: "task.retry", params: { taskId: task.id, runId: task.runId }, name: taskName(task.id) });
   }
   const list = (map) => [...map.values()];
   return [
-    { id: "stop", label: "Stop workers", icon: "stop", danger: true, commands: list(stop), reason: viewOnlyReason ?? "No running orchestration workers in the selection." },
-    { id: "retry", label: "Retry tasks", icon: "retry", danger: false, commands: list(retry), reason: viewOnlyReason ?? state.capabilities.commands["task.retry"]?.reason ?? "No failed, cancelled or blocked tasks in the selection. A finished task is retried from its own menu." },
-    { id: "cancel", label: "Cancel tasks", icon: "block", danger: true, commands: list(cancel), reason: viewOnlyReason ?? "No open tasks in the selection." }
+    { id: "stop", label: "Stop workers", icon: "stop", danger: true, commands: list(stop), reason: off ?? "No running orchestration workers in the selection." },
+    { id: "retry", label: "Retry tasks", icon: "retry", danger: false, commands: list(retry), reason: off ?? state.capabilities.commands["task.retry"]?.reason ?? "No failed, cancelled or blocked tasks in the selection. A finished task is retried from its own menu." },
+    { id: "cancel", label: "Cancel tasks", icon: "block", danger: true, commands: list(cancel), reason: off ?? "No open tasks in the selection." }
   ];
 }
 function batchConfirm(action) {
@@ -28217,8 +28223,8 @@ var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
 function SelectionBar({ entities, onClear }) {
   const { client } = useApp();
   const flow = useFlowView();
-  const viewOnly = client.transport.kind === "http" && flow.state.capabilities.dashboardControls !== true;
-  const actions = (0, import_react17.useMemo)(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === "replay"), [entities, flow.state, viewOnly, flow.mode]);
+  const off = whyNoActions(flow, client.transport.kind);
+  const actions = (0, import_react17.useMemo)(() => batchActionsFor(entities, flow.state, off), [entities, flow.state, off]);
   const { run, busy } = useBatchRunner();
   if (entities.length < 2) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
@@ -28525,8 +28531,8 @@ function CanvasInner() {
     (event, node) => {
       event.preventDefault();
       viewStore.set({ selectedId: node.id });
-      const state = client.getView().state;
-      const actions = actionsFor(node.data.entity, state, client.transport.kind === "http" && state.capabilities.dashboardControls !== true);
+      const shown = client.getView();
+      const actions = actionsFor(node.data.entity, shown.state, whyNoActions(shown, client.transport.kind));
       const items = [
         { label: "Inspect", icon: "eye", onSelect: () => viewStore.set({ selectedId: node.id, panels: { ...viewStore.get().panels, right: true } }) },
         ...node.data.collapsible ? [{ label: node.data.collapsed ? "Expand group" : "Collapse group", icon: "down", onSelect: () => viewStore.toggleCollapsed(node.id, node.data.collapsed) }] : [],
@@ -29344,10 +29350,6 @@ function FullText({ title, preview, detailKey, bare }) {
   const { client } = useApp();
   const [full, setFull] = (0, import_react28.useState)(null);
   const [error, setError] = (0, import_react28.useState)(null);
-  (0, import_react28.useEffect)(() => {
-    setFull(null);
-    setError(null);
-  }, [detailKey]);
   const truncated = preview.endsWith("\u2026");
   const load = async () => {
     const response = await client.transport.command({ requestId: newRequestId(), kind: "entity.detail", params: { key: detailKey } });
@@ -29379,7 +29381,7 @@ function FailureCard({ title, reason, actions, onChat }) {
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "block", size: 14 }),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("b", { id: "af-failure-title", children: title })
     ] }),
-    reason ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(FullText, { preview: reason.text, detailKey: reason.detailKey, bare: true }) : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "af-pending-note", children: [
+    reason ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(FullText, { preview: reason.text, detailKey: reason.detailKey, bare: true }, reason.detailKey) : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "af-pending-note", children: [
       "It gave no reason.",
       onChat ? " The chat may show what happened." : ""
     ] }),
@@ -29905,12 +29907,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react36 = __toESM(require_react(), 1);
 var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react36.lazy)(() => import("./chunks/AgentChat-HYDZYG4M.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react36.lazy)(() => import("./chunks/AgentChat-NKCP5ARM.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(import_react36.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-HYDZYG4M.js");
+  void import("./chunks/AgentChat-NKCP5ARM.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30370,7 +30372,9 @@ function questionTab(id2, state) {
   const entity = resolveEntity(id2, state);
   if (entity?.type === "gate" || entity?.type === "task" && state.tasks[entity.id].state === "FAILED") return "overview";
   const agent = entity?.type === "agent" ? state.agents[entity.id] : void 0;
-  return agent?.live && agent.state === "blocked" ? "output" : null;
+  if (!agent) return null;
+  if (asksYou(agent)) return "output";
+  return failureOf(agent, state.tasks[agent.taskId ?? ""]) ? "overview" : null;
 }
 function resolveEntity(id2, state) {
   if (!id2) return null;
@@ -30455,7 +30459,7 @@ function AgentOverview({ agent, state, onChat }) {
     requestFocus(agent.parentId);
   };
   const actions = useActions({ type: "agent", id: agent.id }, state);
-  const failed = !agent.live && (task ? task.state === "FAILED" : agent.state === "failed");
+  const failed = failureOf(agent, task);
   const cost = estimateCostUsd(agent.tokens, agent.model) != null;
   const first = [
     ["Status", /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
@@ -30464,6 +30468,8 @@ function AgentOverview({ agent, state, onChat }) {
       agent.live ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
     ] })],
     ["Task", task?.title],
+    // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
+    ["Task status", task && taskStatus(task) !== agentStatus(agent) ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(StatusText, { status: taskStatus(task) }) : void 0],
     ["Depends on", task ? dependsOn(task, state) : void 0],
     ["Phase", isSubagent && agent.workflowPhase || void 0],
     ["Outcome", agent.outcome ?? void 0],
@@ -30492,14 +30498,14 @@ function AgentOverview({ agent, state, onChat }) {
     ...task ? taskDetails(task) : []
   ];
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
-    failed ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FailureCard, { title: task ? "Its task failed" : "This agent failed", reason: failureReason(task), actions: actions.filter((action) => ["retry", "resume"].includes(action.id)), onChat }) }) : null,
+    failed ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FailureCard, { title: failed === "task" ? "Its task failed" : "This agent failed", reason: failed === "task" ? failureReason(task) : null, actions: actions.filter((action) => ["retry", "resume"].includes(action.id)), onChat }) }) : null,
     isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Facts, { facts: first }) }),
     agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("h4", { children: "Brief" }),
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-pre", children: agent.description })
     ] }) : null,
-    task ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(TaskText, { task }) : null,
+    task ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(TaskText, { task, reasonShown: failed === "task" }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(MoreFacts, { facts: rest, unknown: [...first, ...rest].filter(([, value2]) => value2 === null || value2 === "") })
   ] });
 }
@@ -30536,26 +30542,25 @@ function TaskOverview({ task, state, onChat }) {
         ]
       }
     ) }),
-    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(TaskText, { task }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(TaskText, { task, reasonShown: task.state === "FAILED" }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(MoreFacts, { facts: details, unknown: details.filter(([, value2]) => value2 === null) })
   ] });
 }
 var failureReason = (task) => task?.result?.message ? { text: task.result.message, detailKey: `result:${task.id}` } : null;
-function TaskText({ task }) {
-  const failed = task.state === "FAILED";
+function TaskText({ task, reasonShown }) {
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
-    task.result && (!failed || task.result.filesModified.length) ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "af-section", children: [
+    task.result && (!reasonShown || task.result.filesModified.length) ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("h4", { children: [
         "Result ",
         task.result.outcome ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Chip, { tone: task.result.outcome === "succeeded" ? "success" : "danger", children: task.result.outcome }) : null
       ] }),
-      task.result.message && !failed ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }) : null,
+      task.result.message && !reasonShown ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }, `result:${task.id}`) : null,
       task.result.filesModified.length ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("h4", { style: { marginTop: 8 }, children: "Files modified" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "af-pre", children: task.result.filesModified.join("\n") })
       ] }) : null
     ] }) : null,
-    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }) : null
+    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }, `task:${task.id}`) : null
   ] });
 }
 function Activity({ events, agent, state }) {
@@ -30598,7 +30603,7 @@ function Activity({ events, agent, state }) {
 }
 function useActions(entity, state) {
   const { client } = useApp();
-  return actionsFor(entity, state, client.transport.kind === "http" && state.capabilities.dashboardControls !== true);
+  return actionsFor(entity, state, whyNoActions(useFlowView(), client.transport.kind));
 }
 function Controls2({ entity, state }) {
   const runAction = useActionRunner();
@@ -31023,7 +31028,7 @@ function Toolbar() {
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === "working").length;
   const showSummary = surface !== "panel" && view.filters.runId !== "all";
-  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.lostAt === null ? "Connecting\u2026" : "Not connected";
+  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.lost === null ? "Connecting\u2026" : "Not connected";
   const attention = flow.mode === "live" ? attentionItems(flow.state, Date.now()).length : 0;
   const searchAway = useLayout() === "compact" && (view.compactView !== "agents" || Boolean(view.selectedId));
   const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary, searchAway].join("|"));
@@ -31079,7 +31084,7 @@ function Toolbar() {
     surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(StartRunButton, { iconOnly: level >= 1 }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.lostAt === null ? "blocked" : "failed" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.lost === null ? "blocked" : "failed" }),
       /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: level >= 2 ? "af-sr-only" : void 0, children: connection })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(MoreMenu, { level, actions })
@@ -31087,16 +31092,25 @@ function Toolbar() {
 }
 
 // src/ui/components/ConnectionNotice.tsx
+var import_react45 = __toESM(require_react(), 1);
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var BREAK_MS = 4e3;
 function ConnectionNotice() {
-  const { lostAt, mode } = useFlowView();
-  const now3 = useNow(lostAt !== null);
-  if (lostAt === null || mode === "replay" || now3 - lostAt < BREAK_MS) return null;
+  const { lost: now3, mode } = useFlowView();
+  const lost = mode === "live" ? now3 : null;
+  const [told, setTold] = (0, import_react45.useState)(null);
+  (0, import_react45.useEffect)(() => {
+    if (!lost) return;
+    const timer2 = setTimeout(() => setTold(lost), lost.noticedAt + BREAK_MS - Date.now());
+    return () => clearTimeout(timer2);
+  }, [lost]);
+  const since = lost && told === lost ? lost.since : null;
+  (0, import_react45.useEffect)(() => since === null ? void 0 : holdClock(since), [since]);
+  if (since === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-banner af-lost", role: "alert", children: [
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("b", { children: [
       "Not connected since ",
-      clock(lostAt),
+      clock(since),
       "."
     ] }),
     " The board shows how things were then, and your agents may have moved on. It catches up by itself when Orca answers again."
@@ -31104,7 +31118,7 @@ function ConnectionNotice() {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react45 = __toESM(require_react(), 1);
+var import_react46 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -31146,12 +31160,12 @@ var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react45.useRef)(null);
-  const queue = (0, import_react45.useRef)([]);
-  const timer2 = (0, import_react45.useRef)(null);
-  const [polite, setPolite] = (0, import_react45.useState)("");
-  const [urgent, setUrgent] = (0, import_react45.useState)("");
-  (0, import_react45.useEffect)(() => {
+  const previous = (0, import_react46.useRef)(null);
+  const queue = (0, import_react46.useRef)([]);
+  const timer2 = (0, import_react46.useRef)(null);
+  const [polite, setPolite] = (0, import_react46.useState)("");
+  const [urgent, setUrgent] = (0, import_react46.useState)("");
+  (0, import_react46.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -31168,8 +31182,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react45.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react45.useEffect)(() => {
+  (0, import_react46.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react46.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -31184,13 +31198,13 @@ function LiveAnnouncer() {
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react46 = __toESM(require_react(), 1);
+var import_react47 = __toESM(require_react(), 1);
 var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react46.useState)(null);
-  (0, import_react46.useEffect)(() => {
+  const [url, setUrl] = (0, import_react47.useState)(null);
+  (0, import_react47.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -31230,7 +31244,7 @@ function StarPrompt() {
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react47 = __toESM(require_react(), 1);
+var import_react48 = __toESM(require_react(), 1);
 var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
@@ -31243,9 +31257,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react47.useState)(null);
-  const [busy, setBusy] = (0, import_react47.useState)(false);
-  (0, import_react47.useEffect)(() => {
+  const [info, setInfo] = (0, import_react48.useState)(null);
+  const [busy, setBusy] = (0, import_react48.useState)(false);
+  (0, import_react48.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -31358,7 +31372,7 @@ function App() {
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
   const rightWidth = Math.min(panels.rightWidth, maxRight);
   const caps = flow.state.capabilities;
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, "data-lost": flow.mode === "live" && flow.lostAt !== null || void 0, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, "data-lost": flow.mode === "live" && flow.lost !== null || void 0, children: [
     /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(LiveAnnouncer, {}),
     /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(StarPrompt, {}),
     /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
@@ -31542,11 +31556,14 @@ function emptyState() {
 
 // src/ui/state/viewer-ping.ts
 var VIEWER_PING_MS = 3e4;
-function startViewerPing(transport, onUnanswered) {
+var ANSWER_MS = 1e4;
+function startViewerPing(transport, onResult) {
   if (typeof document === "undefined") return () => void 0;
   const ping = () => {
     if (document.visibilityState !== "visible") return;
-    void transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} }).then((response) => response.ok || onUnanswered());
+    const answer = transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} }).then((response) => response.ok);
+    const tooLate = new Promise((resolve) => setTimeout(() => resolve(false), ANSWER_MS));
+    void Promise.race([answer, tooLate]).then(onResult);
   };
   const onVisibility = () => {
     if (document.visibilityState === "visible") ping();
@@ -31565,7 +31582,11 @@ var FlowClient = class {
     this.transport = transport;
   }
   live = { state: emptyState(), events: [] };
-  view = { state: emptyState(), events: [], status: "connecting", error: null, lostAt: null, mode: "live", replay: null, loaded: false, revision: 0 };
+  view = { state: emptyState(), events: [], status: "connecting", error: null, lost: null, mode: "live", replay: null, loaded: false, revision: 0 };
+  /** Two things keep the state right, and each can fail alone: the news stream and the last full copy. Orca's panel has no word on its stream. */
+  stream = "live";
+  copyFailed = false;
+  heardAt = 0;
   listeners = /* @__PURE__ */ new Set();
   unsubscribe = null;
   resyncing = false;
@@ -31575,12 +31596,16 @@ var FlowClient = class {
   replayRecord = null;
   outputListeners = /* @__PURE__ */ new Set();
   start() {
-    const stopPing = startViewerPing(this.transport, () => void this.resync());
+    const stopPing = startViewerPing(this.transport, (answered) => answered ? this.heard() : void this.resync());
     const unsubscribe = this.transport.subscribe({
       delta: (delta) => this.onDelta(delta),
       resync: () => void this.resync(),
       output: (agentId) => this.outputListeners.forEach((listener) => listener(agentId)),
-      status: (status) => this.update({ status: status === "live" && !this.view.loaded ? "connecting" : status })
+      heard: () => this.heard(),
+      status: (status) => {
+        this.stream = status;
+        this.update({});
+      }
     });
     this.unsubscribe = () => {
       unsubscribe();
@@ -31613,10 +31638,13 @@ var FlowClient = class {
     try {
       const snapshot = await this.transport.snapshot();
       this.live = { state: snapshot.state, events: snapshot.events };
-      if (this.view.mode === "live") this.update({ state: snapshot.state, events: snapshot.events, error: null, status: "live", loaded: true });
-      else this.update({ error: null, status: "live", loaded: true });
+      this.copyFailed = false;
+      this.heard();
+      if (this.view.mode === "live") this.update({ state: snapshot.state, events: snapshot.events, error: null, loaded: true });
+      else this.update({ error: null, loaded: true });
     } catch (error) {
-      this.update({ error: error.message, status: "offline" });
+      this.copyFailed = true;
+      this.update({ error: error.message });
       this.retry = setTimeout(() => void this.resync(), 3e3);
     } finally {
       this.resyncing = false;
@@ -31663,7 +31691,11 @@ var FlowClient = class {
     state.messages = record.messages.filter((message) => atEnd || message.createdAt <= until);
     return { state, events: shown };
   }
+  heard() {
+    this.heardAt = Date.now();
+  }
   onDelta(delta) {
+    this.heard();
     const current = this.live.state;
     if (delta.fromSeq !== current.seq) {
       void this.resync();
@@ -31689,7 +31721,9 @@ var FlowClient = class {
   }
   update(partial) {
     const next = { ...this.view, ...partial, revision: this.view.revision + 1 };
-    this.view = { ...next, lostAt: next.status === "live" || !next.loaded ? null : next.lostAt ?? Date.now() };
+    const status = this.copyFailed ? "offline" : next.loaded ? this.stream : "connecting";
+    const upToDate = status === "live" || status === "connecting";
+    this.view = { ...next, status, lost: upToDate || !next.loaded ? null : next.lost ?? { since: this.heardAt, noticedAt: Date.now() } };
     for (const listener of this.listeners) listener();
   }
 };
@@ -31712,16 +31746,20 @@ function readToken() {
   }
 }
 var UNREACHABLE = "Agent Flow does not answer. Check that Orca is open.";
+var SNAPSHOT_MS = 2e4;
+var RECONNECT_MAX_MS = 5e3;
 function createHttpTransport(token) {
   const headers = { Authorization: `Bearer ${token}` };
   return {
     kind: "http",
     async snapshot() {
-      const res = await fetch("/api/snapshot", { headers, cache: "no-store" }).catch(() => {
+      const res = await fetch("/api/snapshot", { headers, cache: "no-store", signal: AbortSignal.timeout(SNAPSHOT_MS) }).catch(() => {
         throw new Error(UNREACHABLE);
       });
       if (!res.ok) throw new Error(res.status === 401 ? "The dashboard link is missing its token or the token is wrong." : `Snapshot failed (${res.status}).`);
-      return await res.json();
+      return await res.json().catch(() => {
+        throw new Error(UNREACHABLE);
+      });
     },
     async command(request) {
       try {
@@ -31746,7 +31784,7 @@ function createHttpTransport(token) {
             attempt = 0;
             setStatus("live");
             handlers.resync();
-            await readStream(res.body, (event, data) => {
+            await readStream(res.body, () => handlers.heard?.(), (event, data) => {
               if (event === "delta") handlers.delta(JSON.parse(data));
               else if (event === "output") {
                 const agentId = JSON.parse(data).agentId;
@@ -31758,7 +31796,7 @@ function createHttpTransport(token) {
           }
           attempt++;
           setStatus(attempt > 5 ? "offline" : "reconnecting");
-          await new Promise((resolve) => setTimeout(resolve, Math.min(15e3, 500 * 2 ** Math.min(attempt, 5))));
+          await new Promise((resolve) => setTimeout(resolve, Math.min(RECONNECT_MAX_MS, 500 * 2 ** Math.min(attempt, 5))));
         }
       };
       void connect();
@@ -31772,13 +31810,14 @@ function createHttpTransport(token) {
     }
   };
 }
-async function readStream(body, onEvent) {
+async function readStream(body, onChunk, onEvent) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   for (; ; ) {
     const { value: value2, done } = await reader.read();
     if (done) return;
+    onChunk();
     buffer += decoder.decode(value2, { stream: true });
     let index2;
     while ((index2 = buffer.indexOf("\n\n")) >= 0) {
@@ -31855,7 +31894,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_react49.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(App, {}) }) })
   );
 }
 void boot();

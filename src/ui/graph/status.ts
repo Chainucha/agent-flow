@@ -49,6 +49,20 @@ export function taskStatus(task: TaskRecord): VisualStatus {
 /** A blocked agent waits for the person's answer. A blocked task waits for other tasks. */
 export const asksYou = (agent: Pick<AgentRecord, 'live' | 'state'>) => agent.live && agent.state === 'blocked'
 
+const CLOSED: readonly TaskRecord['state'][] = ['DONE', 'APPROVED', 'MERGED', 'CANCELLED', 'FAILED']
+
+/**
+ * What failed, when this agent's page should offer a way on: its task, or the agent itself with the task still open.
+ * A subagent and an earlier attempt carry the task too, but it is not theirs to fail.
+ */
+export function failureOf(agent: AgentRecord, task: TaskRecord | undefined): 'task' | 'agent' | null {
+  if (!task) return agent.state === 'failed' ? 'agent' : null
+  if (task.assigneeAgentId !== agent.id) return null
+  // An agent that still runs may be on its way to a second result.
+  if (task.state === 'FAILED') return agent.live ? null : 'task'
+  return agent.state === 'failed' && !CLOSED.includes(task.state) ? 'agent' : null
+}
+
 export const STATUS_LABEL: Record<VisualStatus, string> = {
   running: 'Running',
   waiting: 'Waiting',
@@ -117,7 +131,7 @@ export function kindWorthPrinting(kind: string | null): string | null {
 /** "claude-opus-5-5" → "Opus 5.5"; unknown ids pass through. */
 export function shortModel(model: string | null): string | null {
   if (!model) return null
-  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/i.exec(model)
+  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/i.exec(model)
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? '.' + claude[3] : ''}`
   return model.length > 24 ? model.slice(0, 23) + '…' : model
 }
