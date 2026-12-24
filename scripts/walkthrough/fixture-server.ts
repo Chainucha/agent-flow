@@ -185,6 +185,8 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
       if (Buffer.concat(chunks).length > 66_560) return json(res, { ok: false, error: { code: 'too_large', message: 'Request body too large.' } })
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { kind: string; params?: Record<string, unknown>; confirmed?: boolean }
       commands.push({ kind: body.kind, params: body.params ?? {}, confirmed: body.confirmed === true })
+      // Orca says no to whatever says so in its text.
+      if (JSON.stringify(body.params ?? {}).includes('[refuse this]')) return json(res, { ok: false, error: { code: 'action_failed', message: '[Test fixture] Orca is busy. Try again.' } })
       const result = answer(body.kind, body.params ?? {})
       return json(res, result === null ? { ok: false, error: { code: 'not_found', message: 'No such saved run.' } } : { ok: true, result })
     }

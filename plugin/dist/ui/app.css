@@ -1752,6 +1752,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   font-size: var(--af-text-xs);
   color: var(--af-muted-fg);
 }
+.af-form-hint[data-refused] {
+  flex: 1 1 100%;
+  color: var(--af-failed-text);
+  overflow-wrap: anywhere;
+}
 .af-field {
   display: grid;
   gap: 4px;
