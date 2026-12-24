@@ -117,7 +117,7 @@ export function kindWorthPrinting(kind: string | null): string | null {
 /** "claude-opus-5-5" → "Opus 5.5"; unknown ids pass through. */
 export function shortModel(model: string | null): string | null {
   if (!model) return null
-  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/i.exec(model)
+  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/i.exec(model)
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? '.' + claude[3] : ''}`
   return model.length > 24 ? model.slice(0, 23) + '…' : model
 }

@@ -246,6 +246,8 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
   const first: Fact[] = [
     ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
     ['Task', task?.title],
+    // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
+    ['Task status', task && taskStatus(task) !== agentStatus(agent) ? <StatusText status={taskStatus(task)} /> : undefined],
     ['Depends on', task ? dependsOn(task, state) : undefined],
     ['Phase', (isSubagent && agent.workflowPhase) || undefined],
     ['Outcome', agent.outcome ?? undefined],
