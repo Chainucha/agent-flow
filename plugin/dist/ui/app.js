@@ -28408,6 +28408,13 @@ function CanvasInner() {
     setSelection((several) => several.size > 1 ? /* @__PURE__ */ new Set() : several);
   }, [view.selectedId]);
   (0, import_react19.useEffect)(() => {
+    const drawn = new Set(nodes.map((node) => node.id));
+    setSelection((several) => {
+      const left = new Set([...several].filter((id2) => drawn.has(id2)));
+      return left.size === several.size ? several : left.size > 1 ? left : /* @__PURE__ */ new Set();
+    });
+  }, [nodes]);
+  (0, import_react19.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
@@ -28452,7 +28459,7 @@ function CanvasInner() {
       const selects = changes.filter((change) => change.type === "select");
       if (selects.length) {
         const current = viewStore.get().selectedId;
-        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current ? [current] : []);
+        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current && rf.getNode(current) ? [current] : []);
         const next = new Set(shown);
         for (const change of selects) if (change.type === "select") change.selected ? next.add(change.id) : next.delete(change.id);
         if (!sameSet(next, selectionRef.current)) setSelection(next);
@@ -28484,7 +28491,7 @@ function CanvasInner() {
         });
       }
     },
-    [viewStore]
+    [rf, viewStore]
   );
   const onNodeDragStop = (0, import_react19.useCallback)(
     (_, _node, dragged) => {
@@ -28518,6 +28525,7 @@ function CanvasInner() {
       const card = event.target instanceof Element && event.target.matches(".react-flow__node:not(.react-flow__node-project)") ? event.target.getAttribute("data-id") : null;
       if (event.defaultPrevented && !(card && event.key === " ") || isTypingTarget(event.target)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
+        if (event.target instanceof Element && event.target.closest(".af-side.right")) return;
         event.preventDefault();
         setSelection(new Set(cardIds.current));
         viewStore.set({ selectedId: cardIds.current.length === 1 ? cardIds.current[0] : null });
@@ -28617,6 +28625,11 @@ function CanvasInner() {
             onNodeDragStop,
             onNodeContextMenu,
             onPaneClick: () => setMenu(null),
+            onNodeClick: (event, node) => {
+              if (event.shiftKey || event.metaKey || event.ctrlKey || selectionRef.current.size < 2 || node.type === "project") return;
+              setSelection(/* @__PURE__ */ new Set());
+              viewStore.set({ selectedId: node.id });
+            },
             onMoveStart: (event) => {
               if (event) userMoved.current = true;
             },
