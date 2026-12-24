@@ -10,6 +10,12 @@ type Server = { commands: Recorded[]; refresh: () => Promise<void>; streamReply:
 
 /** A notification shows, and it lies on no button, tab or field. */
 const TOAST_IS_CLEAR = `(() => { const box = (e) => e.getBoundingClientRect(); const toasts = T.all('.af-toast').map(box); const controls = T.all('button, input, textarea, [role=tab], [role=combobox]').filter((e) => !e.closest('.af-toast, .react-flow__node, [inert]')).map(box); return toasts.length > 0 && toasts.every((t) => controls.every((c) => c.right <= t.left || c.left >= t.right || c.bottom <= t.top || c.top >= t.bottom)) })()`
+/** Straight from the page, so that every runner of these steps has it. */
+const fixturePost = (b: Browser, path: string) => b.evaluate(`(fetch('/__test/${path}', { method: 'POST' }), true)`)
+const openDecision = (b: Browser) => fixturePost(b, 'gate?id=g_fx&task=t_docs&question=Which%20date%20format%3F')
+const ANSWERING = `T.css('.af-decision').innerText.includes('Which date format?') && document.activeElement === T.css('.af-decision textarea')`
+const ANSWERED = `T.css('.af-decision').innerText.includes('Decision answered') && !T.css('.af-decision textarea') && document.activeElement === T.css('.af-decision')`
+const SAME_COUNT = `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]`
 
 export function fixtureSteps(b: Browser, server: Server) {
   const sent = async (kind: string, test: (c: Recorded) => boolean = () => true) => {
@@ -40,7 +46,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Widen the sidebar with the arrow keys', act: () => { b.evaluate(`(window.__left = T.css('.af-side.left').offsetWidth, T.css('[role=separator][aria-label="Sidebar width"]').focus(), true)`); b.key('ArrowRight'); b.key('ArrowRight') }, expect: `T.css('.af-side.left').offsetWidth === window.__left + 32 && document.activeElement.getAttribute('aria-valuenow') === String(window.__left + 32)` },
     { name: 'And back', act: () => { b.key('ArrowLeft'); b.key('ArrowLeft') }, expect: `T.css('.af-side.left').offsetWidth === window.__left` },
     // The agents by how they stand. "Needs you" is the toolbar's number.
-    { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]` },
+    { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: SAME_COUNT },
     { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
     { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
     { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
@@ -75,6 +81,19 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Inspector: Actions tab', act: () => b.click('tab', /^Actions/), expect: `T.tab('Actions').getAttribute('data-state') === 'active' && T.text().includes('Stop worker')` },
     { name: 'Inspector: Info tab', act: () => b.click('tab', /^Info/), expect: `T.tab('Info').getAttribute('data-state') === 'active'` },
     { name: 'Close the inspector', act: () => b.click('button', 'Close inspector'), expect: `!T.css('.af-side.right')` },
+    // A decision, with the keyboard alone: it opens on its question, with the answer field ready.
+    { name: 'A decision opens (announced, and counted)', act: () => openDecision(b), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Decision needed: Which date format?' && ${SAME_COUNT}`, settle: 4000 },
+    { name: 'Open “needs you” with the keyboard', act: () => { b.evaluate(`(T.css('.af-attention-btn').focus(), true)`); b.key('Enter') }, expect: `T.open('menu') && T.menuText('Which date format?').innerText.includes('Update docs')` },
+    { name: 'Pick the decision: its question, ready to answer', act: () => { b.key('ArrowDown'); b.key('Enter') }, expect: `!T.open('menu') && ${ANSWERING} && T.css('.af-side.right .af-panel-head').innerText === 'Update docs'` },
+    { name: 'Look at the worker’s chat, then pick it again', act: async () => { b.click('tab', /^Chat/); await sleep(300); b.click('button', /needs? you$/); await sleep(300); b.click('menuitem', /Which date format/) }, expect: `!T.open('menu') && ${ANSWERING}` },
+    { name: 'Type the answer, Tab, Enter: it is sent, and the keyboard stays there', act: () => { b.type('[Test fixture] ISO 8601'); b.key('Tab'); b.key('Enter') }, expect: `${ANSWERED} && T.css('.af-decision').innerText.includes('ISO 8601')`, check: async () => (await sent('gate.resolve', (c) => c.params.gateId === 'g_fx' && c.params.runId === 'run_fx' && c.params.resolution === '[Test fixture] ISO 8601')).length === 1 },
+    { name: 'It has left “needs you”, in both places', act: () => sleep(1500), expect: `!document.querySelector('[data-row="gate:g_fx"]') && ${SAME_COUNT} && ${ANSWERED} && !T.css('.af-pending-note')` },
+    { name: 'A decision with no known task says why it has no answer field', act: async () => { fixturePost(b, 'gate?id=g_lost&question=Ship%20it%3F'); await sleep(500); b.click('button', /^Decision, Decision: Ship it/) }, expect: `T.css('.af-decision').innerText.includes('does not know which task') && !T.css('.af-decision textarea') && document.activeElement === T.css('.af-decision')` },
+    { name: 'Answered in the coordinator: it says so', act: () => fixturePost(b, 'gate?id=g_lost&answer=Yes'), expect: `T.css('.af-decision').innerText.includes('Decision answered') && T.css('.af-decision').innerText.includes('Yes')` },
+    { name: 'A view-only browser says where to answer', act: async () => { fixturePost(b, 'controls'); fixturePost(b, 'gate?id=g_fx'); await sleep(500); b.click('button', /^Update docs, Decision: Which date/) }, expect: `T.css('.af-decision').innerText.includes('use the Agent Flow panel in Orca') && !T.css('.af-decision textarea')` },
+    { name: 'With controls again, in Workflow: the decision’s own card', act: async () => { fixturePost(b, 'controls?on=1'); b.click('radio', 'Workflow'); await sleep(500); b.click('button', /^Update docs, Decision: Which date/) }, expect: `${ANSWERING} && T.css('.react-flow__node.selected').dataset.id === 'gate:g_fx'` },
+    { name: 'Its card leaves with the answer, the inspector stays', act: () => fixturePost(b, 'gate?id=g_fx&answer=ISO'), expect: `!document.querySelector('[data-id="gate:g_fx"]') && ${ANSWERED}` },
+    { name: 'Close it: the keyboard is in the list', act: () => { b.click('radio', 'Hierarchy'); b.click('button', 'Close inspector') }, expect: `!T.css('.af-side.right') && !!document.activeElement.closest('.af-side-section')` },
     { name: 'Open the run dropdown', act: () => b.click('combobox', 'Orchestration run'), expect: `T.open('listbox') && T.text().includes('done')` },
     { name: 'Pick the test run (totals appear)', act: () => b.click('option', /Build the login page/), expect: `!T.open('listbox') && !!T.css('.af-run-summary') && T.css('.af-run-summary').innerText.includes('1/4')` },
     { name: 'The sidebar names the run it is narrowed to', act: () => {}, expect: `T.css('.af-side.left .af-side-filter').innerText.includes('Build the login page')` },
@@ -219,6 +238,10 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     // Kept from an earlier visit; in the panel only the More menu has the project picker.
     { name: 'A saved project filter is named above the groups', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, filters: { ...view.filters, projectKey: 'project:gone' } })); return true })()`); await b.reload(PANEL) }, expect: `T.css('.af-side-filter').innerText.includes('a project that is gone') && T.css('#af-section-count-working').innerText === '0'`, settle: 6000 },
     { name: '“Show all” clears it', act: () => b.click('button', 'Show all projects and runs'), expect: `!T.css('.af-side-filter') && Number(T.css('#af-section-count-working').innerText) > 0 && document.activeElement.closest('.af-side-section')` },
+    { name: 'A decision opens: Enter on its row shows the question over the list', act: async () => { openDecision(b); await sleep(500); b.evaluate(`(document.querySelector('[data-row="gate:g_fx"]').focus(), true)`); b.key('Enter') }, expect: `${ANSWERING} && document.documentElement.scrollWidth <= innerWidth && T.css('.af-side.right').scrollWidth <= innerWidth` },
+    { name: 'Esc twice goes back to the row', act: () => { b.key('Escape'); b.key('Escape') }, expect: `!T.css('.af-decision') && ${row} && ${row}.dataset.row === 'gate:g_fx'` },
+    { name: 'Open it from “needs you” and answer', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.click('menuitem', /Which date format/); await sleep(300); b.type('[Test fixture] ISO 8601'); b.key('Tab'); b.key('Enter') }, expect: ANSWERED },
+    { name: 'Esc goes back to the list, where it is gone', act: async () => { await sleep(1500); b.key('Escape') }, expect: `!T.css('.af-decision') && !document.querySelector('[data-row="gate:g_fx"]') && !!document.activeElement.closest('.af-side-section')` },
     { name: 'Type “docs” in “Find an agent”', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-list-row').length === 1` },
     { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
     { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },

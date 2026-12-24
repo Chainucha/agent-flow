@@ -147,6 +147,9 @@ button per choice.
   again  3. No`) becomes buttons; a button re-reads the screen and presses that key only if the same
   menu is still there, then checks it went away.
 - Choices that keep allowing things ("don't ask again", "always") ask you to confirm first.
+- **Decisions** (Orca's decision gates): picking one under **Needs you** opens the question in the Info
+  tab, with a field for your answer. The task it belongs to offers **Answer decision…** too. Answering is
+  a coordinator-only action (below).
 - **Chat sessions** (no terminal): the question is shown, but Orca's plugin API cannot answer it, so
   the card says to answer it in the chat in Orca.
 
@@ -192,7 +195,7 @@ per click, and reports Orca's real answer. Destructive ones ask for confirmation
 | Cancel task | `worker-stop`, then `task-update failed/cancelled` | Second step needs the coordinator (below) |
 | Retry / dispatch task (pick agent, model, effort) | `orca orchestration worker-start [--retry-of]` | Coordinator only |
 | New task, dependencies | `orca orchestration task-create` | Coordinator only |
-| Resolve decision gate, message an agent | `gate-resolve`, `send` | Coordinator only |
+| Answer a decision, message an agent | `gate-resolve`, `send` | Coordinator only |
 | Change a running agent's model/effort | none | **Not supported by Orca**: shown disabled. Choose the model when retrying or dispatching instead. |
 | Pause / resume an agent | none | **Not supported by Orca** |
 

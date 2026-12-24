@@ -1,7 +1,7 @@
 // Actions for a selected entity, shared by the context menu and the inspector. Each action is
 // enabled only when the worker reported the backing command as available.
 import type { CommandKind } from '../../shared/commands.ts'
-import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
+import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
 import type { IconName } from '../components/Icon.tsx'
 import type { EntityRef } from '../graph/types.ts'
 
@@ -52,8 +52,8 @@ function actionsForEntity(entity: EntityRef, state: FlowState): EntityAction[] {
   if (entity.type === 'gate') {
     const gate = state.gates[entity.id]
     const task = gate?.taskId ? state.tasks[gate.taskId] : undefined
-    if (!gate || !task) return []
-    return [make('resolve', 'Resolve decision…', 'task', 'ui.gateDialog', { gateId: gate.id, runId: task.runId }, { disabled: !caps['gate.resolve']?.available, reason: caps['gate.resolve']?.reason ?? null })]
+    if (!gate || !task || gate.status !== 'pending') return []
+    return [answerAction(gate, task, 'Answer decision…', state, make)]
   }
   return []
 }
@@ -81,11 +81,18 @@ function agentActions(agent: AgentRecord, state: FlowState, make: Make): EntityA
   return list
 }
 
+function answerAction(gate: GateRecord, task: TaskRecord, label: string, state: FlowState, make: Make): EntityAction {
+  const cap = state.capabilities.commands['gate.resolve']
+  return make(`answer:${gate.id}`, label, 'task', 'ui.gateDialog', { gateId: gate.id, runId: task.runId }, { disabled: !cap?.available, reason: cap?.reason ?? null })
+}
+
 function taskActions(task: TaskRecord, state: FlowState, make: Make): EntityAction[] {
   const live = task.dispatchIds.some((id) => state.agents[`dispatch:${id}`]?.live)
   const retryable = ['FAILED', 'CANCELLED', 'BLOCKED', 'DONE'].includes(task.state)
   const dispatchable = ['READY', 'PENDING'].includes(task.state) && !task.dispatchIds.length
+  const decisions = Object.values(state.gates).filter((gate) => gate.taskId === task.id && gate.status === 'pending')
   return [
+    ...decisions.map((gate, i) => answerAction(gate, task, decisions.length > 1 ? `Answer decision ${i + 1}…` : 'Answer decision…', state, make)),
     make('dispatch', 'Dispatch to an agent…', 'play', 'ui.retryDialog', { taskId: task.id, runId: task.runId, mode: 'dispatch' }, { disabled: !dispatchable, reason: dispatchable ? state.capabilities.commands['task.dispatch']?.reason ?? null : 'Only ready tasks without a worker can be dispatched.' }),
     make('retry', 'Retry…', 'retry', 'ui.retryDialog', { taskId: task.id, runId: task.runId, mode: 'retry' }, { disabled: !retryable, reason: retryable ? state.capabilities.commands['task.retry']?.reason ?? null : 'Only finished, failed or blocked tasks can be retried.' }),
     make('cancel', 'Cancel task', 'stop', 'task.cancel', { taskId: task.id, runId: task.runId }, { danger: true, disabled: ['DONE', 'MERGED', 'CANCELLED'].includes(task.state), reason: live ? 'Stops its worker, then marks it cancelled (coordinator).' : null }),

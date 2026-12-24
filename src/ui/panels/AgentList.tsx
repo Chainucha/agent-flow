@@ -93,7 +93,7 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
     render: (control) => <LiveRow row={row} control={control} now={now} oneProject={view.filters.projectKey !== 'all'} current={view.selectedId === row.id} open={nested.isOpen(row.id)} onToggle={() => nested.toggle(row.id)} onOpen={() => openOnBoard(row.id)} />,
     under: row.subagents.map(agentRow)
   })
-  const attentionRow = (row: AttentionRow): SideRow => ({ id: row.key, render: (control) => <NeedsYouRow row={row} control={control} now={now} current={view.selectedId === row.item.selectId} onOpen={() => openAttention(viewStore, row.item)} /> })
+  const attentionRow = (row: AttentionRow): SideRow => ({ id: row.item.selectId, render: (control) => <NeedsYouRow row={row} control={control} now={now} current={view.selectedId === row.item.selectId} onOpen={() => openAttention(viewStore, row.item)} /> })
 
   return (
     <>

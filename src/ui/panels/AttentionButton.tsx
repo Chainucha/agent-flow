@@ -1,5 +1,5 @@
 // Toolbar button that counts what needs the person (blocked agents, open decisions, recent
-// failures) and jumps to each one: selects it, opens the inspector and centers it on the canvas.
+// failures) and jumps to each one: selects it, opens the inspector on it and centers its card.
 import { forwardRef, useMemo, type ComponentPropsWithoutRef } from 'react'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { timeAgo, useNow } from '../components/primitives.tsx'
@@ -7,7 +7,7 @@ import { Menu } from '../components/ui/Menu.tsx'
 import { attentionItems, type AttentionItem, type AttentionKind } from '../graph/attention.ts'
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView } from '../state/app-context.tsx'
-import { requestFocus } from '../state/focus.ts'
+import { requestFocus, showQuestion } from '../state/focus.ts'
 import type { ViewStore } from '../state/view-store.ts'
 
 export const ATTENTION_ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
@@ -17,7 +17,9 @@ export function openAttention(viewStore: ViewStore, item: AttentionItem): void {
   // Failures are not "active": show everything so the card is on the canvas.
   if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }))
-  requestFocus(item.selectId)
+  // The hierarchy has no cards for tasks and decisions: there it is the card of the agent they are about.
+  requestFocus((viewStore.get().mode === 'hierarchy' && item.agentId) || item.selectId)
+  showQuestion()
 }
 
 const AttentionTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'> & { count: number; urgent: boolean }>(function AttentionTrigger({ count, urgent, ...rest }, ref) {

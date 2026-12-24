@@ -10,6 +10,8 @@ export type AttentionItem = {
   kind: AttentionKind
   /** The node / entity to select. */
   selectId: string
+  /** The agent it is about, if any: its logo, what a search finds the item by, and its card where the item has none. */
+  agentId: string | null
   title: string
   detail: string
   since: number | null
@@ -30,16 +32,16 @@ export function attentionItems(state: FlowState, now: number): AttentionItem[] {
   for (const agent of currentAgents(state)) {
     const name = agentName(agent, state)
     if (agent.live && agent.state === 'blocked') {
-      items.push({ kind: 'blocked', selectId: agent.id, title: name, detail: 'Needs your answer', since: agent.stateSince })
+      items.push({ kind: 'blocked', selectId: agent.id, agentId: agent.id, title: name, detail: 'Needs your answer', since: agent.stateSince })
     } else if (agent.state === 'failed' && agent.role !== 'subagent') {
       const at = lastChangeAt(agent)
-      if (now - at <= RECENT_FAILURE_MS) items.push({ kind: 'failed-agent', selectId: agent.id, title: name, detail: 'Agent failed', since: at })
+      if (now - at <= RECENT_FAILURE_MS) items.push({ kind: 'failed-agent', selectId: agent.id, agentId: agent.id, title: name, detail: 'Agent failed', since: at })
     }
   }
   for (const gate of Object.values(state.gates)) {
     if (gate.status !== 'pending') continue
     const task = gate.taskId ? state.tasks[gate.taskId] : undefined
-    items.push({ kind: 'gate', selectId: task?.id ?? gate.id, title: task ? task.displayName ?? task.title : 'Decision', detail: gate.question ? `Decision: ${gate.question}` : 'Waiting for a decision', since: gate.createdAt })
+    items.push({ kind: 'gate', selectId: `gate:${gate.id}`, agentId: task?.assigneeAgentId ?? null, title: task ? task.displayName ?? task.title : 'Decision', detail: gate.question ? `Decision: ${gate.question}` : 'Waiting for a decision', since: gate.createdAt })
   }
   for (const task of Object.values(state.tasks)) {
     if (task.state !== 'FAILED') continue
@@ -47,7 +49,7 @@ export function attentionItems(state: FlowState, now: number): AttentionItem[] {
     if (at === null || now - at > RECENT_FAILURE_MS) continue
     // Failures in finished runs are history (the run's report shows them).
     if (state.runs[task.runId]?.state !== 'active') continue
-    items.push({ kind: 'failed-task', selectId: task.id, title: task.displayName ?? task.title, detail: task.result?.message ? `Failed: ${task.result.message.split('\n')[0].slice(0, 120)}` : 'Task failed', since: at })
+    items.push({ kind: 'failed-task', selectId: task.id, agentId: task.assigneeAgentId, title: task.displayName ?? task.title, detail: task.result?.message ? `Failed: ${task.result.message.split('\n')[0].slice(0, 120)}` : 'Task failed', since: at })
   }
   return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0))
 }

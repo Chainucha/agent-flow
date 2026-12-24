@@ -86,8 +86,16 @@ describe('the sidebar groups', () => {
     for (const filter of [{}, { runId: 'other' }, { projectKey: 'other' }]) {
       const rows = group(state, filter).attention
       assert.deepEqual(rows.map((r) => r.item), attentionItems(state, NOW))
-      assert.equal(new Set(rows.map((r) => r.key)).size, rows.length, 'two decisions on one task are two rows')
+      assert.equal(new Set(rows.map((r) => r.item.selectId)).size, rows.length, 'two decisions on one task are two rows')
     }
+  })
+
+  it('keep a worker in its own group while its task waits for a decision, and find the decision by its name', () => {
+    const state = stateOf(live('w', { role: 'worker', runId: 'run_1', taskId: 't', title: 'Tester' }))
+    state.tasks = { t: makeTask('t', { title: 'Write tests', state: 'BLOCKED', assigneeAgentId: 'w' }) }
+    state.gates = { g: { id: 'g', taskId: 't', question: 'Which date?', status: 'pending', resolution: null, createdAt: NOW } }
+    assert.deepEqual(summary(state), { attention: ['gate:g'], working: ['w'], waiting: [], finished: [] })
+    assert.deepEqual(group(state, { search: 'tester' }).attention.map((r) => [r.item.selectId, r.agentKind]), [['gate:g', state.agents.w.agent]])
   })
 
   it('follow the run and the project; a worker of the run brings its subagents', () => {

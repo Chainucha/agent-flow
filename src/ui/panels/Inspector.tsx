@@ -2,20 +2,21 @@
 // marked unavailable, inferred ones are labelled as inferred.
 import { useEffect, useMemo, useState } from 'react'
 import { newRequestId } from '../../shared/commands.ts'
-import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
-import { actionsFor } from '../actions/entity-actions.ts'
+import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
+import { actionsFor, type EntityAction } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
-import { closeInspector, requestFocus } from '../state/focus.ts'
+import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
+import { DecisionCard } from './inspector/DecisionCard.tsx'
 import { OutputPanel } from './inspector/OutputPanel.tsx'
 import { preloadChat } from '../chat/LazyAgentChat.tsx'
 import { FINISHED_CARD } from '../graph/finished.ts'
@@ -55,17 +56,14 @@ export function Inspector({ compact = false }: { compact?: boolean }) {
 }
 
 function EntityInspector({ onBack }: { onBack?: () => void }) {
-  const { viewStore } = useApp()
+  const { viewStore, client } = useApp()
   const { state, events } = useFlowView()
   const view = useViewState()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
-  // A blocked agent opens on its question. Only a new selection moves the tab, never a change of state.
-  useEffect(() => {
-    const agent = view.selectedId ? state.agents[view.selectedId] : undefined
-    const asking = agent?.live && agent.state === 'blocked'
-    setTab((t) => (asking || t === 'output' ? 'output' : t === 'git' ? t : 'overview'))
-  }, [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A blocked agent and a decision open on their question. Only the person moves the tab, never a change of state.
+  useEffect(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === 'output' || t === 'git' ? t : 'overview')), [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => onShowQuestion(() => setTab((t) => questionTab(viewStore.get().selectedId, client.getView().state) ?? t)), [viewStore, client])
   // Selecting something usually leads to its chat: fetch the chat code in the background.
   useEffect(() => {
     if (view.selectedId) preloadChat()
@@ -84,10 +82,10 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
     )
   }
   const agent = entity.type === 'agent' ? state.agents[entity.id] : undefined
-  const task = entity.type === 'task' ? state.tasks[entity.id] : agent?.taskId ? state.tasks[agent.taskId] : undefined
+  const task = state.tasks[(entity.type === 'task' ? entity.id : entity.type === 'gate' ? state.gates[entity.id].taskId : agent?.taskId) ?? '']
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : undefined) ?? (entity.type === 'worktree' ? (state.worktrees[entity.id]?.path ?? entity.id) : undefined)
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined)
-  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision gate' : entity.id
+  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision' : entity.id
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
   const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
 
@@ -125,6 +123,14 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   )
 }
 
+/** The tab that shows what the selected agent or decision asks; null when it asks nothing. */
+function questionTab(id: string | null, state: FlowState): Tab | null {
+  const entity = resolveEntity(id, state)
+  if (entity?.type === 'gate') return 'overview'
+  const agent = entity?.type === 'agent' ? state.agents[entity.id] : undefined
+  return agent?.live && agent.state === 'blocked' ? 'output' : null
+}
+
 function resolveEntity(id: string | null, state: FlowState): EntityRef | null {
   if (!id) return null
   if (state.agents[id]) return { type: 'agent', id }
@@ -142,23 +148,7 @@ function resolveEntity(id: string | null, state: FlowState): EntityRef | null {
 function Overview({ entity, state }: { entity: EntityRef; state: FlowState }) {
   if (entity.type === 'agent') return <AgentOverview agent={state.agents[entity.id]} state={state} />
   if (entity.type === 'task') return <TaskOverview task={state.tasks[entity.id]} state={state} />
-  if (entity.type === 'gate') {
-    const gate = state.gates[entity.id]
-    return (
-      <div className="af-section">
-        <dl className="af-kv">
-          <dt>Status</dt>
-          <dd>{gate.status}</dd>
-          <dt>Task</dt>
-          <dd>{gate.taskId ? state.tasks[gate.taskId]?.title ?? gate.taskId : <Value>{null}</Value>}</dd>
-          <dt>Question</dt>
-          <dd>{gate.question ?? <Value>{null}</Value>}</dd>
-          <dt>Resolution</dt>
-          <dd><Value unavailable="Pending">{gate.resolution}</Value></dd>
-        </dl>
-      </div>
-    )
-  }
+  if (entity.type === 'gate') return <DecisionOverview gate={state.gates[entity.id]} state={state} />
   const wt = state.worktrees[entity.id] ?? Object.values(state.worktrees).find((w) => w.path === entity.id)
   return (
     <div className="af-section">
@@ -175,6 +165,25 @@ function Overview({ entity, state }: { entity: EntityRef; state: FlowState }) {
         <dd><Value>{wt?.hostId}</Value></dd>
         <dt>Terminals</dt>
         <dd><Value>{wt?.terminalCount}</Value></dd>
+      </dl>
+    </div>
+  )
+}
+
+function DecisionOverview({ gate, state }: { gate: GateRecord; state: FlowState }) {
+  const [action] = useActions({ type: 'gate', id: gate.id }, state)
+  const task = state.tasks[gate.taskId ?? '']
+  const worker = state.agents[task?.assigneeAgentId ?? '']
+  return (
+    <div className="af-section">
+      <DecisionCard key={gate.id} gate={gate} action={action} />
+      <dl className="af-kv">
+        <dt>Task</dt>
+        <dd><Value>{task ? (task.displayName ?? task.title) : gate.taskId}</Value></dd>
+        <dt>Worker</dt>
+        <dd><Value unavailable={task ? 'Not dispatched' : undefined}>{worker ? agentName(worker, state) : null}</Value></dd>
+        <dt>Asked</dt>
+        <dd><Value>{gate.createdAt ? new Date(gate.createdAt).toLocaleString() : null}</Value></dd>
       </dl>
     </div>
   )
@@ -424,10 +433,14 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
   )
 }
 
+function useActions(entity: EntityRef, state: FlowState): EntityAction[] {
+  const { client } = useApp()
+  return actionsFor(entity, state, client.transport.kind === 'http' && state.capabilities.dashboardControls !== true)
+}
+
 function Controls({ entity, state }: { entity: EntityRef; state: FlowState }) {
   const runAction = useActionRunner()
-  const { client } = useApp()
-  const actions = actionsFor(entity, state, client.transport.kind === 'http' && state.capabilities.dashboardControls !== true)
+  const actions = useActions(entity, state)
   if (!actions.length) return <EmptyState icon="settings" title="No controls">Orca offers no plugin controls for this item.</EmptyState>
   return (
     <div className="af-section" style={{ display: 'grid', gap: 10 }}>

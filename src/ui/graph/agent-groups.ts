@@ -3,6 +3,7 @@
 import type { AgentRecord, FlowState } from '../../shared/model.ts'
 import type { Filters } from '../state/view-store.ts'
 import { agentFacts, matchesWords, searchText, type AgentFacts } from './agent-facts.ts'
+import { agentName } from './agent-name.ts'
 import { currentAgents } from './attempts.ts'
 import { attentionItems, type AttentionItem } from './attention.ts'
 import { finishedAgents } from './finished.ts'
@@ -12,7 +13,7 @@ import { ProjectResolver } from './projects.ts'
 import { agentStatus } from './status.ts'
 import type { VisualStatus } from './types.ts'
 
-export type AttentionRow = { key: string; item: AttentionItem; /** Null for a task without an agent. */ agentKind: string | null }
+export type AttentionRow = { item: AttentionItem; /** Null for a task without an agent. */ agentKind: string | null }
 
 export type AgentRow = {
   id: string
@@ -81,14 +82,10 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
 }
 
 function attentionRows(items: AttentionItem[], state: FlowState, resolver: ProjectResolver, search: string): AttentionRow[] {
-  const seen = new Map<string, number>()
   return items.flatMap((item) => {
-    const agent = state.agents[item.selectId] ?? state.agents[state.tasks[item.selectId]?.assigneeAgentId ?? '']
-    if (!matchesWords(searchText(agent, state, resolver, [item.title, item.detail]), search)) return []
-    // Two open decisions can belong to one task.
-    const n = seen.get(item.selectId) ?? 0
-    seen.set(item.selectId, n + 1)
-    return [{ key: `${item.selectId}#${n}`, item, agentKind: agent?.agent ?? null }]
+    const agent = state.agents[item.agentId ?? '']
+    if (!matchesWords(searchText(agent, state, resolver, [item.title, item.detail, agent ? agentName(agent, state) : null]), search)) return []
+    return [{ item, agentKind: agent?.agent ?? null }]
   })
 }
 

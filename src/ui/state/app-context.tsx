@@ -158,7 +158,7 @@ const LABELS: Partial<Record<CommandKind, string>> = {
   'task.cancel': 'Cancel task',
   'task.retry': 'Retry task',
   'task.dispatch': 'Dispatch task',
-  'gate.resolve': 'Resolve gate',
+  'gate.resolve': 'Send answer',
   'worktree.create': 'Create worktree',
   'worktree.open': 'Open worktree',
   'dashboard.info': 'Open full board',
