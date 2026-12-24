@@ -29202,9 +29202,6 @@ function CostEstimate({ tokens, model }) {
   ] }) });
 }
 
-// src/ui/panels/inspector/DecisionCard.tsx
-var import_react27 = __toESM(require_react(), 1);
-
 // src/ui/state/kept.ts
 var import_react26 = __toESM(require_react(), 1);
 var kept = /* @__PURE__ */ new Map();
@@ -29231,6 +29228,7 @@ function caretAtEnd(field) {
 }
 
 // src/ui/panels/inspector/DecisionCard.tsx
+var import_react27 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
 function DecisionCard({ gate, action }) {
   const { runCommand } = useApp();
@@ -30315,7 +30313,28 @@ function DecisionOverview({ gate, state }) {
     ] })
   ] });
 }
-var IDS = /* @__PURE__ */ new Set(["Model", "Workflow", "Worktree", "Branch", "Session", "Dispatch"]);
+var isKnown = ([, value2]) => value2 !== null && value2 !== void 0 && value2 !== "";
+var IDS = /* @__PURE__ */ new Set(["Model ID", "Workflow", "Worktree", "Branch", "Session", "Dispatch", "Run ID"]);
+function Facts({ facts }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dl", { className: "af-kv", children: facts.filter(isKnown).map(([name, value2, title]) => /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_react39.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: name }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { className: IDS.has(name) ? "af-mono" : void 0, title, children: value2 })
+  ] }, name)) });
+}
+function MoreFacts({ facts, unknown = [] }) {
+  const [open, setOpen] = useKept("more-facts", false);
+  return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("details", { className: "af-section af-more-facts", open, onToggle: (event) => setOpen(event.currentTarget.open), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("summary", { children: "IDs and other details" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Facts, { facts }),
+    unknown.length ? /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("p", { className: "af-unreported", children: [
+      "Not available from Orca: ",
+      unknown.map(([name]) => name.toLowerCase()).join(", "),
+      "."
+    ] }) : null
+  ] });
+}
+var dateTime = (at) => at ? new Date(at).toLocaleString() : null;
+var ACCOUNT_SOURCE = { "session-file": "session file", "launch-capture": "captured at launch" };
 function AgentOverview({ agent, state }) {
   const { viewStore } = useApp();
   const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
@@ -30328,104 +30347,88 @@ function AgentOverview({ agent, state }) {
     requestFocus(agent.parentId);
   };
   const cost = estimateCostUsd(agent.tokens, agent.model) != null;
-  const facts = [
+  const first = [
     ["Status", /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(StatusText, { status: agentStatus(agent), label: asksYou(agent) ? "Needs you" : void 0 }),
       " ",
       agent.live ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
     ] })],
-    ["Role", `${agent.role}${agent.subagentType ? ` \xB7 ${agent.subagentType}` : ""}`],
-    ["Agent", agent.agent ? agentKindLabel(agent.agent) : null],
-    ["Model", agent.model],
+    ["Task", task?.title],
+    ["Depends on", task ? dependsOn(task, state) : void 0],
+    ["Phase", isSubagent && agent.workflowPhase || void 0],
+    ["Outcome", agent.outcome ?? void 0],
+    ["Failures", agent.failureCount || void 0],
+    ["Model", shortModel(agent.model)],
     ["Effort", agent.effort],
-    ["Account", agent.account ? /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
-      agent.account.label ?? agent.account.accountId,
-      " ",
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("span", { className: "af-muted", children: [
-        "(",
-        agent.account.source === "session-file" ? "from session file" : agent.account.source === "launch-capture" ? "captured at launch" : agent.account.source,
-        ")"
-      ] })
-    ] }) : null],
     ["Duration", agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null],
     ["Tokens", formatTokens(agent.tokens)],
     ["Cost", cost ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : null],
-    ["Messages", agent.messageCount],
+    ["Account", agent.account ? agent.account.label ?? agent.account.accountId : null],
+    ["Branch", agent.branch],
     ["Run", run?.objective],
-    ["Parent", parent && agentName(parent, state)],
+    ["Parent", parent && agentName(parent, state)]
+  ];
+  const rest = [
+    ["Role", `${agent.role}${agent.subagentType ? ` \xB7 ${agent.subagentType}` : ""}`],
+    ["Agent", agent.agent ? agentKindLabel(agent.agent) : null],
+    ["Model ID", agent.model ?? void 0],
+    ["Account from", agent.account ? ACCOUNT_SOURCE[agent.account.source] ?? agent.account.source : void 0],
+    ["Messages", agent.messageCount],
     ["Workflow", isSubagent && agent.workflowId ? agent.workflowId.slice(0, 8) : void 0, agent.workflowId ?? void 0],
-    ["Phase", isSubagent && agent.workflowPhase || void 0],
     ["Depth", isSubagent && typeof agent.spawnDepth === "number" ? agent.spawnDepth : void 0],
     ["Worktree", agent.worktreePath],
-    ["Branch", agent.branch],
     ["Session", agent.sessionId],
     ["Dispatch", agent.dispatchId ? `${agent.dispatchId}${agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ""}` : void 0],
-    ["Failures", agent.failureCount || void 0],
-    ["Outcome", agent.outcome ?? void 0]
+    ...task ? taskDetails(task) : []
   ];
-  const known = facts.filter(([, value2]) => value2 !== null && value2 !== void 0 && value2 !== "");
-  const unknown = facts.filter(([, value2]) => value2 === null || value2 === "").map(([name]) => name.toLowerCase());
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
     isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dl", { className: "af-kv", children: known.map(([name, value2, title]) => /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_react39.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: name }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { className: IDS.has(name) ? "af-mono" : void 0, title, children: value2 })
-      ] }, name)) }),
-      unknown.length ? /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("p", { className: "af-unreported", children: [
-        "Not available from Orca: ",
-        unknown.join(", "),
-        "."
-      ] }) : null
-    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Facts, { facts: first }) }),
     agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h4", { children: "Brief" }),
       /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "af-pre", children: agent.description })
     ] }) : null,
-    task ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(TaskOverview, { task, state, heading: "Current task" }) : null
+    task ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(TaskText, { task }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(MoreFacts, { facts: rest, unknown: [...first, ...rest].filter(([, value2]) => value2 === null || value2 === "") })
   ] });
 }
-function TaskOverview({ task, state, heading }) {
+var dependsOn = (task, state) => task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") || void 0;
+function taskDetails(task) {
+  return [
+    ["Task kind", /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
+      task.kind,
+      " ",
+      task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
+    ] })],
+    ["Task in Orca", task.orcaStatus],
+    ["Attempts", `${task.dispatchIds.length}${task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? "ies" : "y"})` : ""}`],
+    ["Task created", dateTime(task.createdAt)],
+    ["Task completed", dateTime(task.completedAt) ?? void 0],
+    ["Run ID", task.runId]
+  ];
+}
+function TaskOverview({ task, state }) {
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
+  const details = taskDetails(task);
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "af-section", children: [
-      heading ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h4", { children: heading }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("dl", { className: "af-kv", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Title" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { children: task.title }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Status" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("dd", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(StatusText, { status: taskStatus(task) }),
-          " ",
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("span", { className: "af-muted", children: [
-            "(Orca: ",
-            task.orcaStatus,
-            ")"
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Kind" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("dd", { children: [
-          task.kind,
-          " ",
-          task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Owner" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Depends on" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Attempts" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("dd", { children: [
-          task.dispatchIds.length,
-          task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? "ies" : "y"})` : ""
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Created" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Value, { children: task.createdAt ? new Date(task.createdAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Completed" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Value, { unavailable: "Not yet", children: task.completedAt ? new Date(task.completedAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dt", { children: "Run" }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("dd", { className: "af-mono", children: task.runId })
-      ] })
-    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
+      Facts,
+      {
+        facts: [
+          ["Status", /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(StatusText, { status: taskStatus(task) })],
+          ["Title", task.displayName && task.displayName !== task.title ? task.title : void 0],
+          ["Worker", owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { className: "af-unavailable", children: "Not dispatched" })],
+          ["Depends on", dependsOn(task, state)],
+          ["Run", state.runs[task.runId]?.objective]
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(TaskText, { task }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(MoreFacts, { facts: details, unknown: details.filter(([, value2]) => value2 === null) })
+  ] });
+}
+function TaskText({ task }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
     task.result ? /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "af-section", children: [
       /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("h4", { children: [
         "Result ",

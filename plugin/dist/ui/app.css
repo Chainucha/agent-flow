@@ -1340,6 +1340,19 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.af-more-facts > summary {
+  cursor: pointer;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
+}
+.af-more-facts[open] > summary {
+  margin-bottom: 8px;
+}
+.af-more-facts > summary:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
 .af-unreported {
   margin: 8px 0 0;
   color: var(--af-muted-fg);

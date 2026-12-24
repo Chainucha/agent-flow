@@ -11,9 +11,10 @@ import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, asksYou, formatTokens, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import { useKept } from '../state/kept.ts'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { DecisionCard } from './inspector/DecisionCard.tsx'
@@ -189,8 +190,39 @@ function DecisionOverview({ gate, state }: { gate: GateRecord; state: FlowState 
   )
 }
 
+/** Null: a fact that Orca did not report. Undefined: a fact this item does not have. */
+type Fact = [name: string, value: ReactNode, title?: string]
+const isKnown = ([, value]: Fact) => value !== null && value !== undefined && value !== ''
 /** Facts to read letter by letter, or to copy. */
-const IDS = new Set(['Model', 'Workflow', 'Worktree', 'Branch', 'Session', 'Dispatch'])
+const IDS = new Set(['Model ID', 'Workflow', 'Worktree', 'Branch', 'Session', 'Dispatch', 'Run ID'])
+
+function Facts({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className="af-kv">
+      {facts.filter(isKnown).map(([name, value, title]) => (
+        <Fragment key={name}>
+          <dt>{name}</dt>
+          <dd className={IDS.has(name) ? 'af-mono' : undefined} title={title}>{value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+
+/** Ids and the like, below everything a person reads first. Once opened, it is open for every item. */
+function MoreFacts({ facts, unknown = [] }: { facts: Fact[]; unknown?: Fact[] }) {
+  const [open, setOpen] = useKept('more-facts', false)
+  return (
+    <details className="af-section af-more-facts" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>IDs and other details</summary>
+      <Facts facts={facts} />
+      {unknown.length ? <p className="af-unreported">Not available from Orca: {unknown.map(([name]) => name.toLowerCase()).join(', ')}.</p> : null}
+    </details>
+  )
+}
+
+const dateTime = (at: number | null | undefined) => (at ? new Date(at).toLocaleString() : null)
+const ACCOUNT_SOURCE: Record<string, string> = { 'session-file': 'session file', 'launch-capture': 'captured at launch' }
 
 function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState }) {
   const { viewStore } = useApp()
@@ -205,32 +237,36 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
     requestFocus(agent.parentId)
   }
   const cost = estimateCostUsd(agent.tokens, agent.model) != null
-  // Null: a fact every agent has, but Orca did not report. Undefined: a fact this agent does not have.
-  const facts: [name: string, value: ReactNode, title?: string][] = [
+  const first: Fact[] = [
     ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
-    ['Role', `${agent.role}${agent.subagentType ? ` · ${agent.subagentType}` : ''}`],
-    ['Agent', agent.agent ? agentKindLabel(agent.agent) : null],
-    ['Model', agent.model],
+    ['Task', task?.title],
+    ['Depends on', task ? dependsOn(task, state) : undefined],
+    ['Phase', (isSubagent && agent.workflowPhase) || undefined],
+    ['Outcome', agent.outcome ?? undefined],
+    ['Failures', agent.failureCount || undefined],
+    ['Model', shortModel(agent.model)],
     ['Effort', agent.effort],
-    ['Account', agent.account ? <>{agent.account.label ?? agent.account.accountId} <span className="af-muted">({agent.account.source === 'session-file' ? 'from session file' : agent.account.source === 'launch-capture' ? 'captured at launch' : agent.account.source})</span></> : null],
     ['Duration', agent.startedAt ? <Duration since={agent.startedAt} until={agent.live ? null : agent.endedAt} /> : null],
     ['Tokens', formatTokens(agent.tokens)],
     ['Cost', cost ? <CostEstimate tokens={agent.tokens} model={agent.model} /> : null],
-    ['Messages', agent.messageCount],
+    ['Account', agent.account ? (agent.account.label ?? agent.account.accountId) : null],
+    ['Branch', agent.branch],
     ['Run', run?.objective],
-    ['Parent', parent && agentName(parent, state)],
+    ['Parent', parent && agentName(parent, state)]
+  ]
+  const rest: Fact[] = [
+    ['Role', `${agent.role}${agent.subagentType ? ` · ${agent.subagentType}` : ''}`],
+    ['Agent', agent.agent ? agentKindLabel(agent.agent) : null],
+    ['Model ID', agent.model ?? undefined],
+    ['Account from', agent.account ? (ACCOUNT_SOURCE[agent.account.source] ?? agent.account.source) : undefined],
+    ['Messages', agent.messageCount],
     ['Workflow', isSubagent && agent.workflowId ? agent.workflowId.slice(0, 8) : undefined, agent.workflowId ?? undefined],
-    ['Phase', (isSubagent && agent.workflowPhase) || undefined],
     ['Depth', isSubagent && typeof agent.spawnDepth === 'number' ? agent.spawnDepth : undefined],
     ['Worktree', agent.worktreePath],
-    ['Branch', agent.branch],
     ['Session', agent.sessionId],
     ['Dispatch', agent.dispatchId ? `${agent.dispatchId}${agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ''}` : undefined],
-    ['Failures', agent.failureCount || undefined],
-    ['Outcome', agent.outcome ?? undefined]
+    ...(task ? taskDetails(task) : [])
   ]
-  const known = facts.filter(([, value]) => value !== null && value !== undefined && value !== '')
-  const unknown = facts.filter(([, value]) => value === null || value === '').map(([name]) => name.toLowerCase())
   return (
     <>
       {isSubagent && agent.parentId ? (
@@ -241,15 +277,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
         </div>
       ) : null}
       <div className="af-section">
-        <dl className="af-kv">
-          {known.map(([name, value, title]) => (
-            <Fragment key={name}>
-              <dt>{name}</dt>
-              <dd className={IDS.has(name) ? 'af-mono' : undefined} title={title}>{value}</dd>
-            </Fragment>
-          ))}
-        </dl>
-        {unknown.length ? <p className="af-unreported">Not available from Orca: {unknown.join(', ')}.</p> : null}
+        <Facts facts={first} />
       </div>
       {agent.description && agent.role === 'subagent' ? (
         <div className="af-section">
@@ -257,40 +285,52 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
           <div className="af-pre">{agent.description}</div>
         </div>
       ) : null}
-      {task ? <TaskOverview task={task} state={state} heading="Current task" /> : null}
+      {task ? <TaskText task={task} /> : null}
+      <MoreFacts facts={rest} unknown={[...first, ...rest].filter(([, value]) => value === null || value === '')} />
     </>
   )
 }
 
-function TaskOverview({ task, state, heading }: { task: TaskRecord; state: FlowState; heading?: string }) {
+const dependsOn = (task: TaskRecord, state: FlowState) => task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(', ') || undefined
+
+/** Said about a task under "details", on its own page and on its worker's. */
+function taskDetails(task: TaskRecord): Fact[] {
+  return [
+    ['Task kind', <>{task.kind} {task.kind !== 'task' ? <span className="af-muted">(inferred from title)</span> : null}</>],
+    ['Task in Orca', task.orcaStatus],
+    ['Attempts', `${task.dispatchIds.length}${task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? 'ies' : 'y'})` : ''}`],
+    ['Task created', dateTime(task.createdAt)],
+    ['Task completed', dateTime(task.completedAt) ?? undefined],
+    ['Run ID', task.runId]
+  ]
+}
+
+function TaskOverview({ task, state }: { task: TaskRecord; state: FlowState }) {
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
+  const details = taskDetails(task)
   return (
     <>
       <div className="af-section">
-        {heading ? <h4>{heading}</h4> : null}
-        <dl className="af-kv">
-          <dt>Title</dt>
-          <dd>{task.title}</dd>
-          <dt>Status</dt>
-          <dd>
-            <StatusText status={taskStatus(task)} /> <span className="af-muted">(Orca: {task.orcaStatus})</span>
-          </dd>
-          <dt>Kind</dt>
-          <dd>{task.kind} {task.kind !== 'task' ? <span className="af-muted">(inferred from title)</span> : null}</dd>
-          <dt>Owner</dt>
-          <dd><Value unavailable="Not dispatched">{owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : null}</Value></dd>
-          <dt>Depends on</dt>
-          <dd>{task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(', ') : 'None'}</dd>
-          <dt>Attempts</dt>
-          <dd>{task.dispatchIds.length}{task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? 'ies' : 'y'})` : ''}</dd>
-          <dt>Created</dt>
-          <dd><Value>{task.createdAt ? new Date(task.createdAt).toLocaleString() : null}</Value></dd>
-          <dt>Completed</dt>
-          <dd><Value unavailable="Not yet">{task.completedAt ? new Date(task.completedAt).toLocaleString() : null}</Value></dd>
-          <dt>Run</dt>
-          <dd className="af-mono">{task.runId}</dd>
-        </dl>
+        <Facts
+          facts={[
+            ['Status', <StatusText status={taskStatus(task)} />],
+            ['Title', task.displayName && task.displayName !== task.title ? task.title : undefined],
+            ['Worker', owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : <span className="af-unavailable">Not dispatched</span>],
+            ['Depends on', dependsOn(task, state)],
+            ['Run', state.runs[task.runId]?.objective]
+          ]}
+        />
       </div>
+      <TaskText task={task} />
+      <MoreFacts facts={details} unknown={details.filter(([, value]) => value === null)} />
+    </>
+  )
+}
+
+/** What the task gave, and what it asked for. */
+function TaskText({ task }: { task: TaskRecord }) {
+  return (
+    <>
       {task.result ? (
         <div className="af-section">
           <h4>Result {task.result.outcome ? <Chip tone={task.result.outcome === 'succeeded' ? 'success' : 'danger'}>{task.result.outcome}</Chip> : null}</h4>

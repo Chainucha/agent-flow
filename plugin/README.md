@@ -167,9 +167,9 @@ team launch asks for confirmation first; if Orca refuses it, the reason from Orc
 
 ## Inspector
 
-For the selected node: **Info** (agent, model, effort, account and how it was identified, duration,
-tokens, worktree, branch, session, dispatch, outcome), the current task (spec, acceptance criteria,
-result, files modified, dependencies, attempts), **Chat** (the agent's recorded conversation with
+For the selected node: **Info** (status, task, model, effort, duration, tokens, account and branch, then
+the task's result, files modified, spec and acceptance criteria; worktree, session, dispatch, attempts, how
+the account was identified and what Orca does not report are under "IDs and other details"), **Chat** (the agent's recorded conversation with
 collapsible tool calls: from Orca's orchestration transcript for workers, from Claude Code's own
 session file for Claude sessions and subagents, otherwise terminal output) with a **prompt
 composer**, **Log**
