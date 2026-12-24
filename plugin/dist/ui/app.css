@@ -770,13 +770,13 @@ strong {
   flex: 0 1 auto;
   min-width: 124px;
 }
-.af-toolbar:is([data-fit="5"], [data-fit="6"]) > .af-ui-select {
+.af-toolbar:is([data-fit="4"], [data-fit="5"]) > .af-ui-select {
   min-width: 60px;
 }
-.af-toolbar[data-fit="6"] {
+.af-toolbar[data-fit="5"] {
   gap: 4px;
 }
-.af-toolbar[data-fit="6"] > .af-brand {
+.af-toolbar[data-fit="5"] > .af-brand {
   display: none;
 }
 .af-toolbar:not([data-fit="0"]) .af-attention-label {
@@ -2249,6 +2249,9 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 }
 .react-flow__controls-button svg {
   fill: currentColor;
+}
+.react-flow__controls-button svg[stroke] {
+  fill: none;
 }
 .react-flow__minimap {
   background: var(--af-card);

@@ -162,7 +162,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Type a caption and send with the image', act: async () => { b.click('textbox', /^Message /); b.type('[Test fixture] what is wrong here?'); await sleep(200); b.click('button', 'Send message') }, expect: `!T.css('.af-chat-attachment')`, check: async () => (await sent('agent.attach', (c) => c.params.done === true)).length >= 1 && (await sent('agent.prompt', (c) => Array.isArray(c.params.attachments) && c.params.attachments.length === 2 && String(c.params.text).includes('what is wrong'))).length === 1, settle: 3000 },
     ...promptActionSteps(b, sent),
     { name: 'The bottom panel starts as a bar of tabs', act: () => {}, expect: `T.css('.af-bottom').offsetHeight === 36 && !!T.tab('History') && !T.css('.af-bottom-body')` },
-    { name: 'Open it from the toolbar', act: () => b.toolbar('Toggle timeline'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
+    { name: 'Open it from the toolbar', act: () => b.toolbar('Show timeline'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
     { name: 'Close it with its own button', act: () => b.click('button', 'Close panel'), expect: `T.css('.af-bottom').offsetHeight === 36` },
     { name: 'A click on “History” opens it there', act: () => b.click('tab', /^History/), expect: `T.text().includes('Pick two runs')`, settle: 3000 },
     {
@@ -189,6 +189,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Open the board with a card someone moved', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, positions: { 'hierarchy:projects': { w_live: { x: 40, y: 640 } } } })); return true })()`); await b.reload() }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)'`, settle: 6000 },
     { name: 'Press l twice: auto-layout, and one Undo', act: () => { b.key('l'); b.key('l') }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform !== 'translate(40px, 640px)' && T.all('.af-toast').length === 1 && !!T.btn('Undo')` },
     { name: 'Undo puts the card back', act: () => b.click('button', 'Undo'), expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)' && !T.css('.af-toast')` },
+    { name: 'The same from the board’s own buttons', act: async () => { b.click('button', 'Auto-layout'); await sleep(400) }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform !== 'translate(40px, 640px)' && !!T.btn('Undo')` },
+    { name: 'Undo that too', act: () => b.click('button', 'Undo'), expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)'` },
     // Layout off the main thread: a box jumps from 7 to 87 cards, then to 92. Long tasks are logged in the note.
     { name: 'Show the flat canvas', act: () => b.click('radio', 'Flat'), expect: `T.all('.react-flow__node-project').length === 0` },
     { name: 'Back to project boxes', act: () => b.click('radio', 'Boxes'), expect: `T.all('.react-flow__node-project').length > 0` },

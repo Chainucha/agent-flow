@@ -1,4 +1,4 @@
-// The toolbar controls that did not fit on the row.
+// The toolbar controls that did not fit on the row, and the ones that are not needed often.
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import { Menu, type MenuEntry } from '../../components/ui/Menu.tsx'
@@ -13,12 +13,12 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
   const projects = useProjectList()
   const choice = (label: string, on: boolean, onSelect: () => void) => ({ label, icon: on ? 'check' : undefined, onSelect })
   const groups: MenuEntry[][] = []
-  if (level >= 5)
+  if (level >= 4)
     groups.push([
       { ...choice('Active agents only', view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
       { ...choice('All agents', !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false })), disabled: replaying }
     ])
-  if (level >= 3) {
+  if (level >= 2) {
     groups.push([
       choice('Hierarchy view', view.mode === 'hierarchy', () => viewStore.set({ mode: 'hierarchy' })),
       choice('Workflow view', view.mode === 'workflow', () => viewStore.set({ mode: 'workflow' }))
@@ -28,7 +28,7 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
       choice('Flat canvas', !view.groupByProject, () => viewStore.set({ groupByProject: false }))
     ])
   }
-  if (level >= 4)
+  if (level >= 3)
     groups.push([
       choice('All projects', view.filters.projectKey === 'all', () => viewStore.setFilters({ projectKey: 'all' })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))

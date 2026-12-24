@@ -28650,7 +28650,8 @@ function CanvasInner() {
                   showInteractive: false,
                   onFitView: () => {
                     userMoved.current = true;
-                  }
+                  },
+                  children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ControlButton, { title: "Auto-layout (l)", "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "layout", size: 12 }) })
                 }
               )
             ]
@@ -30821,12 +30822,12 @@ function MoreMenu({ level, actions }) {
   const projects = useProjectList();
   const choice = (label, on, onSelect) => ({ label, icon: on ? "check" : void 0, onSelect });
   const groups = [];
-  if (level >= 5)
+  if (level >= 4)
     groups.push([
       { ...choice("Active agents only", view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
       { ...choice("All agents", !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false })), disabled: replaying }
     ]);
-  if (level >= 3) {
+  if (level >= 2) {
     groups.push([
       choice("Hierarchy view", view.mode === "hierarchy", () => viewStore.set({ mode: "hierarchy" })),
       choice("Workflow view", view.mode === "workflow", () => viewStore.set({ mode: "workflow" }))
@@ -30836,7 +30837,7 @@ function MoreMenu({ level, actions }) {
       choice("Flat canvas", !view.groupByProject, () => viewStore.set({ groupByProject: false }))
     ]);
   }
-  if (level >= 4)
+  if (level >= 3)
     groups.push([
       choice("All projects", view.filters.projectKey === "all", () => viewStore.setFilters({ projectKey: "all" })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
@@ -30870,17 +30871,15 @@ function useOpenDashboard() {
     if (client.transport.openExternal) await client.transport.openExternal(info.url);
   };
 }
-function useToolbarActions(onFit) {
+function useToolbarActions() {
   const { viewStore, surface, openDialog } = useApp();
   const { panels, selectedId } = useViewState();
   const layout = useLayout();
   const openDashboard = useOpenDashboard();
-  const autoLayout = useAutoLayout();
-  const actions = [{ title: "Auto-layout (l)", icon: "layout", onClick: autoLayout }];
-  if (onFit) actions.push({ title: "Fit to view (f)", icon: "fit", onClick: onFit });
+  const actions = [];
   if (layout !== "compact") {
-    actions.push({ title: "Toggle timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
-    actions.push({ title: selectedId ? "Toggle inspector" : "Inspector: select something to open it", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
+    actions.push({ title: "Show timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
+    actions.push({ title: selectedId ? "Show inspector" : "Show inspector (select something first)", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
   }
   actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ProjectsDialog, { onClose: close })) });
   actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(LabelsDialog, { onClose: close })) });
@@ -30890,7 +30889,7 @@ function useToolbarActions(onFit) {
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
 var import_react43 = __toESM(require_react(), 1);
-var MAX_FIT = 6;
+var MAX_FIT = 5;
 function useToolbarFit(content) {
   const ref = (0, import_react43.useRef)(null);
   const [width, setWidth] = (0, import_react43.useState)(0);
@@ -30915,12 +30914,12 @@ function useToolbarFit(content) {
 
 // src/ui/panels/Toolbar.tsx
 var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
-function Toolbar({ onFit }) {
+function Toolbar() {
   const { viewStore, surface } = useApp();
   const flow = useFlowView();
   const view = useViewState();
   const openDashboard = useOpenDashboard();
-  const actions = useToolbarActions(onFit);
+  const actions = useToolbarActions();
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === "working").length;
   const showSummary = surface !== "panel" && view.filters.runId !== "all";
@@ -30933,7 +30932,7 @@ function Toolbar({ onFit }) {
       /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Icon, { name: "flow", size: 18 }),
       level < 1 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { children: "Agent Flow" }) : null
     ] }),
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    level < 2 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
       Segmented,
       {
         ariaLabel: "View",
@@ -30958,11 +30957,11 @@ function Toolbar({ onFit }) {
         ]
       }
     ),
-    showSummary && level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
-    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ProjectSelect, {}) : null,
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(GroupingToggle, {}) : null,
+    showSummary && level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
+    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ProjectSelect, {}) : null,
+    level < 2 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(GroupingToggle, {}) : null,
     searchAway ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: view.filters.search ? `Find an agent: \u201C${view.filters.search}\u201D` : "Find an agent (/)", "aria-label": "Find an agent", "aria-pressed": Boolean(view.filters.search), onClick: () => openSearch(viewStore, true) }) : null,
-    level < 5 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
       Segmented,
       {
         ariaLabel: "Which agents",
@@ -30981,9 +30980,9 @@ function Toolbar({ onFit }) {
     /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(StartRunButton, { iconOnly: level >= 1 }),
     /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
       /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: level >= 2 ? "af-sr-only" : void 0, children: connection })
     ] }),
-    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, disabled: a.disabled, onClick: a.onClick }, a.title))
+    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(MoreMenu, { level, actions })
   ] });
 }
 

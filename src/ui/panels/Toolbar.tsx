@@ -16,12 +16,12 @@ import { StartRunButton } from './toolbar/StartRunButton.tsx'
 import { useOpenDashboard, useToolbarActions } from './toolbar/use-toolbar-actions.tsx'
 import { useToolbarFit } from './toolbar/use-toolbar-fit.ts'
 
-export function Toolbar({ onFit }: { onFit?: () => void }) {
+export function Toolbar() {
   const { viewStore, surface } = useApp()
   const flow = useFlowView()
   const view = useViewState()
   const openDashboard = useOpenDashboard()
-  const actions = useToolbarActions(onFit)
+  const actions = useToolbarActions()
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0))
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === 'working').length
   const showSummary = surface !== 'panel' && view.filters.runId !== 'all'
@@ -37,7 +37,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
         <Icon name="flow" size={18} />
         {level < 1 ? <span>Agent Flow</span> : null}
       </div>
-      {level < 3 ? (
+      {level < 2 ? (
         <Segmented
           ariaLabel="View"
           value={view.mode}
@@ -58,11 +58,11 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
           ...runs.map((run) => ({ value: run.id, label: run.objective.slice(0, 90), hint: runHint(run.state, summarizeRun(flow.state, run.id, Date.now())), dot: run.state === 'active' ? ('live' as const) : ('muted' as const) }))
         ]}
       />
-      {showSummary && level < 4 ? <RunSummaryChip runId={view.filters.runId} /> : null}
-      {level < 4 ? <ProjectSelect /> : null}
-      {level < 3 ? <GroupingToggle /> : null}
+      {showSummary && level < 3 ? <RunSummaryChip runId={view.filters.runId} /> : null}
+      {level < 3 ? <ProjectSelect /> : null}
+      {level < 2 ? <GroupingToggle /> : null}
       {searchAway ? <Button size="sm" iconOnly icon="search" title={view.filters.search ? `Find an agent: “${view.filters.search}”` : 'Find an agent (/)'} aria-label="Find an agent" aria-pressed={Boolean(view.filters.search)} onClick={() => openSearch(viewStore, true)} /> : null}
-      {level < 5 ? (
+      {level < 4 ? (
         <Segmented
           ariaLabel="Which agents"
           disabled={flow.mode === 'replay'}
@@ -80,9 +80,9 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
       <StartRunButton iconOnly={level >= 1} />
       <span className="af-conn" title={flow.error ?? connection}>
         <span className={`af-dot ${flow.status === 'live' && running ? 'pulse' : ''}`} data-status={flow.status === 'live' ? (running ? 'running' : 'done') : flow.status === 'offline' ? 'failed' : 'blocked'} />
-        <span className={level >= 3 ? 'af-sr-only' : undefined}>{connection}</span>
+        <span className={level >= 2 ? 'af-sr-only' : undefined}>{connection}</span>
       </span>
-      {level >= 2 ? <MoreMenu level={level} actions={actions} /> : actions.map((a) => <Button key={a.title} size="sm" iconOnly icon={a.icon} title={a.title} aria-pressed={a.pressed} disabled={a.disabled} onClick={a.onClick} />)}
+      <MoreMenu level={level} actions={actions} />
     </div>
   )
 }

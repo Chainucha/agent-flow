@@ -32,7 +32,7 @@ moved, resized and collapsed, and the toolbar's project picker shows one project
 
 An agent's project is decided in this order:
 
-1. **Your path rules** (folder icon in the toolbar): a folder or glob (`~`, `*`, `**`) → box name,
+1. **Your path rules** (**⋯** in the toolbar): a folder or glob (`~`, `*`, `**`) → box name,
    e.g. `~/Code/acme/** → Acme`. Rules win over everything below.
 2. The project Orca names for the agent (orchestration dispatches carry it).
 3. The worktree's own `.git` pointer (exact repository).
@@ -242,7 +242,7 @@ turn anything off here:
 - **Orca CLI path**: leave empty. On many Linux desktops `/usr/bin/orca` is the GNOME *screen
   reader*; Agent Flow detects it and never runs it.
 
-Optional **team and role labels** (toolbar 👥): name accounts ("Team A") and models or agents
+Optional **team and role labels** (**⋯** in the toolbar): name accounts ("Team A") and models or agents
 ("Plan reviewer"). They are stored only in this plugin's local storage, never in the code.
 
 ## Security

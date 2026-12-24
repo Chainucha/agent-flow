@@ -131,9 +131,9 @@ b, strong { font-weight: 600; }
 .af-app { grid-template-columns: minmax(0, 1fr); }
 .af-toolbar > * { flex: none; }
 .af-toolbar > .af-ui-select { flex: 0 1 auto; min-width: 124px; }
-.af-toolbar:is([data-fit='5'], [data-fit='6']) > .af-ui-select { min-width: 60px; }
-.af-toolbar[data-fit='6'] { gap: 4px; }
-.af-toolbar[data-fit='6'] > .af-brand { display: none; }
+.af-toolbar:is([data-fit='4'], [data-fit='5']) > .af-ui-select { min-width: 60px; }
+.af-toolbar[data-fit='5'] { gap: 4px; }
+.af-toolbar[data-fit='5'] > .af-brand { display: none; }
 .af-toolbar:not([data-fit='0']) .af-attention-label { display: none; }
 .af-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-right: 4px; white-space: nowrap; }
 .af-brand svg { color: var(--af-running); }

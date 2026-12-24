@@ -5,6 +5,7 @@
 .react-flow__controls-button { background: var(--af-card); border-bottom: 1px solid var(--af-border); color: var(--af-fg); fill: var(--af-fg); }
 .react-flow__controls-button:hover { background: var(--af-accent); }
 .react-flow__controls-button svg { fill: currentColor; }
+.react-flow__controls-button svg[stroke] { fill: none; }
 .react-flow__minimap { background: var(--af-card); border: 1px solid var(--af-border); border-radius: var(--af-radius); overflow: hidden; }
 .react-flow__minimap-mask { fill: color-mix(in srgb, var(--af-bg) 70%, transparent); }
 .react-flow__selection, .react-flow__nodesselection-rect { background: color-mix(in srgb, var(--af-running) 10%, transparent); border: 1px solid color-mix(in srgb, var(--af-running) 60%, transparent); }

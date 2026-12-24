@@ -1,6 +1,6 @@
 // The interactive React Flow canvas: live graph, drag with persisted positions, multi-select,
 // minimap, controls, context menu and keyboard shortcuts.
-import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
+import { Background, BackgroundVariant, ControlButton, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
@@ -29,6 +29,7 @@ import type { EntityRef } from '../graph/types.ts'
 import { EmptyBoard } from './EmptyBoard.tsx'
 import { SelectionBar } from './SelectionBar.tsx'
 import { firstBox, nextInDirection, type Box, type Direction } from '../graph/spatial-nav.ts'
+import { Icon } from '../components/Icon.tsx'
 import { cardOf } from '../graph/card-of.ts'
 import { cardLabel, isFinished, taskStatus } from '../graph/status.ts'
 import type { FlowState } from '../../shared/model.ts'
@@ -501,7 +502,11 @@ function CanvasInner() {
               onFitView={() => {
                 userMoved.current = true
               }}
-            />
+            >
+              <ControlButton title="Auto-layout (l)" aria-label="Auto-layout" onClick={autoLayout}>
+                <Icon name="layout" size={12} />
+              </ControlButton>
+            </Controls>
           </ReactFlow>
         </CanvasActionsContext.Provider>
       </MotionContext.Provider>
