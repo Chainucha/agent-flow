@@ -131,6 +131,13 @@ function eventText(event, state) {
 function isError(event) {
   return wordingOf(event).error === true;
 }
+function isFailureOf({ targetId, ts }, workerId, { agents }) {
+  if (targetId === workerId) return true;
+  const startedAt = agents[workerId]?.startedAt ?? null;
+  if (!targetId) return startedAt === null || ts >= startedAt;
+  const before = agents[targetId]?.startedAt ?? null;
+  return startedAt !== null && before !== null && before < startedAt && ts >= startedAt;
+}
 function reason(event, state) {
   switch (event.kind) {
     case "command.failed":
@@ -140,6 +147,8 @@ function reason(event, state) {
     case "task.failed":
     case "agent.failed": {
       const task = state.tasks[state.agents[event.entityId]?.taskId ?? event.entityId];
+      const last = task?.assigneeAgentId;
+      if (last && (event.kind === "agent.failed" ? event.entityId !== last : !isFailureOf(event, last, state))) return null;
       return task?.state === "FAILED" && task.result?.message?.trim().split("\n")[0] || null;
     }
     default:
@@ -1346,6 +1355,7 @@ function formatElapsed(ms) {
 export {
   agentName,
   isError,
+  isFailureOf,
   messageTypeText,
   timelineEntries,
   entryMatches,
