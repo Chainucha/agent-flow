@@ -134,6 +134,10 @@ describe('the kind of AI on cards', () => {
     assert.deepEqual(says(), ['Task Asks, Needs you', 'Task Waits, Blocked', 'Task Decide, Needs you'])
     state.gates.g.status = 'resolved'
     assert.equal(says()[2], 'Task Decide, Blocked')
+    for (const task of ['asks', 'waits']) state.tasks[task] = { ...state.tasks[task], state: 'RUNNING' }
+    assert.deepEqual(says().slice(0, 2), ['Task Asks, Needs you', 'Task Waits, Running'], 'Orca says running while the worker waits for an answer')
+    state.tasks.asks.state = 'DONE'
+    assert.equal(says()[0], 'Task Asks, Done')
     assert.equal(cardLabel({ kind: 'blocker', title: 'Decision needed', subtitle: 'Which format?', status: 'blocked', asksYou: true, agentKind: null }), 'Decision: Which format?, Needs you')
   })
 })

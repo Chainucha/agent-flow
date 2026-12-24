@@ -19,7 +19,7 @@ export type RunSummary = {
 }
 
 const DONE: ReadonlySet<TaskState> = new Set(['DONE', 'MERGED', 'APPROVED'])
-const FAILED: ReadonlySet<TaskState> = new Set(['FAILED', 'CANCELLED'])
+const FAILED: ReadonlySet<TaskState> = new Set(['FAILED'])
 const RUNNING: ReadonlySet<TaskState> = new Set(['RUNNING', 'REVIEW', 'TESTING', 'RETRYING'])
 
 export function summarizeRun(state: FlowState, runId: string, now: number): RunSummary | null {

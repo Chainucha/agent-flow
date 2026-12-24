@@ -2403,7 +2403,13 @@ var KIND_LABEL = {
 };
 function taskAsksYou(task, state) {
   const worker = state.agents[task.assigneeAgentId ?? ""];
-  return task.state === "BLOCKED" && (worker !== void 0 && asksYou(worker) || task.gateIds.some((id) => state.gates[id]?.status === "pending"));
+  if (worker && asksYou(worker) && !CLOSED.includes(task.state)) return true;
+  return task.state === "BLOCKED" && task.gateIds.some((id) => state.gates[id]?.status === "pending");
+}
+function taskStanding(task, state) {
+  if (taskAsksYou(task, state)) return { status: "blocked", label: "Needs you" };
+  const status = taskStatus(task);
+  return { status, label: STATUS_LABEL[status] };
 }
 function cardStatus(data) {
   const agent = data.kind === "agent" || data.kind === "subagent" || data.kind === "lead";
@@ -10689,6 +10695,7 @@ export {
   formatTokens,
   KIND_LABEL,
   taskAsksYou,
+  taskStanding,
   cardStatus,
   cardLabel,
   Icon,

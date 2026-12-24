@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-H77TFFU7.js";
+} from "./chunk-HN2DOHH4.js";
 import {
   followRow
 } from "./chunk-ME2I4Y7J.js";
@@ -10,7 +10,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-QG4ARA5T.js";
+} from "./chunk-KC6JVGEQ.js";
 import {
   Button,
   Chip,
@@ -25,10 +25,11 @@ import {
   require_react,
   shortModel,
   taskAsksYou,
+  taskStanding,
   taskStatus,
   timeAgo,
   useNow
-} from "./chunk-SMSSYT2B.js";
+} from "./chunk-6TGZTV57.js";
 
 // src/ui/graph/event-text.ts
 var WORDING = {
@@ -882,7 +883,7 @@ function taskNode(task, state, extra = {}) {
       kind,
       title: task.displayName ?? task.title,
       subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
+      status: taskStanding(task, state).status,
       entity: { type: "task", id: task.id },
       live: Boolean(owner?.live),
       asksYou: taskAsksYou(task, state),
@@ -1300,7 +1301,7 @@ function formatCostUsd(usd) {
 
 // src/ui/graph/run-summary.ts
 var DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
-var FAILED = /* @__PURE__ */ new Set(["FAILED", "CANCELLED"]);
+var FAILED = /* @__PURE__ */ new Set(["FAILED"]);
 var RUNNING = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "RETRYING"]);
 function summarizeRun(state, runId, now) {
   const run = state.runs[runId];
