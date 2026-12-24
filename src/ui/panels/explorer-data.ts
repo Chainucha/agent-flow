@@ -1,12 +1,13 @@
 // What the left sidebar lists, shared by the full sidebar and its collapsed icon rail.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { AccountRecord, FlowState, RunRecord, TaskRecord } from '../../shared/model.ts'
 import type { IconName } from '../components/Icon.tsx'
 import { useNow } from '../components/primitives.tsx'
+import { matchesWords } from '../graph/agent-facts.ts'
 import { agentGroups, type AgentGroups } from '../graph/agent-groups.ts'
 import { visibleTasks } from '../graph/visibility.ts'
-import { useFlowView, useViewState } from '../state/app-context.tsx'
-import type { ViewStore } from '../state/view-store.ts'
+import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import { isSectionClosed, type ViewStore } from '../state/view-store.ts'
 import { useProjectList } from './ProjectPicker.tsx'
 
 export type SectionId = 'attention' | 'working' | 'waiting' | 'finished' | 'projects' | 'runs' | 'tasks' | 'resources'
@@ -38,16 +39,27 @@ export function useBoardLists(): BoardLists {
   const { state } = useFlowView()
   const { filters } = useViewState()
   const projects = useProjectList()
-  return useMemo(
-    () => ({
-      projects,
-      runs: Object.values(state.runs).sort((a, b) => Number(b.state === 'active') - Number(a.state === 'active') || (b.startedAt ?? 0) - (a.startedAt ?? 0)),
-      tasks: visibleTasks(state, filters),
+  return useMemo(() => {
+    const found = (...names: (string | null)[]) => matchesWords(names.join('\n').toLowerCase(), filters.search.trim())
+    return {
+      projects: projects.filter((p) => found(p.name)),
+      runs: Object.values(state.runs).filter((run) => found(run.objective)).sort((a, b) => Number(b.state === 'active') - Number(a.state === 'active') || (b.startedAt ?? 0) - (a.startedAt ?? 0)),
+      tasks: visibleTasks(state, filters).filter((task) => found(task.displayName, task.title)),
       accounts: Object.values(state.accounts),
       models: modelsInUse(state, filters.runId)
-    }),
-    [projects, state, filters]
-  )
+    }
+  }, [projects, state, filters])
+}
+
+/** Which sections are open. A search opens what it finds; a section folded during one is folded for that search only. */
+export function useSectionFolds(): (id: SectionId) => { open: boolean; onOpen: (open: boolean) => void } {
+  const { viewStore } = useApp()
+  const { panels, filters } = useViewState()
+  const search = filters.search.trim()
+  const [folded, setFolded] = useState<{ search: string; ids: SectionId[] }>({ search: '', ids: [] })
+  if (!search) return (id) => ({ open: !isSectionClosed(panels, id), onOpen: (open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } }) })
+  const ids = folded.search === search ? folded.ids : []
+  return (id) => ({ open: !ids.includes(id), onOpen: (open) => setFolded({ search, ids: open ? ids.filter((x) => x !== id) : [...ids, id] }) })
 }
 
 /** The models of live agents, most used first. */

@@ -6,12 +6,13 @@ import { Select } from '../components/ui/Select.tsx'
 import { attentionItems } from '../graph/attention.ts'
 import { summarizeRun } from '../graph/run-summary.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import { openSearch } from '../state/search.ts'
+import { useLayout } from '../state/use-layout.ts'
 import { AttentionButton } from './AttentionButton.tsx'
 import { GroupingToggle, ProjectSelect } from './ProjectPicker.tsx'
 import { runHint, RunSummaryChip } from './RunSummaryChip.tsx'
 import { MoreMenu } from './toolbar/MoreMenu.tsx'
 import { StartRunButton } from './toolbar/StartRunButton.tsx'
-import { ToolbarSearch } from './toolbar/ToolbarSearch.tsx'
 import { useOpenDashboard, useToolbarActions } from './toolbar/use-toolbar-actions.tsx'
 import { useToolbarFit } from './toolbar/use-toolbar-fit.ts'
 
@@ -26,7 +27,9 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
   const showSummary = surface !== 'panel' && view.filters.runId !== 'all'
   const connection = flow.mode === 'replay' ? 'Replay' : flow.status === 'live' ? (running ? `${running} running` : 'Live') : flow.status === 'offline' ? 'Offline' : 'Connecting…'
   const attention = flow.mode === 'live' ? attentionItems(flow.state, Date.now()).length : 0
-  const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary].join('|'))
+  // One column shows the list with its search, or something else over it.
+  const searchAway = useLayout() === 'compact' && (view.compactView !== 'agents' || Boolean(view.selectedId))
+  const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary, searchAway].join('|'))
 
   return (
     <div ref={ref} className="af-toolbar" data-fit={level} role="toolbar" aria-label="Agent Flow">
@@ -58,7 +61,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
       {showSummary && level < 4 ? <RunSummaryChip runId={view.filters.runId} /> : null}
       {level < 4 ? <ProjectSelect /> : null}
       {level < 3 ? <GroupingToggle /> : null}
-      <ToolbarSearch collapsed={level >= 4} />
+      {searchAway ? <Button size="sm" iconOnly icon="search" title={view.filters.search ? `Find an agent: “${view.filters.search}”` : 'Find an agent (/)'} aria-label="Find an agent" aria-pressed={Boolean(view.filters.search)} onClick={() => openSearch(viewStore, true)} /> : null}
       {level < 5 ? (
         <Segmented
           ariaLabel="Which agents"

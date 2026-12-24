@@ -126,6 +126,12 @@ describe('the sidebar groups', () => {
     assert.deepEqual(summary(state, { search: 'fix/tax' }).working, ['p'])
   })
 
+  it('find an agent by the task it works on, as the board does', () => {
+    const state = stateOf(live('w', { taskId: 't' }), live('x'))
+    state.tasks.t = makeTask('t', { title: 'Session API', assigneeAgentId: 'w' })
+    assert.deepEqual(summary(state, { search: 'session' }).working, ['w'])
+  })
+
   it('keep their order while agents change state', () => {
     const agents = [live('a', { startedAt: NOW - 3 * MIN }), live('b', { startedAt: NOW - 2 * MIN }), live('c', { startedAt: NOW - MIN })]
     const before = summary(stateOf(...agents)).working
