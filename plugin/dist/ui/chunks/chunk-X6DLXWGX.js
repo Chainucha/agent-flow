@@ -2298,6 +2298,7 @@ function taskStatus(task) {
       return "done";
   }
 }
+var asksYou = (agent) => agent.live && agent.state === "blocked";
 var STATUS_LABEL = {
   running: "Running",
   waiting: "Waiting",
@@ -2393,9 +2394,13 @@ var KIND_LABEL = {
   blocker: "Blocker",
   project: "Project"
 };
+function cardStatus(data) {
+  const agent = data.kind === "agent" || data.kind === "subagent" || data.kind === "lead";
+  return agent && data.live && data.status === "blocked" ? "Needs you" : STATUS_LABEL[data.status];
+}
 function cardLabel(data) {
   if (data.groupKind === "finished") return `${data.title}: ${data.subtitle}`;
-  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
+  return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
 
 // src/ui/components/Icon.tsx
@@ -7912,8 +7917,8 @@ function Chip({ children, tone, title }) {
 function StatusDot({ status, live }) {
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `af-dot ${live && status === "running" ? "pulse" : ""}`, "data-status": status, title: STATUS_LABEL[status] });
 }
-function StatusText({ status }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st-text)", fontWeight: 600 }, children: STATUS_LABEL[status] });
+function StatusText({ status, label = STATUS_LABEL[status] }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st-text)", fontWeight: 600 }, children: label });
 }
 function Value({ children, unavailable = "Not available from Orca" }) {
   if (children === null || children === void 0 || children === "") return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-unavailable", children: unavailable });
@@ -10788,6 +10793,7 @@ export {
   ScrollArea3 as ScrollArea,
   agentStatus,
   taskStatus,
+  asksYou,
   STATUS_LABEL,
   isAnimatedStatus,
   isFinished,
@@ -10798,6 +10804,7 @@ export {
   roughDuration,
   formatTokens,
   KIND_LABEL,
+  cardStatus,
   cardLabel,
   Icon,
   createCollection,

@@ -1340,6 +1340,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.af-unreported {
+  margin: 8px 0 0;
+  color: var(--af-muted-fg);
+  font-size: var(--af-text-xs);
+}
 .af-unavailable {
   color: var(--af-muted-fg);
   font-style: italic;

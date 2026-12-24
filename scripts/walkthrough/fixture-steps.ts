@@ -93,6 +93,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Inspector: Git tab', act: () => b.click('tab', /^Git/), expect: `T.tab('Git').getAttribute('data-state') === 'active'`, settle: 1500 },
     { name: 'Inspector: Actions tab', act: () => b.click('tab', /^Actions/), expect: `T.tab('Actions').getAttribute('data-state') === 'active' && T.text().includes('Stop worker')` },
     { name: 'Inspector: Info tab', act: () => b.click('tab', /^Info/), expect: `T.tab('Info').getAttribute('data-state') === 'active'` },
+    { name: 'What Orca does not report is one line, not a row each', act: () => {}, expect: `T.css('.af-unreported').innerText === 'Not available from Orca: effort, messages, worktree, session.' && !T.css('.af-side.right .af-kv').innerText.includes('Not available') && T.css('.af-side.right .af-kv').innerText.includes('Needs you')` },
     { name: 'Close the inspector', act: () => b.click('button', 'Close inspector'), expect: `!T.css('.af-side.right')` },
     // A decision, with the keyboard alone: it opens on its question, with the answer field ready.
     { name: 'A decision opens (announced, and counted)', act: () => openDecision(b), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Decision needed: Which date format?' && ${SAME_COUNT}`, settle: 4000 },

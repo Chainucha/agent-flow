@@ -87,7 +87,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
         <div className="af-pending-choices" role="group" aria-label="Choices" ref={choices}>
           {pending.choices.map((choice, i) => (
             // Another request is another button: Enter must not answer what came in after the focus.
-            <Button key={[targetKey, pending.title, pending.detail, choice.key].join('|')} size="sm" variant={i === 0 ? 'primary' : choice.risky ? 'ghost' : 'default'} disabled={!canAnswer || busy} title={target?.kind === 'terminal' ? `Presses ${choice.key} in the agent’s terminal` : undefined} onClick={() => void choose(choice)}>
+            <Button key={[targetKey, pending.title, pending.detail, choice.key].join('|')} size="sm" variant={i === 0 ? 'primary' : 'default'} disabled={!canAnswer || busy} title={target?.kind === 'terminal' ? `Presses ${choice.key} in the agent’s terminal` : undefined} onClick={() => void choose(choice)}>
               {target?.kind === 'terminal' ? <span className="af-pending-key">{choice.key}</span> : null}
               {labelOf(choice)}
             </Button>
