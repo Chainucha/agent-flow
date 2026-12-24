@@ -9,7 +9,7 @@ import { Button, Tabs, useNow } from '../components/primitives.tsx'
 import { Segmented } from '../components/ui/Controls.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { entryMatches, timelineEntries } from '../graph/timeline-groups.ts'
-import { isError } from '../graph/event-text.ts'
+import { errorEvents } from '../graph/open-errors.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import type { ViewState } from '../state/view-store.ts'
 import { History } from './bottom/History.tsx'
@@ -51,9 +51,11 @@ export function BottomPanel({ whole }: { whole: boolean }) {
   const shown = held ?? { flow: live, now }
 
   // Events without a run (standalone agents) stay visible next to a chosen run; messages always have one.
-  const eventsIn = (flow: typeof live): FlowEvent[] => (runId === 'all' ? flow.events : flow.events.filter((event) => event.runId === runId || !event.runId))
+  const inRun = (events: FlowEvent[]): FlowEvent[] => (runId === 'all' ? events : events.filter((event) => event.runId === runId || !event.runId))
+  const eventsIn = (flow: typeof live): FlowEvent[] => inRun(flow.events)
+  const errorsIn = (at: { flow: typeof live; now: number }): FlowEvent[] => inRun(errorEvents(at.flow.events, at.flow.state, at.flow.mode === 'live' ? at.now : null))
   const messagesIn = (flow: typeof live): MessageRecord[] => (runId === 'all' ? flow.state.messages : flow.state.messages.filter((message) => message.runId === runId))
-  const errors = eventsIn(live).filter(isError)
+  const errors = errorsIn({ flow: live, now })
   const waiting = held ? countNew() : 0
 
   /** What would be added to the list on screen if it moved on to now. */
@@ -62,7 +64,7 @@ export function BottomPanel({ whole }: { whole: boolean }) {
       const seen = new Set(shown.flow.state.messages.map((message) => message.id))
       return messageRows(messagesIn(live).filter((message) => !seen.has(message.id)), live.state, reading.query).length
     }
-    const seen = new Set(shown.flow.events.map((event) => event.id))
+    const seen = new Set((tab === 'errors' ? errorsIn(shown) : shown.flow.events).map((event) => event.id))
     const added = (tab === 'errors' ? errors : eventsIn(live)).filter((event) => !seen.has(event.id))
     return timelineEntries(added, live.state).filter((entry) => (tab === 'errors' || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length
   }
@@ -154,7 +156,7 @@ export function BottomPanel({ whole }: { whole: boolean }) {
             ) : tab === 'messages' ? (
               <Messages {...listProps} {...openProps} state={shown.flow.state} messages={messagesIn(shown.flow)} />
             ) : tab === 'errors' ? (
-              <Errors {...listProps} flow={{ events: eventsIn(shown.flow), state: shown.flow.state }} now={shown.now} />
+              <Errors {...listProps} flow={{ events: errorsIn(shown), state: shown.flow.state }} now={shown.now} />
             ) : (
               <Timeline {...listProps} {...openProps} flow={{ events: eventsIn(shown.flow), state: shown.flow.state }} now={shown.now} held={held !== null} resultsOnly={resultsOnly} />
             )}

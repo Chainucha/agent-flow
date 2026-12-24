@@ -30,6 +30,42 @@ import {
   useNow
 } from "./chunk-SMSSYT2B.js";
 
+// src/ui/graph/agent-name.ts
+function agentName(agent, state) {
+  const own = ownName(agent, state);
+  if (agent.role === "lead") return own ? `Lead: ${own}` : "Lead orchestrator";
+  const label = roleLabel(agent, state);
+  if (label) return own && own !== label ? `${label}: ${own}` : label;
+  return own ?? unnamed(agent);
+}
+function cardTitle(agent, state) {
+  if (agent.role === "lead") return "Lead orchestrator";
+  return roleLabel(agent, state) ?? ownName(agent, state) ?? unnamed(agent);
+}
+function ownName(agent, state) {
+  const first = (...values) => values.find((value) => value?.trim() && !namesOnlyTheKind(value, agent)) ?? null;
+  if (agent.role === "lead") return first(state.runs[agent.runId ?? ""]?.objective, agent.description);
+  if (agent.role === "subagent") return first(agent.description, agent.title, subagentTypeWorthPrinting(agent));
+  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
+  return first(agent.title, agent.description, task?.displayName, task?.title);
+}
+function subagentTypeWorthPrinting(agent) {
+  const type = agent.subagentType?.trim();
+  return type && type !== "general-purpose" && type !== "workflow-subagent" && !namesOnlyTheKind(type, agent) ? type : null;
+}
+function roleLabel(agent, state) {
+  if (agent.role === "subagent") return null;
+  const roles = state.labels.agentRoles;
+  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
+}
+function namesOnlyTheKind(value, agent) {
+  const rest = value.trim().toLowerCase().replace(/(^| )(code|cli|agent|subagent)$/, "");
+  return rest === "" || rest === agent.agent?.toLowerCase() || rest === agentKindLabel(agent.agent).toLowerCase();
+}
+function unnamed(agent) {
+  return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
+}
+
 // src/ui/graph/event-text.ts
 var WORDING = {
   "agent.created": { text: "Started", status: "running" },
@@ -120,42 +156,6 @@ var MESSAGE_TYPE = { worker_done: "Done", escalation: "Needs help", question: "Q
 function messageTypeText(type) {
   const words = type.replaceAll("_", " ").trim();
   return MESSAGE_TYPE[type] ?? (words ? words[0].toUpperCase() + words.slice(1) : "Message");
-}
-
-// src/ui/graph/agent-name.ts
-function agentName(agent, state) {
-  const own = ownName(agent, state);
-  if (agent.role === "lead") return own ? `Lead: ${own}` : "Lead orchestrator";
-  const label = roleLabel(agent, state);
-  if (label) return own && own !== label ? `${label}: ${own}` : label;
-  return own ?? unnamed(agent);
-}
-function cardTitle(agent, state) {
-  if (agent.role === "lead") return "Lead orchestrator";
-  return roleLabel(agent, state) ?? ownName(agent, state) ?? unnamed(agent);
-}
-function ownName(agent, state) {
-  const first = (...values) => values.find((value) => value?.trim() && !namesOnlyTheKind(value, agent)) ?? null;
-  if (agent.role === "lead") return first(state.runs[agent.runId ?? ""]?.objective, agent.description);
-  if (agent.role === "subagent") return first(agent.description, agent.title, subagentTypeWorthPrinting(agent));
-  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
-  return first(agent.title, agent.description, task?.displayName, task?.title);
-}
-function subagentTypeWorthPrinting(agent) {
-  const type = agent.subagentType?.trim();
-  return type && type !== "general-purpose" && type !== "workflow-subagent" && !namesOnlyTheKind(type, agent) ? type : null;
-}
-function roleLabel(agent, state) {
-  if (agent.role === "subagent") return null;
-  const roles = state.labels.agentRoles;
-  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
-}
-function namesOnlyTheKind(value, agent) {
-  const rest = value.trim().toLowerCase().replace(/(^| )(code|cli|agent|subagent)$/, "");
-  return rest === "" || rest === agent.agent?.toLowerCase() || rest === agentKindLabel(agent.agent).toLowerCase();
-}
-function unnamed(agent) {
-  return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
 }
 
 // src/ui/graph/timeline-groups.ts
@@ -569,33 +569,6 @@ function MessageText({ message }) {
   ] });
 }
 
-// src/ui/panels/explorer-data.ts
-var import_react3 = __toESM(require_react(), 1);
-
-// src/ui/graph/agent-facts.ts
-function agentFacts(agent, state, resolver) {
-  const name = agentName(agent, state);
-  const task = state.tasks[agent.taskId ?? ""];
-  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) };
-}
-function placeAndModel(agent, state, resolver) {
-  const project = projectOf(agent, state, resolver);
-  return {
-    project: { key: project.key, name: project.name },
-    print: { kind: kindWorthPrinting(agent?.agent ?? null), project: project.path || project.source === "rule" ? project.name : null, model: shortModel(agent?.model ?? null) }
-  };
-}
-function searchText(agent, state, resolver, names) {
-  return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join("\n").toLowerCase();
-}
-function matchesWords(text, query) {
-  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
-}
-function projectOf(agent, state, resolver) {
-  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent;
-  return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
-}
-
 // src/ui/graph/attempts.ts
 function currentAgents(state) {
   const agents = Object.values(state.agents);
@@ -647,6 +620,33 @@ function nextAttention(items, openId) {
 var isAbout = (item2, id) => item2.selectId === id || item2.covers.includes(id ?? "");
 var failedAt = (task) => task.completedAt ?? task.createdAt;
 var ranTask = (agent, task) => agent.taskId === task.id || agent.id === task.assigneeAgentId;
+
+// src/ui/panels/explorer-data.ts
+var import_react3 = __toESM(require_react(), 1);
+
+// src/ui/graph/agent-facts.ts
+function agentFacts(agent, state, resolver) {
+  const name = agentName(agent, state);
+  const task = state.tasks[agent.taskId ?? ""];
+  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) };
+}
+function placeAndModel(agent, state, resolver) {
+  const project = projectOf(agent, state, resolver);
+  return {
+    project: { key: project.key, name: project.name },
+    print: { kind: kindWorthPrinting(agent?.agent ?? null), project: project.path || project.source === "rule" ? project.name : null, model: shortModel(agent?.model ?? null) }
+  };
+}
+function searchText(agent, state, resolver, names) {
+  return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join("\n").toLowerCase();
+}
+function matchesWords(text, query) {
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+function projectOf(agent, state, resolver) {
+  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent;
+  return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
+}
 
 // src/ui/graph/finished.ts
 var OUTCOMES = [
@@ -1351,13 +1351,13 @@ export {
   bucketOf,
   groupTimeline,
   singleRow,
+  attentionItems,
+  nextAttention,
+  isAbout,
   estimateCostUsd,
   formatCostUsd,
   summarizeRun,
   formatElapsed,
-  attentionItems,
-  nextAttention,
-  isAbout,
   OUTCOMES,
   finishedAgents,
   finishedTask,

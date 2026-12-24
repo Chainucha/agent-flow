@@ -197,6 +197,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Orca is back: the board catches up by itself', act: () => {}, expect: `!T.css('.af-lost') && T.css('.af-conn').innerText.endsWith('running') && getComputedStyle(T.css('.react-flow__viewport')).filter === 'none'`, settle: 25000 },
     { name: 'The bottom panel starts as a bar of tabs', act: () => {}, expect: `T.css('.af-bottom').offsetHeight === 36 && !!T.tab('History') && !T.css('.af-bottom-body')` },
     { name: 'Open it from the toolbar', act: () => b.toolbar('Timeline panel'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
+    { name: 'Errors lists the failure that needs you, though it is older than the page', act: () => b.click('tab', /^Errors/), expect: `T.all('.af-bottom-body [data-row]').length === Number(T.css('.af-bottom [role=tab][data-state=active]').innerText.replace(/\\D/g, '')) && T.css('.af-bottom-body').innerText.includes('Failed: 2 of 14 tests fail')` },
+    { name: 'And back to the timeline', act: () => b.click('tab', 'Timeline'), expect: `T.tab('Timeline').getAttribute('data-state') === 'active'` },
     { name: 'The menu says that it is on', act: async () => { b.click('button', 'More controls'); await sleep(300) }, expect: `T.menuText('Timeline panel').getAttribute('aria-checked') === 'true' && T.menuText('Inspector').getAttribute('aria-checked') !== null` },
     { name: 'Esc closes the menu', act: () => b.key('Escape'), expect: `!T.open('menu') && !!T.css('.af-bottom-body')` },
     { name: 'Close it with its own button', act: () => b.click('button', 'Close panel'), expect: `T.css('.af-bottom').offsetHeight === 36` },

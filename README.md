@@ -181,6 +181,7 @@ conflicts) and **Actions**.
 
 The bottom panel starts closed, as a bar with its tabs: **Timeline**, **Messages**, **Errors** and
 **History**. The timeline puts an agent's status changes in one row and stands still while you read.
+Errors also lists what failed before Agent Flow started, as long as it still needs you.
 In History every orchestration run is saved, can be **replayed** step by step (purely visual, nothing
 re-runs) and **exported** as a Markdown summary.
 

@@ -2,7 +2,6 @@
 import { Fragment, useMemo } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import { EmptyState } from '../../components/primitives.tsx'
-import { isError } from '../../graph/event-text.ts'
 import { bucketOf, entryMatches, groupTimeline, singleRow, timelineEntries, type Bucket, type TimelineEntry, type TimelineRow } from '../../graph/timeline-groups.ts'
 import { useApp, useViewState } from '../../state/app-context.tsx'
 import type { ClientView } from '../../state/flow-client.ts'
@@ -51,13 +50,14 @@ export function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, l
   )
 }
 
+/** `flow.events`: failures only. */
 export function Errors({ flow, now, query, onClearFilter, limit, onMore }: ErrorsProps) {
   const { events, state } = flow
-  const entries = useMemo(() => timelineEntries(events.filter(isError), state), [events, state])
+  const entries = useMemo(() => timelineEntries(events, state), [events, state])
   const rows = useMemo(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now])
   const shown = rows.slice(0, limit)
   const keys = useRowKeys(shown.map((row) => row.key))
-  if (!entries.length) return <EmptyState icon="alert" title="No failures or blockers" />
+  if (!entries.length) return <EmptyState icon="check" title="No failures">Failed agents and tasks appear here, and tasks that wait for a decision.</EmptyState>
   if (!rows.length) return <NothingMatches query={query} onClearFilter={onClearFilter} />
   return (
     <>

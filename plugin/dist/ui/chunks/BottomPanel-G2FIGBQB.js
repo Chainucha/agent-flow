@@ -4,6 +4,7 @@ import {
   MoreButton,
   NothingMatches,
   PAGE,
+  attentionItems,
   bucketOf,
   entryMatches,
   formatElapsed,
@@ -14,7 +15,7 @@ import {
   singleRow,
   timelineEntries,
   useRowKeys
-} from "./chunk-WZMXRSOR.js";
+} from "./chunk-Z27OCXTB.js";
 import "./chunk-H77TFFU7.js";
 import "./chunk-ME2I4Y7J.js";
 import "./chunk-PS5DM7KI.js";
@@ -47,6 +48,31 @@ import {
 // src/ui/panels/BottomPanel.tsx
 var import_react3 = __toESM(require_react(), 1);
 var import_react_dom = __toESM(require_react_dom(), 1);
+
+// src/ui/graph/open-errors.ts
+function errorEvents(events, state, now) {
+  const recorded = events.filter(isError);
+  if (now === null) return recorded;
+  const missing = attentionItems(state, now).map((item) => asEvent(item, state)).filter((event) => event !== null && !recorded.some((e) => (e.entityId === event.entityId || e.entityId === event.targetId) && e.ts >= event.ts - 1e3));
+  return [...recorded, ...missing];
+}
+function asEvent({ kind, selectId, agentId, since, title }, state) {
+  const event = { seq: 0, ts: since ?? 0, source: "cli-poll" };
+  switch (kind) {
+    case "failed-task":
+      return { ...event, id: `open:${selectId}`, kind: "task.failed", entityId: selectId, targetId: agentId, runId: state.tasks[selectId].runId, summary: title };
+    case "failed-agent":
+      return { ...event, id: `open:${selectId}`, kind: "agent.failed", entityId: selectId, runId: state.agents[selectId].runId, summary: title };
+    case "gate": {
+      const gate = state.gates[selectId.slice("gate:".length)];
+      const task = state.tasks[gate.taskId ?? ""];
+      return task ? { ...event, id: `open:${selectId}`, kind: "task.blocked", entityId: task.id, runId: task.runId, summary: `Decision gate: ${gate.question ?? gate.id}` } : null;
+    }
+    // A question from an agent at work is not an error.
+    case "blocked":
+      return null;
+  }
+}
 
 // src/ui/panels/bottom/History.tsx
 var import_react = __toESM(require_react(), 1);
@@ -306,11 +332,11 @@ function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, limit, o
 }
 function Errors({ flow, now, query, onClearFilter, limit, onMore }) {
   const { events, state } = flow;
-  const entries = (0, import_react2.useMemo)(() => timelineEntries(events.filter(isError), state), [events, state]);
+  const entries = (0, import_react2.useMemo)(() => timelineEntries(events, state), [events, state]);
   const rows = (0, import_react2.useMemo)(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now]);
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.map((row) => row.key));
-  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EmptyState, { icon: "alert", title: "No failures or blockers" });
+  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EmptyState, { icon: "check", title: "No failures", children: "Failed agents and tasks appear here, and tasks that wait for a decision." });
   if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NothingMatches, { query, onClearFilter });
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "af-list dated", ...keys.list, children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EventRow, { row, time: dayAndTime(row.ts, now), keys }, row.key)) }),
@@ -416,16 +442,18 @@ function BottomPanel({ whole }) {
   if (inReading && !held) setKept({ list, flow: live, now });
   else if (!inReading && kept) setKept(null);
   const shown = held ?? { flow: live, now };
-  const eventsIn = (flow) => runId === "all" ? flow.events : flow.events.filter((event) => event.runId === runId || !event.runId);
+  const inRun = (events) => runId === "all" ? events : events.filter((event) => event.runId === runId || !event.runId);
+  const eventsIn = (flow) => inRun(flow.events);
+  const errorsIn = (at) => inRun(errorEvents(at.flow.events, at.flow.state, at.flow.mode === "live" ? at.now : null));
   const messagesIn = (flow) => runId === "all" ? flow.state.messages : flow.state.messages.filter((message) => message.runId === runId);
-  const errors = eventsIn(live).filter(isError);
+  const errors = errorsIn({ flow: live, now });
   const waiting = held ? countNew() : 0;
   function countNew() {
     if (tab === "messages") {
       const seen2 = new Set(shown.flow.state.messages.map((message) => message.id));
       return messageRows(messagesIn(live).filter((message) => !seen2.has(message.id)), live.state, reading.query).length;
     }
-    const seen = new Set(shown.flow.events.map((event) => event.id));
+    const seen = new Set((tab === "errors" ? errorsIn(shown) : shown.flow.events).map((event) => event.id));
     const added = (tab === "errors" ? errors : eventsIn(live)).filter((event) => !seen.has(event.id));
     return timelineEntries(added, live.state).filter((entry) => (tab === "errors" || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length;
   }
@@ -504,7 +532,7 @@ function BottomPanel({ whole }) {
         onBlur: (e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) update({ keyboard: false });
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollArea, { ref: body, className: "af-scroll", children: tab === "history" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(History, { ...listProps }) : !live.loaded ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LoadingRows, { label: "Connecting to Orca\u2026" }) : tab === "messages" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Messages, { ...listProps, ...openProps, state: shown.flow.state, messages: messagesIn(shown.flow) }) : tab === "errors" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Errors, { ...listProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Timeline, { ...listProps, ...openProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now, held: held !== null, resultsOnly }) })
+        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollArea, { ref: body, className: "af-scroll", children: tab === "history" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(History, { ...listProps }) : !live.loaded ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LoadingRows, { label: "Connecting to Orca\u2026" }) : tab === "messages" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Messages, { ...listProps, ...openProps, state: shown.flow.state, messages: messagesIn(shown.flow) }) : tab === "errors" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Errors, { ...listProps, flow: { events: errorsIn(shown), state: shown.flow.state }, now: shown.now }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Timeline, { ...listProps, ...openProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now, held: held !== null, resultsOnly }) })
       },
       list
     ) : null
