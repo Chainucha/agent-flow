@@ -8,6 +8,9 @@ import { FIXTURE_PNG } from './fixture-data.ts'
 type Browser = ReturnType<typeof import('./browser.mjs').createBrowser>
 type Server = { commands: Recorded[]; refresh: () => Promise<void>; streamReply: (text: string) => void; setLive: (live: boolean) => Promise<void>; grow: (n: number) => Promise<void>; setAgentState: (id: string, state: string) => Promise<void>; starOn: () => Promise<void>; chatQuestion: () => Promise<void>; updateOn: () => Promise<void> }
 
+/** A notification shows, and it lies on no button, tab or field. */
+const TOAST_IS_CLEAR = `(() => { const box = (e) => e.getBoundingClientRect(); const toasts = T.all('.af-toast').map(box); const controls = T.all('button, input, textarea, [role=tab], [role=combobox]').filter((e) => !e.closest('.af-toast, .react-flow__node, [inert]')).map(box); return toasts.length > 0 && toasts.every((t) => controls.every((c) => c.right <= t.left || c.left >= t.right || c.bottom <= t.top || c.top >= t.bottom)) })()`
+
 export function fixtureSteps(b: Browser, server: Server) {
   const sent = async (kind: string, test: (c: Recorded) => boolean = () => true) => {
     await server.refresh()
@@ -62,7 +65,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Press 3, then 2: the keyboard is on choice 2, nothing is answered', act: () => { b.key('3'); b.key('2') }, expect: `/^2\\s*Yes, and don/.test(document.activeElement.innerText) && T.btn('Hierarchy').getAttribute('data-state') === 'on' && !T.open('dialog') && !T.css('.af-pending').innerText.includes('(esc)')`, check: async () => (await sent('agent.answer')).length === 0 },
     { name: 'A number in the message box is only text', act: () => { b.click('textbox', /^Message /); b.key('2') }, expect: `document.activeElement.matches('.af-chat-input') && document.activeElement.value === '2'` },
     { name: 'Take it out again', act: () => b.key('Backspace'), expect: `T.css('.af-chat-input').value === ''` },
-    { name: 'Press “Yes”', act: () => b.click('button', /^1\s*Yes$/), expect: `!!T.css('.af-pending')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '1' && c.params.fingerprint === '0123456789abcdef')).length === 1, settle: 1500 },
+    { name: 'Press “Yes”: the notification is clear of every button', act: () => b.click('button', /^1\s*Yes$/), expect: `!!T.css('.af-pending') && ${TOAST_IS_CLEAR}`, check: async () => (await sent('agent.answer', (c) => c.params.key === '1' && c.params.fingerprint === '0123456789abcdef')).length === 1, settle: 1500 },
     { name: '“Don’t ask again” asks first, also with 2 and Enter', act: () => { b.evaluate('(document.activeElement.blur(), true)'); b.key('2'); b.key('Enter') }, expect: `T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
     { name: 'Cancel it', act: () => b.click('button', 'Cancel'), expect: `!T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
     // A chat session's question: shown, but Orca's plugin API cannot answer it, so the card says where to.
@@ -220,6 +223,7 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
     { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },
     { name: 'Open the inspector from “needs you”', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.click('menuitem', /Worker: docs/) }, expect: `!T.open('menu') && !!T.tab('Chat')` },
+    { name: 'Answer it: the notification is clear of every button', act: () => b.click('button', /^1\s*Yes$/), expect: TOAST_IS_CLEAR, settle: 4000 },
     { name: 'Esc in a menu over it closes only the menu', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.key('Escape') }, expect: `!T.open('menu') && !!T.tab('Chat')` },
     { name: 'Esc closes the inspector from the toolbar too', act: () => b.key('Escape'), expect: `!T.tab('Chat') && !!T.css('.af-list-row')` },
     { name: 'Show the board', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },

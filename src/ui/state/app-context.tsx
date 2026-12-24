@@ -2,7 +2,7 @@
 // confirmation for destructive actions, toasts with the real result, and coordinator commands.
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { DESTRUCTIVE_COMMANDS, newRequestId, type CommandKind, type CommandResponse, type ManualStep } from '../../shared/commands.ts'
-import { ConfirmDialog, Dialog, Toasts, type Toast } from '../components/overlays.tsx'
+import { ConfirmDialog, Dialog } from '../components/overlays.tsx'
 import { Button } from '../components/primitives.tsx'
 import { TooltipProvider } from '../components/ui/Controls.tsx'
 import type { FlowClient } from './flow-client.ts'
@@ -28,6 +28,11 @@ type AppContextValue = {
 
 const AppContext = createContext<AppContextValue | null>(null)
 
+type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string; action?: { label: string; run: () => void } }
+
+const ToastContext = createContext<{ toasts: Toast[]; dismiss: (id: number) => void }>({ toasts: [], dismiss: () => {} })
+export const useToasts = () => useContext(ToastContext)
+
 export function AppProvider({ client, viewStore, surface, children }: { client: FlowClient; viewStore: ViewStore; surface: Surface; children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const [confirm, setConfirm] = useState<(Confirm & { resolve: (ok: boolean) => void }) | null>(null)
@@ -38,7 +43,8 @@ export function AppProvider({ client, viewStore, surface, children }: { client: 
 
   const toast = useCallback((text: string, tone: Toast['tone'] = 'running', action?: Toast['action']) => {
     const id = ++counter.current
-    setToasts((list) => [...list.slice(-4), { id, tone, text, action }])
+    // The same news again takes the place of the old one; a stack would reach the buttons below it.
+    setToasts((list) => [...list.filter((t) => t.action || t.text !== text).slice(-4), { id, tone, text, action }])
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), action ? 15_000 : tone === 'failed' ? 9000 : 5000)
   }, [])
 
@@ -79,18 +85,18 @@ export function AppProvider({ client, viewStore, surface, children }: { client: 
     setDialog(render(close))
   }, [])
 
+  const shown = useMemo(() => ({ toasts, dismiss: (id: number) => setToasts((list) => list.filter((t) => t.id !== id)) }), [toasts])
   const value = useMemo(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction])
 
   return (
     <AppContext.Provider value={value}>
       <TooltipProvider>
-      {children}
+      <ToastContext.Provider value={shown}>{children}</ToastContext.Provider>
       {dialog}
       {confirm ? (
         <ConfirmDialog title={confirm.title} message={confirm.message} confirmLabel={confirm.label} danger={confirm.danger} dismissLabel={confirm.dismiss} onConfirm={() => confirm.resolve(true)} onCancel={() => confirm.resolve(false)} />
       ) : null}
       {manual ? <ManualStepDialog step={manual} onClose={() => setManual(null)} onCopied={() => toast('Command copied', 'done')} /> : null}
-      <Toasts toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((t) => t.id !== id))} />
       </TooltipProvider>
     </AppContext.Provider>
   )

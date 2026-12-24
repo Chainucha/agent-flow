@@ -1,4 +1,4 @@
-// Dialog, context menu, toasts and resize handle.
+// Dialog, context menu and resize handle.
 import * as RDialog from '@radix-ui/react-dialog'
 import { ScrollArea } from './ui/ScrollArea.tsx'
 import { useState, type ReactNode } from 'react'
@@ -69,36 +69,6 @@ export type MenuItem = MenuEntry
 /** Right-click menu at a pointer position (Radix DropdownMenu anchored to that point). */
 export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; onChoose: () => void; onClose: () => void }) {
   return <MenuAt {...props} />
-}
-
-export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string; action?: { label: string; run: () => void } }
-
-export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
-  return (
-    <div className="af-toasts" aria-live="polite">
-      {toasts.map((toast) => (
-        <div key={toast.id} className="af-toast" data-status={toast.tone === 'running' ? 'running' : toast.tone} role="status">
-          <div style={{ display: 'flex', gap: 8, alignItems: 'start' }}>
-            <span style={{ flex: 1 }}>{toast.text}</span>
-            {toast.action ? (
-              <Button
-                size="sm"
-                onClick={() => {
-                  toast.action!.run()
-                  onDismiss(toast.id)
-                }}
-              >
-                {toast.action.label}
-              </Button>
-            ) : null}
-            <button className="af-btn ghost icon sm" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
-              <Icon name="close" size={12} />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
 }
 
 const RESIZE_STEP = 16
