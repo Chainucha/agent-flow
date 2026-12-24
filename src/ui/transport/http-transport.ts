@@ -22,12 +22,16 @@ export function readToken(): string | null {
   }
 }
 
+const UNREACHABLE = 'Agent Flow does not answer. Check that Orca is open.'
+
 export function createHttpTransport(token: string): Transport {
   const headers = { Authorization: `Bearer ${token}` }
   return {
     kind: 'http',
     async snapshot() {
-      const res = await fetch('/api/snapshot', { headers, cache: 'no-store' })
+      const res = await fetch('/api/snapshot', { headers, cache: 'no-store' }).catch(() => {
+        throw new Error(UNREACHABLE)
+      })
       if (!res.ok) throw new Error(res.status === 401 ? 'The dashboard link is missing its token or the token is wrong.' : `Snapshot failed (${res.status}).`)
       return (await res.json()) as FlowSnapshot
     },
@@ -35,8 +39,8 @@ export function createHttpTransport(token: string): Transport {
       try {
         const res = await fetch('/api/command', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(request) })
         return (await res.json()) as CommandResponse
-      } catch (error) {
-        return { ok: false, error: { code: 'offline', message: (error as Error).message } }
+      } catch {
+        return { ok: false, error: { code: 'offline', message: UNREACHABLE } }
       }
     },
     subscribe(handlers) {

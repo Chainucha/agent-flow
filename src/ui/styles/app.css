@@ -385,6 +385,10 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 /* The name gets the first line, the controls the next. */
 .af-compact .af-replay-bar { flex-wrap: wrap; }
 .af-compact .af-replay-bar .name { flex: 1 1 calc(100% - 70px); max-width: none; }
+.af-banner.af-lost { border-left: 3px solid var(--af-failed); }
+/* Old states lose the colours that stand for live ones. */
+.af-app[data-lost] :is(.react-flow__viewport, .react-flow__minimap, .af-side.left .af-dot) { filter: grayscale(1); }
+.af-app[data-lost] :is(.react-flow__viewport, .af-side) * { animation-play-state: paused !important; }
 .af-banner { padding: 6px 10px; font-size: var(--af-text-sm); background: color-mix(in srgb, var(--af-blocked) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); }
 
 

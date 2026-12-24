@@ -19,6 +19,8 @@ export type ClientView = {
   events: FlowEvent[]
   status: ConnectionStatus
   error: string | null
+  /** Since when the state shown is no longer kept up to date; null while it is, and before anything was loaded. */
+  lostAt: number | null
   mode: 'live' | 'replay'
   replay: { runId: string; cursor: number; total: number; savedAt: number } | null
   /** True once the first snapshot arrived; before that nothing is shown as live or missing. */
@@ -29,19 +31,20 @@ export type ClientView = {
 
 export class FlowClient {
   private live: { state: FlowState; events: FlowEvent[] } = { state: emptyState(), events: [] }
-  private view: ClientView = { state: emptyState(), events: [], status: 'connecting', error: null, mode: 'live', replay: null, loaded: false, revision: 0 }
+  private view: ClientView = { state: emptyState(), events: [], status: 'connecting', error: null, lostAt: null, mode: 'live', replay: null, loaded: false, revision: 0 }
   private listeners = new Set<() => void>()
   private unsubscribe: (() => void) | null = null
   private resyncing = false
   /** A resync was asked for while one was running: run another when it ends (no delta is lost). */
   private resyncAgain = false
+  private retry: ReturnType<typeof setTimeout> | undefined
   private replayRecord: ReplayRecord | null = null
   private outputListeners = new Set<(agentId: string) => void>()
 
   constructor(readonly transport: Transport) {}
 
   start(): void {
-    const stopPing = startViewerPing(this.transport)
+    const stopPing = startViewerPing(this.transport, () => void this.resync())
     const unsubscribe = this.transport.subscribe({
       delta: (delta) => this.onDelta(delta),
       resync: () => void this.resync(),
@@ -57,6 +60,7 @@ export class FlowClient {
 
   stop(): void {
     this.unsubscribe?.()
+    clearTimeout(this.retry)
   }
 
   getView = (): ClientView => this.view
@@ -78,15 +82,16 @@ export class FlowClient {
       return
     }
     this.resyncing = true
+    clearTimeout(this.retry)
     this.resyncAgain = false
     try {
       const snapshot = await this.transport.snapshot()
       this.live = { state: snapshot.state, events: snapshot.events }
       if (this.view.mode === 'live') this.update({ state: snapshot.state, events: snapshot.events, error: null, status: 'live', loaded: true })
-      else this.update({ status: 'live', loaded: true })
+      else this.update({ error: null, status: 'live', loaded: true })
     } catch (error) {
       this.update({ error: (error as Error).message, status: 'offline' })
-      setTimeout(() => void this.resync(), 3000)
+      this.retry = setTimeout(() => void this.resync(), 3000)
     } finally {
       this.resyncing = false
       if (this.resyncAgain) void this.resync()
@@ -164,7 +169,8 @@ export class FlowClient {
   }
 
   private update(partial: Partial<ClientView>): void {
-    this.view = { ...this.view, ...partial, revision: this.view.revision + 1 }
+    const next = { ...this.view, ...partial, revision: this.view.revision + 1 }
+    this.view = { ...next, lostAt: next.status === 'live' || !next.loaded ? null : (next.lostAt ?? Date.now()) }
     for (const listener of this.listeners) listener()
   }
 }

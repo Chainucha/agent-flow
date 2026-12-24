@@ -8,6 +8,7 @@ import { Explorer } from './panels/Explorer.tsx'
 import { ExplorerRail } from './panels/ExplorerRail.tsx'
 import { Inspector } from './panels/Inspector.tsx'
 import { Toolbar } from './panels/Toolbar.tsx'
+import { ConnectionNotice } from './components/ConnectionNotice.tsx'
 import { LiveAnnouncer } from './components/LiveAnnouncer.tsx'
 import { StarPrompt } from './components/StarPrompt.tsx'
 import { Toasts } from './components/Toasts.tsx'
@@ -35,11 +36,12 @@ export function App() {
   const rightWidth = Math.min(panels.rightWidth, maxRight)
   const caps = flow.state.capabilities
   return (
-    <div className={`af-app ${compact ? 'af-compact' : ''}`}>
+    <div className={`af-app ${compact ? 'af-compact' : ''}`} data-lost={(flow.mode === 'live' && flow.lostAt !== null) || undefined}>
       <LiveAnnouncer />
       <StarPrompt />
       <div>
         <Toolbar />
+        <ConnectionNotice />
         <ReplayBar />
         <UpdateNotice />
         {flow.loaded && !caps.cliAvailable ? (

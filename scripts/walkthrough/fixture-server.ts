@@ -27,6 +27,8 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
   let updateOn = false
   /** The blocked worker asks a chat-session question instead (read-only), after /__test/chat-question. */
   let chatQuestion = false
+  /** Nothing under /api answers until then, after /__test/outage?ms=…, as when Orca is closed. */
+  let outageUntil = 0
   const initiallyLive = new Set(Object.values(state.agents).filter((a) => a.live).map((a) => a.id))
   const initialState = new Map(Object.values(state.agents).map((a) => [a.id, a.state]))
   /** The live worker "writes" a reply: the next read includes it, and views are told at once. */
@@ -127,6 +129,12 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
       push([{ entity: 'capabilities', id: 'capabilities', value: { ...state.capabilities, dashboardControls: url.searchParams.get('on') === '1' } }])
       return json(res, { ok: true })
     }
+    if (url.pathname === '/__test/outage' && req.method === 'POST') {
+      outageUntil = Date.now() + Number(url.searchParams.get('ms'))
+      for (const stream of streams) stream.end()
+      return json(res, { ok: true })
+    }
+    if (url.pathname.startsWith('/api/') && Date.now() < outageUntil) return void req.socket.destroy()
     // One agent changes state (e.g. becomes blocked), as a single live update.
     if (url.pathname === '/__test/agent-state' && req.method === 'POST') {
       const agent = state.agents[url.searchParams.get('id') ?? '']

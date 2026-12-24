@@ -12,7 +12,7 @@ export function EmptyBoard() {
   const { mode, filters } = view
   const show = (label: string, change: Partial<typeof filters>) => <Button onClick={() => viewStore.setFilters(change)}>{label}</Button>
   const [title, below]: [string, ReactNode] = !loaded
-    ? ['Connecting to Orca…', error]
+    ? [error ? 'Not connected' : 'Connecting to Orca…', error]
     : mode === 'hierarchy' && !Object.keys(state.agents).length
       ? ['No agents yet', <><p>Start one in Orca and it shows up here.</p><StartRunButton /></>]
       : mode === 'workflow' && !Object.keys(state.tasks).length

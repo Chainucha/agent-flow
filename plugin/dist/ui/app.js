@@ -28077,7 +28077,7 @@ function EmptyBoard() {
   const view = useViewState();
   const { mode, filters } = view;
   const show = (label, change) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { onClick: () => viewStore.setFilters(change), children: label });
-  const [title, below] = !loaded ? ["Connecting to Orca\u2026", error] : mode === "hierarchy" && !Object.keys(state.agents).length ? ["No agents yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+  const [title, below] = !loaded ? [error ? "Not connected" : "Connecting to Orca\u2026", error] : mode === "hierarchy" && !Object.keys(state.agents).length ? ["No agents yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: "Start one in Orca and it shows up here." }),
     /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartRunButton, {})
   ] })] : mode === "workflow" && !Object.keys(state.tasks).length ? ["No tasks yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
@@ -30996,7 +30996,7 @@ function Toolbar() {
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
   const running = Object.values(flow.state.agents).filter((a) => a.live && a.state === "working").length;
   const showSummary = surface !== "panel" && view.filters.runId !== "all";
-  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.status === "offline" ? "Offline" : "Connecting\u2026";
+  const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.lostAt === null ? "Connecting\u2026" : "Not connected";
   const attention = flow.mode === "live" ? attentionItems(flow.state, Date.now()).length : 0;
   const searchAway = useLayout() === "compact" && (view.compactView !== "agents" || Boolean(view.selectedId));
   const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary, searchAway].join("|"));
@@ -31052,10 +31052,27 @@ function Toolbar() {
     surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(StartRunButton, { iconOnly: level >= 1 }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.lostAt === null ? "blocked" : "failed" }),
       /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: level >= 2 ? "af-sr-only" : void 0, children: connection })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(MoreMenu, { level, actions })
+  ] });
+}
+
+// src/ui/components/ConnectionNotice.tsx
+var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
+var BREAK_MS = 4e3;
+function ConnectionNotice() {
+  const { lostAt, mode } = useFlowView();
+  const now3 = useNow(lostAt !== null);
+  if (lostAt === null || mode === "replay" || now3 - lostAt < BREAK_MS) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-banner af-lost", role: "alert", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("b", { children: [
+      "Not connected since ",
+      clock(lostAt),
+      "."
+    ] }),
+    " The board shows how things were then, and your agents may have moved on. It catches up by itself when Orca answers again."
   ] });
 }
 
@@ -31098,7 +31115,7 @@ function summarize(items, max = 3) {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
@@ -31133,15 +31150,15 @@ function LiveAnnouncer() {
     }, 8e3);
     return () => clearTimeout(clear);
   }, [polite, urgent]);
-  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(import_jsx_runtime41.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
   ] });
 }
 
 // src/ui/components/StarPrompt.tsx
 var import_react46 = __toESM(require_react(), 1);
-var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
@@ -31167,27 +31184,27 @@ function StarPrompt() {
     else window.open(url, "_blank", "noopener,noreferrer");
     answer("starred");
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Icon, { name: "starFilled", size: 18 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "af-star-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "af-star-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Icon, { name: "starFilled", size: 13 }),
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Icon, { name: "starFilled", size: 18 }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-star-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-star-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Icon, { name: "starFilled", size: 13 }),
           " Star on GitHub"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Icon, { name: "close", size: 13 }) })
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Icon, { name: "close", size: 13 }) })
   ] });
 }
 
 // src/ui/components/UpdateNotice.tsx
 var import_react47 = __toESM(require_react(), 1);
-var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
 function snoozed(version) {
@@ -31242,14 +31259,14 @@ function UpdateNotice() {
     }
     if (!result.approveCommand) return toast(`Update: ${result.reason}`, "failed");
     const command = result.approveCommand;
-    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(
+    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
       Dialog,
       {
         title: `Approve Agent Flow ${latest}`,
         onClose: close,
-        footer: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { onClick: close, children: "Close" }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+        footer: /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { onClick: close, children: "Close" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             Button,
             {
               variant: "primary",
@@ -31264,40 +31281,40 @@ function UpdateNotice() {
           )
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-note warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "af-note warn", children: [
             result.reason,
             " Run this in a terminal inside Orca (on Linux outside Orca, use ",
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("code", { children: "orca-ide" }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("code", { children: "orca-ide" }),
             " instead of ",
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("code", { children: "orca" }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("code", { children: "orca" }),
             "). Orca lists the new access before you approve."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
         ]
       }
     ));
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("b", { children: [
         "Agent Flow ",
         latest
       ] }),
       " is available ",
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { className: "af-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "af-muted", children: [
         "(you have ",
         info.current,
         ")"
       ] })
     ] }),
-    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
+    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
   ] });
 }
 
 // src/ui/App.tsx
-var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
 var MEDIUM_INSPECTOR_PX = 340;
 var RAIL_PX = 44;
 var BOTTOM_BAR_PX = 36;
@@ -31313,33 +31330,34 @@ function App() {
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
   const rightWidth = Math.min(panels.rightWidth, maxRight);
   const caps = flow.state.capabilities;
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(LiveAnnouncer, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(StarPrompt, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Toolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(ReplayBar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(UpdateNotice, {}),
-      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, "data-lost": flow.mode === "live" && flow.lostAt !== null || void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(LiveAnnouncer, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(StarPrompt, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Toolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ConnectionNotice, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ReplayBar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(UpdateNotice, {}),
+      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "[board-start] 1fr [board-end]" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} [board-start] 1fr [board-end] ${showRight ? `auto ${rightWidth}px` : ""}`.trim() }, children: [
-      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Explorer, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(ResizeHandle, { label: "Sidebar width", direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
+    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "[board-start] 1fr [board-end]" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} [board-start] 1fr [board-end] ${showRight ? `auto ${rightWidth}px` : ""}`.trim() }, children: [
+      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Explorer, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ResizeHandle, { label: "Sidebar width", direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
       ] }) : null,
-      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(ExplorerRail, {}) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "af-center", inert: compact && Boolean(view.selectedId), style: { gridTemplateRows: compact ? "auto 1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
-        compact ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(CompactAgents, {}) : null,
-        compact && view.compactView !== "board" ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(FlowCanvas, {}),
-        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(ResizeHandle, { label: "Bottom panel height", direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
-        compact && view.compactView !== "activity" ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": compact || panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(BottomPanel, { whole: compact }) })
+      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ExplorerRail, {}) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "af-center", inert: compact && Boolean(view.selectedId), style: { gridTemplateRows: compact ? "auto 1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
+        compact ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(CompactAgents, {}) : null,
+        compact && view.compactView !== "board" ? null : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(FlowCanvas, {}),
+        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ResizeHandle, { label: "Bottom panel height", direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
+        compact && view.compactView !== "activity" ? null : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": compact || panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(BottomPanel, { whole: compact }) })
       ] }),
-      showRight ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(ResizeHandle, { label: "Inspector width", direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Inspector, {}) })
+      showRight ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ResizeHandle, { label: "Inspector width", direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Inspector, {}) })
       ] }) : null,
-      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(CompactInspector, {}) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Toasts, {})
+      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(CompactInspector, {}) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Toasts, {})
     ] })
   ] });
 }
@@ -31496,11 +31514,11 @@ function emptyState() {
 
 // src/ui/state/viewer-ping.ts
 var VIEWER_PING_MS = 3e4;
-function startViewerPing(transport) {
+function startViewerPing(transport, onUnanswered) {
   if (typeof document === "undefined") return () => void 0;
   const ping = () => {
     if (document.visibilityState !== "visible") return;
-    void transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} });
+    void transport.command({ requestId: newRequestId(), kind: "viewer.ping", params: {} }).then((response) => response.ok || onUnanswered());
   };
   const onVisibility = () => {
     if (document.visibilityState === "visible") ping();
@@ -31519,16 +31537,17 @@ var FlowClient = class {
     this.transport = transport;
   }
   live = { state: emptyState(), events: [] };
-  view = { state: emptyState(), events: [], status: "connecting", error: null, mode: "live", replay: null, loaded: false, revision: 0 };
+  view = { state: emptyState(), events: [], status: "connecting", error: null, lostAt: null, mode: "live", replay: null, loaded: false, revision: 0 };
   listeners = /* @__PURE__ */ new Set();
   unsubscribe = null;
   resyncing = false;
   /** A resync was asked for while one was running: run another when it ends (no delta is lost). */
   resyncAgain = false;
+  retry;
   replayRecord = null;
   outputListeners = /* @__PURE__ */ new Set();
   start() {
-    const stopPing = startViewerPing(this.transport);
+    const stopPing = startViewerPing(this.transport, () => void this.resync());
     const unsubscribe = this.transport.subscribe({
       delta: (delta) => this.onDelta(delta),
       resync: () => void this.resync(),
@@ -31543,6 +31562,7 @@ var FlowClient = class {
   }
   stop() {
     this.unsubscribe?.();
+    clearTimeout(this.retry);
   }
   getView = () => this.view;
   /** Live output notices from the worker (an agent's conversation changed). */
@@ -31560,15 +31580,16 @@ var FlowClient = class {
       return;
     }
     this.resyncing = true;
+    clearTimeout(this.retry);
     this.resyncAgain = false;
     try {
       const snapshot = await this.transport.snapshot();
       this.live = { state: snapshot.state, events: snapshot.events };
       if (this.view.mode === "live") this.update({ state: snapshot.state, events: snapshot.events, error: null, status: "live", loaded: true });
-      else this.update({ status: "live", loaded: true });
+      else this.update({ error: null, status: "live", loaded: true });
     } catch (error) {
       this.update({ error: error.message, status: "offline" });
-      setTimeout(() => void this.resync(), 3e3);
+      this.retry = setTimeout(() => void this.resync(), 3e3);
     } finally {
       this.resyncing = false;
       if (this.resyncAgain) void this.resync();
@@ -31639,7 +31660,8 @@ var FlowClient = class {
     if (this.view.mode === "live") this.update({ state: next, events });
   }
   update(partial) {
-    this.view = { ...this.view, ...partial, revision: this.view.revision + 1 };
+    const next = { ...this.view, ...partial, revision: this.view.revision + 1 };
+    this.view = { ...next, lostAt: next.status === "live" || !next.loaded ? null : next.lostAt ?? Date.now() };
     for (const listener of this.listeners) listener();
   }
 };
@@ -31661,12 +31683,15 @@ function readToken() {
     return null;
   }
 }
+var UNREACHABLE = "Agent Flow does not answer. Check that Orca is open.";
 function createHttpTransport(token) {
   const headers = { Authorization: `Bearer ${token}` };
   return {
     kind: "http",
     async snapshot() {
-      const res = await fetch("/api/snapshot", { headers, cache: "no-store" });
+      const res = await fetch("/api/snapshot", { headers, cache: "no-store" }).catch(() => {
+        throw new Error(UNREACHABLE);
+      });
       if (!res.ok) throw new Error(res.status === 401 ? "The dashboard link is missing its token or the token is wrong." : `Snapshot failed (${res.status}).`);
       return await res.json();
     },
@@ -31674,8 +31699,8 @@ function createHttpTransport(token) {
       try {
         const res = await fetch("/api/command", { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(request) });
         return await res.json();
-      } catch (error) {
-        return { ok: false, error: { code: "offline", message: error.message } };
+      } catch {
+        return { ok: false, error: { code: "offline", message: UNREACHABLE } };
       }
     },
     subscribe(handlers) {
@@ -31779,7 +31804,7 @@ function createOrcaTransport(frame2) {
 }
 
 // src/ui/main.tsx
-var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
 setAsyncLayouter(createWorkerLayouter());
 async function boot() {
   const root2 = document.getElementById("root");
@@ -31802,7 +31827,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(App, {}) }) })
   );
 }
 void boot();
