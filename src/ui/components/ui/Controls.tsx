@@ -64,7 +64,7 @@ export function Segmented<T extends string>({ value, onChange, options, ariaLabe
   return (
     <RToggle.Root type="single" className="af-seg" aria-label={ariaLabel} value={value} onValueChange={(v) => v && onChange(v as T)}>
       {options.map((option) => (
-        <RToggle.Item key={option.value} value={option.value} title={option.title} aria-pressed={option.value === value}>
+        <RToggle.Item key={option.value} value={option.value} title={option.title}>
           {option.label}
         </RToggle.Item>
       ))}

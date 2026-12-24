@@ -34,7 +34,9 @@ function mix(a: string, b: string, share: number): string {
 }
 
 const tailwind = readFileSync(new URL('../src/ui/styles/tailwind.css', import.meta.url), 'utf8')
-const ringMix = tailwind.match(/--color-ring: color-mix\(in srgb, var\(--(af-[a-z-]+)\) (\d+)%, var\(--(af-[a-z-]+)\)\);/)
+const ringMix = css.match(/--af-focus: color-mix\(in srgb, var\(--(af-[a-z-]+)\) (\d+)%, var\(--(af-[a-z-]+)\)\);/)
+const ui = readFileSync(new URL('../src/ui/styles/ui.css', import.meta.url), 'utf8')
+const chat = readFileSync(new URL('../src/ui/styles/chat.css', import.meta.url), 'utf8')
 
 const STATUSES = ['running', 'review', 'blocked', 'failed', 'done', 'ready', 'cancelled', 'waiting']
 
@@ -58,6 +60,8 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
       assert.ok(contrast(theme['af-fg'], theme[bg]) >= 4.5, `fg on ${bg}`)
       assert.ok(contrast(theme['af-muted-fg'], theme[bg]) >= 4.5, `muted on ${bg}: ${contrast(theme['af-muted-fg'], theme[bg]).toFixed(2)}`)
     }
+    // Chips, notes and the header of a project box.
+    for (const bg of [theme['af-muted'], mix('#6366f1', theme['af-card'], 0.1)]) assert.ok(contrast(theme['af-muted-fg'], bg) >= 4.5, `muted on ${bg}: ${contrast(theme['af-muted-fg'], bg).toFixed(2)}`)
   })
   test(`${name}: every word on a selected or hovered list row is readable`, () => {
     const rowRules = [...css.matchAll(/^\.af-(?:list|event)-row\[(?:aria-current='true'|data-current)\] :is\([^)]*\) \{ color: var\(--(af-[a-z-]+)\); \}/gm)]
@@ -74,11 +78,25 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
       assert.ok(ratio >= 3, `${name} ${agent} ${color}: ${ratio.toFixed(2)}`)
     }
   })
-  test(`${name}: keyboard focus on shadcn controls stands out on dialogs (3:1)`, () => {
+  test(`${name}: the status pill of a chat is readable on its own tint (4.5:1)`, () => {
+    const pill = chat.match(/^\.af-chat-status \{.* 14%, transparent\); color: color-mix\(in srgb, var\(--st-text, var\(--af-muted-fg\)\) (\d+)%, var\(--af-fg\)\)/m)
+    assert.ok(pill, 'the pill mixes its colours another way now')
+    for (const status of STATUSES) {
+      const ratio = contrast(mix(theme[`af-${status}-text`], theme['af-fg'], Number(pill[1]) / 100), mix(theme[`af-${status}`], theme['af-card'], 0.14))
+      assert.ok(ratio >= 4.5, `${name} ${status}: ${ratio.toFixed(2)}`)
+    }
+  })
+  test(`${name}: a switch that is off can be seen, and so can its knob (3:1)`, () => {
+    const off = ui.match(/^\.af-ui-switch \{.*background: color-mix\(in srgb, var\(--af-muted-fg\) (\d+)%, var\(--af-card\)\)/m)
+    assert.ok(off, 'the switch mixes its colours another way now')
+    const track = mix(theme['af-muted-fg'], theme['af-card'], Number(off[1]) / 100)
+    for (const other of [theme['af-card'], '#ffffff']) assert.ok(contrast(track, other) >= 3, `${name} ${track} against ${other}: ${contrast(track, other).toFixed(2)}`)
+  })
+  test(`${name}: keyboard focus stands out (3:1)`, () => {
     assert.match(tailwind, /\[data-slot\]:focus-visible \{ outline: 2px solid var\(--color-ring\);/)
-    assert.ok(ringMix, 'missing --color-ring mix in tailwind.css')
+    assert.match(tailwind, /--color-ring: var\(--af-focus\);/)
+    assert.ok(ringMix, 'missing --af-focus mix in app.css')
     const ring = mix(theme[ringMix[1]], theme[ringMix[3]], Number(ringMix[2]) / 100)
-    const ratio = contrast(ring, theme['af-popover'])
-    assert.ok(ratio >= 3, `${name} focus ring ${ring} on ${theme['af-popover']}: ${ratio.toFixed(2)}`)
+    for (const bg of ['af-bg', 'af-card', 'af-popover', 'af-accent']) assert.ok(contrast(ring, theme[bg]) >= 3, `${name} focus ring ${ring} on ${bg}: ${contrast(ring, theme[bg]).toFixed(2)}`)
   })
 }

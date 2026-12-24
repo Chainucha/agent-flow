@@ -8,7 +8,7 @@
   transition: border-color .12s, box-shadow .12s, background .12s;
 }
 .af-ui-select:hover { background: color-mix(in srgb, var(--af-accent) 55%, var(--af-card)); }
-.af-ui-select:focus-visible, .af-ui-select[data-state='open'] { outline: none; border-color: var(--af-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-ring) 25%, transparent); }
+.af-ui-select:focus-visible, .af-ui-select[data-state='open'] { outline: none; border-color: var(--af-focus); box-shadow: 0 0 0 1px var(--af-focus); }
 .af-ui-select[data-disabled] { opacity: .5; cursor: not-allowed; }
 .af-ui-select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-ui-select-chevron { display: inline-flex; color: var(--af-muted-fg); transition: transform .15s; }
@@ -38,8 +38,8 @@
 .af-ui-item.rich { align-items: flex-start; padding: 8px; }
 .af-ui-item[data-highlighted] { background: var(--af-accent); color: var(--af-accent-fg); }
 .af-ui-item[data-disabled] { opacity: .45; cursor: not-allowed; }
-.af-ui-item.danger { color: var(--af-destructive); }
-.af-ui-item.danger[data-highlighted] { background: color-mix(in srgb, var(--af-destructive) 14%, transparent); color: var(--af-destructive); }
+.af-ui-item.danger { color: var(--af-failed-text); }
+.af-ui-item.danger[data-highlighted] { background: color-mix(in srgb, var(--af-destructive) 14%, transparent); color: color-mix(in srgb, var(--af-failed-text) 80%, var(--af-fg)); }
 .af-ui-item[data-status] .af-ui-item-lead { color: var(--st); }
 .af-ui-item[data-status][data-highlighted] { background: color-mix(in srgb, var(--st) 14%, var(--af-popover)); color: var(--af-fg); }
 .af-ui-item-lead { width: 16px; flex: none; display: inline-flex; justify-content: center; align-items: center; color: var(--af-muted-fg); }
@@ -60,8 +60,8 @@
 
 /* ── Switch ─────────────────────────────────────────────────── */
 .af-ui-switch-row { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--af-text-xs); }
-.af-ui-switch { all: unset; position: relative; width: 28px; height: 16px; border-radius: 999px; background: var(--af-input); transition: background .15s; cursor: pointer; flex: none; }
-.af-ui-switch:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-ring) 35%, transparent); }
+.af-ui-switch { all: unset; position: relative; width: 28px; height: 16px; border-radius: 999px; background: color-mix(in srgb, var(--af-muted-fg) 85%, var(--af-card)); transition: background .15s; cursor: pointer; flex: none; }
+.af-ui-switch:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 2px; }
 .af-ui-switch[data-state='checked'] { background: var(--af-running); }
 .af-ui-switch-thumb { display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff; transform: translateX(2px); transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 .af-ui-switch[data-state='checked'] .af-ui-switch-thumb { transform: translateX(14px); }
@@ -71,7 +71,7 @@
 .af-seg button { border-radius: calc(var(--af-radius) - 3px); transition: background .12s, color .12s; }
 .af-seg button:hover { color: var(--af-fg); }
 .af-seg button[data-state='on'] { background: var(--af-card); color: var(--af-fg); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
-.af-seg button:focus-visible, .af-tabs button:focus-visible { outline: 2px solid var(--af-ring); outline-offset: -2px; }
+.af-seg button:focus-visible, .af-tabs button:focus-visible { outline: 2px solid var(--af-focus); outline-offset: -2px; }
 .af-tabs button { display: inline-flex; align-items: center; gap: 6px; transition: color .12s; }
 .af-tabs button:hover { color: var(--af-fg); }
 
@@ -88,7 +88,7 @@
 
 /* Run totals next to the run picker */
 .af-run-summary { display: inline-flex; align-items: center; gap: 6px; font-size: var(--af-text-xs); white-space: nowrap; padding: 2px 8px; border: 1px solid var(--af-border); border-radius: 999px; background: var(--af-card); cursor: default; }
-.af-run-summary:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+.af-run-summary:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 .af-run-progress { position: relative; display: inline-flex; width: 42px; height: 5px; border-radius: 3px; background: var(--af-border); overflow: hidden; }
 .af-run-progress > span { height: 100%; background: var(--af-done); }
 .af-run-progress > span.failed { background: var(--af-failed); }
@@ -128,7 +128,7 @@
 /* Radix Scroll Area: thin overlay scrollbars, shown while scrolling or hovering */
 .af-ui-scroll { position: relative; overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
 .af-ui-scroll > .af-ui-scroll-viewport { flex: 1; min-height: 0; width: 100%; height: 100%; border-radius: inherit; }
-.af-ui-scroll-viewport:focus-visible { outline: 2px solid var(--af-ring); outline-offset: -2px; }
+.af-ui-scroll-viewport:focus-visible { outline: 2px solid var(--af-focus); outline-offset: -2px; }
 .af-ui-scrollbar { display: flex; touch-action: none; user-select: none; padding: 2px; transition: background-color .15s ease; z-index: 2; }
 .af-ui-scrollbar[data-orientation='vertical'] { width: var(--af-scrollbar-size, 10px); }
 .af-ui-scrollbar[data-orientation='horizontal'] { height: var(--af-scrollbar-size, 10px); flex-direction: column; }
@@ -169,8 +169,8 @@
 .af-agent-option b { font-size: var(--af-text-sm); font-weight: 500; }
 .af-agent-option small { font-size: var(--af-text-xs); color: var(--af-muted-fg); }
 .af-agent-option:hover:not(:disabled) { background: var(--af-accent); }
-.af-agent-option:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
-.af-agent-option[data-state=on] { border-color: var(--af-ring); background: var(--af-accent); box-shadow: inset 0 0 0 1px var(--af-ring); }
+.af-agent-option:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
+.af-agent-option[data-state=on] { border-color: var(--af-focus); background: var(--af-accent); box-shadow: inset 0 0 0 1px var(--af-focus); }
 .af-agent-option:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Cost estimates: always marked "est." because Orca never reports spend. */

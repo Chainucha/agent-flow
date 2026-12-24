@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-J3YNQIU4.js";
+} from "./chunk-ZGLFFI7G.js";
 import {
   followRow
 } from "./chunk-AVKX6X52.js";
@@ -20,7 +20,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-F7IR66B5.js";
+} from "./chunk-XSTWSP5Q.js";
 
 // src/ui/panels/bottom/ListParts.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);

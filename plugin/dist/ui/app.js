@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-7S2MS4FX.js";
+} from "./chunks/chunk-MHOSFKC4.js";
 import {
   AgentLogo
-} from "./chunks/chunk-5E7X6QFW.js";
+} from "./chunks/chunk-6U7OCXSP.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -47,14 +47,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-7QO6OCVJ.js";
+} from "./chunks/chunk-NNLJ3MEO.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-J3YNQIU4.js";
+} from "./chunks/chunk-ZGLFFI7G.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -63,8 +63,8 @@ import {
 } from "./chunks/chunk-AVKX6X52.js";
 import {
   Select
-} from "./chunks/chunk-7UGZMZQZ.js";
-import "./chunks/chunk-Z65NKEJY.js";
+} from "./chunks/chunk-BK5F73QQ.js";
+import "./chunks/chunk-B4ULDNOU.js";
 import {
   AppProvider,
   Button,
@@ -109,7 +109,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-F7IR66B5.js";
+} from "./chunks/chunk-XSTWSP5Q.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26940,17 +26940,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-RO6GTPL7.js");
+var dialogs = () => import("./chunks/ActionDialogs-CX6AVVR3.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-7UCSMS7T.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-VBEKGC6K.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-72RFHVFK.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-GA4AOAQH.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-CZVSKE34.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-4Q3UZWXW.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-EF4CMMHE.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-CNEAG2KG.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-XYM2O2C2.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-ILGEAFGW.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28042,6 +28042,7 @@ var NodeShell = (0, import_react11.memo)(function NodeShell2({ id: id2, data }) 
       {
         className: "af-node-toggle nodrag",
         title: data.collapsed ? "Expand" : "Collapse",
+        "aria-label": `${data.collapsed ? "Expand" : "Collapse"} ${data.title}`,
         "aria-expanded": !data.collapsed,
         onClick: (event) => {
           event.stopPropagation();
@@ -29590,7 +29591,7 @@ function ChatComposer({ agent, send, note }) {
               ),
               /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PromptActions, { agent, action, text, hasImages: images.items.length > 0, onTeamLaunched: () => setText("") })
             ] }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: note, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "af-chat-pill", tabIndex: 0, "aria-label": `Delivery: ${routeLabel(agent)}. ${note}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: note, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "af-chat-pill", role: "note", tabIndex: 0, "aria-label": `Delivery: ${routeLabel(agent)}. ${note}`, children: [
               /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: agent.terminalId ? "terminal" : "message", size: 13 }),
               /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-route", children: routeLabel(agent) })
             ] }) }),
@@ -29652,12 +29653,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react32 = __toESM(require_react(), 1);
 var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react32.lazy)(() => import("./chunks/AgentChat-P7AKFM6K.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react32.lazy)(() => import("./chunks/AgentChat-4VR5THP5.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_react32.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-P7AKFM6K.js");
+  void import("./chunks/AgentChat-4VR5THP5.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -31170,17 +31171,17 @@ function App() {
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "1fr" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${rightWidth}px` : ""}`.trim() }, children: [
       !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Explorer, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { label: "Sidebar width", direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
       ] }) : null,
       !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ExplorerRail, {}) }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-center", inert: compact && Boolean(view.selectedId), style: { gridTemplateRows: compact ? "auto 1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
         compact ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(CompactAgents, {}) : null,
         compact && view.compactView === "agents" ? null : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(FlowCanvas, {}),
-        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
+        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { label: "Bottom panel height", direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
         compact ? null : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(BottomPanel, {}) })
       ] }),
       showRight ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { label: "Inspector width", direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
         /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Inspector, {}) })
       ] }) : null,
       compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(CompactInspector, {}) : null
