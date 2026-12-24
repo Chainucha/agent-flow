@@ -168,10 +168,10 @@
 .af-agent-option b, .af-agent-option small { display: block; }
 .af-agent-option b { font-size: var(--af-text-sm); font-weight: 500; }
 .af-agent-option small { font-size: var(--af-text-xs); color: var(--af-muted-fg); }
-.af-agent-option:hover:not(:disabled) { background: var(--af-accent); }
+.af-agent-option:hover { background: var(--af-accent); }
 .af-agent-option:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 .af-agent-option[data-state=on] { border-color: var(--af-focus); background: var(--af-accent); box-shadow: inset 0 0 0 1px var(--af-focus); }
-.af-agent-option:disabled { opacity: .55; cursor: not-allowed; }
+.af-agent-others { margin: 4px 0 0; font-size: var(--af-text-xs); color: var(--af-muted-fg); }
 
 /* Cost estimates: always marked "est." because Orca never reports spend. */
 .af-cost-estimate { white-space: nowrap; cursor: help; }
