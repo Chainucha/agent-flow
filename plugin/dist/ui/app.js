@@ -29626,17 +29626,10 @@ function useImageAttachments(agentId) {
       return rest.length ? rest : NONE;
     });
   }, [setItems]);
-  const clear = (0, import_react31.useCallback)(() => {
-    setItems((list) => {
-      for (const item of list) URL.revokeObjectURL(item.url);
-      return NONE;
-    });
-  }, [setItems]);
   return {
     items,
     add,
     remove: remove2,
-    clear,
     readyIds: items.filter((i) => i.state === "ready").map((i) => i.attachmentId),
     uploading: items.some((i) => i.state === "uploading"),
     failed: items.some((i) => i.state === "error")
@@ -29654,7 +29647,8 @@ function routeLabel(agent) {
 var imagesOf = (list) => [...list ?? []].filter((file) => file.type.startsWith("image/"));
 function ChatComposer({ agent, send, note }) {
   const [text, setText] = useKept(`message:${agent.id}`, "");
-  const [state, setState] = (0, import_react32.useState)({ sending: false, error: null });
+  const [sending, setSending] = useKept(`sending:${agent.id}`, false);
+  const [error, setError] = (0, import_react32.useState)(null);
   const [dragging, setDragging] = (0, import_react32.useState)(false);
   const images = useImageAttachments(agent.id);
   const fileInput = (0, import_react32.useRef)(null);
@@ -29662,25 +29656,25 @@ function ChatComposer({ agent, send, note }) {
   const request = usePendingRequest(agent);
   const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim();
   const name = agent.title ?? "this agent";
-  const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length);
+  const canSend = Boolean(send) && !sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length);
   const addImages = (files) => {
-    const problem = images.add(files);
-    setState((s) => ({ ...s, error: problem }));
+    setError(images.add(files));
   };
   const submit = async () => {
     if (!send || !canSend) return;
-    if (outgoing.length > MAX_PROMPT) return setState({ sending: false, error: `Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.` });
-    setState({ sending: true, error: null });
+    if (outgoing.length > MAX_PROMPT) return setError(`Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.`);
+    setSending(true);
+    setError(null);
     try {
       const ok = await send(outgoing, images.readyIds);
-      if (ok) {
-        setText("");
-        images.clear();
-        action.reset();
-      }
-      setState({ sending: false, error: ok ? null : "Not sent. The reason is in the notification; your message is kept." });
-    } catch (error) {
-      setState({ sending: false, error: error.message });
+      if (!ok) return setError("Not sent. The reason is in the notification; your message is kept.");
+      setText((now3) => now3 === text ? "" : now3);
+      for (const item of images.items) images.remove(item.key);
+      action.reset();
+    } catch (error2) {
+      setError(error2.message);
+    } finally {
+      setSending(false);
     }
   };
   const onDrop = (event) => {
@@ -29696,7 +29690,7 @@ function ChatComposer({ agent, send, note }) {
     /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
       "div",
       {
-        className: `af-chat-composer-card ${send ? "" : "disabled"} ${state.sending ? "sending" : ""} ${dragging ? "dragging" : ""}`,
+        className: `af-chat-composer-card ${send ? "" : "disabled"} ${sending ? "sending" : ""} ${dragging ? "dragging" : ""}`,
         onDragOver: (e) => {
           if (!send || ![...e.dataTransfer?.types ?? []].includes("Files")) return;
           e.preventDefault();
@@ -29754,7 +29748,10 @@ function ChatComposer({ agent, send, note }) {
                   }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(PromptActions, { agent, action, text, hasImages: images.items.length > 0, onTeamLaunched: () => setText("") })
+              /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(PromptActions, { agent, action, text, hasImages: images.items.length > 0, onTeamLaunched: () => {
+                setText("");
+                action.reset();
+              } })
             ] }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Tip, { content: note, children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-chat-pill", role: "note", tabIndex: 0, "aria-label": `Delivery: ${routeLabel(agent)}. ${note}`, children: [
               /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: agent.terminalId ? "terminal" : "message", size: 13 }),
@@ -29764,12 +29761,12 @@ function ChatComposer({ agent, send, note }) {
               /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("b", { children: model }),
               agent.effort ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { children: agent.effort }) : null
             ] }) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-chat-toolbar-end", children: send ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Tip, { content: images.uploading ? "Waiting for images to upload\u2026" : "Enter to send \xB7 Shift+Enter for a new line", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("button", { type: "button", className: "af-chat-send", onClick: () => void submit(), disabled: !canSend, "aria-label": "Send message", children: state.sending ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-chat-spinner", "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: "arrowUp", size: 16 }) }) }) : null })
+            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-chat-toolbar-end", children: send ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Tip, { content: images.uploading ? "Waiting for images to upload\u2026" : "Enter to send \xB7 Shift+Enter for a new line", children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("button", { type: "button", className: "af-chat-send", onClick: () => void submit(), disabled: !canSend, "aria-label": "Send message", children: sending ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-chat-spinner", "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: "arrowUp", size: 16 }) }) }) : null })
           ] })
         ]
       }
     ),
-    state.error ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-chat-composer-error", role: "alert", children: state.error }) : null,
+    error ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("div", { className: "af-chat-composer-error", role: "alert", children: error }) : null,
     images.items.filter((item) => item.state === "error").map((item) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-chat-composer-error", role: "alert", children: [
       item.name,
       " could not be attached: ",
