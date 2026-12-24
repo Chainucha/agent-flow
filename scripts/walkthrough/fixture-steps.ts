@@ -50,7 +50,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: SAME_COUNT },
     { name: 'A failed task and its worker are one item, which names the worker', act: () => {}, expect: ONE_FAILURE },
     { name: 'Open it: the task, with the worker’s card on the board', act: () => b.click('button', /^Write login tests, Worker: tests failed/), expect: `T.css('.af-side.right .af-panel-head').innerText === 'Write login tests' && (() => { const c = T.node('Worker: tests').getBoundingClientRect(); const v = T.css('.af-canvas').getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.top >= v.top && c.bottom <= v.bottom })()` },
-    { name: 'Back to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active') }, expect: `T.text().includes('Nothing selected') && !T.node('Worker: tests')` },
+    { name: 'Back to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active') }, expect: `!T.css('.af-side.right') && !T.node('Worker: tests')` },
     { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
     { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
     { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },

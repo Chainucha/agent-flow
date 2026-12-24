@@ -2677,7 +2677,8 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 
 /* src/ui/styles/chat.css */
 .af-chat,
-.af-chat-composer {
+.af-chat-composer,
+.af-pending {
   --chat-fg: color-mix(in srgb, var(--af-fg) 82%, var(--af-card));
   --chat-strong: color-mix(in srgb, var(--af-fg) 92%, var(--af-card));
   --chat-faint: var(--af-muted-fg);
@@ -3432,6 +3433,18 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 }
 .af-pending-question p {
   margin: 0;
+}
+.af-decision p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.af-decision[data-settled] {
+  border-color: var(--af-border);
+  background: var(--af-card);
+}
+.af-decision[data-settled] header svg {
+  color: var(--af-done);
 }
 .af-pending-question ul {
   margin: 4px 0 0;
