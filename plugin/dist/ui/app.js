@@ -28403,7 +28403,9 @@ function CanvasInner() {
     fit();
   }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore]);
   (0, import_react19.useEffect)(() => {
-    if (view.selectedId) userMoved.current = true;
+    if (!view.selectedId) return;
+    userMoved.current = true;
+    setSelection((several) => several.size > 1 ? /* @__PURE__ */ new Set() : several);
   }, [view.selectedId]);
   (0, import_react19.useEffect)(() => {
     const el = containerRef.current;
@@ -28454,7 +28456,7 @@ function CanvasInner() {
         const next = new Set(shown);
         for (const change of selects) if (change.type === "select") change.selected ? next.add(change.id) : next.delete(change.id);
         if (!sameSet(next, selectionRef.current)) setSelection(next);
-        const id2 = next.size === 1 ? [...next][0] : next.size === 0 ? null : current;
+        const id2 = next.size === 1 ? [...next][0] : null;
         if (id2 !== current) viewStore.set({ selectedId: id2 });
       }
       for (const change of changes) {
@@ -28518,6 +28520,7 @@ function CanvasInner() {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         setSelection(new Set(cardIds.current));
+        viewStore.set({ selectedId: cardIds.current.length === 1 ? cardIds.current[0] : null });
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;

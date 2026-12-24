@@ -222,9 +222,12 @@ function CanvasInner() {
     userMoved.current = Boolean(viewStore.get().selectedId)
     fit()
   }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore])
-  // Whoever selects a card is reading that part of the board: the Inspector opening and closing must not move it.
   useEffect(() => {
-    if (view.selectedId) userMoved.current = true
+    if (!view.selectedId) return
+    // Whoever selects a card is reading that part of the board: the Inspector opening and closing must not move it.
+    userMoved.current = true
+    // One thing is open, or several cards are selected: never both, or the bar would act on other cards than the Inspector shows.
+    setSelection((several) => (several.size > 1 ? new Set() : several))
   }, [view.selectedId])
   // Panels opening or closing change the canvas size: refit until the person pans, zooms or selects. After that,
   // only a selected card that the new size would hide moves the board.
@@ -286,7 +289,7 @@ function CanvasInner() {
         const next = new Set(shown)
         for (const change of selects) if (change.type === 'select') change.selected ? next.add(change.id) : next.delete(change.id)
         if (!sameSet(next, selectionRef.current)) setSelection(next)
-        const id = next.size === 1 ? [...next][0] : next.size === 0 ? null : current
+        const id = next.size === 1 ? [...next][0] : null
         if (id !== current) viewStore.set({ selectedId: id })
       }
       for (const change of changes) {
@@ -356,6 +359,7 @@ function CanvasInner() {
         // Every card the filters show (for batch actions); project boxes are not selectable work.
         event.preventDefault()
         setSelection(new Set(cardIds.current))
+        viewStore.set({ selectedId: cardIds.current.length === 1 ? cardIds.current[0] : null })
         return
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return
