@@ -26,6 +26,11 @@ export const REPLY_PAUSE_MS = 5 * 60 * 1000
  * with no reported result waits this long, so the ones still working do not jump out and back.
  */
 const LOST_SUBAGENT_MS = 60 * 1000
+/**
+ * A worker whose task nobody closes has ended after this long without any sign of it. Silence alone says little:
+ * Orca cannot check on every worker, so this is days. The worker process never removes workers by age.
+ */
+const ABANDONED_MS = 3 * 24 * 60 * 60 * 1000
 
 /**
  * Every finished agent. An agent whose helpers are still on the board stays with them. `keepId` (the
@@ -55,7 +60,7 @@ export function finishedAgents(state: FlowState, now: number, keepId: string | n
 function ended(agent: AgentRecord, state: FlowState, now: number): Finished | null {
   if (agent.role === 'lead' || agent.live) return null
   const at = workEndedAt(agent, state)
-  if (at === null) return null
+  if (at === null) return abandoned(agent, state, now)
   const quiet = now - at
   if (agent.role === 'subagent') {
     // A subagent never comes back, and its parent deals with a failed one.
@@ -66,7 +71,7 @@ function ended(agent: AgentRecord, state: FlowState, now: number): Finished | nu
 }
 
 /**
- * Null: a worker still has its task, so silence says nothing about it. Orca cannot check on a worker
+ * Null: a worker still has its task, so a short silence says nothing about it. Orca cannot check on a worker
  * started with `orchestration dispatch`, however busy it is, and calls any worker "done" after a reply.
  */
 function workEndedAt(agent: AgentRecord, state: FlowState): number | null {
@@ -76,6 +81,20 @@ function workEndedAt(agent: AgentRecord, state: FlowState): number | null {
   const run = state.runs[task.runId]
   if (isFinished(taskStatus(task)) || run?.state === 'completed' || run?.state === 'failed') return Math.max(at, task.completedAt ?? 0)
   return null
+}
+
+function abandoned(agent: AgentRecord, state: FlowState, now: number): Finished | null {
+  // A replay's clock is endless: there every silence is too long.
+  if (!Number.isFinite(now)) return null
+  // Not "last seen": Orca's worker list names an open worker for as long as its task is open.
+  const signs = [agent.stateSince, agent.endedAt, agent.startedAt, state.tasks[agent.taskId ?? '']?.createdAt]
+  const latest = () => Math.max(...signs.map((at) => at ?? 0))
+  if (now - latest() < ABANDONED_MS) return null
+  for (const message of state.messages) if (message.fromAgentId === agent.id || message.toAgentId === agent.id) signs.push(message.createdAt)
+  for (const call of state.toolCalls) if (call.agentId === agent.id) signs.push(call.at)
+  for (const helper of Object.values(state.agents)) if (helper.parentId === agent.id) signs.push(lastChangeAt(helper))
+  const at = latest()
+  return at > 0 && now - at >= ABANDONED_MS ? { at, outcome: 'ended' } : null
 }
 
 /** A worker that reports a failure and then ends its turn is "done" by its status events. */

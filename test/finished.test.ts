@@ -64,6 +64,34 @@ describe('when an agent counts as finished', () => {
     assert.deepEqual(lost(60 * SEC), ['s'])
   })
 
+  it('8. a worker with an open task is finished after three days without any sign of it, and only then', () => {
+    const DAY = 24 * HOUR
+    const open = (ago: number, extra: Partial<AgentRecord> = {}) => {
+      // Orca's worker list still names it, so "last seen" is always now.
+      const state = stateOf(agent('w', ago, { role: 'worker', runId: 'r', taskId: 't', state: 'unknown', stateSince: null, startedAt: NOW - ago, lastSeenAt: NOW, ...extra }))
+      state.runs.r = makeRun('r')
+      state.tasks.t = makeTask('t', { runId: 'r', state: 'RUNNING', createdAt: NOW - ago })
+      return state
+    }
+    assert.deepEqual(finishedIds(open(3 * DAY - MIN)), [])
+    assert.deepEqual([...finishedAgents(open(3 * DAY), NOW)], [['w', { at: NOW - 3 * DAY, outcome: 'ended' }]])
+    assert.deepEqual(finishedIds(open(9 * DAY, { live: true })), [])
+    assert.deepEqual(finishedIds(open(9 * DAY, { startedAt: null }), 'w'), [], 'the open one stays')
+
+    const signs: [string, (state: FlowState) => void][] = [
+      ['a message', (state) => state.messages.push({ id: 'm', runId: 'r', fromHandle: null, toHandle: null, fromAgentId: 'w', toAgentId: null, type: 'heartbeat', subject: null, body: null, taskId: null, createdAt: NOW - DAY })],
+      ['a tool call', (state) => state.toolCalls.push({ id: 'c', agentId: 'w', terminalId: null, tool: 'Bash', summary: '', at: NOW - DAY, phase: 'finished' })],
+      ['a helper', (state) => (state.agents.s = sub('s', 'w', DAY))]
+    ]
+    for (const [name, add] of signs) {
+      const state = open(9 * DAY)
+      add(state)
+      assert.ok(!finishedIds(state).includes('w'), name)
+    }
+    const items = agentItems(Object.values(open(30 * DAY).agents), finishedAgents(open(30 * DAY), NOW), open(30 * DAY))
+    assert.deepEqual(items.map((i) => [i.id, i.outcome]), [['w', 'ended']], 'and it can be looked up')
+  })
+
   it('the agent a person has open stays, with the agents above it', () => {
     const state = stateOf(agent('p', HOUR), sub('open', 'p', HOUR), sub('other', 'p', HOUR))
     assert.deepEqual(finishedIds(state, 'open'), ['other'])

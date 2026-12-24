@@ -112,8 +112,9 @@ describe('the sidebar groups', () => {
     assert.deepEqual(after, before)
   })
 
-  it('call nothing working or urgent in a replay', () => {
-    const state = stateOf(live('b', { state: 'blocked', live: false }), live('w', { live: false }))
-    assert.deepEqual(summary(state, { replay: true }), { attention: [], working: [], waiting: [], finished: ['b', 'w'] })
+  it('call nothing working or urgent in a replay, and a worker with an open task not finished', () => {
+    const state = stateOf(live('b', { state: 'blocked', live: false }), live('w', { live: false }), live('open', { role: 'worker', live: false, taskId: 't' }))
+    state.tasks = { t: makeTask('t', { state: 'RUNNING' }) }
+    assert.deepEqual(summary(state, { replay: true }), { attention: [], working: [], waiting: ['open'], finished: ['b', 'w'] })
   })
 })
