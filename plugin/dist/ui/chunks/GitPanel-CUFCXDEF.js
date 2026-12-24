@@ -1,7 +1,7 @@
 import {
   newRequestId,
   useApp
-} from "./chunk-PQMF7QKD.js";
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Chip,
@@ -10,7 +10,7 @@ import {
   require_jsx_runtime,
   require_react,
   timeAgo
-} from "./chunk-43EGSGKT.js";
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/panels/inspector/GitPanel.tsx
 var import_react = __toESM(require_react(), 1);

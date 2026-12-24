@@ -78,7 +78,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
       asksYou: taskAsksYou(task, state),
       chips,
       details,
-      ...taskTime(task, owner),
+      ...taskTime(task, state),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,

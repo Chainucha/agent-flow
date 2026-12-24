@@ -14,6 +14,7 @@ test('the time of an agent stops when it ends, also when nobody recorded the end
   assert.deepEqual(runTime(agent({ stateSince: 500 })), { since: 100, until: 500 }, 'it died: the last change')
   assert.deepEqual(runTime(agent({ endedAt: 50, stateSince: 500 })), { since: 100, until: 500 }, 'an end from an earlier turn is not the end of this one')
   assert.deepEqual(runTime(agent({})), UNKNOWN, 'no clock that counts on')
+  for (const state of ['working', 'unknown'] as const) assert.deepEqual(runTime(agent({ state, stateSince: 900 })), UNKNOWN, 'lost from sight: a restart also changes it')
   assert.deepEqual(runTime(agent({ startedAt: null, endedAt: 400 })), UNKNOWN)
 })
 
@@ -37,4 +38,16 @@ test('a closed task without an end time shows none', () => {
   assert.deepEqual(span({ state: 'FAILED' }), UNKNOWN)
   assert.deepEqual(span({ state: 'FAILED', completedAt: 200 }), { since: 100, until: 200 })
   assert.deepEqual(span({ state: 'RUNNING' }), { since: 100, until: null })
+  assert.deepEqual(span({ state: 'RUNNING', completedAt: 90 }), { since: 100, until: null }, 'the end of an earlier try')
+})
+
+test('a task that waits for the person counts from the question, as its worker does', () => {
+  const state = emptyState()
+  state.agents.w = makeAgent('w', { live: true, state: 'blocked', startedAt: 100, stateSince: 700 })
+  state.gates.g = { id: 'g', taskId: 'decide', question: 'Which?', status: 'pending', resolution: null, createdAt: 800 }
+  const since = (extra: Parameters<typeof makeTask>[1]) => taskNode(makeTask('t', { createdAt: 50, ...extra }), state).data.since
+  assert.equal(since({ state: 'RUNNING', assigneeAgentId: 'w' }), 700)
+  assert.equal(since({ state: 'BLOCKED', gateIds: ['g'] }), 800)
+  state.gates.g.createdAt = null
+  assert.equal(since({ state: 'BLOCKED', gateIds: ['g'] }), null, 'not known')
 })

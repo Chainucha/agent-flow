@@ -139,19 +139,27 @@ export function shortModel(model: string | null): string | null {
 type Span = { since: number | null; until: number | null }
 const UNKNOWN: Span = { since: null, until: null }
 
-/** How long an agent has run, or ran. A worker that died has no end time of its own: it ended when it was last seen to change. */
+/**
+ * How long an agent has run, or ran. A worker that died has no end time of its own: it ended when it failed. For one
+ * that was only lost from sight no end is known; after a restart its last change is the restart.
+ */
 export function runTime(agent: AgentRecord, atWork = agent.live): Span {
   const { startedAt, endedAt, stateSince } = agent
   if (startedAt === null) return UNKNOWN
   if (atWork) return { since: startedAt, until: null }
-  const end = [endedAt, stateSince].find((at) => at !== null && at >= startedAt)
+  const end = [endedAt, agent.state === 'done' || agent.state === 'failed' ? stateSince : null].find((at) => at !== null && at >= startedAt)
   return end == null ? UNKNOWN : { since: startedAt, until: end }
 }
 
-/** The same for a task: from when its worker started, or else from when it was added. */
-export function taskTime(task: TaskRecord, owner: AgentRecord | undefined): Span {
-  if (task.completedAt === null && CLOSED.includes(task.state)) return UNKNOWN
-  return { since: owner?.startedAt ?? task.createdAt, until: task.completedAt }
+/** The same for a task: from when its worker started, or else from when it was added. One that waits for the person: since it asked. */
+export function taskTime(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): Span {
+  const owner = state.agents[task.assigneeAgentId ?? '']
+  const since = owner?.startedAt ?? task.createdAt
+  if (CLOSED.includes(task.state)) return task.completedAt === null ? UNKNOWN : { since, until: task.completedAt }
+  if (!taskAsksYou(task, state)) return { since, until: null }
+  if (owner && asksYou(owner)) return { since: owner.stateSince, until: null }
+  const asked = task.gateIds.map((id) => state.gates[id]).filter((gate) => gate?.status === 'pending').map((gate) => gate.createdAt ?? Infinity)
+  return { since: Number.isFinite(Math.min(...asked)) ? Math.min(...asked) : null, until: null }
 }
 
 export function formatDuration(ms: number): string {

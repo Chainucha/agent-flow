@@ -65,7 +65,7 @@ export function BottomPanel({ whole }: { whole: boolean }) {
       return messageRows(messagesIn(live).filter((message) => !seen.has(message.id)), live.state, reading.query).length
     }
     const seen = new Set(shown.flow.events.map((event) => event.id))
-    const added = tab === 'errors' ? newErrors(errors, errorsIn(shown)) : eventsIn(live).filter((event) => !seen.has(event.id))
+    const added = tab === 'errors' ? newErrors(errors, errorsIn(shown), live.state) : eventsIn(live).filter((event) => !seen.has(event.id))
     return timelineEntries(added, live.state).filter((entry) => (tab === 'errors' || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length
   }
 
