@@ -1,19 +1,19 @@
 import {
-  requestFocus
-} from "./chunk-DJAI4ORW.js";
-import {
-  AgentLogo
-} from "./chunk-LB6CDZZ4.js";
-import {
-  Select
-} from "./chunk-QZXKV5LH.js";
-import {
   MAX_PROMPT,
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-V4Q2FQH5.js";
-import "./chunk-QBEC5Q5F.js";
+} from "./chunk-IJENCQRB.js";
+import {
+  AgentLogo
+} from "./chunk-EONGLGZB.js";
+import {
+  requestFocus
+} from "./chunk-3EX4BZDP.js";
+import {
+  Select
+} from "./chunk-B5GBJTGH.js";
+import "./chunk-2CEUFMJ6.js";
 import {
   Button,
   Dialog,
@@ -28,7 +28,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-X6DLXWGX.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);
@@ -39,7 +39,7 @@ function AgentPicker({ statuses, values, onChange }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroup, { type: "multiple", className: "af-agent-picker", "aria-label": "Agents in this run", value: values, onValueChange: onChange, children: TEAM_AGENTS.map(({ id, label }) => {
     const status = statuses.find((s) => s.id === id);
     return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToggleGroupItem, { value: id, className: "af-agent-option", disabled: !status?.available, "aria-label": `${label}: ${status?.note ?? "unknown"}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: id, size: 18 }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: id, size: 18, decorative: true }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: label }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: status?.note })
@@ -70,6 +70,36 @@ function initialTeam(available, saved) {
   if (agents.length) return { agents, primary: agents.includes(saved.primary) ? saved.primary : agents[0] };
   const first = available.includes("claude") ? "claude" : available[0];
   return first ? { agents: [first], primary: first } : { agents: [], primary: "" };
+}
+
+// src/ui/dialogs/launch-run/run-draft.ts
+var KEY2 = "agent-flow:last-workspace";
+var typed = "";
+var typedTask = () => typed;
+function keepTypedTask(text) {
+  typed = text;
+}
+function loadWorkspace() {
+  try {
+    return localStorage.getItem(KEY2);
+  } catch {
+    return null;
+  }
+}
+function saveWorkspace(id) {
+  try {
+    localStorage.setItem(KEY2, id);
+  } catch {
+  }
+}
+function suggestWorkspace(newestFirst, wanted) {
+  const known = wanted.find((id) => id && newestFirst.some((w) => w.id === id));
+  return known ?? (newestFirst.find((w) => w.kind !== "folder") ?? newestFirst[0])?.id ?? "";
+}
+function stillNeeded(form) {
+  if (!form.prompt.trim()) return "Write what the team should do.";
+  if (!form.primary) return "Choose at least one agent.";
+  return form.workspaceId ? null : "Choose a workspace.";
 }
 
 // src/ui/dialogs/launch-run/select-when-launched.ts
@@ -103,15 +133,16 @@ function selectWhenLaunched(client, viewStore, terminalId) {
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var labelOf = (id) => TEAM_AGENTS.find((agent) => agent.id === id)?.label ?? id;
-function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorkspace, onClose, onLaunched }) {
+function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace, onClose, onLaunched }) {
   const { client, viewStore, runCommand } = useApp();
   const { state } = useFlowView();
   const blocked = useLaunchBlocked();
   const [statuses, setStatuses] = (0, import_react.useState)(null);
   const [loadError, setLoadError] = (0, import_react.useState)(null);
   const [team, setTeam] = (0, import_react.useState)({ agents: [], primary: "" });
-  const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt);
-  const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(initialWorkspace ?? "");
+  const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt ?? typedTask());
+  const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(null);
+  const [suggested] = (0, import_react.useState)(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? ""]?.workspaceId, loadWorkspace()]);
   const [busy, setBusy] = (0, import_react.useState)(false);
   (0, import_react.useEffect)(() => {
     let alive = true;
@@ -130,13 +161,18 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
     };
   }, [client]);
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0));
-  const workspaceId = worktrees.some((w) => w.id === chosenWorkspace) ? chosenWorkspace : "";
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested]);
   const workers = team.agents.filter((id) => id !== team.primary);
   const plan = { prompt, primary: team.primary, workers };
   const built = buildTeamPrompt(plan);
   const tooLong = built.length - MAX_PROMPT;
-  const ready = !blocked && !busy && Boolean(prompt.trim() && workspaceId && team.primary) && tooLong <= 0;
+  const missing = blocked || !statuses ? null : stillNeeded({ prompt, primary: team.primary, workspaceId });
+  const ready = Boolean(statuses) && !blocked && !busy && !missing && tooLong <= 0;
   const pick = (agents) => setTeam({ agents, primary: agents.includes(team.primary) ? team.primary : agents[0] ?? "" });
+  const write = (text) => {
+    setPrompt(text);
+    if (initialPrompt === void 0) keepTypedTask(text);
+  };
   const launch = async () => {
     setBusy(true);
     try {
@@ -148,6 +184,8 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
       });
       if (!response?.ok) return;
       saveTeam(team);
+      saveWorkspace(workspaceId);
+      if (initialPrompt === void 0) keepTypedTask("");
       selectWhenLaunched(client, viewStore, response.result.terminalId);
       onLaunched?.();
       onClose();
@@ -162,6 +200,7 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
       title: "Start a run with an agent team",
       onClose,
       footer: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-form-hint", role: "status", children: missing }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { onClick: onClose, children: "Cancel" }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { variant: "primary", icon: "play", disabled: !ready, onClick: () => void launch(), children: "Start run" })
       ] }),
@@ -171,12 +210,12 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
           "Could not check which agents are available: ",
           loadError
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "What should the team do?", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("textarea", { className: "af-textarea", "aria-label": "What should the team do?", rows: 5, maxLength: MAX_PROMPT, value: prompt, onChange: (e) => setPrompt(e.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "What should the team do?", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("textarea", { className: "af-textarea", "aria-label": "What should the team do?", rows: 5, maxLength: MAX_PROMPT, value: prompt, onChange: (e) => write(e.target.value) }) }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-field", children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Agents" }),
           statuses ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentPicker, { statuses, values: team.agents, onChange: pick }) : loadError ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", children: "Checking which agents are available\u2026" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14 }) })) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14, decorative: true }) })) }) }),
         team.primary && !workers.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-note", children: [
           "Only ",
           labelOf(team.primary),

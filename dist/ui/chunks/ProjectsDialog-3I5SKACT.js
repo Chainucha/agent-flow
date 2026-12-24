@@ -1,9 +1,9 @@
 import {
   globToRegExp,
   useProjectList
-} from "./chunk-IOKB2KA6.js";
-import "./chunk-QZXKV5LH.js";
-import "./chunk-QBEC5Q5F.js";
+} from "./chunk-5F6N5HDF.js";
+import "./chunk-B5GBJTGH.js";
+import "./chunk-2CEUFMJ6.js";
 import {
   Button,
   Dialog,
@@ -13,7 +13,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-X6DLXWGX.js";
 
 // src/ui/dialogs/ProjectsDialog.tsx
 var import_react = __toESM(require_react(), 1);
@@ -62,14 +62,14 @@ function ProjectsDialog({ onClose }) {
             " ",
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-chip", children: "rule" })
           ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input", value: names[p.key] ?? "", placeholder: p.name, maxLength: 60, onChange: (e) => setNames({ ...names, [p.key]: e.target.value }), "aria-label": `Name for ${p.name}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", style: { fontSize: 11, whiteSpace: "nowrap" }, children: p.total ? `${p.total} agents` : "" })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted af-small", style: { whiteSpace: "nowrap" }, children: p.total ? `${p.total} agents` : "" })
         ] }, p.key)) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Path rules: a folder or glob (~, *, **) \u2192 box name. Rules are checked top to bottom.", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "grid", gap: 6 }, children: [
           rules.map((rule, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-rule-row", children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input af-mono", placeholder: "~/Code/acme/**", value: rule.pattern, maxLength: 300, onChange: (e) => setRules(rules.map((r, j) => j === i ? { ...r, pattern: e.target.value } : r)), "aria-label": "Path pattern" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", children: "\u2192" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input", placeholder: "Box name", value: rule.name, maxLength: 60, onChange: (e) => setRules(rules.map((r, j) => j === i ? { ...r, name: e.target.value } : r)), "aria-label": "Box name" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", style: { fontSize: 11, minWidth: 62 }, children: rule.pattern.trim() ? `${matches(rule.pattern)} match` : "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted af-small", style: { minWidth: 62 }, children: rule.pattern.trim() ? `${matches(rule.pattern)} match` : "" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Remove rule", onClick: () => setRules(rules.filter((_, j) => j !== i)) })
           ] }, i)),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, { size: "sm", icon: "plus", onClick: () => setRules([...rules, { pattern: "", name: "" }]), children: "Add rule" }) })

@@ -3,14 +3,14 @@
   "manifestVersion": 2,
   "id": "agent-flow",
   "name": "Agent Flow",
-  "version": "0.2.3",
+  "version": "0.4.0",
   "description": "Live n8n-style canvas of your agents, subagents, orchestration tasks, handoffs and worktrees, with controls.",
   "author": {
     "name": "Nhoeun Sokpiseth",
     "url": "https://github.com/SokpisethNhoeun"
   },
-  "repository": "https://github.com/SokpisethNhoeun/agent-flow",
-  "homepage": "https://github.com/SokpisethNhoeun/agent-flow",
+  "repository": "https://github.com/Chainucha/agent-flow",
+  "homepage": "https://github.com/Chainucha/agent-flow",
   "license": "MIT",
   "icon": "assets/icon.png",
   "cover": {
@@ -67,6 +67,10 @@
     ],
     "commands": [
       {
+        "id": "agent-flow.openBoard",
+        "title": "Agent Flow: Open full board"
+      },
+      {
         "id": "agent-flow.showPanel",
         "title": "Agent Flow: Show panel"
       },
@@ -80,8 +84,8 @@
         "id": "agent-flow-status",
         "text": "Agent Flow",
         "icon": "blocks",
-        "tooltip": "Live agents seen by Agent Flow",
-        "command": "agent-flow.showPanel"
+        "tooltip": "Live agents seen by Agent Flow. Click to open the full board in your browser.",
+        "command": "agent-flow.openBoard"
       }
     ],
     "events": [

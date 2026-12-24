@@ -1,8 +1,5 @@
-import {
-  ChatComposer
-} from "./chunk-ERJ3LIT6.js";
-import "./chunk-V4Q2FQH5.js";
-import "./chunk-QBEC5Q5F.js";
+import "./chunk-4MT2Z7U5.js";
+import "./chunk-2CEUFMJ6.js";
 import {
   Dialog,
   Icon,
@@ -23,7 +20,7 @@ import {
   useApp,
   useCallbackRef,
   useComposedRefs
-} from "./chunk-PMFXYHQG.js";
+} from "./chunk-X6DLXWGX.js";
 
 // node_modules/secure-json-parse/index.js
 var require_secure_json_parse = __commonJS({
@@ -131,71 +128,6 @@ var require_secure_json_parse = __commonJS({
   }
 });
 
-// node_modules/classnames/index.js
-var require_classnames = __commonJS({
-  "node_modules/classnames/index.js"(exports, module) {
-    /*!
-    	Copyright (c) 2018 Jed Watson.
-    	Licensed under the MIT License (MIT), see
-    	http://jedwatson.github.io/classnames
-    */
-    (function() {
-      "use strict";
-      var hasOwn = {}.hasOwnProperty;
-      function classNames3() {
-        var classes = "";
-        for (var i = 0; i < arguments.length; i++) {
-          var arg = arguments[i];
-          if (arg) {
-            classes = appendClass(classes, parseValue(arg));
-          }
-        }
-        return classes;
-      }
-      function parseValue(arg) {
-        if (typeof arg === "string" || typeof arg === "number") {
-          return arg;
-        }
-        if (typeof arg !== "object") {
-          return "";
-        }
-        if (Array.isArray(arg)) {
-          return classNames3.apply(null, arg);
-        }
-        if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes("[native code]")) {
-          return arg.toString();
-        }
-        var classes = "";
-        for (var key in arg) {
-          if (hasOwn.call(arg, key) && arg[key]) {
-            classes = appendClass(classes, key);
-          }
-        }
-        return classes;
-      }
-      function appendClass(value, newClass) {
-        if (!newClass) {
-          return value;
-        }
-        if (value) {
-          return value + " " + newClass;
-        }
-        return value + newClass;
-      }
-      if (typeof module !== "undefined" && module.exports) {
-        classNames3.default = classNames3;
-        module.exports = classNames3;
-      } else if (typeof define === "function" && typeof define.amd === "object" && define.amd) {
-        define("classnames", [], function() {
-          return classNames3;
-        });
-      } else {
-        window.classNames = classNames3;
-      }
-    })();
-  }
-});
-
 // node_modules/extend/index.js
 var require_extend = __commonJS({
   "node_modules/extend/index.js"(exports, module) {
@@ -287,342 +219,69 @@ var require_extend = __commonJS({
   }
 });
 
-// node_modules/nanoid/non-secure/index.js
-var customAlphabet = (alphabet, defaultSize = 21) => {
-  return (size = defaultSize) => {
-    let id = "";
-    let i = size | 0;
-    while (i-- > 0) {
-      id += alphabet[Math.random() * alphabet.length | 0];
-    }
-    return id;
-  };
-};
-
-// node_modules/@assistant-ui/core/dist/utils/id.js
-var generateId = customAlphabet("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 7);
-var errorPrefix = "__error__";
-var isErrorMessageId = (id) => id.startsWith(errorPrefix);
-
-// node_modules/@assistant-ui/core/dist/adapters/attachment.js
-function fileMatchesAccept(file, acceptString) {
-  if (acceptString === "*") return true;
-  const allowedTypes = acceptString.split(",").map((type) => type.trim().toLowerCase());
-  const fileName = file.name.toLowerCase();
-  const fileMimeType = file.type.split(";", 1)[0].trim().toLowerCase();
-  for (const type of allowedTypes) {
-    if (type.startsWith(".") && fileName.endsWith(type)) return true;
-    if (type.includes("/") && type === fileMimeType) return true;
-    if (type.endsWith("/*")) {
-      const generalType = type.split("/")[0];
-      if (fileMimeType.startsWith(`${generalType}/`)) return true;
-    }
+// node_modules/classnames/index.js
+var require_classnames = __commonJS({
+  "node_modules/classnames/index.js"(exports, module) {
+    /*!
+    	Copyright (c) 2018 Jed Watson.
+    	Licensed under the MIT License (MIT), see
+    	http://jedwatson.github.io/classnames
+    */
+    (function() {
+      "use strict";
+      var hasOwn = {}.hasOwnProperty;
+      function classNames3() {
+        var classes = "";
+        for (var i = 0; i < arguments.length; i++) {
+          var arg = arguments[i];
+          if (arg) {
+            classes = appendClass(classes, parseValue(arg));
+          }
+        }
+        return classes;
+      }
+      function parseValue(arg) {
+        if (typeof arg === "string" || typeof arg === "number") {
+          return arg;
+        }
+        if (typeof arg !== "object") {
+          return "";
+        }
+        if (Array.isArray(arg)) {
+          return classNames3.apply(null, arg);
+        }
+        if (arg.toString !== Object.prototype.toString && !arg.toString.toString().includes("[native code]")) {
+          return arg.toString();
+        }
+        var classes = "";
+        for (var key in arg) {
+          if (hasOwn.call(arg, key) && arg[key]) {
+            classes = appendClass(classes, key);
+          }
+        }
+        return classes;
+      }
+      function appendClass(value, newClass) {
+        if (!newClass) {
+          return value;
+        }
+        if (value) {
+          return value + " " + newClass;
+        }
+        return value + newClass;
+      }
+      if (typeof module !== "undefined" && module.exports) {
+        classNames3.default = classNames3;
+        module.exports = classNames3;
+      } else if (typeof define === "function" && typeof define.amd === "object" && define.amd) {
+        define("classnames", [], function() {
+          return classNames3;
+        });
+      } else {
+        window.classNames = classNames3;
+      }
+    })();
   }
-  return false;
-}
-function partToCompleteAttachment(part) {
-  const id = generateId();
-  if (part.type === "image") return {
-    id,
-    type: "image",
-    name: part.filename ?? "image",
-    content: [part],
-    status: { type: "complete" }
-  };
-  if (part.type === "file") return {
-    id,
-    type: "document",
-    name: part.filename ?? "document",
-    contentType: part.mimeType,
-    content: [part],
-    status: { type: "complete" }
-  };
-  if (part.type === "audio") return {
-    id,
-    type: "audio",
-    name: `audio.${part.audio.format}`,
-    contentType: `audio/${part.audio.format}`,
-    content: [part],
-    status: { type: "complete" }
-  };
-  return {
-    id,
-    type: "data",
-    name: part.name,
-    content: [part],
-    status: { type: "complete" }
-  };
-}
-function liftNonTextParts(content3) {
-  const result = [];
-  for (const part of content3) if (part.type !== "text") result.push(partToCompleteAttachment(part));
-  return result;
-}
-
-// node_modules/@assistant-ui/core/dist/utils/notify-event-listeners.js
-var notifyEventListeners = (listeners, payloadOrFactory, errorContext) => {
-  const reportError = (error) => {
-    console.error(`[assistant-ui] ${errorContext} listener threw an error`, error);
-  };
-  for (const listener of listeners) try {
-    const result = listener(typeof payloadOrFactory === "function" ? payloadOrFactory() : payloadOrFactory);
-    if (result !== null && (typeof result === "object" || typeof result === "function") && "then" in result && typeof result.then === "function") Promise.resolve(result).catch(reportError);
-  } catch (error) {
-    reportError(error);
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/utils/text.js
-var getThreadMessageText = (message) => {
-  return message.content.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
-};
-
-// node_modules/@assistant-ui/core/dist/utils/record.js
-var nullProtoRecord = (base, ...rest) => Object.assign(/* @__PURE__ */ Object.create(null), base, ...rest);
-
-// node_modules/@assistant-ui/core/dist/utils/json/is-json.js
-function isRecord(value) {
-  return value != null && typeof value === "object" && !Array.isArray(value);
-}
-function isJSONValue(value, currentDepth = 0) {
-  if (currentDepth > 100) return false;
-  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
-  if (typeof value === "number") return !Number.isNaN(value) && Number.isFinite(value);
-  if (Array.isArray(value)) return value.every((item) => isJSONValue(item, currentDepth + 1));
-  if (isRecord(value)) return Object.entries(value).every(([key, val]) => typeof key === "string" && isJSONValue(val, currentDepth + 1));
-  return false;
-}
-
-// node_modules/@assistant-ui/core/dist/utils/json/is-json-equal.js
-var MAX_JSON_DEPTH = 100;
-var isJSONValueEqualAtDepth = (a, b, currentDepth) => {
-  if (a === b) return true;
-  if (currentDepth > MAX_JSON_DEPTH) return false;
-  if (a == null || b == null) return false;
-  if (Array.isArray(a)) {
-    if (!Array.isArray(b) || a.length !== b.length) return false;
-    return a.every((item, index3) => isJSONValueEqualAtDepth(item, b[index3], currentDepth + 1));
-  }
-  if (Array.isArray(b)) return false;
-  if (!isRecord(a) || !isRecord(b)) return false;
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-  return aKeys.every((key) => Object.hasOwn(b, key) && isJSONValueEqualAtDepth(a[key], b[key], currentDepth + 1));
-};
-var isJSONValueEqual = (a, b) => {
-  if (!isJSONValue(a) || !isJSONValue(b)) return false;
-  return isJSONValueEqualAtDepth(a, b, 0);
-};
-
-// node_modules/@assistant-ui/store/dist/AuiConfig.js
-var AuiConfig = (config) => config;
-
-// node_modules/@assistant-ui/store/dist/utils/BaseProxyHandler.js
-var INTROSPECTION_PROPS = /* @__PURE__ */ new Set([
-  "$$typeof",
-  "nodeType",
-  "then",
-  "__v_raw",
-  "__v_isRef",
-  "__v_isReactive",
-  "__v_isReadonly",
-  "__v_isShallow",
-  "__v_skip"
-]);
-var handleIntrospectionProp = (prop, name2) => {
-  if (prop === Symbol.toStringTag) return name2;
-  if (typeof prop === "symbol") return void 0;
-  if (prop === "toJSON") return () => name2;
-  if (INTROSPECTION_PROPS.has(prop)) return void 0;
-  return false;
-};
-var BaseProxyHandler = class {
-  getOwnPropertyDescriptor(_, prop) {
-    const value = this.get(_, prop);
-    if (value === void 0) return void 0;
-    return {
-      value,
-      writable: false,
-      enumerable: true,
-      configurable: true
-    };
-  }
-  set() {
-    return false;
-  }
-  setPrototypeOf() {
-    return false;
-  }
-  defineProperty() {
-    return false;
-  }
-  deleteProperty() {
-    return false;
-  }
-  preventExtensions() {
-    return false;
-  }
-};
-
-// node_modules/@assistant-ui/store/dist/utils/client-accessor.js
-var CLIENT_ID_SYMBOL = Symbol("assistant-ui.store.clientId");
-var INSTANCE_TAG_SYMBOL = Symbol("assistant-ui.store.instanceTag");
-var accessors = /* @__PURE__ */ new WeakSet();
-var FUNCTION_MEMBERS = /* @__PURE__ */ new Set([
-  "call",
-  "apply",
-  "bind"
-]);
-var createClientAccessor = (meta, read) => {
-  const proxy = new Proxy((() => {
-  }), {
-    apply: () => {
-      read();
-      return proxy;
-    },
-    get: (target, prop) => {
-      if (FUNCTION_MEMBERS.has(prop)) return Reflect.get(target, prop);
-      if (prop === "source") return meta.source;
-      if (prop === "query") return meta.query;
-      if (prop === "name") return meta.name;
-      if (prop === CLIENT_ID_SYMBOL) return getClientId(read());
-      return read()[prop];
-    },
-    has: (_, prop) => prop === "source" || prop === "query" || prop === "name" || prop === CLIENT_ID_SYMBOL || prop in read(),
-    ownKeys: () => Reflect.ownKeys(read()),
-    getOwnPropertyDescriptor: (_, prop) => {
-      if (typeof prop === "symbol" || !(prop in read())) return void 0;
-      return {
-        value: read()[prop],
-        writable: false,
-        enumerable: true,
-        configurable: true
-      };
-    }
-  });
-  accessors.add(proxy);
-  return proxy;
-};
-var createErrorClientAccessor = (message, name2) => {
-  const fail = () => {
-    throw new Error(message);
-  };
-  const proxy = new Proxy((() => {
-  }), {
-    apply: fail,
-    get: (target, prop) => {
-      if (FUNCTION_MEMBERS.has(prop)) return Reflect.get(target, prop);
-      if (prop === "source" || prop === "query") return null;
-      if (prop === "name") return name2;
-      if (prop === CLIENT_ID_SYMBOL) return fail();
-      const introspection = handleIntrospectionProp(prop, "AssistantClientAccessor");
-      if (introspection !== false) return introspection;
-      return fail();
-    },
-    has: (_, prop) => prop === "source" || prop === "query" || prop === "name",
-    ownKeys: () => [],
-    getOwnPropertyDescriptor: () => void 0
-  });
-  accessors.add(proxy);
-  return proxy;
-};
-var isForwardingClient = (client) => {
-  if (accessors.has(client)) return false;
-  const id = client[CLIENT_ID_SYMBOL];
-  return id !== void 0 && id !== client;
-};
-var isScopeAvailable = (accessor) => accessor?.source != null;
-var isScopeUnavailable = (accessor) => accessor?.source === null;
-var getClientId = (client) => client[CLIENT_ID_SYMBOL] ?? client;
-var getClientInstanceId = (client) => client[INSTANCE_TAG_SYMBOL] ?? getClientId(client);
-
-// node_modules/@assistant-ui/store/dist/utils/client-keys.js
-var isIgnoredClientKey = (key) => {
-  return key === "optional" || key === "subscribe" || key === "on" || key === "__proto__" || typeof key === "symbol";
-};
-var clientScopeKeys = (client) => {
-  const keys2 = [];
-  for (const key in client) if (!isIgnoredClientKey(key)) keys2.push(key);
-  return keys2;
-};
-
-// node_modules/@assistant-ui/store/dist/utils/optional-client-view.js
-var OptionalClientViewProxyHandler = class extends BaseProxyHandler {
-  #client;
-  constructor(client) {
-    super();
-    this.#client = client;
-  }
-  get(_, prop) {
-    const introspection = handleIntrospectionProp(prop, "OptionalAssistantClient");
-    if (introspection !== false) return introspection;
-    if (isIgnoredClientKey(prop)) return void 0;
-    const accessor = this.#client[prop];
-    return isScopeAvailable(accessor) ? accessor : void 0;
-  }
-  ownKeys() {
-    return clientScopeKeys(this.#client);
-  }
-  has(_, prop) {
-    return !isIgnoredClientKey(prop) && prop in this.#client;
-  }
-};
-var createOptionalClientView = (client) => new Proxy({}, new OptionalClientViewProxyHandler(client));
-
-// node_modules/@assistant-ui/tap/dist/react-shim/index.js
-var react_shim_exports = {};
-__export(react_shim_exports, {
-  Activity: () => Activity,
-  Children: () => Children,
-  Component: () => Component,
-  Fragment: () => Fragment,
-  Profiler: () => Profiler,
-  PureComponent: () => PureComponent,
-  StrictMode: () => StrictMode,
-  Suspense: () => Suspense,
-  ViewTransition: () => ViewTransition,
-  __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE: () => __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,
-  __COMPILER_RUNTIME: () => __COMPILER_RUNTIME,
-  __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED: () => __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED,
-  act: () => act,
-  addTransitionType: () => addTransitionType,
-  cache: () => cache,
-  cacheSignal: () => cacheSignal,
-  captureOwnerStack: () => captureOwnerStack,
-  cloneElement: () => cloneElement,
-  createContext: () => createContext,
-  createElement: () => createElement,
-  createFactory: () => createFactory,
-  createRef: () => createRef,
-  default: () => import_react2.default,
-  forwardRef: () => forwardRef,
-  isValidElement: () => isValidElement,
-  lazy: () => lazy,
-  memo: () => memo,
-  startTransition: () => startTransition,
-  unstable_act: () => unstable_act,
-  unstable_useCacheRefresh: () => unstable_useCacheRefresh,
-  use: () => use2,
-  useActionState: () => useActionState,
-  useCallback: () => useCallback3,
-  useContext: () => useContext2,
-  useDebugValue: () => useDebugValue2,
-  useDeferredValue: () => useDeferredValue,
-  useEffect: () => useEffect2,
-  useEffectEvent: () => useEffectEvent2,
-  useId: () => useId2,
-  useImperativeHandle: () => useImperativeHandle2,
-  useInsertionEffect: () => useInsertionEffect3,
-  useLayoutEffect: () => useLayoutEffect,
-  useMemo: () => useMemo2,
-  useOptimistic: () => useOptimistic,
-  useReducer: () => useReducer2,
-  useRef: () => useRef3,
-  useState: () => useState2,
-  useSyncExternalStore: () => useSyncExternalStore2,
-  useTransition: () => useTransition,
-  version: () => version
 });
 
 // node_modules/@assistant-ui/tap/dist/core/helpers/execution-context.js
@@ -650,7 +309,13 @@ function peekResourceFiber() {
 }
 
 // node_modules/@assistant-ui/tap/dist/core/helpers/env.js
-var isDevelopment = typeof process !== "undefined" && false;
+var isDevelopment = (() => {
+  try {
+    return false;
+  } catch {
+    return false;
+  }
+})();
 
 // node_modules/@assistant-ui/tap/dist/core/helpers/root.js
 var createResourceFiberRoot = (dispatchUpdate, onError) => {
@@ -751,6 +416,72 @@ var markReducerDirty = (fiber, cell) => {
     cell.isDirty = false;
   });
 };
+
+// node_modules/@assistant-ui/tap/dist/react-hooks/useMemoCache.js
+var MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
+var createMemoCache = (size) => new Array(size).fill(MEMO_CACHE_SENTINEL);
+var nextFiberMemoCache = (fiber, size) => {
+  const memoCache = fiber.memoCache;
+  let data = memoCache.workInProgress;
+  if (data === null) {
+    const current = memoCache.current;
+    data = current === null ? [] : current.map((array) => array.slice());
+    memoCache.workInProgress = data;
+    addRollback(fiber.root, () => {
+      memoCache.workInProgress = null;
+      memoCache.refreshedIndices = null;
+    });
+  }
+  const index3 = memoCache.index++;
+  let cache3 = data[index3];
+  if (memoCache.refreshedIndices?.has(index3) && !fiber.isRefreshing) {
+    memoCache.refreshedIndices.delete(index3);
+    cache3 = memoCache.current?.[index3]?.slice() ?? createMemoCache(size);
+    data[index3] = cache3;
+  }
+  if (cache3 === void 0 || fiber.isRefreshing) {
+    cache3 = createMemoCache(size);
+    data[index3] = cache3;
+    if (fiber.isRefreshing) (memoCache.refreshedIndices ??= /* @__PURE__ */ new Set()).add(index3);
+  } else if (isDevelopment && cache3.length !== size) console.error(`Expected a constant size argument for each invocation of c(). The previous cache was allocated with size ${cache3.length} but size ${size} was requested.`);
+  return cache3;
+};
+var useMemoCache = (size) => nextFiberMemoCache(getCurrentResourceFiber(), size);
+
+// node_modules/@assistant-ui/tap/dist/react-shim/useReactMemoCache.js
+var import_react = __toESM(require_react(), 1);
+var ReactRuntime = import_react.default;
+var useReactMemoCacheShim = (size) => (0, import_react.useMemo)(() => {
+  const $ = createMemoCache(size);
+  $[MEMO_CACHE_SENTINEL] = true;
+  return $;
+}, []);
+var reactC = ReactRuntime.__COMPILER_RUNTIME?.c ?? useReactMemoCacheShim;
+
+// node_modules/@assistant-ui/tap/dist/react-shim/compiler-runtime.js
+var inTap = () => peekResourceFiber() !== null;
+var c = (size) => inTap() ? useMemoCache(size) : reactC(size);
+
+// node_modules/@assistant-ui/tap/dist/core/resource.js
+function resource(hook) {
+  return (...args) => ({
+    hook,
+    args
+  });
+}
+
+// node_modules/@assistant-ui/tap/dist/core/withKey.js
+function withKey(key, target, deps) {
+  if (typeof target === "function") return (...args) => withKey(key, target(...args));
+  return deps ? {
+    ...target,
+    key,
+    deps
+  } : {
+    ...target,
+    key
+  };
+}
 
 // node_modules/@assistant-ui/tap/dist/react-hooks/utils/hookErrors.js
 var throwRenderedMoreHooks = () => {
@@ -907,6 +638,156 @@ var hasContextDepsChanged = (fiber) => {
   return false;
 };
 
+// node_modules/@assistant-ui/tap/dist/core/helpers/throwAggregated.js
+var throwAggregated = (errors, message) => {
+  if (errors.length === 0) return;
+  if (errors.length === 1) throw errors[0];
+  for (const error of errors) console.error(error);
+  throw new AggregateError(errors, message);
+};
+
+// node_modules/@assistant-ui/tap/dist/hooks/utils/depsShallowEqual.js
+var depsShallowEqual = (a, b) => {
+  if (isDevelopment && a.length !== b.length) console.error(`The final argument passed to a hook changed size between renders. The order and size of this array must remain constant.
+
+Previous: [${a.join(", ")}]
+Incoming: [${b.join(", ")}]`);
+  for (let i = 0; i < a.length && i < b.length; i++) if (!Object.is(a[i], b[i])) return false;
+  return true;
+};
+
+// node_modules/@assistant-ui/tap/dist/core/helpers/commit.js
+function commitAllCallbacks(callbacks) {
+  if (callbacks.length === 0) return;
+  let errors;
+  for (let i = 0; i < callbacks.length; i++) try {
+    callbacks[i]();
+  } catch (error) {
+    (errors ??= []).push(error);
+  }
+  if (errors !== void 0) throwAggregated(errors, "Errors during commit");
+}
+function setupEffect(cell) {
+  const setup = cell.setup;
+  const deps = cell.setupDeps;
+  const generation = cell.generation;
+  let cleanup;
+  try {
+    const result = setup();
+    if (result !== void 0 && typeof result !== "function") throw new Error(`An effect function must either return a cleanup function or nothing. Received: ${typeof result}`);
+    cleanup = result;
+  } finally {
+    if (cell.generation === generation) {
+      cell.cleanup = cleanup;
+      cell.deps = deps;
+    } else cleanup?.();
+  }
+}
+var effectNeedsRun = (cell) => {
+  if (cell.setup === void 0) return false;
+  if (cell.deps === null) return true;
+  if (cell.setupDeps === void 0) return true;
+  return !depsShallowEqual(cell.deps, cell.setupDeps);
+};
+function reconcileCells(cells, errors) {
+  let pending;
+  for (const cell of cells) if (effectNeedsRun(cell)) (pending ??= []).push(cell);
+  if (pending === void 0) return errors;
+  for (const cell of pending) {
+    cell.deps = null;
+    if (cell.cleanup === void 0) continue;
+    try {
+      cell.cleanup();
+    } catch (e) {
+      (errors ??= []).push(e);
+    } finally {
+      cell.cleanup = void 0;
+    }
+  }
+  for (const cell of pending) try {
+    setupEffect(cell);
+  } catch (e) {
+    (errors ??= []).push(e);
+  }
+  return errors;
+}
+function reconcileEffects(fiber, includeInsertion = true) {
+  let errors;
+  if (fiber.insertionCells !== null && includeInsertion) errors = reconcileCells(fiber.insertionCells, errors);
+  errors = reconcileCells(fiber.effectCells, errors);
+  if (errors !== void 0) throwAggregated(errors, "Errors during commit");
+}
+function cleanupCells(cells) {
+  let errors;
+  for (const cell of cells) {
+    cell.deps = null;
+    if (cell.cleanup) try {
+      cell.cleanup?.();
+    } catch (e) {
+      (errors ??= []).push(e);
+    } finally {
+      cell.cleanup = void 0;
+    }
+  }
+  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
+}
+
+// node_modules/@assistant-ui/tap/dist/react-shim/index.js
+var react_shim_exports = {};
+__export(react_shim_exports, {
+  Activity: () => Activity,
+  Children: () => Children,
+  Component: () => Component,
+  Fragment: () => Fragment,
+  Profiler: () => Profiler,
+  PureComponent: () => PureComponent,
+  StrictMode: () => StrictMode,
+  Suspense: () => Suspense,
+  ViewTransition: () => ViewTransition,
+  __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE: () => __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,
+  __COMPILER_RUNTIME: () => __COMPILER_RUNTIME,
+  __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED: () => __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED,
+  act: () => act,
+  addTransitionType: () => addTransitionType,
+  cache: () => cache,
+  cacheSignal: () => cacheSignal,
+  captureOwnerStack: () => captureOwnerStack,
+  cloneElement: () => cloneElement,
+  createContext: () => createContext,
+  createElement: () => createElement,
+  createFactory: () => createFactory,
+  createRef: () => createRef,
+  default: () => import_react3.default,
+  forwardRef: () => forwardRef,
+  isValidElement: () => isValidElement,
+  lazy: () => lazy,
+  memo: () => memo,
+  startTransition: () => startTransition,
+  unstable_act: () => unstable_act,
+  unstable_useCacheRefresh: () => unstable_useCacheRefresh,
+  use: () => use2,
+  useActionState: () => useActionState,
+  useCallback: () => useCallback2,
+  useContext: () => useContext2,
+  useDebugValue: () => useDebugValue2,
+  useDeferredValue: () => useDeferredValue,
+  useEffect: () => useEffect2,
+  useEffectEvent: () => useEffectEvent2,
+  useId: () => useId2,
+  useImperativeHandle: () => useImperativeHandle2,
+  useInsertionEffect: () => useInsertionEffect2,
+  useLayoutEffect: () => useLayoutEffect,
+  useMemo: () => useMemo3,
+  useOptimistic: () => useOptimistic,
+  useReducer: () => useReducer2,
+  useRef: () => useRef2,
+  useState: () => useState2,
+  useSyncExternalStore: () => useSyncExternalStore2,
+  useTransition: () => useTransition,
+  version: () => version
+});
+var import_react3 = __toESM(require_react(), 1);
+
 // node_modules/@assistant-ui/tap/dist/react-hooks/useReducer.js
 var dispatchOnFiber = (fiber, record, eagerReducer) => {
   if (fiber.isNeverMounted) throw new Error("Resource updated before mount");
@@ -1028,16 +909,6 @@ function useState(initial) {
   return useReducerImpl(stateReducer, initial, stateInit, true);
 }
 
-// node_modules/@assistant-ui/tap/dist/hooks/utils/depsShallowEqual.js
-var depsShallowEqual = (a, b) => {
-  if (isDevelopment && a.length !== b.length) console.error(`The final argument passed to a hook changed size between renders. The order and size of this array must remain constant.
-
-Previous: [${a.join(", ")}]
-Incoming: [${b.join(", ")}]`);
-  for (let i = 0; i < a.length && i < b.length; i++) if (!Object.is(a[i], b[i])) return false;
-  return true;
-};
-
 // node_modules/@assistant-ui/tap/dist/react-hooks/useMemo.js
 var addMemoCommit = (fiber, cell) => {
   addCommit(fiber, () => {
@@ -1047,7 +918,7 @@ var addMemoCommit = (fiber, cell) => {
     cell.isDirty = false;
   });
 };
-var useMemo = (fn, deps) => {
+var useMemo2 = (fn, deps) => {
   const fiber = getCurrentResourceFiber();
   const index3 = fiber.currentIndex++;
   let cell = fiber.cells[index3];
@@ -1099,7 +970,7 @@ var useMemo = (fn, deps) => {
 
 // node_modules/@assistant-ui/tap/dist/react-hooks/useCallback.js
 var useCallback = (fn, deps) => {
-  return useMemo(() => fn, deps);
+  return useMemo2(() => fn, deps);
 };
 
 // node_modules/@assistant-ui/tap/dist/react-hooks/useInsertionEffect.js
@@ -1210,6 +1081,18 @@ var useSyncExternalStore = (subscribe, getSnapshot, getServerSnapshot2 = getSnap
 var useDebugValue = (_value, _format) => {
 };
 
+// node_modules/@assistant-ui/tap/dist/react-shim/useReactEffectEvent.js
+var import_react2 = __toESM(require_react(), 1);
+var ReactRuntime2 = import_react2.default;
+function useReactEffectEventShim(callback) {
+  const callbackRef = ReactRuntime2.useRef(callback);
+  ReactRuntime2.useInsertionEffect(() => {
+    callbackRef.current = callback;
+  });
+  return ReactRuntime2.useCallback(((...args) => callbackRef.current(...args)), []);
+}
+var useReactEffectEvent = ReactRuntime2.useEffectEvent ?? useReactEffectEventShim;
+
 // node_modules/@assistant-ui/tap/dist/react-hooks/useId.js
 var nextId = 0;
 var useId = () => {
@@ -1236,98 +1119,208 @@ var useImperativeHandle = (ref, create3, deps) => {
   else useEffect(attach, [...deps, ref]);
 };
 
-// node_modules/@assistant-ui/tap/dist/react-shim/useReactEffectEvent.js
-var import_react = __toESM(require_react(), 1);
-var ReactRuntime = import_react.default;
-function useReactEffectEventShim(callback) {
-  const callbackRef = (0, import_react.useRef)(callback);
-  (0, import_react.useInsertionEffect)(() => {
-    callbackRef.current = callback;
-  });
-  return (0, import_react.useCallback)(((...args) => callbackRef.current(...args)), []);
-}
-var useReactEffectEvent = ReactRuntime.useEffectEvent ?? useReactEffectEventShim;
-
 // node_modules/@assistant-ui/tap/dist/react-shim/index.js
-var import_react2 = __toESM(require_react(), 1);
 __reExport(react_shim_exports, __toESM(require_react(), 1));
-var inTap = () => peekResourceFiber() !== null;
-var ReactRuntime2 = import_react2.default;
-var useState2 = (initialState) => inTap() ? useState(initialState) : ReactRuntime2.useState(initialState);
-var useReducer2 = (reducer, initialArg, init) => inTap() ? useReducer(reducer, initialArg, init) : ReactRuntime2.useReducer(reducer, initialArg, init);
-var useRef3 = (initialValue) => inTap() ? useRef(initialValue) : ReactRuntime2.useRef(initialValue);
-var useMemo2 = (factory, deps) => inTap() ? useMemo(factory, deps) : ReactRuntime2.useMemo(factory, deps);
-var useCallback3 = (callback, deps) => inTap() ? useCallback(callback, deps) : ReactRuntime2.useCallback(callback, deps);
-var useEffect2 = (effect, deps) => inTap() ? useEffect(effect, deps) : ReactRuntime2.useEffect(effect, deps);
-var useLayoutEffect = (effect, deps) => inTap() ? useEffect(effect, deps) : ReactRuntime2.useLayoutEffect(effect, deps);
-var useEffectEvent2 = (callback) => inTap() ? useEffectEvent(callback) : useReactEffectEvent(callback);
-var useSyncExternalStore2 = (subscribe, getSnapshot, getServerSnapshot2) => inTap() ? useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot2) : ReactRuntime2.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot2);
-var useDebugValue2 = (value, format) => inTap() ? useDebugValue(value, format) : ReactRuntime2.useDebugValue(value, format);
-var useInsertionEffect3 = (effect, deps) => inTap() ? useInsertionEffect(effect, deps) : ReactRuntime2.useInsertionEffect(effect, deps);
-var useId2 = () => inTap() ? useId() : ReactRuntime2.useId();
-var useImperativeHandle2 = (ref, create3, deps) => inTap() ? useImperativeHandle(ref, create3, deps) : ReactRuntime2.useImperativeHandle(ref, create3, deps);
-var { Activity, Component, Profiler, PureComponent, StrictMode, ViewTransition, act, addTransitionType, cache, cacheSignal, captureOwnerStack, createFactory, createRef, startTransition, unstable_act, unstable_useCacheRefresh, useActionState, useOptimistic, useTransition, version, __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, __COMPILER_RUNTIME, __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED } = ReactRuntime2;
-var forwardRef = (render2) => ReactRuntime2.forwardRef(render2);
-var memo = (type, compare) => ReactRuntime2.memo(type, compare);
-var Fragment = ReactRuntime2.Fragment;
-var createElement = (...args) => ReactRuntime2.createElement(...args);
-var cloneElement = (...args) => ReactRuntime2.cloneElement(...args);
-var isValidElement = (value) => ReactRuntime2.isValidElement(value);
-var lazy = (load) => ReactRuntime2.lazy(load);
-var Children = ReactRuntime2.Children;
-var Suspense = ReactRuntime2.Suspense;
-var useDeferredValue = (value, initialValue) => ReactRuntime2.useDeferredValue(value, initialValue);
+var inTap2 = () => peekResourceFiber() !== null;
+var ReactRuntime3 = import_react3.default;
+var useState2 = (initialState) => inTap2() ? useState(initialState) : ReactRuntime3.useState(initialState);
+var useReducer2 = (reducer, initialArg, init) => inTap2() ? useReducer(reducer, initialArg, init) : ReactRuntime3.useReducer(reducer, initialArg, init);
+var useRef2 = (initialValue) => inTap2() ? useRef(initialValue) : ReactRuntime3.useRef(initialValue);
+var useMemo3 = (factory, deps) => inTap2() ? useMemo2(factory, deps) : ReactRuntime3.useMemo(factory, deps);
+var useCallback2 = (callback, deps) => inTap2() ? useCallback(callback, deps) : ReactRuntime3.useCallback(callback, deps);
+var useEffect2 = (effect, deps) => inTap2() ? useEffect(effect, deps) : ReactRuntime3.useEffect(effect, deps);
+var useLayoutEffect = (effect, deps) => inTap2() ? useEffect(effect, deps) : ReactRuntime3.useLayoutEffect(effect, deps);
+var useEffectEvent2 = (callback) => inTap2() ? useEffectEvent(callback) : useReactEffectEvent(callback);
+var useSyncExternalStore2 = (subscribe, getSnapshot, getServerSnapshot2) => inTap2() ? useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot2) : ReactRuntime3.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot2);
+var useDebugValue2 = (value, format) => inTap2() ? useDebugValue(value, format) : ReactRuntime3.useDebugValue(value, format);
+var useInsertionEffect2 = (effect, deps) => inTap2() ? useInsertionEffect(effect, deps) : ReactRuntime3.useInsertionEffect(effect, deps);
+var useId2 = () => inTap2() ? useId() : ReactRuntime3.useId();
+var useImperativeHandle2 = (ref, create3, deps) => inTap2() ? useImperativeHandle(ref, create3, deps) : ReactRuntime3.useImperativeHandle(ref, create3, deps);
+var { Activity, Component, Profiler, PureComponent, StrictMode, ViewTransition, act, addTransitionType, cache, cacheSignal, captureOwnerStack, createFactory, createRef, startTransition, unstable_act, unstable_useCacheRefresh, useActionState, useOptimistic, useTransition, version, __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE, __COMPILER_RUNTIME, __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED } = ReactRuntime3;
+var forwardRef = (render2) => ReactRuntime3.forwardRef(render2);
+var memo = (type, compare) => ReactRuntime3.memo(type, compare);
+var Fragment = ReactRuntime3.Fragment;
+var createElement = (...args) => ReactRuntime3.createElement(...args);
+var cloneElement = (...args) => ReactRuntime3.cloneElement(...args);
+var isValidElement = (value) => ReactRuntime3.isValidElement(value);
+var lazy = (load) => ReactRuntime3.lazy(load);
+var Children = ReactRuntime3.Children;
+var Suspense = ReactRuntime3.Suspense;
+var useDeferredValue = (value, initialValue) => ReactRuntime3.useDeferredValue(value, initialValue);
 var createContext = (defaultValue) => {
-  const context = ReactRuntime2.createContext(defaultValue);
+  const context = ReactRuntime3.createContext ? ReactRuntime3.createContext(defaultValue) : {};
   attachDefaultValueToContext(context, defaultValue);
   return context;
 };
 var use2 = (usable) => {
-  if (inTap() && isReadableTapContext(usable)) return use(usable);
-  if (ReactRuntime2.use) return ReactRuntime2.use(usable);
-  if (isReadableTapContext(usable)) return ReactRuntime2.useContext(usable);
+  if (inTap2() && isReadableTapContext(usable)) return use(usable);
+  if (ReactRuntime3.use) return ReactRuntime3.use(usable);
+  if (isReadableTapContext(usable)) return ReactRuntime3.useContext(usable);
   throw new Error("React.use() requires React 19 outside a tap resource.");
 };
-var useContext2 = (context) => inTap() && isReadableTapContext(context) ? use(context) : ReactRuntime2.useContext(context);
+var useContext2 = (context) => inTap2() && isReadableTapContext(context) ? use(context) : ReactRuntime3.useContext(context);
 
-// node_modules/@assistant-ui/tap/dist/react-hooks/useMemoCache.js
-var MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
-var createMemoCache = (size) => new Array(size).fill(MEMO_CACHE_SENTINEL);
-var nextFiberMemoCache = (fiber, size) => {
-  const memoCache = fiber.memoCache;
-  let data = memoCache.workInProgress;
-  if (data === null) {
-    const current = memoCache.current;
-    data = current === null ? [] : current.map((array) => array.slice());
-    memoCache.workInProgress = data;
-    addRollback(fiber.root, () => {
-      memoCache.workInProgress = null;
-      memoCache.refreshedIndices = null;
-    });
-  }
-  const index3 = memoCache.index++;
-  let cache3 = data[index3];
-  if (memoCache.refreshedIndices?.has(index3) && !fiber.isRefreshing) {
-    memoCache.refreshedIndices.delete(index3);
-    cache3 = memoCache.current?.[index3]?.slice() ?? createMemoCache(size);
-    data[index3] = cache3;
-  }
-  if (cache3 === void 0 || fiber.isRefreshing) {
-    cache3 = createMemoCache(size);
-    data[index3] = cache3;
-    if (fiber.isRefreshing) (memoCache.refreshedIndices ??= /* @__PURE__ */ new Set()).add(index3);
-  } else if (isDevelopment && cache3.length !== size) console.error(`Expected a constant size argument for each invocation of c(). The previous cache was allocated with size ${cache3.length} but size ${size} was requested.`);
-  return cache3;
+// node_modules/@assistant-ui/tap/dist/core/react-dispatcher.js
+var tapDispatcher = {
+  useState,
+  useReducer,
+  useRef,
+  useMemo: useMemo2,
+  useCallback,
+  useEffect,
+  useLayoutEffect: useEffect,
+  useInsertionEffect,
+  useEffectEvent,
+  useContext,
+  use,
+  useSyncExternalStore,
+  useDebugValue,
+  useId,
+  useImperativeHandle,
+  useMemoCache
 };
-var useMemoCache = (size) => nextFiberMemoCache(getCurrentResourceFiber(), size);
+var ReactRuntime4 = import_react3.default;
+var internals = ReactRuntime4.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE ?? ReactRuntime4.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+var slot = internals == null ? null : "H" in internals ? {
+  get current() {
+    return internals.H;
+  },
+  set current(d) {
+    internals.H = d;
+  }
+} : "ReactCurrentDispatcher" in internals ? {
+  get current() {
+    return internals.ReactCurrentDispatcher.current;
+  },
+  set current(d) {
+    internals.ReactCurrentDispatcher.current = d;
+  }
+} : null;
+function withReactDispatcher(render2) {
+  if (!slot) return render2();
+  const previous3 = slot.current;
+  slot.current = tapDispatcher;
+  try {
+    return render2();
+  } finally {
+    slot.current = previous3;
+  }
+}
 
-// node_modules/@assistant-ui/tap/dist/core/helpers/throwAggregated.js
-var throwAggregated = (errors, message) => {
-  if (errors.length === 0) return;
-  if (errors.length === 1) throw errors[0];
-  for (const error of errors) console.error(error);
-  throw new AggregateError(errors, message);
-};
+// node_modules/@assistant-ui/tap/dist/core/ResourceFiber.js
+function createResourceFiber(hook, root4, markDirty = void 0, strictMode) {
+  return {
+    hook,
+    root: root4,
+    markDirty,
+    devStrictMode: strictMode,
+    cells: [],
+    effectCells: [],
+    insertionCells: null,
+    hostCells: null,
+    contextDeps: null,
+    wipContextDeps: null,
+    wipCommitCallbacks: null,
+    memoCache: {
+      current: null,
+      workInProgress: null,
+      refreshedIndices: null,
+      index: 0
+    },
+    renderPendingCells: null,
+    currentIndex: 0,
+    isRefreshing: false,
+    isFirstRender: true,
+    isMounted: false,
+    isReleased: false,
+    isNeverMounted: true
+  };
+}
+function discardWipRender(fiber) {
+  fiber.wipCommitCallbacks = null;
+  fiber.wipContextDeps = null;
+  fiber.memoCache.workInProgress = null;
+  fiber.memoCache.refreshedIndices = null;
+}
+function cleanupResourceFiber(fiber, insertion, errors) {
+  try {
+    if (insertion) {
+      fiber.isReleased = true;
+      if (fiber.insertionCells !== null) cleanupCells(fiber.insertionCells);
+    } else if (fiber.isMounted) {
+      fiber.isMounted = false;
+      cleanupCells(fiber.effectCells);
+    }
+  } catch (error) {
+    (errors ??= []).push(error);
+  }
+  if (fiber.hostCells !== null) for (const cell of fiber.hostCells) {
+    if (cell.fiber !== null) errors = cleanupResourceFiber(cell.fiber, insertion, errors);
+    if (cell.fibers !== null) for (const { fiber: fiber2 } of cell.fibers.values()) errors = cleanupResourceFiber(fiber2, insertion, errors);
+  }
+  return errors;
+}
+function unmountResourceFiber(fiber, permanent = true) {
+  let errors;
+  if (permanent) errors = cleanupResourceFiber(fiber, true, errors);
+  errors = cleanupResourceFiber(fiber, false, errors);
+  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
+}
+function unmountResourceFibers(fibers) {
+  let errors;
+  for (const fiber of fibers) if (fiber.isReleased) errors = cleanupResourceFiber(fiber, true, errors);
+  for (const fiber of fibers) errors = cleanupResourceFiber(fiber, false, errors);
+  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
+}
+function renderResourceFiber(fiber, args) {
+  if (fiber.renderPendingCells !== null) {
+    for (const cell of fiber.renderPendingCells) cell.renderQueue = null;
+    fiber.renderPendingCells.clear();
+  }
+  let passes = 0;
+  let value;
+  const wasRefreshing = fiber.isRefreshing;
+  fiber.isRefreshing = wasRefreshing || (peekResourceFiber()?.isRefreshing ?? false);
+  try {
+    do {
+      if (++passes > 25) throw new Error("Too many re-renders. tap limits the number of renders to prevent an infinite loop.");
+      fiber.memoCache.index = 0;
+      withResourceFiber(fiber, () => {
+        value = withReactDispatcher(() => fiber.hook(...args));
+      });
+    } while ((fiber.renderPendingCells?.size ?? 0) > 0);
+  } catch (error) {
+    discardWipRender(fiber);
+    throw error;
+  } finally {
+    fiber.isRefreshing = wasRefreshing;
+  }
+  bubbleContextDeps(fiber);
+  return value;
+}
+function commitResourceFiber(fiber) {
+  const commitCallbacks = fiber.wipCommitCallbacks;
+  fiber.wipCommitCallbacks = null;
+  const strictReplay = isDevelopment && !fiber.isMounted && fiber.devStrictMode === "root";
+  fiber.isMounted = true;
+  fiber.isNeverMounted = false;
+  if (commitCallbacks !== null) {
+    fiber.contextDeps = fiber.wipContextDeps;
+    commitRoot(fiber.root);
+    if (fiber.memoCache.workInProgress !== null) {
+      fiber.memoCache.current = fiber.memoCache.workInProgress;
+      fiber.memoCache.workInProgress = null;
+      fiber.memoCache.refreshedIndices = null;
+    }
+    commitAllCallbacks(commitCallbacks);
+  }
+  if (strictReplay) {
+    reconcileEffects(fiber, commitCallbacks !== null);
+    unmountResourceFiber(fiber, false);
+    fiber.isMounted = true;
+  }
+  reconcileEffects(fiber, !strictReplay && commitCallbacks !== null);
+}
 
 // node_modules/@assistant-ui/tap/dist/core/scheduler.js
 var MAX_UPDATE_DEPTH = 50;
@@ -1488,244 +1481,6 @@ var flushTapSync = (callback) => {
   }
 };
 
-// node_modules/@assistant-ui/tap/dist/core/helpers/commit.js
-function commitAllCallbacks(callbacks) {
-  if (callbacks.length === 0) return;
-  let errors;
-  for (let i = 0; i < callbacks.length; i++) try {
-    callbacks[i]();
-  } catch (error) {
-    (errors ??= []).push(error);
-  }
-  if (errors !== void 0) throwAggregated(errors, "Errors during commit");
-}
-function setupEffect(cell) {
-  const setup = cell.setup;
-  const deps = cell.setupDeps;
-  const generation = cell.generation;
-  let cleanup;
-  try {
-    const result = setup();
-    if (result !== void 0 && typeof result !== "function") throw new Error(`An effect function must either return a cleanup function or nothing. Received: ${typeof result}`);
-    cleanup = result;
-  } finally {
-    if (cell.generation === generation) {
-      cell.cleanup = cleanup;
-      cell.deps = deps;
-    } else cleanup?.();
-  }
-}
-var effectNeedsRun = (cell) => {
-  if (cell.setup === void 0) return false;
-  if (cell.deps === null) return true;
-  if (cell.setupDeps === void 0) return true;
-  return !depsShallowEqual(cell.deps, cell.setupDeps);
-};
-function reconcileCells(cells, errors) {
-  let pending;
-  for (const cell of cells) if (effectNeedsRun(cell)) (pending ??= []).push(cell);
-  if (pending === void 0) return errors;
-  for (const cell of pending) {
-    cell.deps = null;
-    if (cell.cleanup === void 0) continue;
-    try {
-      cell.cleanup();
-    } catch (e) {
-      (errors ??= []).push(e);
-    } finally {
-      cell.cleanup = void 0;
-    }
-  }
-  for (const cell of pending) try {
-    setupEffect(cell);
-  } catch (e) {
-    (errors ??= []).push(e);
-  }
-  return errors;
-}
-function reconcileEffects(fiber, includeInsertion = true) {
-  let errors;
-  if (fiber.insertionCells !== null && includeInsertion) errors = reconcileCells(fiber.insertionCells, errors);
-  errors = reconcileCells(fiber.effectCells, errors);
-  if (errors !== void 0) throwAggregated(errors, "Errors during commit");
-}
-function cleanupCells(cells) {
-  let errors;
-  for (const cell of cells) {
-    cell.deps = null;
-    if (cell.cleanup) try {
-      cell.cleanup?.();
-    } catch (e) {
-      (errors ??= []).push(e);
-    } finally {
-      cell.cleanup = void 0;
-    }
-  }
-  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
-}
-
-// node_modules/@assistant-ui/tap/dist/core/react-dispatcher.js
-var tapDispatcher = {
-  useState,
-  useReducer,
-  useRef,
-  useMemo,
-  useCallback,
-  useEffect,
-  useLayoutEffect: useEffect,
-  useInsertionEffect,
-  useEffectEvent,
-  useContext,
-  use,
-  useSyncExternalStore,
-  useDebugValue,
-  useId,
-  useImperativeHandle,
-  useMemoCache
-};
-var ReactRuntime3 = import_react2.default;
-var internals = ReactRuntime3.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE ?? ReactRuntime3.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
-var slot = internals == null ? null : "H" in internals ? {
-  get current() {
-    return internals.H;
-  },
-  set current(d) {
-    internals.H = d;
-  }
-} : "ReactCurrentDispatcher" in internals ? {
-  get current() {
-    return internals.ReactCurrentDispatcher.current;
-  },
-  set current(d) {
-    internals.ReactCurrentDispatcher.current = d;
-  }
-} : null;
-function withReactDispatcher(render2) {
-  if (!slot) return render2();
-  const previous3 = slot.current;
-  slot.current = tapDispatcher;
-  try {
-    return render2();
-  } finally {
-    slot.current = previous3;
-  }
-}
-
-// node_modules/@assistant-ui/tap/dist/core/ResourceFiber.js
-function createResourceFiber(hook, root4, markDirty = void 0, strictMode) {
-  return {
-    hook,
-    root: root4,
-    markDirty,
-    devStrictMode: strictMode,
-    cells: [],
-    effectCells: [],
-    insertionCells: null,
-    hostCells: null,
-    contextDeps: null,
-    wipContextDeps: null,
-    wipCommitCallbacks: null,
-    memoCache: {
-      current: null,
-      workInProgress: null,
-      refreshedIndices: null,
-      index: 0
-    },
-    renderPendingCells: null,
-    currentIndex: 0,
-    isRefreshing: false,
-    isFirstRender: true,
-    isMounted: false,
-    isReleased: false,
-    isNeverMounted: true
-  };
-}
-function discardWipRender(fiber) {
-  fiber.wipCommitCallbacks = null;
-  fiber.wipContextDeps = null;
-  fiber.memoCache.workInProgress = null;
-  fiber.memoCache.refreshedIndices = null;
-}
-function cleanupResourceFiber(fiber, insertion, errors) {
-  try {
-    if (insertion) {
-      fiber.isReleased = true;
-      if (fiber.insertionCells !== null) cleanupCells(fiber.insertionCells);
-    } else if (fiber.isMounted) {
-      fiber.isMounted = false;
-      cleanupCells(fiber.effectCells);
-    }
-  } catch (error) {
-    (errors ??= []).push(error);
-  }
-  if (fiber.hostCells !== null) for (const cell of fiber.hostCells) {
-    if (cell.fiber !== null) errors = cleanupResourceFiber(cell.fiber, insertion, errors);
-    if (cell.fibers !== null) for (const { fiber: fiber2 } of cell.fibers.values()) errors = cleanupResourceFiber(fiber2, insertion, errors);
-  }
-  return errors;
-}
-function unmountResourceFiber(fiber, permanent = true) {
-  let errors;
-  if (permanent) errors = cleanupResourceFiber(fiber, true, errors);
-  errors = cleanupResourceFiber(fiber, false, errors);
-  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
-}
-function unmountResourceFibers(fibers) {
-  let errors;
-  for (const fiber of fibers) if (fiber.isReleased) errors = cleanupResourceFiber(fiber, true, errors);
-  for (const fiber of fibers) errors = cleanupResourceFiber(fiber, false, errors);
-  if (errors !== void 0) throwAggregated(errors, "Errors during cleanup");
-}
-function renderResourceFiber(fiber, args) {
-  if (fiber.renderPendingCells !== null) {
-    for (const cell of fiber.renderPendingCells) cell.renderQueue = null;
-    fiber.renderPendingCells.clear();
-  }
-  let passes = 0;
-  let value;
-  const wasRefreshing = fiber.isRefreshing;
-  fiber.isRefreshing = wasRefreshing || (peekResourceFiber()?.isRefreshing ?? false);
-  try {
-    do {
-      if (++passes > 25) throw new Error("Too many re-renders. tap limits the number of renders to prevent an infinite loop.");
-      fiber.memoCache.index = 0;
-      withResourceFiber(fiber, () => {
-        value = withReactDispatcher(() => fiber.hook(...args));
-      });
-    } while ((fiber.renderPendingCells?.size ?? 0) > 0);
-  } catch (error) {
-    discardWipRender(fiber);
-    throw error;
-  } finally {
-    fiber.isRefreshing = wasRefreshing;
-  }
-  bubbleContextDeps(fiber);
-  return value;
-}
-function commitResourceFiber(fiber) {
-  const commitCallbacks = fiber.wipCommitCallbacks;
-  fiber.wipCommitCallbacks = null;
-  const strictReplay = isDevelopment && !fiber.isMounted && fiber.devStrictMode === "root";
-  fiber.isMounted = true;
-  fiber.isNeverMounted = false;
-  if (commitCallbacks !== null) {
-    fiber.contextDeps = fiber.wipContextDeps;
-    commitRoot(fiber.root);
-    if (fiber.memoCache.workInProgress !== null) {
-      fiber.memoCache.current = fiber.memoCache.workInProgress;
-      fiber.memoCache.workInProgress = null;
-      fiber.memoCache.refreshedIndices = null;
-    }
-    commitAllCallbacks(commitCallbacks);
-  }
-  if (strictReplay) {
-    reconcileEffects(fiber, commitCallbacks !== null);
-    unmountResourceFiber(fiber, false);
-    fiber.isMounted = true;
-  }
-  reconcileEffects(fiber, !strictReplay && commitCallbacks !== null);
-}
-
 // node_modules/@assistant-ui/tap/dist/hooks/utils/useDevStrictMode.js
 var getTapDevMode = () => {
   const currentResourceFiber2 = getCurrentResourceFiber();
@@ -1735,14 +1490,14 @@ var getTapDevMode = () => {
 var notDevMode = () => null;
 var useDevStrictModeReact = () => {
   if (!isDevelopment) return notDevMode;
-  const count = useRef3(0);
+  const count = useRef2(0);
   useState2(() => count.current++);
   const detectedOnRender = count.current === 2;
-  const strictMode = useRef3(false);
-  const renderedSinceEffect = useRef3(true);
+  const strictMode = useRef2(false);
+  const renderedSinceEffect = useRef2(true);
   renderedSinceEffect.current = true;
   useEffect2(() => {
-    if (!import_react2.default.version?.startsWith("18.")) return;
+    if (!import_react3.default.version?.startsWith("18.")) return;
     if (!renderedSinceEffect.current) strictMode.current = true;
     renderedSinceEffect.current = false;
   }, []);
@@ -1793,7 +1548,7 @@ var release = (fiber) => {
   });
 };
 var useHostLifecycleReact = (target) => {
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     forEachHostedFiber(target, acquire);
     return () => forEachHostedFiber(target, release);
   }, [target]);
@@ -1809,12 +1564,12 @@ var useHostLifecycle = (target) => {
   }
 };
 var useResourceFiberHostUtilsTap = () => {
-  const versionRef = useRef3(0);
+  const versionRef = useRef2(0);
   const version2 = versionRef.current;
   const parent = getCurrentResourceFiber();
   return {
     version: version2,
-    markDirty: useMemo2(() => () => {
+    markDirty: useMemo3(() => () => {
       versionRef.current++;
       parent.markDirty?.();
     }, [parent]),
@@ -1851,7 +1606,7 @@ var useResourceFiberHost = () => {
   const { root: root4, version: version2, markDirty } = !isReactHost ? useResourceFiberHostUtilsTap() : useResourceFiberHostUtilsReact();
   return {
     version: version2,
-    createFiber: useCallback3((hook, _key, onDirty) => {
+    createFiber: useCallback2((hook, _key, onDirty) => {
       return createResourceFiber(hook, root4, onDirty ? () => {
         onDirty();
         markDirty?.();
@@ -1950,7 +1705,7 @@ var useTapRoot = (render2) => {
   const onError = peekResourceFiber()?.root.onError;
   const [, forceHostRender] = useState2(0);
   const getDevStrictMode = useDevStrictMode();
-  const instRef = useRef3(null);
+  const instRef = useRef2(null);
   const inst = instRef.current ??= createInstance(render2, getDevStrictMode(), forceHostRender, onError);
   const context = cloneCurrentTapContext();
   const drained = inst.scheduler.isDirty || inst.pendingHostRender ? inst.applyQueue() : 0;
@@ -2002,7 +1757,7 @@ var useTapRoot = (render2) => {
     commitResourceFiber(inst.fiber);
     inst.publish(renderState.value, renderState.version);
   });
-  return useMemo2(() => ({
+  return useMemo3(() => ({
     getValue: () => inst.value,
     subscribe: (listener) => {
       inst.subscribers.add(listener);
@@ -2010,27 +1765,6 @@ var useTapRoot = (render2) => {
     }
   }), [inst]);
 };
-
-// node_modules/@assistant-ui/tap/dist/core/resource.js
-function resource(hook) {
-  return (...args) => ({
-    hook,
-    args
-  });
-}
-
-// node_modules/@assistant-ui/tap/dist/core/withKey.js
-function withKey(key, target, deps) {
-  if (typeof target === "function") return (...args) => withKey(key, target(...args));
-  return deps ? {
-    ...target,
-    key,
-    deps
-  } : {
-    ...target,
-    key
-  };
-}
 
 // node_modules/@assistant-ui/tap/dist/hooks/useResource.js
 var createHostState = (fiber, key) => ({
@@ -2043,9 +1777,9 @@ var createHostState = (fiber, key) => ({
 });
 function useResource(element3) {
   const { version: version2, createFiber } = useResourceFiberHost();
-  const stateRef = useRef3(null);
+  const stateRef = useRef2(null);
   const state = stateRef.current ??= createHostState(createFiber(element3.hook, element3.key), element3.key);
-  const fiber = useMemo2(() => state.fiber.hook === element3.hook && state.key === element3.key && !state.fiber.isReleased ? state.fiber : createFiber(element3.hook, element3.key), [
+  const fiber = useMemo3(() => state.fiber.hook === element3.hook && state.key === element3.key && !state.fiber.isReleased ? state.fiber : createFiber(element3.hook, element3.key), [
     state,
     element3.hook,
     element3.key,
@@ -2065,10 +1799,12 @@ function useResource(element3) {
   const result = state.wip;
   const cell = useHostLifecycle(fiber);
   useEffect2(() => {
+    const previous3 = state.fiber;
     state.currentDeps = state.wipDeps;
     state.current = state.wip;
     state.fiber = fiber;
     state.key = element3.key;
+    if (cell !== null && previous3 !== fiber && !previous3.isReleased) unmountResourceFiber(previous3, true);
     commitResourceFiber(fiber);
     if (cell !== null) return () => {
       if (cell.fiber !== fiber) unmountResourceFiber(fiber, true);
@@ -2085,7 +1821,7 @@ function useResource(element3) {
 
 // node_modules/@assistant-ui/tap/dist/hooks/utils/useRenderMemo.js
 var useRenderMemo = (callback, deps, disableMemo) => {
-  const stateRef = useRef3(null);
+  const stateRef = useRef2(null);
   const state = stateRef.current ?? (stateRef.current = {
     currentDeps: null,
     current: null
@@ -2237,6 +1973,165 @@ var useTapHost = (callback) => {
   };
 };
 
+// node_modules/@assistant-ui/store/dist/utils/derived-hook.js
+var DERIVED_HOOK = Symbol("assistant-ui.derived-hook");
+var markDerivedHook = (hook) => {
+  hook[DERIVED_HOOK] = true;
+};
+var isDerivedHook = (hook) => hook[DERIVED_HOOK] === true;
+
+// node_modules/@assistant-ui/store/dist/utils/BaseProxyHandler.js
+var INTROSPECTION_PROPS = /* @__PURE__ */ new Set([
+  "$$typeof",
+  "nodeType",
+  "then",
+  "__v_raw",
+  "__v_isRef",
+  "__v_isReactive",
+  "__v_isReadonly",
+  "__v_isShallow",
+  "__v_skip"
+]);
+var handleIntrospectionProp = (prop, name2) => {
+  if (prop === Symbol.toStringTag) return name2;
+  if (typeof prop === "symbol") return void 0;
+  if (prop === "toJSON") return () => name2;
+  if (INTROSPECTION_PROPS.has(prop)) return void 0;
+  return false;
+};
+var BaseProxyHandler = class {
+  getOwnPropertyDescriptor(_, prop) {
+    const value = this.get(_, prop);
+    if (value === void 0) return void 0;
+    return {
+      value,
+      writable: false,
+      enumerable: true,
+      configurable: true
+    };
+  }
+  set() {
+    return false;
+  }
+  setPrototypeOf() {
+    return false;
+  }
+  defineProperty() {
+    return false;
+  }
+  deleteProperty() {
+    return false;
+  }
+  preventExtensions() {
+    return false;
+  }
+};
+
+// node_modules/@assistant-ui/store/dist/utils/client-accessor.js
+var CLIENT_ID_SYMBOL = Symbol("assistant-ui.store.clientId");
+var INSTANCE_TAG_SYMBOL = Symbol("assistant-ui.store.instanceTag");
+var accessors = /* @__PURE__ */ new WeakSet();
+var FUNCTION_MEMBERS = /* @__PURE__ */ new Set([
+  "call",
+  "apply",
+  "bind"
+]);
+var createClientAccessor = (meta, read) => {
+  const proxy = new Proxy((() => {
+  }), {
+    apply: () => {
+      read();
+      return proxy;
+    },
+    get: (target, prop) => {
+      if (FUNCTION_MEMBERS.has(prop)) return Reflect.get(target, prop);
+      if (prop === "source") return meta.source;
+      if (prop === "query") return meta.query;
+      if (prop === "name") return meta.name;
+      if (prop === CLIENT_ID_SYMBOL) return getClientId(read());
+      return read()[prop];
+    },
+    has: (_, prop) => prop === "source" || prop === "query" || prop === "name" || prop === CLIENT_ID_SYMBOL || prop in read(),
+    ownKeys: () => Reflect.ownKeys(read()),
+    getOwnPropertyDescriptor: (_, prop) => {
+      if (typeof prop === "symbol" || !(prop in read())) return void 0;
+      return {
+        value: read()[prop],
+        writable: false,
+        enumerable: true,
+        configurable: true
+      };
+    }
+  });
+  accessors.add(proxy);
+  return proxy;
+};
+var createErrorClientAccessor = (message, name2) => {
+  const fail = () => {
+    throw new Error(message);
+  };
+  const proxy = new Proxy((() => {
+  }), {
+    apply: fail,
+    get: (target, prop) => {
+      if (FUNCTION_MEMBERS.has(prop)) return Reflect.get(target, prop);
+      if (prop === "source" || prop === "query") return null;
+      if (prop === "name") return name2;
+      if (prop === CLIENT_ID_SYMBOL) return fail();
+      const introspection = handleIntrospectionProp(prop, "AssistantClientAccessor");
+      if (introspection !== false) return introspection;
+      return fail();
+    },
+    has: (_, prop) => prop === "source" || prop === "query" || prop === "name",
+    ownKeys: () => [],
+    getOwnPropertyDescriptor: () => void 0
+  });
+  accessors.add(proxy);
+  return proxy;
+};
+var isForwardingClient = (client) => {
+  if (accessors.has(client)) return false;
+  const id = client[CLIENT_ID_SYMBOL];
+  return id !== void 0 && id !== client;
+};
+var isScopeAvailable = (accessor) => accessor?.source != null;
+var isScopeUnavailable = (accessor) => accessor?.source === null;
+var getClientId = (client) => client[CLIENT_ID_SYMBOL] ?? client;
+var getClientInstanceId = (client) => client[INSTANCE_TAG_SYMBOL] ?? getClientId(client);
+
+// node_modules/@assistant-ui/store/dist/utils/client-keys.js
+var isIgnoredClientKey = (key) => {
+  return key === "optional" || key === "subscribe" || key === "on" || key === "__proto__" || typeof key === "symbol";
+};
+var clientScopeKeys = (client) => {
+  const keys2 = [];
+  for (const key in client) if (!isIgnoredClientKey(key)) keys2.push(key);
+  return keys2;
+};
+
+// node_modules/@assistant-ui/store/dist/utils/optional-client-view.js
+var OptionalClientViewProxyHandler = class extends BaseProxyHandler {
+  #client;
+  constructor(client) {
+    super();
+    this.#client = client;
+  }
+  get(_, prop) {
+    const introspection = handleIntrospectionProp(prop, "OptionalAssistantClient");
+    if (introspection !== false) return introspection;
+    if (isIgnoredClientKey(prop)) return void 0;
+    const accessor = this.#client[prop];
+    return isScopeAvailable(accessor) ? accessor : void 0;
+  }
+  ownKeys() {
+    return clientScopeKeys(this.#client);
+  }
+  has(_, prop) {
+    return !isIgnoredClientKey(prop) && prop in this.#client;
+  }
+};
+var createOptionalClientView = (client) => new Proxy({}, new OptionalClientViewProxyHandler(client));
+
 // node_modules/@assistant-ui/store/dist/utils/react-assistant-context.js
 var NO_OP_SUBSCRIBE = () => () => {
 };
@@ -2331,20 +2226,6 @@ var normalizeEventSelector = (selector) => {
     event: selector.event
   };
 };
-
-// node_modules/@assistant-ui/tap/dist/react-shim/useReactMemoCache.js
-var import_react3 = __toESM(require_react(), 1);
-var ReactRuntime4 = import_react3.default;
-var useReactMemoCacheShim = (size) => (0, import_react3.useMemo)(() => {
-  const $ = createMemoCache(size);
-  $[MEMO_CACHE_SENTINEL] = true;
-  return $;
-}, []);
-var reactC = ReactRuntime4.__COMPILER_RUNTIME?.c ?? useReactMemoCacheShim;
-
-// node_modules/@assistant-ui/tap/dist/react-shim/compiler-runtime.js
-var inTap2 = () => peekResourceFiber() !== null;
-var c = (size) => inTap2() ? useMemoCache(size) : reactC(size);
 
 // node_modules/@assistant-ui/store/dist/utils/tap-client-stack-context.js
 var SYMBOL_CLIENT_INDEX = Symbol("assistant-ui.store.clientIndex");
@@ -2555,10 +2436,10 @@ var collectReads = (read, readsRef) => {
   }
 };
 var useTrackedSyncExternalStore = (subscribe, read) => {
-  const readsRef = useRef3(null);
-  const resyncRef = useRef3(null);
+  const readsRef = useRef2(null);
+  const resyncRef = useRef2(null);
   const tapHosted = useIsTapHosted();
-  const subscribeToReads = useMemo2(() => (callback) => {
+  const subscribeToReads = useMemo3(() => (callback) => {
     let followed;
     let unsubscribeBroad;
     let disposed = false;
@@ -2701,12 +2582,12 @@ var ClientProxyHandler = class extends BaseProxyHandler {
   }
 };
 var useClientResource = (element3) => {
-  const valueRef = useRef3(null);
-  const tagRef = useRef3(null);
-  const instanceTag = useMemo2(() => ({}), [element3.hook, element3.key]);
+  const valueRef = useRef2(null);
+  const tagRef = useRef2(null);
+  const instanceTag = useMemo3(() => ({}), [element3.hook, element3.key]);
   const index3 = useClientStack().length;
   const { signal, markChanged } = useScopedSignal();
-  const methods = useMemo2(() => {
+  const methods = useMemo3(() => {
     const handler = new ClientProxyHandler(valueRef, tagRef, index3, signal);
     const proxy = new Proxy({}, handler);
     handler.self = proxy;
@@ -2815,32 +2696,6 @@ var getProxiedAssistantState = (client) => {
   return proxy;
 };
 
-// node_modules/@assistant-ui/store/dist/utils/destroy-signal-context.js
-var DestroySignalContext = createContext(void 0);
-var useDestroySignalProvider = (destroySignal, fn) => {
-  const inherited = use2(DestroySignalContext);
-  return useContextProvider(DestroySignalContext, destroySignal ?? inherited, fn);
-};
-
-// node_modules/@assistant-ui/store/dist/utils/shallow-equal.js
-var shallowEqual = (a, b) => {
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
-    return true;
-  }
-  const aKeys = Object.keys(a);
-  return aKeys.length === Object.keys(b).length && aKeys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]));
-};
-
-// node_modules/@assistant-ui/store/dist/utils/derived-hook.js
-var DERIVED_HOOK = Symbol("assistant-ui.derived-hook");
-var markDerivedHook = (hook) => {
-  hook[DERIVED_HOOK] = true;
-};
-var isDerivedHook = (hook) => hook[DERIVED_HOOK] === true;
-
 // node_modules/@assistant-ui/store/dist/utils/NotificationManager.js
 var runSubscriber = (cb) => {
   try {
@@ -2927,13 +2782,20 @@ var useNotificationManager = () => {
   return useState2(createNotificationManager)[0];
 };
 
+// node_modules/@assistant-ui/store/dist/utils/destroy-signal-context.js
+var DestroySignalContext = createContext(void 0);
+var useDestroySignalProvider = (destroySignal, fn) => {
+  const inherited = use2(DestroySignalContext);
+  return useContextProvider(DestroySignalContext, destroySignal ?? inherited, fn);
+};
+
 // node_modules/@assistant-ui/store/dist/utils/useHostDestroySignal.js
 var useHostDestroySignal = () => {
   const [host] = useState2(() => ({
     controller: new AbortController(),
     generation: 0
   }));
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     const generation = ++host.generation;
     return () => queueMicrotask(() => {
       if (host.generation === generation) host.controller.abort();
@@ -2942,16 +2804,28 @@ var useHostDestroySignal = () => {
   return host.controller.signal;
 };
 
+// node_modules/@assistant-ui/store/dist/utils/shallow-equal.js
+var shallowEqual = (a, b) => {
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
+    return true;
+  }
+  const aKeys = Object.keys(a);
+  return aKeys.length === Object.keys(b).length && aKeys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]));
+};
+
 // node_modules/@assistant-ui/store/dist/utils/useShallowStable.js
 var useShallowStable = (value) => {
-  const cell = useMemo2(() => ({}), []);
+  const cell = useMemo3(() => ({}), []);
   if (cell.v !== void 0 && shallowEqual(cell.v, value)) return cell.v;
   cell.v = value;
   return value;
 };
 var useShallowSelector = (select) => {
   const $ = c(2);
-  const previous3 = useRef3(void 0);
+  const previous3 = useRef2(void 0);
   let t0;
   if ($[0] !== select) {
     t0 = (state) => {
@@ -3012,15 +2886,15 @@ var createClientObject = (parent, fields) => {
   const proto = parent === DefaultAssistantClient ? createRootAssistantClient() : parent;
   const client = Object.create(proto);
   Object.assign(client, fields);
-  let optional;
+  let optional2;
   Object.defineProperty(client, "optional", {
-    get: () => optional ??= createOptionalClientView(client),
+    get: () => optional2 ??= createOptionalClientView(client),
     enumerable: false
   });
   return client;
 };
 var useClientFields = ({ notifications, clientRef }) => {
-  return useMemo2(() => ({
+  return useMemo3(() => ({
     subscribe: notifications.subscribe,
     on: function(selector, callback) {
       if (!this) throw new Error("const { on } = useAui() is not supported. Use aui.on() instead.");
@@ -3092,7 +2966,7 @@ var useScopeMount = (name2, element3) => {
   const value = useScopeValue(element3, derived);
   const methods = derived ? value : value.methods;
   const meta = useScopeMeta(element3);
-  const accessor = useMemo2(() => createClientAccessor({
+  const accessor = useMemo3(() => createClientAccessor({
     name: name2,
     ...meta
   }, readScope(methods)), [
@@ -3116,7 +2990,7 @@ var useScopeMounts = (entries) => {
 };
 var useCommittedClient = (building, deps) => {
   const stableDeps = useShallowStable(deps);
-  const cell = useMemo2(() => ({}), []);
+  const cell = useMemo3(() => ({}), []);
   if (cell.deps !== stableDeps) {
     cell.deps = stableDeps;
     cell.client = building;
@@ -3129,7 +3003,7 @@ var useAuiRoot = ({ parent, entries, clientRef, notifications }) => {
     clientRef
   });
   const building = createClientObject(parent, fields);
-  const tapContextValue = useMemo2(() => ({
+  const tapContextValue = useMemo3(() => ({
     clientRef,
     emit: notifications.emit,
     markChanged: notifications.markChanged,
@@ -3148,7 +3022,7 @@ var useAuiRoot = ({ parent, entries, clientRef, notifications }) => {
   return { client: useCommittedClient(building, [parent, ...accessors2]) };
 };
 var useHostedAssistantClient = ({ parent, entries, destroySignal }) => {
-  const clientRef = useRef3({
+  const clientRef = useRef2({
     parent,
     current: null
   }).current;
@@ -3166,7 +3040,7 @@ var useHostedAssistantClient = ({ parent, entries, destroySignal }) => {
     useEffect2(() => notifications.notifySubscribers());
     return client;
   });
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     clientRef.parent = parent;
     clientRef.current = client_0;
   }, [
@@ -3179,8 +3053,14 @@ var useHostedAssistantClient = ({ parent, entries, destroySignal }) => {
     effects
   };
 };
+var warnedDeprecatedUseAuiOverload = false;
+var warnDeprecatedUseAuiOverload = () => {
+  if (warnedDeprecatedUseAuiOverload) return;
+  warnedDeprecatedUseAuiOverload = true;
+  console.warn("[assistant-ui] useAui({ ... }) is deprecated. Build the scopes with AuiConfig({ ... }) and pass them as <AssistantRuntimeProvider config={config}> or <AuiProvider extends={useAui()} config={config}>. See https://www.assistant-ui.com/docs/migrations/v0-15");
+};
 var useTapRootAssistantClient = ({ parent, entries, destroySignal }) => {
-  const clientRef = useRef3({
+  const clientRef = useRef2({
     parent,
     current: null
   }).current;
@@ -3215,7 +3095,7 @@ var useTapRootAssistantClient = ({ parent, entries, destroySignal }) => {
     ]);
     return client;
   });
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     clientRef.parent = parent;
     clientRef.current = client_0;
   }, [
@@ -3232,7 +3112,7 @@ var useDerivedScopeMount = (parent, building, name2, element3) => {
   const { get } = element3.args[0];
   const value = useTrackedSyncExternalStore(parent.subscribe, () => get(parent));
   const meta = useScopeMeta(element3);
-  const accessor = useMemo2(() => createClientAccessor({
+  const accessor = useMemo3(() => createClientAccessor({
     name: name2,
     ...meta
   }, readScope(value)), [
@@ -3251,7 +3131,7 @@ var useDerivedOnlyClient = (parent, entries) => {
     const keys2 = entries.map(([name_0]) => name_0).join(",");
     if (keys2 !== mountKeys) throw new Error(`A derived-only config mounted scopes [${mountKeys}] but now has [${keys2}]; remount with a new key to change the scope set.`);
   }
-  const clientRef = useRef3({
+  const clientRef = useRef2({
     parent,
     current: null
   }).current;
@@ -3275,7 +3155,7 @@ var useDerivedOnlyClient = (parent, entries) => {
   });
   const accessors2 = entries.map(([name2, element3]) => useDerivedScopeMount(parent, building, name2, element3));
   const client = useCommittedClient(building, [parent, ...accessors2]);
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     clientRef.parent = parent;
     clientRef.current = client;
   }, [
@@ -3327,6 +3207,7 @@ var useConfiguredAui = (parent, clients, destroySignal) => useConfiguredAuiImpl(
 function useAui(clients) {
   const parent = useAssistantContextValue();
   if (clients) {
+    if (isDevelopment2) warnDeprecatedUseAuiOverload();
     const destroySignal = useHostDestroySignal();
     const { client, effects } = useConfiguredAuiImpl(parent, clients, useTapRootAssistantClient, destroySignal);
     if (effects) setTapEffects(client, effects);
@@ -3367,6 +3248,143 @@ var useAuiState = (selector) => {
   return slice;
 };
 
+// node_modules/@assistant-ui/store/dist/useAuiEvent.js
+var useAuiEvent = (selector, callback) => {
+  const $ = c(11);
+  const aui = useAui();
+  const callbackRef = useEffectEvent2(callback);
+  let t0;
+  if ($[0] !== selector) {
+    t0 = normalizeEventSelector(selector);
+    $[0] = selector;
+    $[1] = t0;
+  } else t0 = $[1];
+  const { scope, event } = t0;
+  let t1;
+  if ($[2] !== aui || $[3] !== callbackRef || $[4] !== event || $[5] !== scope) {
+    t1 = () => aui.on({
+      scope,
+      event
+    }, callbackRef);
+    $[2] = aui;
+    $[3] = callbackRef;
+    $[4] = event;
+    $[5] = scope;
+    $[6] = t1;
+  } else t1 = $[6];
+  let t2;
+  if ($[7] !== aui || $[8] !== event || $[9] !== scope) {
+    t2 = [
+      aui,
+      scope,
+      event
+    ];
+    $[7] = aui;
+    $[8] = event;
+    $[9] = scope;
+    $[10] = t2;
+  } else t2 = $[10];
+  useEffect2(t1, t2);
+};
+
+// node_modules/@assistant-ui/store/dist/RenderChildrenWithAccessor.js
+var useGetItemAccessor = (getItemState) => {
+  const aui = useAui();
+  const accessedRef = useRef2(false);
+  const currentValue = accessedRef.current ? null : getItemState(aui);
+  useAuiState(() => {
+    if (!accessedRef.current) return currentValue;
+    return getItemState(aui);
+  });
+  return () => {
+    accessedRef.current = true;
+    return getItemState(aui);
+  };
+};
+var EMPTY_OBJECT = Object.freeze({});
+function RenderChildrenWithAccessor(t0) {
+  const $ = c(3);
+  const { getItemState, children } = t0;
+  const getItem = useGetItemAccessor(getItemState);
+  let t1;
+  if ($[0] !== children || $[1] !== getItem) {
+    t1 = children(getItem);
+    $[0] = children;
+    $[1] = getItem;
+    $[2] = t1;
+  } else t1 = $[2];
+  return useMemoizedProplessComponent(t1);
+}
+var useMemoizedProplessComponent = (node2) => {
+  const el = typeof node2 === "object" && node2 != null && "type" in node2 ? node2 : null;
+  const resultType = el?.type;
+  const resultKey = el?.key;
+  const resultProps = typeof el?.props === "object" && el.props != null && Object.entries(el.props).length === 0 ? EMPTY_OBJECT : el?.props;
+  return useMemo3(() => el, [
+    resultType,
+    resultKey,
+    resultProps
+  ]) ?? node2;
+};
+
+// node_modules/@assistant-ui/store/dist/AuiConfig.js
+var AuiConfig = (config) => config;
+
+// node_modules/@assistant-ui/store/dist/utils/useIsomorphicLayoutEffect.js
+var subscribeNever = () => () => {
+};
+var useIsServerRender = () => {
+  return useSyncExternalStore2(subscribeNever, _temp3, _temp22);
+};
+var useIsomorphicLayoutEffect = (effect, deps) => {
+  (useIsServerRender() ? useEffect2 : useLayoutEffect)(effect, deps);
+};
+function _temp3() {
+  return false;
+}
+function _temp22() {
+  return typeof document === "undefined";
+}
+
+// node_modules/@assistant-ui/store/dist/AuiProvider.js
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var EMPTY_CONFIG = AuiConfig({});
+var MountTapEffects = ({ effects }) => {
+  "use no memo";
+  useIsomorphicLayoutEffect(effects);
+  return null;
+};
+var AuiProvider = forwardRef(function AuiProvider2(props, ref) {
+  "use no memo";
+  const { config, children } = props;
+  const hasExtends = "extends" in props;
+  const hasValue = "value" in props;
+  const contextParent = useAssistantContextValue();
+  if (isDevelopment2) {
+    if (hasExtends && hasValue) throw new Error("AuiProvider: pass either `extends` or `value`, not both.");
+    if (hasExtends && props.extends === void 0) throw new Error("AuiProvider: `extends` must be a client or null, not undefined.");
+    if (hasExtends && !config) throw new Error("AuiProvider: `extends` requires a `config`.");
+    if (hasValue && config) throw new Error("AuiProvider: pass either `value` or `config`, not both.");
+    if (!hasValue && !config) throw new Error("AuiProvider: a `config` is required.");
+    if (!hasExtends && !hasValue && contextParent !== DefaultAssistantClient) throw new Error("A parent AuiProvider exists \u2014 pass extends={aui} to inherit it or extends={null} to isolate.");
+  }
+  const parent = hasExtends ? props.extends ?? DefaultAssistantClient : hasValue ? props.value ?? DefaultAssistantClient : contextParent;
+  const destroySignal = useHostDestroySignal();
+  const { client, effects } = useConfiguredAui(parent, config ?? EMPTY_CONFIG, destroySignal);
+  useImperativeHandle2(ref, () => client, [client]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DestroySignalContext.Provider, {
+    value: destroySignal,
+    children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AssistantContext.Provider, {
+      value: client,
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MountTapEffects, { effects: getTapEffects(parent) }),
+        effects && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MountTapEffects, { effects }),
+        children
+      ]
+    })
+  });
+});
+
 // node_modules/@assistant-ui/store/dist/Derived.js
 var useDerived = (t0) => {
   const $ = c(3);
@@ -3400,14 +3418,14 @@ function useClientLookup(elements) {
   const resources = useResources(t0);
   let t1;
   if ($[2] !== elements) {
-    t1 = elements.reduce(_temp22, /* @__PURE__ */ Object.create(null));
+    t1 = elements.reduce(_temp23, /* @__PURE__ */ Object.create(null));
     $[2] = elements;
     $[3] = t1;
   } else t1 = $[3];
   const keyToIndex = t1;
   let t2;
   if ($[4] !== resources) {
-    t2 = resources.map(_temp3);
+    t2 = resources.map(_temp32);
     $[4] = resources;
     $[5] = t2;
   } else t2 = $[5];
@@ -3439,10 +3457,10 @@ function useClientLookup(elements) {
   } else t4 = $[11];
   return t4;
 }
-function _temp3(r) {
+function _temp32(r) {
   return r.state;
 }
-function _temp22(acc, element3, index3) {
+function _temp23(acc, element3, index3) {
   acc[getElementKey(element3)] = index3;
   return acc;
 }
@@ -3450,464 +3468,408 @@ function _temp4(el) {
   return withKey(getElementKey(el), ClientResource(el), el.deps);
 }
 
-// node_modules/@assistant-ui/store/dist/utils/viewport-scroll.js
-var isViewportAtBottom = (metrics, contentInset = 0) => {
-  if (contentInset === 0) return Math.abs(metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight) <= 1 || metrics.scrollHeight <= metrics.clientHeight;
-  return metrics.scrollHeight - contentInset - metrics.scrollTop - metrics.clientHeight <= 1 || metrics.scrollHeight - contentInset <= metrics.clientHeight;
-};
-var viewportOverflows = (metrics, contentInset = 0) => {
-  if (contentInset === 0) return metrics.scrollHeight > metrics.clientHeight + 1;
-  return metrics.scrollHeight - contentInset > metrics.clientHeight + 1;
-};
-var isElement = (node2) => node2.nodeType === Node.ELEMENT_NODE;
-var observeContentResize = (el, callback) => {
-  const disposers = [];
-  const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => callback()) : null;
-  if (resizeObserver) {
-    resizeObserver.observe(el);
-    for (const child of el.children) resizeObserver.observe(child);
-    disposers.push(() => resizeObserver.disconnect());
+// node_modules/@assistant-ui/core/dist/types/message.js
+var isMcpAppUri = (uri) => typeof uri === "string" && uri.startsWith("ui://");
+var toolApprovalAcceptsText = (approval) => approval.display === "text" || approval.display !== "questions" && approval.allowFreeform === true;
+
+// node_modules/@assistant-ui/core/dist/utils/record.js
+var nullProtoRecord = (base, ...rest) => Object.assign(/* @__PURE__ */ Object.create(null), base, ...rest);
+
+// node_modules/@assistant-ui/core/dist/model-context/types.js
+var SYSTEM_SEPARATOR = "\n\n";
+var isHighSurrogate = (code4) => code4 >= 55296 && code4 <= 56319;
+var capSystem = (parts, maxLength) => {
+  let result = "";
+  for (const { system } of parts) {
+    const separator = result ? SYSTEM_SEPARATOR : "";
+    const room = maxLength - result.length - separator.length;
+    const end = room < system.length && isHighSurrogate(system.charCodeAt(room - 1)) ? room - 1 : room;
+    if (end <= 0) break;
+    result += separator + system.slice(0, end);
+    if (system.length > end) break;
   }
-  if (typeof MutationObserver !== "undefined") {
-    const mutationObserver = new MutationObserver((mutations) => {
-      if (resizeObserver) for (const mutation of mutations) {
-        if (mutation.target !== el) continue;
-        for (const node2 of mutation.addedNodes) if (isElement(node2)) resizeObserver.observe(node2);
-        for (const node2 of mutation.removedNodes) if (isElement(node2)) resizeObserver.unobserve(node2);
+  return result;
+};
+var mergeSystem = (parts, options) => {
+  if (options.mergeSystem) {
+    if (options.maxSystemLength !== void 0) throw new Error("Pass either maxSystemLength or mergeSystem, not both. Apply the cap inside mergeSystem instead.");
+    return options.mergeSystem(parts);
+  }
+  if (options.maxSystemLength !== void 0) return capSystem(parts, options.maxSystemLength);
+  return parts.map((part) => part.system).join(SYSTEM_SEPARATOR);
+};
+var EXTERNALLY_NAMED_TOOL = Symbol.for("assistant-ui.externally-named-tool");
+var isExternallyNamedTool = (tool) => Object.hasOwn(tool, EXTERNALLY_NAMED_TOOL);
+var warnedUnregisteredTools = /* @__PURE__ */ new WeakSet();
+var warnExternallyNamedToolUnregistered = (name2, tool) => {
+  if (warnedUnregisteredTools.has(tool)) return;
+  warnedUnregisteredTools.add(tool);
+  console.warn(`[assistant-ui] The tool name "${name2}" is already in use; the tool a frame published under it is not registered.`);
+};
+var stripOverwrite = (tool) => {
+  if (!tool.overwrite) return tool;
+  const { overwrite: _, ...rest } = tool;
+  return rest;
+};
+var mergeModelContexts = (configSet, options = {}) => {
+  const configs = Array.from(configSet).map((c2) => c2.getModelContext()).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+  const toolPriorities = nullProtoRecord();
+  const systemParts = [];
+  const externallyNamedTools = /* @__PURE__ */ new Map();
+  const merged = configs.reduce((acc, config) => {
+    const priority = config.priority ?? 0;
+    if (config.system) systemParts.push({
+      system: config.system,
+      priority
+    });
+    if (config.tools) for (const [name2, tool] of Object.entries(config.tools)) {
+      if (isExternallyNamedTool(tool)) {
+        const tools = externallyNamedTools.get(name2);
+        if (tools) tools.add(tool);
+        else externallyNamedTools.set(name2, /* @__PURE__ */ new Set([tool]));
+        continue;
       }
-      if (mutations.some((mutation) => mutation.type !== "attributes" || mutation.attributeName !== "style")) callback();
-    });
-    mutationObserver.observe(el, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      characterData: true
-    });
-    disposers.push(() => mutationObserver.disconnect());
+      const existing = acc.tools !== void 0 && Object.hasOwn(acc.tools, name2) ? acc.tools[name2] : void 0;
+      if (existing && existing !== tool) {
+        const existingPriority = toolPriorities[name2];
+        if (existingPriority === priority) {
+          if (!tool.overwrite) throw new Error(`You tried to define a tool with the name ${name2}, but it already exists.`);
+          acc.tools[name2] = stripOverwrite(tool);
+          continue;
+        }
+        const higherPriorityTool = existingPriority > priority ? existing : tool;
+        const lowerPriorityTool = existingPriority > priority ? tool : existing;
+        acc.tools[name2] = stripOverwrite({
+          ...lowerPriorityTool,
+          ...higherPriorityTool
+        });
+        toolPriorities[name2] = Math.max(existingPriority, priority);
+        continue;
+      }
+      if (!acc.tools) acc.tools = nullProtoRecord();
+      acc.tools[name2] = stripOverwrite(tool);
+      if (!Object.hasOwn(toolPriorities, name2)) toolPriorities[name2] = priority;
+    }
+    if (config.config) acc.config = {
+      ...config.config,
+      ...acc.config
+    };
+    if (config.callSettings) acc.callSettings = {
+      ...config.callSettings,
+      ...acc.callSettings
+    };
+    if (config.unstable_composerMetadata) acc.unstable_composerMetadata = {
+      ...config.unstable_composerMetadata,
+      ...acc.unstable_composerMetadata
+    };
+    return acc;
+  }, {});
+  for (const [name2, tools] of externallyNamedTools) {
+    if (merged.tools !== void 0 && Object.hasOwn(merged.tools, name2) || tools.size > 1) {
+      for (const tool2 of tools) warnExternallyNamedToolUnregistered(name2, tool2);
+      continue;
+    }
+    const [tool] = tools;
+    merged.tools ??= nullProtoRecord();
+    merged.tools[name2] = tool;
   }
-  return () => {
-    for (const dispose of disposers) dispose();
-  };
+  const system = mergeSystem(systemParts, options);
+  if (system) merged.system = system;
+  return merged;
 };
 
-// node_modules/@assistant-ui/store/dist/utils/thread-viewport-auto-scroll.js
-var MESSAGE_SELECTOR = "[data-message-id]";
-var DISCLOSURE_SELECTOR = "[aria-expanded], summary";
-var TEXT_ENTRY_SELECTOR = [
-  "textarea",
-  "select",
-  "[contenteditable]:not([contenteditable='false'])",
-  "input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']):not([type='range']):not([type='file']):not([type='color'])"
-].join(", ");
-var SCROLL_KEYS = /* @__PURE__ */ new Set([
-  " ",
-  "ArrowUp",
-  "ArrowDown",
-  "PageUp",
-  "PageDown",
-  "Home",
-  "End"
-]);
-var UPWARD_SCROLL_KEYS = /* @__PURE__ */ new Set([
-  "ArrowUp",
-  "PageUp",
-  "Home"
-]);
-var isOpeningDisclosure = (target) => {
-  const control = target.closest(DISCLOSURE_SELECTOR);
-  if (!control) return false;
-  if (control.tagName === "SUMMARY") return control.parentElement?.hasAttribute("open") === false;
-  const popup = control.getAttribute("aria-haspopup");
-  return control.getAttribute("aria-expanded") === "false" && (popup === null || popup === "false") && control.getAttribute("role") !== "combobox";
-};
-var isUpwardKey = (event) => UPWARD_SCROLL_KEYS.has(event.key) || event.key === " " && event.shiftKey;
-var offsetInViewport = (element3, viewport) => element3.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
-var measureFirstMessage = (viewport) => {
-  const element3 = viewport.querySelector(MESSAGE_SELECTOR);
-  const id = element3?.dataset["messageId"];
-  return element3 && id ? {
-    id,
-    offset: offsetInViewport(element3, viewport)
-  } : null;
-};
-var measureReaderMessage = (viewport) => {
-  const { top, bottom } = viewport.getBoundingClientRect();
-  let spanning = null;
-  for (const element3 of viewport.querySelectorAll(MESSAGE_SELECTOR)) {
-    const rect = element3.getBoundingClientRect();
-    if (rect.bottom <= top) continue;
-    if (rect.top >= bottom) break;
-    const id = element3.dataset["messageId"];
-    if (!id) continue;
-    if (rect.top >= top) return {
-      id,
-      offset: rect.top - top
-    };
-    spanning ??= {
-      id,
-      offset: rect.top - top
-    };
+// node_modules/@assistant-ui/core/dist/utils/json/is-json.js
+function isRecord(value) {
+  return value != null && typeof value === "object" && !Array.isArray(value);
+}
+function isJSONValue(value, currentDepth = 0) {
+  if (currentDepth > 100) return false;
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return !Number.isNaN(value) && Number.isFinite(value);
+  if (Array.isArray(value)) return value.every((item) => isJSONValue(item, currentDepth + 1));
+  if (isRecord(value)) return Object.entries(value).every(([key, val]) => typeof key === "string" && isJSONValue(val, currentDepth + 1));
+  return false;
+}
+
+// node_modules/@assistant-ui/core/dist/utils/json/is-json-equal.js
+var MAX_JSON_DEPTH = 100;
+var isJSONValueEqualAtDepth = (a, b, currentDepth) => {
+  if (a === b) return true;
+  if (currentDepth > MAX_JSON_DEPTH) return false;
+  if (a == null || b == null) return false;
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((item, index3) => isJSONValueEqualAtDepth(item, b[index3], currentDepth + 1));
   }
-  return spanning;
+  if (Array.isArray(b)) return false;
+  if (!isRecord(a) || !isRecord(b)) return false;
+  const aKeys = Object.keys(a);
+  const bKeys = Object.keys(b);
+  if (aKeys.length !== bKeys.length) return false;
+  return aKeys.every((key) => Object.hasOwn(b, key) && isJSONValueEqualAtDepth(a[key], b[key], currentDepth + 1));
 };
-var findMessage = (viewport, id) => {
-  for (const element3 of viewport.querySelectorAll(MESSAGE_SELECTOR)) if (element3.dataset["messageId"] === id) return element3;
-  return null;
+var isJSONValueEqual = (a, b) => {
+  if (!isJSONValue(a) || !isJSONValue(b)) return false;
+  return isJSONValueEqualAtDepth(a, b, 0);
 };
-var createThreadViewportAutoScroll = (input) => {
-  let element3 = null;
-  let detachAttached = null;
-  let intent = null;
-  let isAtBottom = true;
-  let followBottom = true;
-  let followPaused = false;
-  let scrolledSincePause = false;
-  let upwardInput = false;
-  let upwardInputFrame = null;
-  let lastTouchY = null;
-  let contentInset = 0;
-  let directContentInset = 0;
-  const contentInsetEntries = /* @__PURE__ */ new Map();
-  let hasMessages = false;
-  let initialized = false;
-  let lastScrollTop = 0;
-  let lastScrollHeight = 0;
-  let lastObservedScrollHeight = 0;
-  let lastObservedClientHeight = 0;
-  let frame = null;
-  let firstMessage = null;
-  let prependAnchor = null;
-  let heldScrollTop = 0;
-  const keepMessageAt = (anchor) => {
-    if (!element3) return false;
-    const message = findMessage(element3, anchor.id);
-    if (!message) return false;
-    const delta = offsetInViewport(message, element3) - anchor.offset;
-    heldScrollTop = element3.scrollTop + delta;
-    if (Math.abs(delta) >= 1) element3.scrollTo({
-      top: heldScrollTop,
-      behavior: "instant"
+
+// node_modules/@assistant-ui/core/dist/model-context/interactable-composer-metadata.js
+var isSnapshotEntry = (entry) => isRecord(entry) && typeof entry.id === "string" && typeof entry.name === "string" && (entry.partial === void 0 || typeof entry.partial === "boolean");
+function unstable_getInteractableSnapshots(message) {
+  const metadata = message.metadata;
+  if (!metadata || typeof metadata !== "object") return void 0;
+  const custom = metadata.custom;
+  if (!custom || typeof custom !== "object") return void 0;
+  const items = custom.interactables;
+  if (!Array.isArray(items)) return void 0;
+  return items.every(isSnapshotEntry) ? items : items.filter(isSnapshotEntry);
+}
+function interactableToolName(name2) {
+  return `update_${name2.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+}
+var getArrayItemId = (item) => {
+  if (!isRecord(item)) return void 0;
+  const id = item.id;
+  return typeof id === "string" || typeof id === "number" ? id : void 0;
+};
+function overlayPartialPath(prev, value, partialPath = []) {
+  if (!isRecord(prev) || !isRecord(value)) return value;
+  const next = {
+    ...prev,
+    ...value
+  };
+  const [key, ...rest] = partialPath;
+  if (key !== void 0 && Object.hasOwn(value, key)) next[key] = overlayPartialPath(prev[key], value[key], rest);
+  return next;
+}
+function applyArrayUpdate(prev, update, mintId, partialPath) {
+  let next = Array.isArray(update.set) ? [...update.set] : [...prev];
+  if (update.clear === true) next = [];
+  if (Array.isArray(update.remove) && update.remove.length > 0) {
+    const ids = new Set(update.remove);
+    next = next.filter((item) => {
+      const id = getArrayItemId(item);
+      return id !== void 0 ? !ids.has(id) : !ids.has(item);
     });
-    heldScrollTop = element3.scrollTop;
-    return true;
-  };
-  const setAtBottom = (value) => {
-    if (value === isAtBottom) return;
-    isAtBottom = value;
-    input.onAtBottomChange(value);
-  };
-  const cancelFrame = () => {
-    if (frame === null) return;
-    cancelAnimationFrame(frame);
-    frame = null;
-  };
-  const clearUpwardInput = () => {
-    upwardInput = false;
-    if (upwardInputFrame === null) return;
-    cancelAnimationFrame(upwardInputFrame);
-    upwardInputFrame = null;
-  };
-  const noteUpwardInput = () => {
-    upwardInput = true;
-    if (upwardInputFrame !== null) cancelAnimationFrame(upwardInputFrame);
-    upwardInputFrame = requestAnimationFrame(() => {
-      upwardInputFrame = requestAnimationFrame(() => {
-        upwardInputFrame = null;
-        upwardInput = false;
-      });
-    });
-  };
-  const scrollToBottom = (behavior = "auto") => {
-    if (!element3) return;
-    followBottom = true;
-    followPaused = false;
-    scrolledSincePause = false;
-    clearUpwardInput();
-    intent = behavior;
-    prependAnchor = null;
-    element3.scrollTo?.({
-      top: element3.scrollHeight,
-      behavior
-    });
-    lastScrollTop = element3.scrollTop;
-    lastScrollHeight = element3.scrollHeight;
-    handleScroll();
-  };
-  const scheduleScrollToBottom = (behavior) => {
-    intent = behavior;
-    if (typeof requestAnimationFrame === "undefined") return;
-    cancelFrame();
-    frame = requestAnimationFrame(() => {
-      frame = null;
-      scrollToBottom(behavior);
-    });
-  };
-  const handleScroll = ({ preserveFollow = false, insetShrank = false, userScroll = false } = {}) => {
-    if (!element3) return;
-    if (prependAnchor && Math.abs(element3.scrollTop - heldScrollTop) >= 1) prependAnchor = null;
-    const { autoScroll, holdFollow } = input.getOptions();
-    const newIsAtBottom = isViewportAtBottom(element3, contentInset);
-    const clientHeight = element3.clientHeight;
-    const clampTarget = Math.max(0, lastScrollHeight - clientHeight);
-    const clampedScrollTop = Math.min(lastScrollTop, clampTarget);
-    const scrolledUp = element3.scrollTop < clampedScrollTop && element3.scrollHeight >= lastScrollHeight;
-    const escapedClamp = userScroll && element3.scrollHeight >= lastScrollHeight && element3.scrollTop < lastScrollTop && element3.scrollTop > clampTarget;
-    const scrolledAway = scrolledUp || escapedClamp;
-    if (!holdFollow && !newIsAtBottom && (!autoScroll || !preserveFollow && intent === null && !followPaused && (scrolledAway || insetShrank))) followBottom = false;
-    if (!(intent !== null && !newIsAtBottom && lastScrollTop < element3.scrollTop)) {
-      if (newIsAtBottom) {
-        if (viewportOverflows(element3, contentInset)) {
-          intent = null;
-          if (followPaused && scrolledSincePause) followPaused = false;
-          scrolledSincePause = false;
-        }
-        followBottom = true;
-      } else if (scrolledAway) {
-        intent = null;
-        cancelFrame();
-        followBottom = false;
-      }
-      if (newIsAtBottom || intent === null) setAtBottom(newIsAtBottom);
+  }
+  const patches = update.update;
+  if (Array.isArray(patches) && patches.length > 0) {
+    const patchesById = /* @__PURE__ */ new Map();
+    for (const candidate of patches) {
+      const id = getArrayItemId(candidate);
+      if (id !== void 0 && !Number.isNaN(id) && !patchesById.has(id)) patchesById.set(id, candidate);
     }
-    lastScrollTop = element3.scrollTop;
-    lastScrollHeight = element3.scrollHeight;
-    firstMessage = measureFirstMessage(element3);
-  };
-  const onScroll = () => handleScroll({ userScroll: upwardInput });
-  const followGrowth = () => {
-    if (frame !== null) return;
-    const { autoScroll, holdFollow } = input.getOptions();
-    if (intent && holdFollow) intent = null;
-    else if (intent) scrollToBottom(intent);
-    else if (!holdFollow && autoScroll && followBottom && !followPaused) scrollToBottom("instant");
-    else if (prependAnchor && !keepMessageAt(prependAnchor)) prependAnchor = null;
-  };
-  const onContentResize = () => {
-    if (!element3) return;
-    for (const entry of contentInsetEntries.values()) if (entry.measure) entry.height = entry.measure();
-    const insetGrew = recalculateContentInset();
-    const { scrollHeight, clientHeight } = element3;
-    if (scrollHeight === lastObservedScrollHeight && clientHeight === lastObservedClientHeight) {
-      if (insetGrew !== null) {
-        if (insetGrew) followGrowth();
-        handleScroll({ insetShrank: !insetGrew });
-      }
-      return;
-    }
-    lastObservedScrollHeight = scrollHeight;
-    lastObservedClientHeight = clientHeight;
-    followGrowth();
-    handleScroll({ insetShrank: insetGrew === false });
-  };
-  const cancelPendingScrollToBottom = () => {
-    if (intent === null && frame === null) return;
-    intent = null;
-    cancelFrame();
-    handleScroll({ preserveFollow: true });
-  };
-  const cancelOnKeyDown = (event) => {
-    if (event.key !== "Enter" && !SCROLL_KEYS.has(event.key)) return;
-    if (event.target?.closest?.(TEXT_ENTRY_SELECTOR)) return;
-    cancelPendingScrollToBottom();
-  };
-  const pauseFollowOnExpand = (event) => {
-    const target = event.target;
-    if (!target?.closest?.(MESSAGE_SELECTOR) || target.closest(TEXT_ENTRY_SELECTOR) || !isOpeningDisclosure(target)) return;
-    followPaused = true;
-    scrolledSincePause = false;
-    intent = null;
-    cancelFrame();
-  };
-  const touchY = (event) => event.touches?.[0]?.clientY ?? null;
-  const nestedScrollerTakesUpward = (target) => {
-    for (let node2 = target instanceof Element ? target : null; node2 && node2 !== element3; node2 = node2.parentElement) if (node2.scrollTop > 0 && /^(auto|scroll)$/.test(getComputedStyle(node2).overflowY)) return true;
-    return false;
-  };
-  const noteScrollGesture = (event) => {
-    let upward = false;
-    if (event.type === "keydown") {
-      const keyEvent = event;
-      if (!SCROLL_KEYS.has(keyEvent.key)) return;
-      if (event.target?.closest?.(TEXT_ENTRY_SELECTOR)) return;
-      upward = isUpwardKey(keyEvent);
-    } else if (event.type === "pointerdown") {
-      if (event.target !== element3) return;
-    } else if (event.type === "wheel") upward = event.deltaY < 0;
-    else if (event.type === "touchmove") {
-      const y = touchY(event);
-      upward = y !== null && lastTouchY !== null && y > lastTouchY;
-      lastTouchY = y;
-    }
-    if (upward && !nestedScrollerTakesUpward(event.target)) noteUpwardInput();
-    else clearUpwardInput();
-    scrolledSincePause = true;
-  };
-  const noteTouchStart = (event) => {
-    lastTouchY = touchY(event);
-  };
-  const releasePrependAnchor = () => {
-    prependAnchor = null;
-  };
-  const checkInitialize = () => {
-    if (!hasMessages) {
-      initialized = false;
-      return;
-    }
-    if (!input.getOptions().scrollToBottomOnInitialize || initialized) return;
-    initialized = true;
-    if (intent !== null) return;
-    scheduleScrollToBottom("instant");
-  };
-  const recalculateContentInset = () => {
-    let inset = directContentInset;
-    for (const entry of contentInsetEntries.values()) inset += entry.height;
-    if (contentInset === inset) return null;
-    const grew = inset > contentInset;
-    contentInset = inset;
-    input.onContentInsetChange?.(inset);
-    return grew;
-  };
-  const updateContentInset = () => {
-    const grew = recalculateContentInset();
-    if (grew === null) return;
-    if (grew) followGrowth();
-    handleScroll({ insetShrank: !grew });
-  };
-  return {
-    attach: (el) => {
-      detachAttached?.();
-      element3 = el;
-      intent = null;
-      lastScrollTop = el.scrollTop;
-      lastScrollHeight = el.scrollHeight;
-      lastObservedScrollHeight = 0;
-      lastObservedClientHeight = 0;
-      initialized = false;
-      followBottom = true;
-      followPaused = false;
-      scrolledSincePause = false;
-      clearUpwardInput();
-      lastTouchY = null;
-      firstMessage = null;
-      prependAnchor = null;
-      heldScrollTop = el.scrollTop;
-      setAtBottom(true);
-      const disconnect = observeContentResize(el, onContentResize);
-      el.addEventListener("scroll", onScroll);
-      el.addEventListener("pointerdown", cancelPendingScrollToBottom);
-      el.addEventListener("wheel", cancelPendingScrollToBottom, { passive: true });
-      el.addEventListener("touchstart", cancelPendingScrollToBottom, { passive: true });
-      el.addEventListener("keydown", cancelOnKeyDown);
-      el.addEventListener("click", pauseFollowOnExpand, true);
-      for (const gesture of [
-        "pointerdown",
-        "wheel",
-        "touchmove",
-        "keydown"
-      ]) el.addEventListener(gesture, noteScrollGesture, { passive: true });
-      el.addEventListener("touchstart", noteTouchStart, { passive: true });
-      for (const gesture of [
-        "pointerdown",
-        "wheel",
-        "touchstart",
-        "keydown"
-      ]) el.addEventListener(gesture, releasePrependAnchor, { passive: true });
-      checkInitialize();
-      if (contentInset > 0) followGrowth();
-      const detach = () => {
-        if (detachAttached !== detach) return;
-        disconnect();
-        el.removeEventListener("scroll", onScroll);
-        el.removeEventListener("pointerdown", cancelPendingScrollToBottom);
-        el.removeEventListener("wheel", cancelPendingScrollToBottom);
-        el.removeEventListener("touchstart", cancelPendingScrollToBottom);
-        el.removeEventListener("keydown", cancelOnKeyDown);
-        el.removeEventListener("click", pauseFollowOnExpand, true);
-        for (const gesture of [
-          "pointerdown",
-          "wheel",
-          "touchmove",
-          "keydown"
-        ]) el.removeEventListener(gesture, noteScrollGesture);
-        el.removeEventListener("touchstart", noteTouchStart);
-        for (const gesture of [
-          "pointerdown",
-          "wheel",
-          "touchstart",
-          "keydown"
-        ]) el.removeEventListener(gesture, releasePrependAnchor);
-        cancelFrame();
-        clearUpwardInput();
-        if (element3 === el) element3 = null;
-        detachAttached = null;
+    const streaming = partialPath?.[0] === "update" ? {
+      patch: patches[Number(partialPath[1])],
+      rest: partialPath.slice(2)
+    } : void 0;
+    next = next.map((item) => {
+      const id = getArrayItemId(item);
+      if (id === void 0 || !isRecord(item)) return item;
+      const patch2 = patchesById.get(id);
+      if (!patch2) return item;
+      return streaming && patch2 === streaming.patch ? overlayPartialPath(item, patch2, streaming.rest) : {
+        ...item,
+        ...patch2
       };
-      detachAttached = detach;
-      return detach;
-    },
-    get isAtBottom() {
-      return isAtBottom;
-    },
-    scrollToBottom,
-    messagesPrepended: (previousFirstMessageId) => {
-      if (!element3 || input.getOptions().autoScroll && followBottom && !followPaused || intent !== null) return;
-      const anchor = firstMessage;
-      if (anchor?.id === previousFirstMessageId && keepMessageAt(anchor)) prependAnchor = measureReaderMessage(element3) ?? anchor;
-      else {
-        const top = element3.scrollHeight - (lastScrollHeight - lastScrollTop);
-        if (Math.abs(element3.scrollTop - top) >= 1) element3.scrollTo({
-          top,
-          behavior: "instant"
+    });
+  }
+  if (Array.isArray(update.add) && update.add.length > 0) {
+    const added = mintId ? update.add.map((item) => {
+      if (!isRecord(item) || item.id !== void 0) return item;
+      const id = mintId();
+      return id === void 0 ? item : {
+        ...item,
+        id
+      };
+    }) : update.add;
+    next = [...next, ...added];
+  }
+  return next;
+}
+function shallowMergeInteractableState(prev, partial, options) {
+  if (!isRecord(prev) || !isRecord(partial)) return partial;
+  const baseline = isRecord(options?.arrayBaseline) ? options.arrayBaseline : prev;
+  const partialPath = options?.partialPath;
+  const next = Object.entries(prev);
+  for (const [key, value] of Object.entries(partial)) {
+    const baseValue = baseline[key];
+    const streamingPath = partialPath?.[0] === key ? partialPath.slice(1) : void 0;
+    if (Array.isArray(baseValue) && isRecord(value)) {
+      const mintId = options?.idFactory && (options.idKeyedFields === void 0 || options.idKeyedFields.has(key)) ? () => options.idFactory?.(key) : void 0;
+      next.push([key, applyArrayUpdate(baseValue, value, mintId, streamingPath)]);
+    } else if (streamingPath) next.push([key, overlayPartialPath(prev[key], value, streamingPath)]);
+    else next.push([key, value]);
+  }
+  return Object.fromEntries(next);
+}
+function shallowDiffInteractableState(known, next) {
+  if (!isRecord(known) || !isRecord(next)) return void 0;
+  for (const key of Object.keys(known)) if (!Object.hasOwn(next, key)) return void 0;
+  const diff = [];
+  for (const [key, value] of Object.entries(next)) if (!Object.hasOwn(known, key) || !isJSONValueEqual(known[key], value)) diff.push([key, value]);
+  const changed = diff.length;
+  if (changed === 0 || changed === Object.keys(next).length) return void 0;
+  return Object.fromEntries(diff);
+}
+var asToolCallPart = (part) => {
+  if (!part || typeof part !== "object") return void 0;
+  const p = part;
+  return p.type === "tool-call" ? p : void 0;
+};
+var toolResultRecord = (result) => {
+  if (typeof result === "string" && result.startsWith("{")) try {
+    result = JSON.parse(result);
+  } catch {
+    return;
+  }
+  return isRecord(result) ? result : void 0;
+};
+var isInteractableCreateCall = (p, id, name2) => p.toolCallId === id && (p.toolName === name2 || toolResultRecord(p.result)?.interactable === name2);
+var updateCallTargets = (p, id) => {
+  if (!p.args || typeof p.args !== "object") return false;
+  const result = toolResultRecord(p.result);
+  if (result?.success === false) return false;
+  if (typeof result?.id === "string") return result.id === id;
+  const argsId = p.args.id;
+  return argsId === id || argsId === void 0;
+};
+var createAddedItemIdFactory = (result) => {
+  const value = toolResultRecord(result)?.addedItemIds;
+  if (!isRecord(value)) return void 0;
+  const idsByField = /* @__PURE__ */ new Map();
+  for (const [field, ids] of Object.entries(value)) {
+    if (!Array.isArray(ids)) continue;
+    const stringIds = ids.filter((item) => typeof item === "string");
+    if (stringIds.length > 0) idsByField.set(field, stringIds.values());
+  }
+  if (idsByField.size === 0) return void 0;
+  return (field) => idsByField.get(field)?.next().value;
+};
+var versionsCache = /* @__PURE__ */ new WeakMap();
+function unstable_getInteractableVersions(messages, id, name2) {
+  let byName = versionsCache.get(messages);
+  if (!byName) {
+    byName = /* @__PURE__ */ new Map();
+    versionsCache.set(messages, byName);
+  }
+  let byId = byName.get(name2);
+  if (!byId) {
+    byId = /* @__PURE__ */ new Map();
+    byName.set(name2, byId);
+  }
+  const cached = byId.get(id);
+  if (cached) return cached;
+  const toolName = interactableToolName(name2);
+  const versions = [];
+  const current = () => versions[versions.length - 1];
+  for (const msg of messages) {
+    if (msg.role === "user") {
+      const entry = unstable_getInteractableSnapshots(msg)?.find((it) => it.id === id);
+      if (!entry) continue;
+      if (entry.partial) {
+        const prev = current();
+        if (prev) versions.push({
+          state: shallowMergeInteractableState(prev.state, entry.state),
+          origin: "user-edit"
         });
-      }
-      lastScrollTop = element3.scrollTop;
-      lastScrollHeight = element3.scrollHeight;
-    },
-    setContentInset: (inset) => {
-      if (directContentInset === inset) return;
-      directContentInset = inset;
-      updateContentInset();
-    },
-    registerContentInset: (measure) => {
-      const id = Symbol();
-      const entry = {
-        height: 0,
-        measure
-      };
-      contentInsetEntries.set(id, entry);
-      return {
-        setHeight: (height) => {
-          if (!contentInsetEntries.has(id) || entry.height === height) return;
-          entry.height = height;
-          updateContentInset();
-        },
-        unregister: () => {
-          if (!contentInsetEntries.delete(id)) return;
-          updateContentInset();
-        }
-      };
-    },
-    setHasMessages: (value) => {
-      hasMessages = value;
-      checkInitialize();
-    },
-    runStarted: () => {
-      prependAnchor = null;
-      followPaused = false;
-      scrolledSincePause = false;
-      if (input.getOptions().scrollToBottomOnRunStart) scheduleScrollToBottom("auto");
-    },
-    threadSwitched: () => {
-      prependAnchor = null;
-      followPaused = false;
-      scrolledSincePause = false;
-      clearUpwardInput();
-      if (input.getOptions().scrollToBottomOnThreadSwitch) scheduleScrollToBottom("instant");
-    },
-    dispose: () => {
-      detachAttached?.();
-      cancelFrame();
+      } else versions.push({
+        state: entry.state,
+        origin: "user-edit"
+      });
+      continue;
     }
+    if (msg.role !== "assistant") continue;
+    for (const part of msg.content ?? []) {
+      const p = asToolCallPart(part);
+      if (!p) continue;
+      if (isInteractableCreateCall(p, id, name2)) {
+        if (p.args && typeof p.args === "object") versions.push({
+          state: p.args,
+          origin: "create",
+          toolCallId: id
+        });
+      } else if (p.toolName === toolName && updateCallTargets(p, id)) {
+        const prev = current();
+        if (prev) {
+          const { id: _id, ...partial } = p.args;
+          const idFactory = createAddedItemIdFactory(p.result);
+          versions.push({
+            state: idFactory ? shallowMergeInteractableState(prev.state, partial, { idFactory }) : shallowMergeInteractableState(prev.state, partial),
+            origin: "update",
+            toolCallId: p.toolCallId
+          });
+        }
+      }
+    }
+  }
+  byId.set(id, versions);
+  return versions;
+}
+function findModelKnownState(messages, id, name2) {
+  const versions = unstable_getInteractableVersions(messages, id, name2);
+  const last = versions[versions.length - 1];
+  return last ? { state: last.state } : void 0;
+}
+function gateInteractableComposerMetadata(meta, messages) {
+  if (!meta) return void 0;
+  const { interactables, ...rest } = meta;
+  const gated = { ...rest };
+  if (Array.isArray(interactables)) {
+    const pending = [];
+    for (const it of interactables) {
+      if (false) console.warn(`[Interactables] state for "${it.name}" (${it.id}) is not JSON-equatable (an undefined, NaN, Infinity, function, or symbol value?). It will be re-snapshotted on every send, recreating per-message growth. Use plain JSON values.`);
+      const known = findModelKnownState(messages, it.id, it.name);
+      if (!known) {
+        pending.push({
+          id: it.id,
+          name: it.name,
+          state: it.state
+        });
+        continue;
+      }
+      if (isJSONValueEqual(it.state, known.state)) continue;
+      const diff = shallowDiffInteractableState(known.state, it.state);
+      pending.push(diff ? {
+        id: it.id,
+        name: it.name,
+        state: diff,
+        partial: true
+      } : {
+        id: it.id,
+        name: it.name,
+        state: it.state
+      });
+    }
+    if (pending.length) gated.interactables = pending;
+  }
+  return Object.keys(gated).length ? gated : void 0;
+}
+
+// node_modules/@assistant-ui/core/dist/utils/shallowEqual.js
+var shallowEqual2 = (a, b) => {
+  if (a === b) return true;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
+    return true;
+  }
+  const aKeys = Object.keys(a);
+  return aKeys.length === Object.keys(b).length && aKeys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]));
+};
+
+// node_modules/@assistant-ui/core/dist/utils/notify-event-listeners.js
+var notifyEventListeners = (listeners, payloadOrFactory, errorContext) => {
+  const reportError = (error) => {
+    console.error(`[assistant-ui] ${errorContext} listener threw an error`, error);
   };
+  for (const listener of listeners) try {
+    const result = listener(typeof payloadOrFactory === "function" ? payloadOrFactory() : payloadOrFactory);
+    if (result !== null && (typeof result === "object" || typeof result === "function") && "then" in result && typeof result.then === "function") Promise.resolve(result).catch(reportError);
+  } catch (error) {
+    reportError(error);
+  }
 };
 
 // node_modules/@assistant-ui/core/dist/subscribable/subscribable.js
@@ -3936,7 +3898,7 @@ var rollbackSubscription = (cleanup, connectionError) => {
   }
   throw connectionError;
 };
-var shallowEqualOrUndefined = (a, b) => a === void 0 || b === void 0 ? a === b : shallowEqual(a, b);
+var shallowEqualOrUndefined = (a, b) => a === void 0 || b === void 0 ? a === b : shallowEqual2(a, b);
 var BaseSubscribable = class {
   _subscribers = /* @__PURE__ */ new Set();
   subscribe(callback) {
@@ -4068,8 +4030,16 @@ var NestedSubscriptionSubject = class extends BaseSubject {
     super();
     this.binding = binding;
   }
+  _previousState;
+  /** While the binding skips (its entry left the store), the last state it resolved. */
   getState() {
-    return this.binding.getState();
+    const state = this.binding.getState();
+    if (state !== SKIP_UPDATE) {
+      this._previousState = { value: state };
+      return state;
+    }
+    if (this._previousState === void 0) throw new Error("Entry not available in the store");
+    return this._previousState.value;
   }
   outerSubscribe(callback) {
     return this.binding.subscribe(callback);
@@ -4078,10 +4048,10 @@ var NestedSubscriptionSubject = class extends BaseSubject {
     const callback = () => {
       this.notifySubscribers();
     };
-    let lastState = this.binding.getState();
+    let lastState = this.getState();
     let innerUnsubscribe = lastState?.subscribe(callback);
     const onRuntimeUpdate = () => {
-      const newState = this.binding.getState();
+      const newState = this.getState();
       if (newState === lastState) return;
       lastState = newState;
       const previousInner = innerUnsubscribe;
@@ -4142,85 +4112,6 @@ var EventSubscriptionSubject = class extends BaseSubject {
     }
     return () => runCleanups([() => outerUnsubscribe(), () => innerUnsubscribe?.()]);
   }
-};
-
-// node_modules/@assistant-ui/core/dist/model-context/types.js
-var SYSTEM_SEPARATOR = "\n\n";
-var isHighSurrogate = (code4) => code4 >= 55296 && code4 <= 56319;
-var capSystem = (parts, maxLength) => {
-  let result = "";
-  for (const { system } of parts) {
-    const separator = result ? SYSTEM_SEPARATOR : "";
-    const room = maxLength - result.length - separator.length;
-    const end = room < system.length && isHighSurrogate(system.charCodeAt(room - 1)) ? room - 1 : room;
-    if (end <= 0) break;
-    result += separator + system.slice(0, end);
-    if (system.length > end) break;
-  }
-  return result;
-};
-var mergeSystem = (parts, options) => {
-  if (options.mergeSystem) {
-    if (options.maxSystemLength !== void 0) throw new Error("Pass either maxSystemLength or mergeSystem, not both. Apply the cap inside mergeSystem instead.");
-    return options.mergeSystem(parts);
-  }
-  if (options.maxSystemLength !== void 0) return capSystem(parts, options.maxSystemLength);
-  return parts.map((part) => part.system).join(SYSTEM_SEPARATOR);
-};
-var stripOverwrite = (tool) => {
-  if (!tool.overwrite) return tool;
-  const { overwrite: _, ...rest } = tool;
-  return rest;
-};
-var mergeModelContexts = (configSet, options = {}) => {
-  const configs = Array.from(configSet).map((c2) => c2.getModelContext()).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-  const toolPriorities = nullProtoRecord();
-  const systemParts = [];
-  const merged = configs.reduce((acc, config) => {
-    const priority = config.priority ?? 0;
-    if (config.system) systemParts.push({
-      system: config.system,
-      priority
-    });
-    if (config.tools) for (const [name2, tool] of Object.entries(config.tools)) {
-      const existing = acc.tools !== void 0 && Object.hasOwn(acc.tools, name2) ? acc.tools[name2] : void 0;
-      if (existing && existing !== tool) {
-        const existingPriority = toolPriorities[name2];
-        if (existingPriority === priority) {
-          if (!tool.overwrite) throw new Error(`You tried to define a tool with the name ${name2}, but it already exists.`);
-          acc.tools[name2] = stripOverwrite(tool);
-          continue;
-        }
-        const higherPriorityTool = existingPriority > priority ? existing : tool;
-        const lowerPriorityTool = existingPriority > priority ? tool : existing;
-        acc.tools[name2] = stripOverwrite({
-          ...lowerPriorityTool,
-          ...higherPriorityTool
-        });
-        toolPriorities[name2] = Math.max(existingPriority, priority);
-        continue;
-      }
-      if (!acc.tools) acc.tools = nullProtoRecord();
-      acc.tools[name2] = stripOverwrite(tool);
-      if (!Object.hasOwn(toolPriorities, name2)) toolPriorities[name2] = priority;
-    }
-    if (config.config) acc.config = {
-      ...config.config,
-      ...acc.config
-    };
-    if (config.callSettings) acc.callSettings = {
-      ...config.callSettings,
-      ...acc.callSettings
-    };
-    if (config.unstable_composerMetadata) acc.unstable_composerMetadata = {
-      ...config.unstable_composerMetadata,
-      ...acc.unstable_composerMetadata
-    };
-    return acc;
-  }, {});
-  const system = mergeSystem(systemParts, options);
-  if (system) merged.system = system;
-  return merged;
 };
 
 // node_modules/@assistant-ui/core/dist/utils/composite-context-provider.js
@@ -4290,220 +4181,933 @@ var CompositeContextProvider = class {
   }
 };
 
-// node_modules/@assistant-ui/core/dist/utils/data-url.js
-var DEFAULT_BINARY_DATA_URL_MEDIA_TYPE = "application/octet-stream";
-function parseDataUrl(value, fallbackMimeType = DEFAULT_BINARY_DATA_URL_MEDIA_TYPE) {
-  const match = value.match(/^data:([^;,]*)(?:;[^;,]+)*;base64,([\s\S]*)$/i);
-  if (!match) return null;
-  return {
-    mimeType: match[1] ? match[1].toLowerCase() : fallbackMimeType,
-    data: match[2].replace(/%([\da-f]{2})/gi, (_match, hex) => String.fromCharCode(Number.parseInt(hex, 16))).replace(/[\t\n\r ]/g, "")
+// node_modules/nanoid/non-secure/index.js
+var customAlphabet = (alphabet, defaultSize = 21) => {
+  return (size = defaultSize) => {
+    let id = "";
+    let i = size | 0;
+    while (i-- > 0) {
+      id += alphabet[Math.random() * alphabet.length | 0];
+    }
+    return id;
   };
-}
+};
 
-// node_modules/@assistant-ui/core/dist/runtime/utils/tool-interactions.js
-var TOOL_INTERACTION_LIMITS = {
-  entries: 32,
-  payloadLength: 16384,
-  logLength: 65536
-};
-var MAX_DEPTH = 64;
-var isPlainObject = (value) => {
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-};
-var isPlainJSON = (value, ancestors, depth2) => {
-  if (value === null) return true;
-  switch (typeof value) {
-    case "string":
-    case "boolean":
-      return true;
-    case "number":
-      return Number.isFinite(value);
-    case "object":
-      break;
-    default:
-      return false;
-  }
-  if (depth2 > MAX_DEPTH || ancestors.has(value)) return false;
-  ancestors.add(value);
-  const valid2 = Array.isArray(value) ? value.every((item) => isPlainJSON(item, ancestors, depth2 + 1)) : isPlainObject(value) && Object.values(value).every((item) => isPlainJSON(item, ancestors, depth2 + 1));
-  ancestors.delete(value);
-  return valid2;
-};
-var isJSONObjectValue = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-var isInteractionType = (value) => value === "action" || value === "human-response";
-function createToolInteraction(input, occurredAt = Date.now()) {
-  const { type, payload } = input;
-  if (!isInteractionType(type)) throw new Error(`Unknown tool interaction type: ${String(type)}`);
-  if (!isPlainJSON(payload, /* @__PURE__ */ new Set(), 0)) throw new Error("A tool interaction payload must be plain JSON.");
-  if (type === "action" && !isJSONObjectValue(payload)) throw new Error("An action interaction payload must be a JSON object.");
-  const serialized = JSON.stringify(payload);
-  if (serialized.length > TOOL_INTERACTION_LIMITS.payloadLength) throw new Error(`A tool interaction payload is limited to ${TOOL_INTERACTION_LIMITS.payloadLength} characters of JSON.`);
-  return {
-    type,
-    occurredAt,
-    payload: JSON.parse(serialized)
-  };
-}
-function appendToolInteraction(log, interaction) {
-  const entries = [...log?.entries ?? [], interaction];
-  let omitted = log?.omitted ?? 0;
-  while (entries.length > 1 && (entries.length > TOOL_INTERACTION_LIMITS.entries || JSON.stringify(entries).length > TOOL_INTERACTION_LIMITS.logLength)) {
-    entries.shift();
-    omitted += 1;
-  }
-  return omitted > 0 ? {
-    entries,
-    omitted
-  } : { entries };
-}
-var readInteraction = (value) => {
-  if (!isJSONObjectValue(value)) return void 0;
-  const { type, occurredAt, payload } = value;
-  if (!isInteractionType(type)) return void 0;
-  if (typeof occurredAt !== "number" || !Number.isFinite(occurredAt)) return;
-  if (!isPlainJSON(payload, /* @__PURE__ */ new Set(), 0)) return void 0;
-  if (type === "action") return isJSONObjectValue(payload) ? {
-    type,
-    occurredAt,
-    payload
-  } : void 0;
-  return {
-    type,
-    occurredAt,
-    payload
-  };
-};
-function readToolInteractionLog(value) {
-  if (!isJSONObjectValue(value)) return void 0;
-  const { entries, omitted } = value;
-  const readable = Array.isArray(entries) ? entries.flatMap((entry) => {
-    const interaction = readInteraction(entry);
-    return interaction ? [interaction] : [];
-  }) : [];
-  let omittedEntries = typeof omitted === "number" && Number.isInteger(omitted) && omitted > 0 ? omitted : 0;
-  while (readable.length > 1 && (readable.length > TOOL_INTERACTION_LIMITS.entries || JSON.stringify(readable).length > TOOL_INTERACTION_LIMITS.logLength)) {
-    readable.shift();
-    omittedEntries += 1;
-  }
-  if (readable.length === 0 && omittedEntries === 0) return void 0;
-  return omittedEntries > 0 ? {
-    entries: readable,
-    omitted: omittedEntries
-  } : { entries: readable };
-}
+// node_modules/@assistant-ui/core/dist/utils/id.js
+var generateId = customAlphabet("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 7);
+var errorPrefix = "__error__";
+var isErrorMessageId = (id) => id.startsWith(errorPrefix);
 
-// node_modules/@assistant-ui/core/dist/runtime/utils/stored-message-parts.js
-var makeIsStoredMessagePart = (overrides, isReadableUnknownType) => {
-  const guards = {
-    text: (part) => typeof part.text === "string",
-    reasoning: (part) => typeof part.text === "string" || typeof part.unstable_summary === "string",
-    image: (part) => typeof part.image === "string",
-    file: (part) => typeof part.data === "string" && typeof part.mimeType === "string",
-    audio: (part) => isRecord(part.audio) && typeof part.audio.data === "string" && typeof part.audio.format === "string",
-    data: (part) => typeof part.name === "string",
-    source: (part) => typeof part.id === "string" && (part.sourceType === "url" ? typeof part.url === "string" : part.sourceType === "document" && typeof part.title === "string" && typeof part.mediaType === "string"),
-    "generative-ui": (part) => isRecord(part.spec),
-    "tool-call": (part) => typeof part.toolCallId === "string" && typeof part.toolName === "string" && isRecord(part.args) && typeof part.argsText === "string",
-    ...overrides
-  };
-  return (value) => isRecord(value) && typeof value.type === "string" && (Object.hasOwn(guards, value.type) ? guards[value.type](value) : isReadableUnknownType(value.type));
-};
-var isStoredMessagePart = makeIsStoredMessagePart({}, () => true);
-var isString = (value) => typeof value === "string";
-var optionalFieldGuards = {
-  file: {
-    filename: isString,
-    sourceType: (value) => value === "url" || value === "id"
-  },
-  image: { filename: isString },
-  source: {
-    title: isString,
-    filename: isString
+// node_modules/assistant-stream/dist/core/utils/Counter.js
+var Counter = class {
+  value = -1;
+  up() {
+    return ++this.value;
   }
 };
-var withoutInvalidOptionals = (part) => {
-  const record = part;
-  const fields = typeof record.type === "string" && Object.hasOwn(optionalFieldGuards, record.type) ? optionalFieldGuards[record.type] : {};
-  const invalid = Object.entries(fields).filter(([key, isValid]) => record[key] !== void 0 && !isValid(record[key])).map(([key]) => key);
-  if (invalid.length === 0) return part;
-  const copy = { ...record };
-  for (const key of invalid) delete copy[key];
-  return copy;
-};
-var isStoredAuiV0Part = makeIsStoredMessagePart({
-  reasoning: (part) => (part.text === void 0 || typeof part.text === "string") && (part.unstable_summary === void 0 || typeof part.unstable_summary === "string") && (typeof part.text === "string" || typeof part.unstable_summary === "string"),
-  "tool-call": (part) => typeof part.toolCallId === "string" && typeof part.toolName === "string" && (part.args === void 0 || isRecord(part.args)) && (part.argsText === void 0 || typeof part.argsText === "string") && (part.args !== void 0 || part.argsText !== void 0)
-}, (type) => type.startsWith("data-"));
 
-// node_modules/assistant-stream/dist/utils/AsyncIterableStream.js
-function streamIteratorPolyfill() {
-  const reader = this.getReader();
-  let finished = false;
-  let ongoing = Promise.resolve();
-  const enqueue = (operation) => {
-    const result = ongoing.then(operation);
-    ongoing = result.then(() => void 0, () => void 0);
-    return result;
+// node_modules/assistant-stream/dist/core/utils/stream/path-utils.js
+var PathAppendEncoder = class extends TransformStream {
+  constructor(idx) {
+    super({ transform(chunk, controller) {
+      const append = (partIndex) => controller.enqueue({
+        ...chunk,
+        path: [partIndex, ...chunk.path]
+      });
+      if (typeof idx === "number") return append(idx);
+      else if (idx.value !== void 0) return append(idx.value);
+      else return idx.promise.then(append);
+    } });
+  }
+};
+var PathAppendDecoder = class extends TransformStream {
+  constructor(idx) {
+    super({ transform(chunk, controller) {
+      const { path: [idx2, ...path2] } = chunk;
+      if (idx !== idx2) throw new Error(`Path mismatch: expected ${idx}, got ${idx2}`);
+      controller.enqueue({
+        ...chunk,
+        path: path2
+      });
+    } });
+  }
+};
+var createPathMergeMapper = (nextPartIndex) => {
+  const innerCounter = new Counter();
+  const mapping = /* @__PURE__ */ new Map();
+  return (chunk) => {
+    if (chunk.type === "part-start" && chunk.path.length === 0) mapping.set(innerCounter.up(), nextPartIndex());
+    const [idx, ...path2] = chunk.path;
+    if (idx === void 0) return chunk;
+    const mappedIdx = mapping.get(idx);
+    if (mappedIdx === void 0) throw new Error("Path not found");
+    return {
+      ...chunk,
+      path: [mappedIdx, ...path2]
+    };
   };
-  const cancel = async (reason) => {
-    if (finished) return;
-    finished = true;
-    try {
-      return reader.cancel(reason);
-    } finally {
-      reader.releaseLock();
+};
+
+// node_modules/assistant-stream/dist/utils/promiseWithResolvers.js
+var promiseWithResolvers = () => {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  if (!resolve || !reject) throw new Error("Failed to create promise");
+  return {
+    promise,
+    resolve,
+    reject
+  };
+};
+
+// node_modules/assistant-stream/dist/core/utils/stream/merge.js
+var createMergeStream = () => {
+  const list4 = /* @__PURE__ */ new Set();
+  let unread = [];
+  const busy = /* @__PURE__ */ new Set();
+  let countedItems = 0;
+  let partBarriers = 0;
+  let latestPartBarrier;
+  let nextSeq = 0;
+  const pendingPartIndexes = /* @__PURE__ */ new Set();
+  const contentCounter = new Counter();
+  let sealed = false;
+  let cancelled = false;
+  let errored = false;
+  let controller;
+  let rawChunkBatch;
+  let rawBarrier;
+  let pendingRawBatches = 0;
+  let currentPull;
+  let cleanupPromise;
+  const releaseHolds = (item) => {
+    for (const hold of item.holds) hold.reached.resolve();
+    item.holds = [];
+  };
+  const cancelAllReaders = () => {
+    rawChunkBatch = void 0;
+    for (const partIndex of pendingPartIndexes) {
+      partIndex.reference.value = -1;
+      partIndex.resolve(-1);
+    }
+    pendingPartIndexes.clear();
+    if (!cleanupPromise) {
+      const items = [...list4];
+      list4.clear();
+      unread = [];
+      busy.clear();
+      countedItems = 0;
+      for (const item of items) {
+        if (item.written) item.written.onWrite = void 0;
+        item.orderedFinish?.delivered.resolve();
+        releaseHolds(item);
+      }
+      cleanupPromise = Promise.all(items.map(async (item) => {
+        try {
+          await item.reader.cancel().catch(() => void 0);
+          await item.pipeTask;
+        } finally {
+          item.reader.releaseLock();
+        }
+      })).then(() => void 0);
+    }
+    return cleanupPromise;
+  };
+  const handleError = (e) => {
+    if (cancelled || errored) return;
+    errored = true;
+    console.error(e);
+    cancelAllReaders();
+    controller.error(e);
+    currentPull?.reject(e);
+    currentPull = void 0;
+  };
+  const markIdleIfCaughtUp = (item) => {
+    if (item.written && item.delivered >= item.written.count) item.idleAt = partBarriers;
+  };
+  const noteWrite = (item) => {
+    if (!item.inBusy) {
+      item.inBusy = true;
+      busy.add(item);
+    }
+    const hold = item.holds.at(-1);
+    if (latestPartBarrier && hold?.writtenBefore === item.written.count - 1) hold.flushed = latestPartBarrier;
+    if (item.delivered < item.written.count - 1) return;
+    if (latestPartBarrier && partBarriers > item.idleAt) item.gate = item.gate ? Promise.all([item.gate, latestPartBarrier]).then(() => void 0) : latestPartBarrier;
+  };
+  const removeItem = (item) => {
+    list4.delete(item);
+    busy.delete(item);
+    if (item.written) {
+      item.written.onWrite = void 0;
+      countedItems--;
     }
   };
-  const iterator = {
-    next: () => enqueue(async () => {
-      if (finished) return {
-        done: true,
-        value: void 0
-      };
-      try {
-        const result = await reader.read();
-        if (result.done) {
-          finished = true;
-          reader.releaseLock();
+  const handlePull = (item) => {
+    if (!item.promise) item.promise = item.reader.read().then(async ({ done, value }) => {
+      if (cancelled || errored) return;
+      if (done) {
+        item.orderedFinish?.delivered.resolve();
+        removeItem(item);
+        item.reader.releaseLock();
+        releaseHolds(item);
+        if (sealed && list4.size === 0 && pendingRawBatches === 0) controller.close();
+      } else {
+        if (item.gate) {
+          await item.gate;
+          item.gate = void 0;
+          if (cancelled || errored) return;
         }
-        return result;
-      } catch (error) {
-        finished = true;
-        reader.releaseLock();
-        throw error;
+        while (item.holds[0] && item.delivered >= item.holds[0].writtenBefore) {
+          await item.holds[0].flushed;
+          item.holds.shift();
+          if (cancelled || errored) return;
+        }
+        if (value.type === "part-finish" && item.orderedFinish) {
+          await item.orderedFinish.previous();
+          if (cancelled || errored) return;
+        }
+        controller.enqueue(item.pathMapper?.(value) ?? value);
+        item.delivered++;
+        markIdleIfCaughtUp(item);
+        for (const hold of item.holds) if (item.delivered >= hold.writtenBefore) hold.reached.resolve();
+        if (value.type === "part-finish") item.orderedFinish?.delivered.resolve();
       }
-    }),
-    return: (value) => enqueue(async () => {
-      await cancel(value);
-      return {
-        done: true,
-        value
+      item.promise = void 0;
+      if (!done) unread.push(item);
+      currentPull?.resolve();
+      currentPull = void 0;
+    }).catch((error) => {
+      item.promise = void 0;
+      handleError(error);
+    });
+  };
+  const readable = new ReadableStream({
+    start(c2) {
+      controller = c2;
+    },
+    pull() {
+      currentPull = promiseWithResolvers();
+      const items = unread;
+      unread = [];
+      if (items.length > 1) items.sort((a, b) => a.seq - b.seq);
+      for (const item of items) handlePull(item);
+      return currentPull.promise;
+    },
+    async cancel() {
+      cancelled = true;
+      const cleanup = cancelAllReaders();
+      currentPull?.resolve();
+      currentPull = void 0;
+      await cleanup;
+    }
+  });
+  const holdChild = (item, flushed) => {
+    const hold = {
+      writtenBefore: item.written.count,
+      reached: promiseWithResolvers(),
+      flushed
+    };
+    if (item.delivered >= hold.writtenBefore) hold.reached.resolve();
+    item.holds.push(hold);
+    return hold.reached.promise;
+  };
+  const enqueueRawChunk = (chunk, partIndex) => {
+    if (list4.size > 0) rawChunkBatch = void 0;
+    if (!rawChunkBatch) {
+      const batch = [];
+      rawChunkBatch = batch;
+      pendingRawBatches++;
+      const previous3 = rawBarrier;
+      const partBarrier = countedItems > 0;
+      const flushed = previous3 || partBarrier ? promiseWithResolvers() : void 0;
+      const reached = [];
+      if (flushed && partBarrier) {
+        for (const item of busy) {
+          if (item.delivered < item.written.count) reached.push(holdChild(item, flushed.promise));
+          item.inBusy = false;
+        }
+        busy.clear();
+      }
+      if (flushed) rawBarrier = flushed.promise;
+      if (partBarrier) {
+        partBarriers++;
+        latestPartBarrier = flushed.promise;
+      }
+      Promise.resolve().then(async () => {
+        if (previous3) await previous3;
+        if (reached.length > 0) await Promise.all(reached);
+        pendingRawBatches--;
+        if (rawChunkBatch === batch) rawChunkBatch = void 0;
+        if (cancelled || errored) return;
+        for (const { chunk: rawChunk, partIndex: partIndex2 } of batch) {
+          if (rawChunk.type === "part-start" && rawChunk.path.length === 0) {
+            const index3 = contentCounter.up();
+            if (partIndex2) {
+              pendingPartIndexes.delete(partIndex2);
+              partIndex2.reference.value = index3;
+              partIndex2.resolve(index3);
+            }
+          }
+          controller.enqueue(rawChunk);
+        }
+        if (sealed && list4.size === 0 && pendingRawBatches === 0) controller.close();
+        currentPull?.resolve();
+        currentPull = void 0;
+      }).catch(handleError).finally(() => {
+        if (!flushed) return;
+        flushed.resolve();
+        if (rawBarrier === flushed.promise) rawBarrier = void 0;
+      });
+    }
+    rawChunkBatch.push({
+      chunk,
+      partIndex
+    });
+  };
+  const addStream = (stream, pipeTask, options) => {
+    const handledPipeTask = pipeTask?.catch(() => void 0);
+    if (cancelled || errored) {
+      stream.cancel().catch(() => void 0);
+      return;
+    }
+    if (sealed) {
+      stream.cancel().catch(() => void 0);
+      throw new Error("Cannot add streams after the run callback has settled.");
+    }
+    rawChunkBatch = void 0;
+    const item = {
+      seq: nextSeq++,
+      reader: stream.getReader(),
+      pipeTask: handledPipeTask,
+      orderedFinish: options?.orderedFinish,
+      written: options?.written,
+      delivered: 0,
+      idleAt: partBarriers,
+      inBusy: false,
+      gate: rawBarrier,
+      holds: [],
+      pathMapper: options?.pathTransform === "merge" ? createPathMergeMapper(() => contentCounter.up()) : void 0
+    };
+    list4.add(item);
+    const { written } = item;
+    if (written) {
+      countedItems++;
+      written.onWrite = () => noteWrite(item);
+      if (written.count > 0) {
+        item.inBusy = true;
+        busy.add(item);
+      }
+    }
+    handlePull(item);
+  };
+  return {
+    readable,
+    isSealed() {
+      return sealed;
+    },
+    isCancelled() {
+      return cancelled;
+    },
+    isErrored() {
+      return errored;
+    },
+    seal() {
+      if (sealed || cancelled || errored) return;
+      sealed = true;
+      if (list4.size === 0 && pendingRawBatches === 0) controller.close();
+    },
+    addStream,
+    enqueuePartStart(chunk) {
+      if (cancelled || errored) return {
+        value: -1,
+        promise: Promise.resolve(-1)
       };
-    }),
-    throw: (error) => enqueue(async () => {
-      await cancel(void 0);
-      throw error;
-    }),
-    [Symbol.asyncIterator]() {
+      if (sealed) throw new Error("Cannot add streams after the run callback has settled.");
+      const deferred = promiseWithResolvers();
+      const reference = {
+        value: void 0,
+        promise: deferred.promise
+      };
+      const reservation = {
+        reference,
+        resolve: deferred.resolve
+      };
+      pendingPartIndexes.add(reservation);
+      enqueueRawChunk(chunk, reservation);
+      return reference;
+    },
+    enqueue(chunk) {
+      if (cancelled || errored) return;
+      if (sealed) throw new Error("Cannot add streams after the run callback has settled.");
+      enqueueRawChunk(chunk);
+    }
+  };
+};
+
+// node_modules/assistant-stream/dist/core/utils/stream/controller-guards.js
+var isClosedControllerError = (error) => error instanceof TypeError;
+var enqueueIfOpen = (controller, chunk, onDrop) => {
+  try {
+    controller.enqueue(chunk);
+    return true;
+  } catch (error) {
+    if (!isClosedControllerError(error)) throw error;
+    onDrop?.(error);
+    return false;
+  }
+};
+var closeIfOpen = (controller) => {
+  try {
+    controller.close();
+  } catch (error) {
+    if (!isClosedControllerError(error)) throw error;
+  }
+};
+
+// node_modules/assistant-stream/dist/core/utils/stream/createControllerStream.js
+var createControllerStream = (readable, makeController) => new ReadableStream({
+  start(controller) {
+    return readable.start?.(makeController(controller));
+  },
+  pull(controller) {
+    return readable.pull?.(makeController(controller));
+  },
+  cancel(reason) {
+    return readable.cancel?.(reason);
+  }
+});
+var createControllerStreamPair = (makeController, onCancel) => {
+  let controller;
+  return [createControllerStream({
+    start(value) {
+      controller = value;
+    },
+    cancel(reason) {
+      return onCancel?.(controller, reason);
+    }
+  }, makeController), controller];
+};
+
+// node_modules/assistant-stream/dist/core/modules/text.js
+var TextStreamControllerImpl = class {
+  _controller;
+  _strict;
+  _isClosed = false;
+  _ignoreAppends = false;
+  _warnedDropped = false;
+  constructor(controller, options = {}) {
+    this._controller = controller;
+    this._strict = options.strict ?? true;
+  }
+  append(textDelta, providerMetadata) {
+    if (this._ignoreAppends) return this;
+    const chunk = {
+      type: "text-delta",
+      path: [],
+      textDelta,
+      ...providerMetadata != null && { providerMetadata }
+    };
+    if (this._isClosed) {
+      if (this._strict) throw new TypeError("Cannot append to a closed TextStreamController");
+      enqueueIfOpen(this._controller, chunk, this._warnDroppedAfterClose);
       return this;
     }
+    enqueueIfOpen(this._controller, chunk);
+    return this;
+  }
+  _warnDroppedAfterClose = (error) => {
+    if (this._warnedDropped) return;
+    this._warnedDropped = true;
+    console.error(`Dropped text delta for closed stream: ${String(error)}`);
   };
-  const asyncDispose = Symbol.asyncDispose;
-  if (asyncDispose) Object.defineProperty(iterator, asyncDispose, {
-    value: async () => {
-      await iterator.return();
+  close(providerMetadata) {
+    if (this._isClosed) return;
+    this._isClosed = true;
+    enqueueIfOpen(this._controller, {
+      type: "part-finish",
+      path: [],
+      ...providerMetadata != null && { providerMetadata }
+    });
+    closeIfOpen(this._controller);
+  }
+  __internal_close() {
+    if (this._isClosed) return;
+    this._ignoreAppends = true;
+    this.close();
+  }
+  __internal_truncate() {
+    if (this._isClosed) return;
+    this._ignoreAppends = true;
+    this._isClosed = true;
+    closeIfOpen(this._controller);
+  }
+};
+
+// node_modules/assistant-stream/dist/core/tool/ToolResponse.js
+var TOOL_RESPONSE_SYMBOL = Symbol.for("aui.tool-response");
+var NO_RESULT = "<no result>";
+var ToolResponse = class ToolResponse2 {
+  get [TOOL_RESPONSE_SYMBOL]() {
+    return true;
+  }
+  artifact;
+  result;
+  isError;
+  isPreliminary;
+  modelContent;
+  messages;
+  constructor(options) {
+    if (options.artifact !== void 0) this.artifact = options.artifact;
+    const result = options.result;
+    this.result = result === void 0 ? NO_RESULT : result;
+    this.isError = options.isError ?? false;
+    if (options.isPreliminary) this.isPreliminary = true;
+    if (options.modelContent !== void 0) this.modelContent = options.modelContent;
+    if (options.messages !== void 0) this.messages = options.messages;
+  }
+  static [Symbol.hasInstance](obj) {
+    return typeof obj === "object" && obj !== null && TOOL_RESPONSE_SYMBOL in obj;
+  }
+  /**
+  * Converts a plain tool return value into a {@link ToolResponse}.
+  *
+  * Existing `ToolResponse` instances are returned unchanged. `undefined`
+  * becomes the string `"<no result>"` so downstream protocol chunks always
+  * carry a concrete result.
+  */
+  static toResponse(result) {
+    if (result instanceof ToolResponse2) return result;
+    return new ToolResponse2({ result: result === void 0 ? NO_RESULT : result });
+  }
+};
+
+// node_modules/assistant-stream/dist/core/modules/tool-call.js
+var ToolCallStreamControllerImpl = class {
+  _isClosed = false;
+  _hasArgsText = false;
+  _argsTextState = "open";
+  _controller;
+  _argsTextController;
+  _options;
+  constructor(_controller, options = {}) {
+    this._controller = _controller;
+    this._options = options;
+    this._argsTextController = new TextStreamControllerImpl({
+      enqueue: (chunk) => {
+        if (this._argsTextState !== "open") throw new TypeError("Cannot append to finished tool-call args");
+        if (chunk.type === "text-delta") {
+          this._hasArgsText = true;
+          this._controller.enqueue(chunk);
+          return;
+        }
+        this._argsTextState = "finishing";
+        queueMicrotask(() => this._finishArgsText());
+      },
+      close: () => {
+      }
+    }, { strict: this._options.strict });
+  }
+  _finishArgsText() {
+    if (this._argsTextState !== "finishing") return;
+    this._argsTextState = "finished";
+    if (!this._hasArgsText) enqueueIfOpen(this._controller, {
+      type: "text-delta",
+      textDelta: "{}",
+      path: []
+    });
+    enqueueIfOpen(this._controller, {
+      type: "tool-call-args-text-finish",
+      path: []
+    });
+  }
+  get argsText() {
+    return this._argsTextController;
+  }
+  async setResponse(response) {
+    if (this._isClosed) return;
+    const result = response.result;
+    enqueueIfOpen(this._controller, {
+      type: "result",
+      path: [],
+      ...response.artifact !== void 0 ? { artifact: response.artifact } : {},
+      result: result === void 0 ? NO_RESULT : result,
+      isError: response.isError ?? false,
+      ...response.isPreliminary ? { isPreliminary: true } : {},
+      ...response.modelContent !== void 0 ? { modelContent: response.modelContent } : {},
+      ...response.messages !== void 0 ? { messages: response.messages } : {}
+    });
+    if (response.isPreliminary) {
+      this._argsTextController.close();
+      this._finishArgsText();
+    } else await this.close();
+  }
+  setApproval(approval) {
+    enqueueIfOpen(this._controller, {
+      type: "tool-call-approval",
+      path: [],
+      approval
+    });
+  }
+  async close() {
+    if (this._isClosed) return;
+    this._isClosed = true;
+    this._options.onClose?.();
+    this._argsTextController.close();
+    this._finishArgsText();
+    enqueueIfOpen(this._controller, {
+      type: "part-finish",
+      path: []
+    });
+    closeIfOpen(this._controller);
+  }
+  __internal_truncate() {
+    if (this._isClosed) return;
+    this._isClosed = true;
+    this._finishArgsText();
+    this._argsTextController.__internal_truncate();
+    this._argsTextState = "finished";
+    closeIfOpen(this._controller);
+  }
+};
+
+// node_modules/assistant-stream/dist/core/utils/generateId.js
+var generateId2 = customAlphabet("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 7);
+
+// node_modules/assistant-stream/dist/core/modules/assistant-stream.js
+var createCountedPartStream = (makeController) => {
+  const written = {
+    count: 0,
+    onWrite: void 0
+  };
+  const [stream, controller] = createControllerStreamPair((c2) => makeController({
+    get desiredSize() {
+      return c2.desiredSize;
     },
-    writable: true,
-    configurable: true
-  });
-  return iterator;
+    enqueue(chunk) {
+      c2.enqueue(chunk);
+      written.count++;
+      written.onWrite?.();
+    },
+    close() {
+      c2.close();
+    },
+    error(reason) {
+      c2.error(reason);
+    }
+  }));
+  return [
+    stream,
+    controller,
+    written
+  ];
+};
+var AssistantStreamControllerImpl = class AssistantStreamControllerImpl2 {
+  _state;
+  _parentId;
+  constructor(state, options = {}) {
+    this._state = state || {
+      strict: options.strict ?? true,
+      merger: createMergeStream(),
+      openInputs: /* @__PURE__ */ new Set(),
+      lastToolCallFinish: Promise.resolve()
+    };
+  }
+  get __internal_isClosed() {
+    return this._state.merger.isSealed() || this._state.merger.isCancelled() || this._state.merger.isErrored();
+  }
+  get __internal_isCancelled() {
+    return this._state.merger.isCancelled();
+  }
+  __internal_getReadable() {
+    return this._state.merger.readable;
+  }
+  __internal_endOpenInputs() {
+    this._state.append = void 0;
+    for (const end of this._state.openInputs) end();
+    this._state.openInputs.clear();
+  }
+  __internal_subscribeToClose(callback) {
+    this._state.closeSubscriber = callback;
+  }
+  _addTransformedStream(stream, transformer, options) {
+    if (stream.locked) throw new TypeError("Cannot merge a stream that is already locked to a reader.");
+    const pipeTask = stream.pipeTo(transformer.writable).catch(async (error) => {
+      await transformer.writable.abort(error).catch(() => void 0);
+      throw error;
+    });
+    this._state.merger.addStream(transformer.readable, pipeTask, options);
+    return pipeTask;
+  }
+  _trackOpenInput(pipeTask, end) {
+    const { openInputs } = this._state;
+    openInputs.add(end);
+    const forget = () => openInputs.delete(end);
+    pipeTask.then(forget, forget);
+  }
+  _addPart(part, stream, written, end, orderedFinish) {
+    if (this._state.append) {
+      this._state.append.controller.close();
+      this._state.append = void 0;
+    }
+    const partIndex = this._state.merger.enqueuePartStart({
+      type: "part-start",
+      part,
+      path: []
+    });
+    const pipeTask = this._addTransformedStream(stream, new PathAppendEncoder(partIndex), {
+      orderedFinish,
+      written
+    });
+    if (end) this._trackOpenInput(pipeTask, end);
+  }
+  merge(stream) {
+    this._addTransformedStream(stream, new TransformStream(), { pathTransform: "merge" });
+  }
+  appendText(textDelta) {
+    if (this._state.append?.kind !== "text" || this._state.append.parentId !== this._parentId) this._state.append = {
+      kind: "text",
+      parentId: this._parentId,
+      controller: this.addTextPart()
+    };
+    this._state.append.controller.append(textDelta);
+  }
+  appendReasoning(textDelta, options) {
+    if (options !== void 0 || this._state.append?.kind !== "reasoning" || this._state.append.parentId !== this._parentId) this._state.append = {
+      kind: "reasoning",
+      parentId: this._parentId,
+      controller: this.addReasoningPart(options)
+    };
+    if (options !== void 0 && textDelta.length === 0) return;
+    this._state.append.controller.append(textDelta);
+  }
+  addTextPart(options) {
+    const [stream, controller, written] = createCountedPartStream((c2) => new TextStreamControllerImpl(c2, { strict: this._state.strict }));
+    this._addPart(this._withParentIdOption({
+      type: "text",
+      ...options
+    }), stream, written, () => controller.__internal_close());
+    return controller;
+  }
+  addReasoningPart(options) {
+    const [stream, controller, written] = createCountedPartStream((c2) => new TextStreamControllerImpl(c2, { strict: this._state.strict }));
+    this._addPart(this._withParentIdOption({
+      type: "reasoning",
+      ...options
+    }), stream, written, () => controller.__internal_close());
+    return controller;
+  }
+  addToolCallPart(options) {
+    const opt = typeof options === "string" ? { toolName: options } : options;
+    const toolName = opt.toolName;
+    const toolCallId = opt.toolCallId ?? generateId2();
+    const delivered = promiseWithResolvers();
+    let previous3 = Promise.resolve();
+    const [stream, controller, written] = createCountedPartStream((c2) => new ToolCallStreamControllerImpl(c2, {
+      strict: this._state.strict,
+      onClose: () => {
+        previous3 = this._state.lastToolCallFinish;
+        this._state.lastToolCallFinish = delivered.promise;
+      }
+    }));
+    this._addPart({
+      type: "tool-call",
+      toolName,
+      toolCallId,
+      ...opt.providerExecuted && { providerExecuted: true },
+      ...this._parentId && { parentId: this._parentId }
+    }, stream, written, () => controller.__internal_truncate(), {
+      previous: () => previous3,
+      delivered
+    });
+    if (opt.argsText !== void 0) {
+      controller.argsText.append(opt.argsText);
+      controller.argsText.close();
+    }
+    if (opt.args !== void 0) {
+      controller.argsText.append(JSON.stringify(opt.args));
+      controller.argsText.close();
+    }
+    if (opt.response !== void 0) controller.setResponse(opt.response);
+    return controller;
+  }
+  _finishedPartStream() {
+    return new ReadableStream({ start(controller) {
+      controller.enqueue({
+        type: "part-finish",
+        path: []
+      });
+      controller.close();
+    } });
+  }
+  _withParentIdOption(options) {
+    if (!this._parentId) return options;
+    return {
+      ...options,
+      parentId: this._parentId
+    };
+  }
+  appendSource(options) {
+    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), {
+      count: 1,
+      onWrite: void 0
+    });
+  }
+  appendFile(options) {
+    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), {
+      count: 1,
+      onWrite: void 0
+    });
+  }
+  appendData(options) {
+    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), {
+      count: 1,
+      onWrite: void 0
+    });
+  }
+  enqueue(chunk) {
+    if (chunk.type === "step-reset") {
+      this._state.append?.controller.__internal_truncate();
+      this._state.append = void 0;
+    } else if (chunk.type === "step-start") {
+      this._state.append?.controller.close();
+      this._state.append = void 0;
+    }
+    this._state.merger.enqueue(chunk);
+  }
+  withParentId(parentId) {
+    const controller = new AssistantStreamControllerImpl2(this._state);
+    controller._parentId = parentId;
+    return controller;
+  }
+  close() {
+    this._state.append?.controller?.close();
+    this._state.merger.seal();
+    this._state.closeSubscriber?.();
+  }
+};
+function createAssistantStream(callback, options = {}) {
+  const controller = new AssistantStreamControllerImpl(void 0, options);
+  const runTask = async () => {
+    try {
+      await callback(controller);
+    } catch (e) {
+      if (!controller.__internal_isClosed) {
+        controller.enqueue({
+          type: "error",
+          path: [],
+          error: String(e)
+        });
+        controller.__internal_endOpenInputs();
+      } else if (!controller.__internal_isCancelled) console.error(e);
+    } finally {
+      if (!controller.__internal_isClosed) controller.close();
+    }
+  };
+  runTask();
+  return controller.__internal_getReadable();
 }
-function asAsyncIterableStream(source) {
-  source[Symbol.asyncIterator] ??= streamIteratorPolyfill;
-  return source;
+function createAssistantStreamController(options = {}) {
+  const { resolve, promise } = promiseWithResolvers();
+  let controller;
+  return [createAssistantStream((c2) => {
+    controller = c2;
+    controller.__internal_subscribeToClose(resolve);
+    return promise;
+  }, options), controller];
 }
+
+// node_modules/assistant-stream/dist/core/utils/stream/AssistantMetaTransformStream.js
+var AssistantMetaTransformStream = class extends TransformStream {
+  constructor() {
+    const parts = [];
+    let stepStart = 0;
+    super({ transform(chunk, controller) {
+      if (chunk.type === "step-reset") parts.fill(void 0, stepStart);
+      if (chunk.type === "step-start" || chunk.type === "step-reset") stepStart = parts.length;
+      if (chunk.type === "part-start") {
+        if (chunk.path.length !== 0) {
+          controller.error(/* @__PURE__ */ new Error("Nested parts are not supported"));
+          return;
+        }
+        parts.push(chunk.part);
+        controller.enqueue(chunk);
+        return;
+      }
+      if (chunk.type === "text-delta" || chunk.type === "result" || chunk.type === "part-finish" || chunk.type === "tool-call-args-text-finish" || chunk.type === "tool-call-approval") {
+        if (chunk.path.length !== 1) {
+          controller.error(/* @__PURE__ */ new Error(`${chunk.type} chunks must have a path of length 1`));
+          return;
+        }
+        const idx = chunk.path[0];
+        if (idx < 0 || idx >= parts.length) {
+          controller.error(/* @__PURE__ */ new Error(`Invalid path index: ${idx}`));
+          return;
+        }
+        const part = parts[idx];
+        if (!part) return;
+        controller.enqueue({
+          ...chunk,
+          meta: part
+        });
+        return;
+      }
+      controller.enqueue(chunk);
+    } });
+  }
+};
+
+// node_modules/assistant-stream/dist/core/utils/stream/PipeableTransformStream.js
+var PipeableTransformStream = class extends TransformStream {
+  constructor(transform) {
+    super();
+    const readable = transform(super.readable);
+    Object.defineProperty(this, "readable", {
+      value: readable,
+      writable: false
+    });
+  }
+};
+
+// node_modules/assistant-stream/dist/utils/json/json-depth.js
+var depthError = () => /* @__PURE__ */ new Error(`Stream chunk exceeds the maximum JSON nesting depth (512)`);
+var advanceJsonDepth = (text7, previous3) => {
+  let { depth: depth2 = 0, inString = false, escaped = false } = previous3 ?? {};
+  const structural = /["\\{}[\]]/g;
+  if (escaped && text7.length > 0) {
+    structural.lastIndex = 1;
+    escaped = false;
+  }
+  while (structural.test(text7)) {
+    const char = text7[structural.lastIndex - 1];
+    if (char === '"') inString = !inString;
+    else if (inString) {
+      if (char === "\\") {
+        escaped = structural.lastIndex === text7.length;
+        structural.lastIndex++;
+      }
+    } else if (char === "{" || char === "[") {
+      if (++depth2 > 512) throw depthError();
+    } else if (char === "}" || char === "]") depth2 = Math.max(0, depth2 - 1);
+  }
+  return {
+    depth: depth2,
+    inString,
+    escaped
+  };
+};
+
+// node_modules/assistant-stream/dist/utils/json/json-parser-backend.js
+var registryKey = Symbol.for("assistant-stream.json-parser-backends.v1");
+var registryHost = globalThis;
+var createJsonParserBackend = (context) => registryHost[registryKey]?.at(-1)?.factory(context);
+
+// node_modules/assistant-stream/dist/utils/json/parse-partial-json-object.js
+var import_secure_json_parse = __toESM(require_secure_json_parse(), 1);
 
 // node_modules/assistant-stream/dist/utils/json/fix-json.js
 var HEX_DIGIT = /[0-9a-fA-F]/;
@@ -4805,7 +5409,6 @@ function fixJson(input) {
 }
 
 // node_modules/assistant-stream/dist/utils/json/parse-partial-json-object.js
-var import_secure_json_parse = __toESM(require_secure_json_parse(), 1);
 var PARTIAL_JSON_OBJECT_META_SYMBOL = Symbol("aui.parse-partial-json-object.meta");
 var getPartialJsonObjectMeta = (obj) => {
   return obj?.[PARTIAL_JSON_OBJECT_META_SYMBOL];
@@ -4817,7 +5420,7 @@ var parsePartialJsonObject = (json) => {
   } };
   try {
     const res = import_secure_json_parse.default.parse(json);
-    if (typeof res !== "object" || res === null) throw new Error("argsText is expected to be an object");
+    if (typeof res !== "object" || res === null || Array.isArray(res)) throw new Error("argsText is expected to be an object");
     res[PARTIAL_JSON_OBJECT_META_SYMBOL] = {
       state: "complete",
       partialPath: []
@@ -4827,7 +5430,7 @@ var parsePartialJsonObject = (json) => {
     try {
       const [fixedJson, partialPath] = fixJson(json);
       const res = import_secure_json_parse.default.parse(fixedJson);
-      if (typeof res !== "object" || res === null) throw new Error("argsText is expected to be an object");
+      if (typeof res !== "object" || res === null || Array.isArray(res)) throw new Error("argsText is expected to be an object");
       res[PARTIAL_JSON_OBJECT_META_SYMBOL] = {
         state: "partial",
         partialPath
@@ -4858,14 +5461,21 @@ var getPartialJsonObjectFieldState = (obj, fieldPath) => {
   return getFieldState(obj, meta, fieldPath.map(String));
 };
 
-// node_modules/assistant-stream/dist/utils/json/json-parser-backend.js
-var registryKey = Symbol.for("assistant-stream.json-parser-backends.v1");
-var registryHost = globalThis;
-var createJsonParserBackend = (context) => registryHost[registryKey]?.at(-1)?.factory(context);
-
 // node_modules/assistant-stream/dist/utils/json/incremental-json-object-parser.js
-var COMPLETE_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-var PARTIAL_NUMBER = /^-?$|^-?(?:0|[1-9]\d*)(?:\.\d*)?$|^-?(?:0|[1-9]\d*)(?:\.\d+)?[eE][+-]?\d*$/;
+var NUMBER_INCOMPLETE_SUFFIX = {
+  sign: 1,
+  zero: 0,
+  integer: 0,
+  point: 1,
+  fraction: 0,
+  exponent: 1,
+  "exponent-sign": 2,
+  "exponent-digits": 0
+};
+var MAX_EAGER_NUMBER_LENGTH = 1024;
+var SNAPSHOT_COST_PER_CHARACTER = 256;
+var OBJECT_ENTRY_COST = 8;
+var CONTAINER_COST = 4;
 var JSON_WHITESPACE = /^[\t\n\r ]$/;
 var HEX_DIGIT2 = /^[0-9a-fA-F]$/;
 var SINGLE_ESCAPES = {
@@ -4877,6 +5487,29 @@ var SINGLE_ESCAPES = {
   n: "\n",
   r: "\r",
   t: "	"
+};
+var nextNumberState = (state, char) => {
+  const isDigit = char >= "0" && char <= "9";
+  const isExponent = char === "e" || char === "E";
+  switch (state) {
+    case "sign":
+      return char === "0" ? "zero" : isDigit ? "integer" : void 0;
+    case "zero":
+      return char === "." ? "point" : isExponent ? "exponent" : void 0;
+    case "integer":
+      if (isDigit) return "integer";
+      return char === "." ? "point" : isExponent ? "exponent" : void 0;
+    case "point":
+      return isDigit ? "fraction" : void 0;
+    case "fraction":
+      return isDigit ? "fraction" : isExponent ? "exponent" : void 0;
+    case "exponent":
+      if (char === "+" || char === "-") return "exponent-sign";
+      return isDigit ? "exponent-digits" : void 0;
+    case "exponent-sign":
+    case "exponent-digits":
+      return isDigit ? "exponent-digits" : void 0;
+  }
 };
 var isContainer = (value) => typeof value === "object" && value !== null;
 var setValue = (target, key, value) => {
@@ -4915,29 +5548,41 @@ var createArgsSnapshot = (root4, state, partialPath) => {
   return result;
 };
 var materializeArgsSnapshot = (args) => {
+  let cost = 0;
   const pending = [args];
   while (pending.length > 0) {
     const container = pending.pop();
-    for (const key of Object.keys(container)) {
+    const isArray = Array.isArray(container);
+    const keys2 = isArray ? container.keys() : Object.keys(container);
+    for (const key of keys2) {
+      cost += isArray ? 1 : OBJECT_ENTRY_COST;
       const value = container[key];
       if (!isContainer(value)) continue;
+      cost += CONTAINER_COST;
       const copy = cloneContainer(value);
       setValue(container, key, copy);
       pending.push(copy);
     }
   }
-  return args;
+  return cost;
 };
 var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
   backend;
   text;
   mode = "start";
   root = {};
+  /** Values parsed after `root` was built, newest first; a snapshot writes them into it. */
+  pendingWrites;
   frames = [];
   token;
+  /** Arguments last published by this parser or by a parser it was appended from. */
   args;
+  /** Undefined while parsed values are waiting for `currentArgs` to publish them. */
   publishedArgs;
-  ownedContainers;
+  /** Defined once `args` is a snapshot of the parsed values. */
+  snapshotCost;
+  /** Whether the last snapshot kept the previous `args` to stay within the copy budget. */
+  heldBack = false;
   constructor(fallback) {
     this.args = fallback;
     this.publishedArgs = fallback;
@@ -4963,7 +5608,11 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
       parser.backend = createJsonParserBackend({
         text: text7,
         fallback,
-        createSnapshot: (value, state, partialPath) => materializeArgsSnapshot(createArgsSnapshot(value, state, [...partialPath]))
+        createSnapshot: (value, state, partialPath) => {
+          const args = createArgsSnapshot(value, state, [...partialPath]);
+          materializeArgsSnapshot(args);
+          return args;
+        }
       });
       if (parser.backend) {
         parser.publishedArgs = parser.backend.currentArgs;
@@ -4972,16 +5621,27 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
     } catch {
       parser.backend = void 0;
     }
-    parser.consumeDelta(text7, true);
-    parser.args = parser.snapshot(fallback);
-    if (parser.args !== fallback) parser.publishedArgs = parser.mode === "fallback" ? parser.args : void 0;
+    parser.consumeDelta(text7);
+    parser.settle(() => fallback);
     return parser;
   }
   get currentTextLength() {
     return this.text?.length ?? 0;
   }
   get currentArgs() {
-    return this.publishedArgs ??= materializeArgsSnapshot(this.args);
+    if (this.publishedArgs === void 0) {
+      this.args = this.snapshot();
+      this.publishedArgs = this.args;
+    }
+    return this.publishedArgs;
+  }
+  /** Like `currentArgs`, but publishes every parsed value even past the copy budget: for the last arguments a stream reports. */
+  get finalArgs() {
+    const args = this.currentArgs;
+    if (!this.heldBack) return args;
+    this.args = this.snapshot(true);
+    this.publishedArgs = this.args;
+    return this.args;
   }
   append(delta) {
     if (delta.length === 0) return this;
@@ -5008,19 +5668,20 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
     if (this.currentTextLength === 0) return IncrementalJsonObjectParser2.create(delta, this.args, false);
     if (this.mode === "complete") {
       const parser2 = IncrementalJsonObjectParser2.create(this.accumulatedText() + delta, this.args, false);
-      if (parser2.args === this.args) parser2.publishedArgs = this.currentArgs;
+      if (parser2.publishedArgs === this.args) {
+        parser2.args = this.currentArgs;
+        parser2.publishedArgs = parser2.args;
+      }
       return parser2;
     }
     const parser = this.clone();
-    const fallback = this.args;
     parser.consumeDelta(delta);
     parser.text = {
       length: (this.text?.length ?? 0) + delta.length,
       previous: this.text,
       value: delta
     };
-    parser.args = parser.snapshot(fallback);
-    parser.publishedArgs = parser.args === fallback ? this.currentArgs : parser.mode === "fallback" ? parser.args : void 0;
+    parser.settle(() => this.currentArgs);
     return parser;
   }
   clone() {
@@ -5028,20 +5689,46 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
     parser.text = this.text;
     parser.mode = this.mode;
     parser.root = this.root;
-    parser.frames = this.frames.map((frame) => ({
-      ...frame,
-      path: [...frame.path]
-    }));
-    parser.token = this.token ? {
-      ...this.token,
-      ..."path" in this.token && this.token.path ? { path: [...this.token.path] } : void 0
-    } : void 0;
+    parser.pendingWrites = this.pendingWrites;
+    parser.snapshotCost = this.snapshotCost;
+    parser.frames = this.frames.map((frame) => ({ ...frame }));
+    parser.token = this.token ? { ...this.token } : void 0;
     return parser;
   }
-  snapshot(fallback) {
-    if (this.mode === "fallback") return parsePartialJsonObject(this.accumulatedText()) ?? fallback;
-    if (this.mode === "start") return fallback;
-    return createArgsSnapshot(this.root, this.mode === "complete" ? "complete" : "partial", this.partialPath());
+  /** Publishes at once what needs no snapshot; parsed values are left for `currentArgs`. */
+  settle(fallback) {
+    if (this.mode === "parsing" || this.mode === "complete") {
+      this.publishedArgs = void 0;
+      return;
+    }
+    this.args = (this.mode === "fallback" ? parsePartialJsonObject(this.accumulatedText()) : void 0) ?? fallback();
+    this.publishedArgs = this.args;
+  }
+  snapshot(force = false) {
+    const last = this.snapshotCost;
+    this.heldBack = !force && last !== void 0 && this.mode !== "complete" && (this.currentTextLength - last.textLength) * SNAPSHOT_COST_PER_CHARACTER < last.cost;
+    if (this.heldBack) return this.args;
+    const writes = [];
+    for (let write = this.pendingWrites; write; write = write.previous) writes.push(write);
+    try {
+      const ownedContainers = /* @__PURE__ */ new Set();
+      let root4 = this.root;
+      for (let index3 = writes.length - 1; index3 >= 0; index3--) {
+        const { path: path2, value } = writes[index3];
+        root4 = writeAtPath(root4, path2, isContainer(value) ? cloneContainer(value) : value, ownedContainers);
+      }
+      this.root = root4;
+      this.pendingWrites = void 0;
+    } catch {
+      this.mode = "fallback";
+      return parsePartialJsonObject(this.accumulatedText()) ?? this.args;
+    }
+    const args = createArgsSnapshot(this.root, this.mode === "complete" ? "complete" : "partial", this.partialPath());
+    this.snapshotCost = {
+      textLength: this.currentTextLength,
+      cost: materializeArgsSnapshot(args)
+    };
+    return args;
   }
   accumulatedText() {
     const chunks = [];
@@ -5056,16 +5743,14 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
   isFallback() {
     return this.mode === "fallback";
   }
-  consumeDelta(delta, ownsRoot = false) {
+  consumeDelta(delta) {
     if (this.isFallback()) return;
-    this.ownedContainers = ownsRoot ? /* @__PURE__ */ new Set([this.root]) : /* @__PURE__ */ new Set();
     for (const char of delta) {
       this.consumeCharacter(char);
       if (this.isFallback()) break;
     }
     if (!this.isFallback() && this.token?.kind === "string" && this.token.role === "value") this.writeValue(this.token.path, this.token.value);
-    else if (!this.isFallback() && this.token?.kind === "number" && COMPLETE_NUMBER.test(this.token.value)) this.writeValue(this.token.path, Number(this.token.value));
-    this.ownedContainers = void 0;
+    else if (!this.isFallback() && this.token?.kind === "number") this.writeNumber(this.token, true);
   }
   consumeCharacter(char) {
     let reconsume = true;
@@ -5179,14 +5864,14 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
         value,
         offset: 1
       };
-    } else if (char === "-" || char >= "0" && char <= "9") {
-      this.token = {
-        kind: "number",
-        path: path2,
-        value: char
-      };
-      if (COMPLETE_NUMBER.test(char)) this.writeValue(path2, Number(char));
-    } else this.mode = "fallback";
+    } else if (char === "-" || char >= "0" && char <= "9") this.token = {
+      kind: "number",
+      path: path2,
+      value: char,
+      state: char === "-" ? "sign" : char === "0" ? "zero" : "integer",
+      written: 0
+    };
+    else this.mode = "fallback";
   }
   startKeyString() {
     this.token = {
@@ -5272,23 +5957,27 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
     return false;
   }
   consumeNumber(token, char) {
-    if (char >= "0" && char <= "9" || char === "e" || char === "E" || char === "+" || char === "-" || char === ".") {
-      const value = token.value + char;
-      if (!PARTIAL_NUMBER.test(value)) {
-        this.mode = "fallback";
-        return false;
-      }
-      token.value = value;
-      if (COMPLETE_NUMBER.test(token.value)) this.writeValue(token.path, Number(token.value));
+    const state = nextNumberState(token.state, char);
+    if (state) {
+      token.value += char;
+      token.state = state;
       return false;
     }
-    if (!COMPLETE_NUMBER.test(token.value)) {
+    if (NUMBER_INCOMPLETE_SUFFIX[token.state] !== 0) {
       this.mode = "fallback";
       return false;
     }
+    this.writeNumber(token);
     this.token = void 0;
     this.finishValue();
     return true;
+  }
+  writeNumber(token, partial = false) {
+    const length = token.value.length - NUMBER_INCOMPLETE_SUFFIX[token.state];
+    if (length === token.written) return;
+    if (partial && length > MAX_EAGER_NUMBER_LENGTH && length < 2 * token.written) return;
+    token.written = length;
+    this.writeValue(token.path, Number(token.value.slice(0, length)));
   }
   consumeLiteral(token, char) {
     if (char !== token.value[token.offset]) {
@@ -5316,2031 +6005,84 @@ var IncrementalJsonObjectParser = class IncrementalJsonObjectParser2 {
     else this.finishValue();
   }
   writeValue(path2, value) {
+    this.pendingWrites = {
+      previous: this.pendingWrites,
+      path: path2,
+      value
+    };
+  }
+};
+
+// node_modules/assistant-stream/dist/utils/AsyncIterableStream.js
+function streamIteratorPolyfill() {
+  const reader = this.getReader();
+  let finished = false;
+  let ongoing = Promise.resolve();
+  const enqueue = (operation) => {
+    const result = ongoing.then(operation);
+    ongoing = result.then(() => void 0, () => void 0);
+    return result;
+  };
+  const cancel = async (reason) => {
+    if (finished) return;
+    finished = true;
     try {
-      this.root = writeAtPath(this.root, path2, value, this.ownedContainers ?? /* @__PURE__ */ new Set());
-    } catch {
-      this.mode = "fallback";
+      return reader.cancel(reason);
+    } finally {
+      reader.releaseLock();
     }
-  }
-};
-
-// node_modules/assistant-stream/dist/core/utils/generateId.js
-var generateId2 = customAlphabet("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 7);
-
-// node_modules/assistant-stream/dist/core/utils/stream/createControllerStream.js
-var createControllerStream = (readable, makeController) => new ReadableStream({
-  start(controller) {
-    return readable.start?.(makeController(controller));
-  },
-  pull(controller) {
-    return readable.pull?.(makeController(controller));
-  },
-  cancel(reason) {
-    return readable.cancel?.(reason);
-  }
-});
-var createControllerStreamPair = (makeController, onCancel) => {
-  let controller;
-  return [createControllerStream({
-    start(value) {
-      controller = value;
-    },
-    cancel(reason) {
-      return onCancel?.(controller, reason);
-    }
-  }, makeController), controller];
-};
-
-// node_modules/assistant-stream/dist/core/utils/Counter.js
-var Counter = class {
-  value = -1;
-  up() {
-    return ++this.value;
-  }
-};
-
-// node_modules/assistant-stream/dist/core/utils/stream/path-utils.js
-var PathAppendEncoder = class extends TransformStream {
-  constructor(idx) {
-    super({ transform(chunk, controller) {
-      const append = (partIndex) => controller.enqueue({
-        ...chunk,
-        path: [partIndex, ...chunk.path]
-      });
-      if (typeof idx === "number") return append(idx);
-      else if (idx.value !== void 0) return append(idx.value);
-      else return idx.promise.then(append);
-    } });
-  }
-};
-var PathAppendDecoder = class extends TransformStream {
-  constructor(idx) {
-    super({ transform(chunk, controller) {
-      const { path: [idx2, ...path2] } = chunk;
-      if (idx !== idx2) throw new Error(`Path mismatch: expected ${idx}, got ${idx2}`);
-      controller.enqueue({
-        ...chunk,
-        path: path2
-      });
-    } });
-  }
-};
-var createPathMergeMapper = (nextPartIndex) => {
-  const innerCounter = new Counter();
-  const mapping = /* @__PURE__ */ new Map();
-  return (chunk) => {
-    if (chunk.type === "part-start" && chunk.path.length === 0) mapping.set(innerCounter.up(), nextPartIndex());
-    const [idx, ...path2] = chunk.path;
-    if (idx === void 0) return chunk;
-    const mappedIdx = mapping.get(idx);
-    if (mappedIdx === void 0) throw new Error("Path not found");
-    return {
-      ...chunk,
-      path: [mappedIdx, ...path2]
-    };
   };
-};
-
-// node_modules/assistant-stream/dist/utils/promiseWithResolvers.js
-var promiseWithResolvers = () => {
-  let resolve;
-  let reject;
-  const promise = new Promise((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  if (!resolve || !reject) throw new Error("Failed to create promise");
-  return {
-    promise,
-    resolve,
-    reject
-  };
-};
-
-// node_modules/assistant-stream/dist/core/utils/stream/merge.js
-var createMergeStream = () => {
-  const list4 = [];
-  const pendingPartIndexes = /* @__PURE__ */ new Set();
-  const contentCounter = new Counter();
-  let sealed = false;
-  let cancelled = false;
-  let errored = false;
-  let controller;
-  let rawChunkBatch;
-  let rawBarrier;
-  let pendingRawBatches = 0;
-  let currentPull;
-  let cleanupPromise;
-  const releaseHolds = (item) => {
-    for (const hold of item.holds) hold.reached.resolve();
-    item.holds = [];
-  };
-  const cancelAllReaders = () => {
-    rawChunkBatch = void 0;
-    for (const partIndex of pendingPartIndexes) {
-      partIndex.reference.value = -1;
-      partIndex.resolve(-1);
-    }
-    pendingPartIndexes.clear();
-    if (!cleanupPromise) {
-      const items = list4.splice(0);
-      for (const item of items) {
-        item.orderedFinish?.delivered.resolve();
-        releaseHolds(item);
+  const iterator = {
+    next: () => enqueue(async () => {
+      if (finished) return {
+        done: true,
+        value: void 0
+      };
+      try {
+        const result = await reader.read();
+        if (result.done) {
+          finished = true;
+          reader.releaseLock();
+        }
+        return result;
+      } catch (error) {
+        finished = true;
+        reader.releaseLock();
+        throw error;
       }
-      cleanupPromise = Promise.all(items.map(async (item) => {
-        try {
-          await item.reader.cancel().catch(() => void 0);
-          await item.pipeTask;
-        } finally {
-          item.reader.releaseLock();
-        }
-      })).then(() => void 0);
-    }
-    return cleanupPromise;
-  };
-  const handleError = (e) => {
-    if (cancelled || errored) return;
-    errored = true;
-    console.error(e);
-    cancelAllReaders();
-    controller.error(e);
-    currentPull?.reject(e);
-    currentPull = void 0;
-  };
-  const handlePull = (item) => {
-    if (!item.promise) item.promise = item.reader.read().then(async ({ done, value }) => {
-      if (cancelled || errored) return;
-      if (done) {
-        item.orderedFinish?.delivered.resolve();
-        list4.splice(list4.indexOf(item), 1);
-        item.reader.releaseLock();
-        releaseHolds(item);
-        if (sealed && list4.length === 0 && pendingRawBatches === 0) controller.close();
-      } else {
-        if (item.gate) {
-          await item.gate;
-          item.gate = void 0;
-          if (cancelled || errored) return;
-        }
-        while (item.holds[0] && item.delivered >= item.holds[0].writtenBefore) {
-          await item.holds[0].flushed;
-          item.holds.shift();
-          if (cancelled || errored) return;
-        }
-        if (value.type === "part-finish" && item.orderedFinish) {
-          await item.orderedFinish.previous();
-          if (cancelled || errored) return;
-        }
-        controller.enqueue(item.pathMapper?.(value) ?? value);
-        item.delivered++;
-        for (const hold of item.holds) if (item.delivered >= hold.writtenBefore) hold.reached.resolve();
-        if (value.type === "part-finish") item.orderedFinish?.delivered.resolve();
-      }
-      item.promise = void 0;
-      currentPull?.resolve();
-      currentPull = void 0;
-    }).catch((error) => {
-      item.promise = void 0;
-      handleError(error);
-    });
-  };
-  const readable = new ReadableStream({
-    start(c2) {
-      controller = c2;
-    },
-    pull() {
-      currentPull = promiseWithResolvers();
-      list4.forEach((item) => {
-        handlePull(item);
-      });
-      return currentPull.promise;
-    },
-    async cancel() {
-      cancelled = true;
-      const cleanup = cancelAllReaders();
-      currentPull?.resolve();
-      currentPull = void 0;
-      await cleanup;
-    }
-  });
-  const holdChild = (item, flushed) => {
-    const hold = {
-      writtenBefore: item.written(),
-      reached: promiseWithResolvers(),
-      flushed
-    };
-    if (item.delivered >= hold.writtenBefore) hold.reached.resolve();
-    item.holds.push(hold);
-    return hold.reached.promise;
-  };
-  const enqueueRawChunk = (chunk, partIndex) => {
-    const waitForPartWrites = chunk.type === "part-start" || chunk.type === "step-finish" || chunk.type === "message-finish" || chunk.type === "error";
-    if (list4.length > 0 || waitForPartWrites) rawChunkBatch = void 0;
-    if (!rawChunkBatch) {
-      const batch = [];
-      rawChunkBatch = batch;
-      pendingRawBatches++;
-      const previous3 = rawBarrier;
-      const parts = waitForPartWrites ? list4.filter((item) => item.written) : [];
-      const flushed = previous3 || parts.length > 0 ? promiseWithResolvers() : void 0;
-      const reached = flushed ? parts.map((item) => holdChild(item, flushed.promise)) : [];
-      if (flushed) rawBarrier = flushed.promise;
-      Promise.resolve().then(async () => {
-        if (previous3) await previous3;
-        if (reached.length > 0) await Promise.all(reached);
-        pendingRawBatches--;
-        if (rawChunkBatch === batch) rawChunkBatch = void 0;
-        if (cancelled || errored) return;
-        for (const { chunk: rawChunk, partIndex: partIndex2 } of batch) {
-          if (rawChunk.type === "part-start" && rawChunk.path.length === 0) {
-            const index3 = contentCounter.up();
-            if (partIndex2) {
-              pendingPartIndexes.delete(partIndex2);
-              partIndex2.reference.value = index3;
-              partIndex2.resolve(index3);
-            }
-          }
-          controller.enqueue(rawChunk);
-        }
-        if (sealed && list4.length === 0 && pendingRawBatches === 0) controller.close();
-        currentPull?.resolve();
-        currentPull = void 0;
-      }).catch(handleError).finally(() => {
-        if (!flushed) return;
-        flushed.resolve();
-        if (rawBarrier === flushed.promise) rawBarrier = void 0;
-      });
-    }
-    rawChunkBatch.push({
-      chunk,
-      partIndex
-    });
-    if (waitForPartWrites) rawChunkBatch = void 0;
-  };
-  const addStream = (stream, pipeTask, options) => {
-    const handledPipeTask = pipeTask?.catch(() => void 0);
-    if (cancelled || errored) {
-      stream.cancel().catch(() => void 0);
-      return;
-    }
-    if (sealed) {
-      stream.cancel().catch(() => void 0);
-      throw new Error("Cannot add streams after the run callback has settled.");
-    }
-    rawChunkBatch = void 0;
-    const item = {
-      reader: stream.getReader(),
-      pipeTask: handledPipeTask,
-      orderedFinish: options?.orderedFinish,
-      written: options?.written,
-      delivered: 0,
-      gate: rawBarrier,
-      holds: [],
-      pathMapper: options?.pathTransform === "merge" ? createPathMergeMapper(() => contentCounter.up()) : void 0
-    };
-    list4.push(item);
-    handlePull(item);
-  };
-  return {
-    readable,
-    isSealed() {
-      return sealed;
-    },
-    isCancelled() {
-      return cancelled;
-    },
-    isErrored() {
-      return errored;
-    },
-    seal() {
-      if (sealed || cancelled || errored) return;
-      sealed = true;
-      if (list4.length === 0 && pendingRawBatches === 0) controller.close();
-    },
-    addStream,
-    enqueuePartStart(chunk) {
-      if (cancelled || errored) return {
-        value: -1,
-        promise: Promise.resolve(-1)
+    }),
+    return: (value) => enqueue(async () => {
+      await cancel(value);
+      return {
+        done: true,
+        value
       };
-      if (sealed) throw new Error("Cannot add streams after the run callback has settled.");
-      const deferred = promiseWithResolvers();
-      const reference = {
-        value: void 0,
-        promise: deferred.promise
-      };
-      const reservation = {
-        reference,
-        resolve: deferred.resolve
-      };
-      pendingPartIndexes.add(reservation);
-      enqueueRawChunk(chunk, reservation);
-      return reference;
-    },
-    enqueue(chunk) {
-      if (cancelled || errored) return;
-      if (sealed) throw new Error("Cannot add streams after the run callback has settled.");
-      enqueueRawChunk(chunk);
-    }
-  };
-};
-
-// node_modules/assistant-stream/dist/core/utils/stream/controller-guards.js
-var isClosedControllerError = (error) => error instanceof TypeError;
-var enqueueIfOpen = (controller, chunk, onDrop) => {
-  try {
-    controller.enqueue(chunk);
-  } catch (error) {
-    if (!isClosedControllerError(error)) throw error;
-    onDrop?.(error);
-  }
-};
-var closeIfOpen = (controller) => {
-  try {
-    controller.close();
-  } catch (error) {
-    if (!isClosedControllerError(error)) throw error;
-  }
-};
-
-// node_modules/assistant-stream/dist/core/modules/text.js
-var TextStreamControllerImpl = class {
-  _controller;
-  _strict;
-  _isClosed = false;
-  _ignoreAppends = false;
-  _warnedDropped = false;
-  constructor(controller, options = {}) {
-    this._controller = controller;
-    this._strict = options.strict ?? true;
-  }
-  append(textDelta, providerMetadata) {
-    if (this._ignoreAppends) return this;
-    const chunk = {
-      type: "text-delta",
-      path: [],
-      textDelta,
-      ...providerMetadata != null && { providerMetadata }
-    };
-    if (this._isClosed) {
-      if (this._strict) throw new TypeError("Cannot append to a closed TextStreamController");
-      enqueueIfOpen(this._controller, chunk, this._warnDroppedAfterClose);
+    }),
+    throw: (error) => enqueue(async () => {
+      await cancel(void 0);
+      throw error;
+    }),
+    [Symbol.asyncIterator]() {
       return this;
     }
-    enqueueIfOpen(this._controller, chunk);
-    return this;
-  }
-  _warnDroppedAfterClose = (error) => {
-    if (this._warnedDropped) return;
-    this._warnedDropped = true;
-    console.error(`Dropped text delta for closed stream: ${String(error)}`);
   };
-  close(providerMetadata) {
-    if (this._isClosed) return;
-    this._isClosed = true;
-    enqueueIfOpen(this._controller, {
-      type: "part-finish",
-      path: [],
-      ...providerMetadata != null && { providerMetadata }
-    });
-    closeIfOpen(this._controller);
-  }
-  __internal_close() {
-    if (this._isClosed) return;
-    this._ignoreAppends = true;
-    this.close();
-  }
-  __internal_truncate() {
-    if (this._isClosed) return;
-    this._ignoreAppends = true;
-    this._isClosed = true;
-    closeIfOpen(this._controller);
-  }
-};
-
-// node_modules/assistant-stream/dist/core/tool/ToolResponse.js
-var TOOL_RESPONSE_SYMBOL = Symbol.for("aui.tool-response");
-var NO_RESULT = "<no result>";
-var ToolResponse = class ToolResponse2 {
-  get [TOOL_RESPONSE_SYMBOL]() {
-    return true;
-  }
-  artifact;
-  result;
-  isError;
-  isPreliminary;
-  modelContent;
-  messages;
-  constructor(options) {
-    if (options.artifact !== void 0) this.artifact = options.artifact;
-    const result = options.result;
-    this.result = result === void 0 ? NO_RESULT : result;
-    this.isError = options.isError ?? false;
-    if (options.isPreliminary) this.isPreliminary = true;
-    if (options.modelContent !== void 0) this.modelContent = options.modelContent;
-    if (options.messages !== void 0) this.messages = options.messages;
-  }
-  static [Symbol.hasInstance](obj) {
-    return typeof obj === "object" && obj !== null && TOOL_RESPONSE_SYMBOL in obj;
-  }
-  /**
-  * Converts a plain tool return value into a {@link ToolResponse}.
-  *
-  * Existing `ToolResponse` instances are returned unchanged. `undefined`
-  * becomes the string `"<no result>"` so downstream protocol chunks always
-  * carry a concrete result.
-  */
-  static toResponse(result) {
-    if (result instanceof ToolResponse2) return result;
-    return new ToolResponse2({ result: result === void 0 ? NO_RESULT : result });
-  }
-};
-
-// node_modules/assistant-stream/dist/core/modules/tool-call.js
-var ToolCallStreamControllerImpl = class {
-  _isClosed = false;
-  _hasArgsText = false;
-  _argsTextState = "open";
-  _controller;
-  _argsTextController;
-  _options;
-  constructor(_controller, options = {}) {
-    this._controller = _controller;
-    this._options = options;
-    this._argsTextController = new TextStreamControllerImpl({
-      enqueue: (chunk) => {
-        if (this._argsTextState !== "open") throw new TypeError("Cannot append to finished tool-call args");
-        if (chunk.type === "text-delta") {
-          this._hasArgsText = true;
-          this._controller.enqueue(chunk);
-          return;
-        }
-        this._argsTextState = "finishing";
-        queueMicrotask(() => this._finishArgsText());
-      },
-      close: () => {
-      }
-    }, { strict: this._options.strict });
-  }
-  _finishArgsText() {
-    if (this._argsTextState !== "finishing") return;
-    this._argsTextState = "finished";
-    if (!this._hasArgsText) enqueueIfOpen(this._controller, {
-      type: "text-delta",
-      textDelta: "{}",
-      path: []
-    });
-    enqueueIfOpen(this._controller, {
-      type: "tool-call-args-text-finish",
-      path: []
-    });
-  }
-  get argsText() {
-    return this._argsTextController;
-  }
-  async setResponse(response) {
-    if (this._isClosed) return;
-    const result = response.result;
-    enqueueIfOpen(this._controller, {
-      type: "result",
-      path: [],
-      ...response.artifact !== void 0 ? { artifact: response.artifact } : {},
-      result: result === void 0 ? NO_RESULT : result,
-      isError: response.isError ?? false,
-      ...response.isPreliminary ? { isPreliminary: true } : {},
-      ...response.modelContent !== void 0 ? { modelContent: response.modelContent } : {},
-      ...response.messages !== void 0 ? { messages: response.messages } : {}
-    });
-    if (response.isPreliminary) {
-      this._argsTextController.close();
-      this._finishArgsText();
-    } else await this.close();
-  }
-  setApproval(approval) {
-    enqueueIfOpen(this._controller, {
-      type: "tool-call-approval",
-      path: [],
-      approval
-    });
-  }
-  async close() {
-    if (this._isClosed) return;
-    this._isClosed = true;
-    this._options.onClose?.();
-    this._argsTextController.close();
-    this._finishArgsText();
-    enqueueIfOpen(this._controller, {
-      type: "part-finish",
-      path: []
-    });
-    closeIfOpen(this._controller);
-  }
-  __internal_truncate() {
-    if (this._isClosed) return;
-    this._isClosed = true;
-    this._finishArgsText();
-    this._argsTextController.__internal_truncate();
-    this._argsTextState = "finished";
-    closeIfOpen(this._controller);
-  }
-};
-
-// node_modules/assistant-stream/dist/core/modules/assistant-stream.js
-var createCountedPartStream = (makeController) => {
-  let written = 0;
-  const [stream, controller] = createControllerStreamPair((c2) => makeController({
-    get desiredSize() {
-      return c2.desiredSize;
+  const asyncDispose = Symbol.asyncDispose;
+  if (asyncDispose) Object.defineProperty(iterator, asyncDispose, {
+    value: async () => {
+      await iterator.return();
     },
-    enqueue(chunk) {
-      c2.enqueue(chunk);
-      written++;
-    },
-    close() {
-      c2.close();
-    },
-    error(reason) {
-      c2.error(reason);
-    }
-  }));
-  return [
-    stream,
-    controller,
-    () => written
-  ];
-};
-var AssistantStreamControllerImpl = class AssistantStreamControllerImpl2 {
-  _state;
-  _parentId;
-  constructor(state, options = {}) {
-    this._state = state || {
-      strict: options.strict ?? true,
-      merger: createMergeStream(),
-      openInputs: /* @__PURE__ */ new Set(),
-      lastToolCallFinish: Promise.resolve()
-    };
-  }
-  get __internal_isClosed() {
-    return this._state.merger.isSealed() || this._state.merger.isCancelled() || this._state.merger.isErrored();
-  }
-  get __internal_isCancelled() {
-    return this._state.merger.isCancelled();
-  }
-  __internal_getReadable() {
-    return this._state.merger.readable;
-  }
-  __internal_endOpenInputs() {
-    this._state.append = void 0;
-    for (const end of this._state.openInputs) end();
-    this._state.openInputs.clear();
-  }
-  __internal_subscribeToClose(callback) {
-    this._state.closeSubscriber = callback;
-  }
-  _addTransformedStream(stream, transformer, options) {
-    if (stream.locked) throw new TypeError("Cannot merge a stream that is already locked to a reader.");
-    const pipeTask = stream.pipeTo(transformer.writable).catch(async (error) => {
-      await transformer.writable.abort(error).catch(() => void 0);
-      throw error;
-    });
-    this._state.merger.addStream(transformer.readable, pipeTask, options);
-    return pipeTask;
-  }
-  _trackOpenInput(pipeTask, end) {
-    const { openInputs } = this._state;
-    openInputs.add(end);
-    const forget = () => openInputs.delete(end);
-    pipeTask.then(forget, forget);
-  }
-  _addPart(part, stream, written, end, orderedFinish) {
-    if (this._state.append) {
-      this._state.append.controller.close();
-      this._state.append = void 0;
-    }
-    const partIndex = this._state.merger.enqueuePartStart({
-      type: "part-start",
-      part,
-      path: []
-    });
-    const pipeTask = this._addTransformedStream(stream, new PathAppendEncoder(partIndex), {
-      orderedFinish,
-      written
-    });
-    if (end) this._trackOpenInput(pipeTask, end);
-  }
-  merge(stream) {
-    this._addTransformedStream(stream, new TransformStream(), { pathTransform: "merge" });
-  }
-  appendText(textDelta) {
-    if (this._state.append?.kind !== "text" || this._state.append.parentId !== this._parentId) this._state.append = {
-      kind: "text",
-      parentId: this._parentId,
-      controller: this.addTextPart()
-    };
-    this._state.append.controller.append(textDelta);
-  }
-  appendReasoning(textDelta, options) {
-    if (options !== void 0 || this._state.append?.kind !== "reasoning" || this._state.append.parentId !== this._parentId) this._state.append = {
-      kind: "reasoning",
-      parentId: this._parentId,
-      controller: this.addReasoningPart(options)
-    };
-    if (options !== void 0 && textDelta.length === 0) return;
-    this._state.append.controller.append(textDelta);
-  }
-  addTextPart(options) {
-    const [stream, controller, written] = createCountedPartStream((c2) => new TextStreamControllerImpl(c2, { strict: this._state.strict }));
-    this._addPart(this._withParentIdOption({
-      type: "text",
-      ...options
-    }), stream, written, () => controller.__internal_close());
-    return controller;
-  }
-  addReasoningPart(options) {
-    const [stream, controller, written] = createCountedPartStream((c2) => new TextStreamControllerImpl(c2, { strict: this._state.strict }));
-    this._addPart(this._withParentIdOption({
-      type: "reasoning",
-      ...options
-    }), stream, written, () => controller.__internal_close());
-    return controller;
-  }
-  addToolCallPart(options) {
-    const opt = typeof options === "string" ? { toolName: options } : options;
-    const toolName = opt.toolName;
-    const toolCallId = opt.toolCallId ?? generateId2();
-    const delivered = promiseWithResolvers();
-    let previous3 = Promise.resolve();
-    const [stream, controller, written] = createCountedPartStream((c2) => new ToolCallStreamControllerImpl(c2, {
-      strict: this._state.strict,
-      onClose: () => {
-        previous3 = this._state.lastToolCallFinish;
-        this._state.lastToolCallFinish = delivered.promise;
-      }
-    }));
-    this._addPart({
-      type: "tool-call",
-      toolName,
-      toolCallId,
-      ...opt.providerExecuted && { providerExecuted: true },
-      ...this._parentId && { parentId: this._parentId }
-    }, stream, written, () => controller.__internal_truncate(), {
-      previous: () => previous3,
-      delivered
-    });
-    if (opt.argsText !== void 0) {
-      controller.argsText.append(opt.argsText);
-      controller.argsText.close();
-    }
-    if (opt.args !== void 0) {
-      controller.argsText.append(JSON.stringify(opt.args));
-      controller.argsText.close();
-    }
-    if (opt.response !== void 0) controller.setResponse(opt.response);
-    return controller;
-  }
-  _finishedPartStream() {
-    return new ReadableStream({ start(controller) {
-      controller.enqueue({
-        type: "part-finish",
-        path: []
-      });
-      controller.close();
-    } });
-  }
-  _withParentIdOption(options) {
-    if (!this._parentId) return options;
-    return {
-      ...options,
-      parentId: this._parentId
-    };
-  }
-  appendSource(options) {
-    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), () => 1);
-  }
-  appendFile(options) {
-    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), () => 1);
-  }
-  appendData(options) {
-    this._addPart(this._withParentIdOption(options), this._finishedPartStream(), () => 1);
-  }
-  enqueue(chunk) {
-    this._state.merger.enqueue(chunk);
-  }
-  withParentId(parentId) {
-    const controller = new AssistantStreamControllerImpl2(this._state);
-    controller._parentId = parentId;
-    return controller;
-  }
-  close() {
-    this._state.append?.controller?.close();
-    this._state.merger.seal();
-    this._state.closeSubscriber?.();
-  }
-};
-function createAssistantStream(callback, options = {}) {
-  const controller = new AssistantStreamControllerImpl(void 0, options);
-  const runTask = async () => {
-    try {
-      await callback(controller);
-    } catch (e) {
-      if (!controller.__internal_isClosed) {
-        controller.enqueue({
-          type: "error",
-          path: [],
-          error: String(e)
-        });
-        controller.__internal_endOpenInputs();
-      } else if (!controller.__internal_isCancelled) console.error(e);
-    } finally {
-      if (!controller.__internal_isClosed) controller.close();
-    }
-  };
-  runTask();
-  return controller.__internal_getReadable();
+    writable: true,
+    configurable: true
+  });
+  return iterator;
 }
-function createAssistantStreamController(options = {}) {
-  const { resolve, promise } = promiseWithResolvers();
-  let controller;
-  return [createAssistantStream((c2) => {
-    controller = c2;
-    controller.__internal_subscribeToClose(resolve);
-    return promise;
-  }, options), controller];
+function asAsyncIterableStream(source) {
+  source[Symbol.asyncIterator] ??= streamIteratorPolyfill;
+  return source;
 }
 
-// node_modules/assistant-stream/dist/core/utils/stream/AssistantMetaTransformStream.js
-var AssistantMetaTransformStream = class extends TransformStream {
-  constructor() {
-    const parts = [];
-    super({ transform(chunk, controller) {
-      if (chunk.type === "part-start") {
-        if (chunk.path.length !== 0) {
-          controller.error(/* @__PURE__ */ new Error("Nested parts are not supported"));
-          return;
-        }
-        parts.push(chunk.part);
-        controller.enqueue(chunk);
-        return;
-      }
-      if (chunk.type === "text-delta" || chunk.type === "result" || chunk.type === "part-finish" || chunk.type === "tool-call-args-text-finish" || chunk.type === "tool-call-approval") {
-        if (chunk.path.length !== 1) {
-          controller.error(/* @__PURE__ */ new Error(`${chunk.type} chunks must have a path of length 1`));
-          return;
-        }
-        const idx = chunk.path[0];
-        if (idx < 0 || idx >= parts.length) {
-          controller.error(/* @__PURE__ */ new Error(`Invalid path index: ${idx}`));
-          return;
-        }
-        const part = parts[idx];
-        controller.enqueue({
-          ...chunk,
-          meta: part
-        });
-        return;
-      }
-      controller.enqueue(chunk);
-    } });
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/thread-message-like.js
-var convertDataPrefixedPart = (type, data, id) => {
-  if (!type?.startsWith("data-")) return void 0;
-  return {
-    type: "data",
-    name: type.substring(5),
-    data,
-    ...typeof id === "string" && { id }
-  };
-};
-var isString2 = (value) => typeof value === "string";
-var keepWellFormed = (part) => isStoredMessagePart(part) ? withoutInvalidOptionals(part) : null;
-var fromThreadMessageLike = (like, fallbackId, fallbackStatus) => {
-  const { role, id, createdAt, attachments, status, metadata } = like;
-  const common = {
-    id: id ?? fallbackId,
-    createdAt: createdAt ?? /* @__PURE__ */ new Date()
-  };
-  const content3 = typeof like.content === "string" ? [{
-    type: "text",
-    text: like.content
-  }] : like.content;
-  const sanitizeImageContent = ({ image: image3, ...rest }) => {
-    if (typeof image3 !== "string") return null;
-    if (parseDataUrl(image3)?.mimeType.startsWith("image/") || /^(https:\/\/|blob:)/i.test(image3)) return withoutInvalidOptionals({
-      ...rest,
-      image: image3
-    });
-    console.warn(`Invalid image data format detected`);
-    return null;
-  };
-  if (role !== "user" && attachments?.length) throw new Error("attachments are only supported for user messages");
-  if (role !== "assistant" && status) throw new Error("status is only supported for assistant messages");
-  if (role !== "assistant" && metadata?.steps) throw new Error("metadata.steps is only supported for assistant messages");
-  switch (role) {
-    case "assistant":
-      return {
-        ...common,
-        role,
-        content: content3.map((part) => {
-          const type = part.type;
-          switch (type) {
-            case "text":
-              if (!isString2(part.text) || !part.text.trim()) return null;
-              return part;
-            case "reasoning": {
-              const text7 = isString2(part.text) ? part.text : "";
-              const summary = isString2(part.unstable_summary) ? part.unstable_summary : void 0;
-              if (!text7.trim() && !summary?.trim()) return null;
-              if (text7 === part.text && summary === part.unstable_summary) return part;
-              const { unstable_summary: _summary, ...rest } = part;
-              return {
-                ...rest,
-                text: text7,
-                ...summary !== void 0 && { unstable_summary: summary }
-              };
-            }
-            case "file":
-            case "source":
-              return keepWellFormed(part);
-            case "image":
-              return sanitizeImageContent(part);
-            case "data":
-              return part;
-            case "generative-ui":
-              return part;
-            case "tool-call": {
-              const { parentId, messages, unstable_interactions, ...basePart } = part;
-              const interactions = readToolInteractionLog(unstable_interactions);
-              const commonProps = {
-                ...basePart,
-                toolCallId: part.toolCallId || `tool-${generateId()}`,
-                ...parentId !== void 0 && { parentId },
-                ...messages !== void 0 && { messages },
-                ...interactions !== void 0 && { unstable_interactions: interactions }
-              };
-              if (part.args) return {
-                ...commonProps,
-                args: part.args,
-                argsText: part.argsText ?? JSON.stringify(part.args)
-              };
-              return {
-                ...commonProps,
-                args: parsePartialJsonObject(part.argsText ?? "") ?? {},
-                argsText: part.argsText ?? ""
-              };
-            }
-            case "audio":
-              throw new Error(`Unsupported assistant message part type: ${type}`);
-            default: {
-              const dataType = type;
-              const converted = convertDataPrefixedPart(dataType, part.data, part.id);
-              if (converted) return converted;
-              throw new Error(`Unsupported assistant message part type: ${dataType}`);
-            }
-          }
-        }).filter((c2) => !!c2),
-        status: status ?? fallbackStatus,
-        metadata: {
-          ...metadata?.runId !== void 0 && { runId: metadata.runId },
-          unstable_state: metadata?.unstable_state ?? null,
-          unstable_annotations: metadata?.unstable_annotations ?? [],
-          unstable_data: metadata?.unstable_data ?? [],
-          custom: metadata?.custom ?? {},
-          steps: metadata?.steps ?? [],
-          ...metadata?.timing && { timing: metadata.timing },
-          ...metadata?.submittedFeedback && { submittedFeedback: metadata.submittedFeedback },
-          ...metadata?.isOptimistic && { isOptimistic: true },
-          ...metadata?.modality && { modality: metadata.modality }
-        }
-      };
-    case "user":
-      return {
-        ...common,
-        role,
-        content: content3.filter((part) => part.type !== "text" || isString2(part.text)).map((part) => {
-          const type = part.type;
-          switch (type) {
-            case "file":
-            case "image":
-              return keepWellFormed(part);
-            case "text":
-            case "audio":
-            case "data":
-              return part;
-            case "reasoning":
-            case "source":
-            case "generative-ui":
-            case "tool-call":
-              throw new Error(`Unsupported user message part type: ${type}`);
-            default: {
-              const dataType = type;
-              const converted = convertDataPrefixedPart(dataType, part.data, part.id);
-              if (converted) return converted;
-              throw new Error(`Unsupported user message part type: ${dataType}`);
-            }
-          }
-        }).filter((part) => part !== null),
-        attachments: (attachments ?? []).map((att) => ({
-          ...att,
-          content: (att.content ?? []).map((part) => {
-            const converted = convertDataPrefixedPart(part.type, part.data, "id" in part ? part.id : void 0);
-            if (converted) return converted;
-            return keepWellFormed(part);
-          }).filter((part) => part !== null)
-        })),
-        metadata: {
-          custom: metadata?.custom ?? {},
-          ...metadata?.isOptimistic && { isOptimistic: true },
-          ...metadata?.modality && { modality: metadata.modality }
-        }
-      };
-    case "system":
-      if (content3.length !== 1 || content3[0].type !== "text") throw new Error("System messages must have exactly one text message part.");
-      const [systemPart] = content3;
-      return {
-        ...common,
-        role,
-        content: isString2(systemPart.text) ? [systemPart] : [{
-          ...systemPart,
-          text: ""
-        }],
-        metadata: { custom: metadata?.custom ?? {} }
-      };
-    default:
-      throw new Error(`Unknown message role: ${role}`);
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/external-store-message.js
-var symbolInnerMessage = Symbol("innerMessage");
-var symbolInnerMessages = Symbol("innerMessages");
-var EMPTY_ARRAY = [];
-var bindExternalStoreMessage = (target, message) => {
-  if (symbolInnerMessage in target) return;
-  target[symbolInnerMessage] = message;
-};
-var getExternalStoreMessages = (input) => {
-  const container = "messages" in input && !("type" in input && input.type === "tool-call") ? input.messages : input;
-  const value = container[symbolInnerMessages] || container[symbolInnerMessage];
-  if (!value) return EMPTY_ARRAY;
-  if (Array.isArray(value)) return value;
-  container[symbolInnerMessages] = [value];
-  return container[symbolInnerMessages];
-};
-var FALLBACK_ID_PREFIX = "__external_store_fallback_";
-var dedupeMessagesById = (messages, onDuplicate) => {
-  const seenIds = /* @__PURE__ */ new Set();
-  const deduped = [];
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i];
-    if (seenIds.has(message.id)) {
-      onDuplicate(message.id);
-      continue;
-    }
-    seenIds.add(message.id);
-    deduped.push(message);
-  }
-  return deduped.length === messages.length ? messages : deduped.reverse();
-};
-
-// node_modules/@assistant-ui/core/dist/utils/normalizePartStatus.js
-var COMPLETE_STATUS = Object.freeze({ type: "complete" });
-var RUNNING_STATUS = Object.freeze({ type: "running" });
-var INCOMPLETE_STATUSES = Object.freeze({
-  cancelled: Object.freeze({
-    type: "incomplete",
-    reason: "cancelled"
-  }),
-  length: Object.freeze({
-    type: "incomplete",
-    reason: "length"
-  }),
-  "content-filter": Object.freeze({
-    type: "incomplete",
-    reason: "content-filter"
-  }),
-  other: Object.freeze({
-    type: "incomplete",
-    reason: "other"
-  }),
-  error: Object.freeze({
-    type: "incomplete",
-    reason: "error"
-  })
-});
-var normalizePartStatus = (part) => {
-  const status = part.status;
-  if (!status || typeof status !== "object") return void 0;
-  const { type } = status;
-  if (type === "running") return RUNNING_STATUS;
-  if (type === "complete") return COMPLETE_STATUS;
-  if (type !== "incomplete") return void 0;
-  const { reason } = status;
-  return INCOMPLETE_STATUSES[reason === "cancelled" || reason === "length" || reason === "content-filter" || reason === "other" || reason === "error" ? reason : "other"];
-};
-var hasPendingToolAction = (part) => part.interrupt != null || part.approval != null && part.approval.approved === void 0 && part.approval.resolution === void 0;
-var toMessagePartStatus = (message, partIndex, part) => {
-  if (message.role !== "assistant") return COMPLETE_STATUS;
-  if (part.type === "tool-call") {
-    if (part.result === void 0 || part.isPreliminary || hasPendingToolAction(part)) return message.status;
-    else return COMPLETE_STATUS;
-  }
-  if (message.status.type === "running") {
-    const status = normalizePartStatus(part);
-    if (status) return status;
-  }
-  const isLastPart = partIndex === Math.max(0, message.content.length - 1);
-  if (message.status.type === "requires-action") return COMPLETE_STATUS;
-  return isLastPart ? message.status : COMPLETE_STATUS;
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/auto-status.js
-var isPendingToolCall = (c2) => c2.type === "tool-call" && c2.result === void 0;
-var isBackgroundToolCall = (c2) => {
-  if (c2.type !== "tool-call" || c2.result !== void 0) return false;
-  const last = c2.messages?.at(-1);
-  return last?.role === "assistant" && last.status.type === "running";
-};
-var isInterruptedToolCall = (c2) => c2.type === "tool-call" && hasPendingToolAction(c2);
-var symbolAutoStatus = Symbol("autoStatus");
-var AUTO_STATUS_RUNNING = Object.freeze(Object.assign({ type: "running" }, { [symbolAutoStatus]: true }));
-var AUTO_STATUS_COMPLETE = Object.freeze(Object.assign({
-  type: "complete",
-  reason: "unknown"
-}, { [symbolAutoStatus]: true }));
-var AUTO_STATUS_CANCELLED = Object.freeze(Object.assign({
-  type: "incomplete",
-  reason: "cancelled"
-}, { [symbolAutoStatus]: true }));
-var AUTO_STATUS_PENDING = Object.freeze(Object.assign({
-  type: "requires-action",
-  reason: "tool-calls"
-}, { [symbolAutoStatus]: true }));
-var AUTO_STATUS_INTERRUPT = Object.freeze(Object.assign({
-  type: "requires-action",
-  reason: "interrupt"
-}, { [symbolAutoStatus]: true }));
-var isAutoStatus = (status) => status[symbolAutoStatus] === true;
-var getAutoStatus = (isLast, isRunning, hasInterruptedToolCalls, hasPendingToolCalls, error, isCancelled, hasBackgroundToolCalls) => {
-  if (isLast && error !== void 0 && error !== null) return Object.assign({
-    type: "incomplete",
-    reason: "error",
-    error
-  }, { [symbolAutoStatus]: true });
-  return isLast && isRunning ? AUTO_STATUS_RUNNING : hasInterruptedToolCalls ? AUTO_STATUS_INTERRUPT : hasBackgroundToolCalls && !isCancelled ? AUTO_STATUS_RUNNING : hasPendingToolCalls ? AUTO_STATUS_PENDING : isCancelled ? AUTO_STATUS_CANCELLED : AUTO_STATUS_COMPLETE;
-};
-var getRepositoryContentAutoStatus = (content3) => getAutoStatus(false, false, typeof content3 !== "string" && content3.some(isInterruptedToolCall), typeof content3 !== "string" && content3.some(isPendingToolCall));
-var getContentAutoStatus = (content3, isLast, isRunning) => getAutoStatus(isLast, isRunning, typeof content3 !== "string" && content3.some(isInterruptedToolCall), typeof content3 !== "string" && content3.some(isPendingToolCall), void 0, void 0, typeof content3 !== "string" && content3.some(isBackgroundToolCall));
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/message-repository.js
-var ExportedMessageRepository = {
-  fromArray: (messages) => {
-    const conv = messages.map((m) => fromThreadMessageLike(m, m.id ?? generateId(), getRepositoryContentAutoStatus(m.content)));
-    return { messages: conv.map((m, idx) => ({
-      parentId: idx > 0 ? conv[idx - 1].id : null,
-      message: m
-    })) };
-  },
-  fromBranchableArray: (items, options) => {
-    return {
-      ...options?.headId !== void 0 ? { headId: options.headId } : void 0,
-      messages: items.map(({ message, parentId }) => {
-        if (!message.id) throw new Error("ExportedMessageRepository.fromBranchableArray: Each message must have an 'id' field set.");
-        return {
-          parentId,
-          message: fromThreadMessageLike(message, message.id, getRepositoryContentAutoStatus(message.content))
-        };
-      })
-    };
-  }
-};
-var findHead = (message) => {
-  let current = message;
-  while (current.next) current = current.next;
-  return "current" in current ? current : null;
-};
-var withParentsFirst = (messages, isStored) => {
-  const listed = new Set(messages.map((item) => item.message.id));
-  const added = /* @__PURE__ */ new Set();
-  const waiting = /* @__PURE__ */ new Map();
-  const ordered = [];
-  for (const item of messages) {
-    const { parentId } = item;
-    if (parentId !== null && listed.has(parentId) && !added.has(parentId) && !isStored(parentId)) {
-      const children = waiting.get(parentId);
-      if (children) children.push(item);
-      else waiting.set(parentId, [item]);
-      continue;
-    }
-    for (let i = ordered.push(item) - 1; i < ordered.length; i++) {
-      const { id } = ordered[i].message;
-      if (added.has(id)) continue;
-      added.add(id);
-      const children = waiting.get(id);
-      if (!children) continue;
-      waiting.delete(id);
-      ordered.push(...children);
-    }
-  }
-  for (const children of waiting.values()) ordered.push(...children);
-  return ordered;
-};
-var CachedValue = class {
-  _value = null;
-  func;
-  constructor(func) {
-    this.func = func;
-  }
-  get value() {
-    if (this._value === null) this._value = this.func();
-    return this._value;
-  }
-  dirty() {
-    this._value = null;
-  }
-};
-var MessageRepository = class {
-  messages = /* @__PURE__ */ new Map();
-  head = null;
-  root = {
-    children: [],
-    next: null
-  };
-  updateLevels(message, newLevel) {
-    const pending = [{
-      message,
-      level: newLevel
-    }];
-    while (pending.length > 0) {
-      const current = pending.pop();
-      current.message.level = current.level;
-      for (const childId of current.message.children) {
-        const childMessage = this.messages.get(childId);
-        if (childMessage) pending.push({
-          message: childMessage,
-          level: current.level + 1
-        });
-      }
-    }
-  }
-  selectPathTo(message) {
-    for (let current = message; current; current = current.prev) (current.prev ?? this.root).next = current;
-  }
-  performOp(newParent, child, operation) {
-    const parentOrRoot = child.prev ?? this.root;
-    const newParentOrRoot = newParent ?? this.root;
-    if (operation === "relink" && parentOrRoot === newParentOrRoot) return;
-    if (operation === "relink") {
-      for (let current = newParent; current; current = current.prev) if (current.current.id === child.current.id) throw new Error("MessageRepository(performOp/relink): A message with the same id already exists in the parent tree. This error occurs if the same message id is found multiple times. This is likely an internal bug in assistant-ui.");
-    }
-    if (operation !== "link") {
-      parentOrRoot.children = parentOrRoot.children.filter((m) => m !== child.current.id);
-      if (parentOrRoot.next === child) {
-        const fallbackId = parentOrRoot.children.at(-1);
-        const fallback = fallbackId ? this.messages.get(fallbackId) : null;
-        if (fallback === void 0) throw new Error("MessageRepository(performOp/cut): Fallback sibling message not found. This is likely an internal bug in assistant-ui.");
-        parentOrRoot.next = fallback;
-      }
-    }
-    if (operation !== "cut") {
-      newParentOrRoot.children = [...newParentOrRoot.children, child.current.id];
-      child.prev = newParent;
-      if (findHead(child) === this.head) this.selectPathTo(child);
-      else if (newParentOrRoot.next === null) {
-        newParentOrRoot.next = child;
-        if (this.head === newParentOrRoot) this.head = findHead(child);
-      }
-      const newLevel = newParent ? newParent.level + 1 : 0;
-      this.updateLevels(child, newLevel);
-    }
-  }
-  _messages = new CachedValue(() => {
-    const messages = new Array((this.head?.level ?? -1) + 1);
-    for (let current = this.head; current; current = current.prev) messages[current.level] = current.current;
-    return messages;
-  });
-  get headId() {
-    return this.head?.current.id ?? null;
-  }
-  get canonicalHeadId() {
-    let head = this.head;
-    while (head?.current.metadata?.isOptimistic) head = head.prev;
-    return head?.current.id ?? null;
-  }
-  getMessages(headId) {
-    if (headId === void 0 || headId === this.head?.current.id) return this._messages.value;
-    const headMessage = this.messages.get(headId);
-    if (!headMessage) throw new Error("MessageRepository(getMessages): Head message not found. This is likely an internal bug in assistant-ui.");
-    const messages = new Array(headMessage.level + 1);
-    for (let current = headMessage; current; current = current.prev) messages[current.level] = current.current;
-    return messages;
-  }
-  addOrUpdateMessage(parentId, message) {
-    const existingItem = this.messages.get(message.id);
-    const prev = parentId ? this.messages.get(parentId) : null;
-    if (prev === void 0) throw new Error("MessageRepository(addOrUpdateMessage): Parent message not found. This is likely an internal bug in assistant-ui.");
-    if (existingItem) {
-      this.performOp(prev, existingItem, "relink");
-      existingItem.current = message;
-      this._messages.dirty();
-      return;
-    }
-    const newItem = {
-      prev,
-      current: message,
-      next: null,
-      children: [],
-      level: prev ? prev.level + 1 : 0
-    };
-    this.messages.set(message.id, newItem);
-    this.performOp(prev, newItem, "link");
-    if (this.head === prev) {
-      this.head = newItem;
-      this.selectPathTo(newItem);
-    }
-    this._messages.dirty();
-  }
-  getMessage(messageId) {
-    const message = this.messages.get(messageId);
-    if (!message) throw new Error("MessageRepository(updateMessage): Message not found. This is likely an internal bug in assistant-ui.");
-    return {
-      parentId: message.prev?.current.id ?? null,
-      message: message.current,
-      index: message.level
-    };
-  }
-  deleteMessage(messageId, replacementId) {
-    const message = this.messages.get(messageId);
-    if (!message) throw new Error("MessageRepository(deleteMessage): Message not found. This is likely an internal bug in assistant-ui.");
-    const replacement = replacementId === void 0 ? message.prev : replacementId === null ? null : this.messages.get(replacementId);
-    if (replacement === void 0) throw new Error("MessageRepository(deleteMessage): Replacement not found. This is likely an internal bug in assistant-ui.");
-    for (let current = replacement; current; current = current.prev) if (current === message) throw new Error("MessageRepository(deleteMessage): Replacement is the deleted message or one of its descendants. This is likely an internal bug in assistant-ui.");
-    for (const child of message.children) {
-      const childMessage = this.messages.get(child);
-      if (!childMessage) throw new Error("MessageRepository(deleteMessage): Child message not found. This is likely an internal bug in assistant-ui.");
-      this.performOp(replacement, childMessage, "relink");
-    }
-    this.performOp(null, message, "cut");
-    this.messages.delete(messageId);
-    if (this.head === message) this.head = findHead(replacement ?? this.root);
-    this._messages.dirty();
-  }
-  hasChildren(messageId) {
-    return (this.messages.get(messageId)?.children.length ?? 0) > 0;
-  }
-  getBranches(messageId) {
-    const message = this.messages.get(messageId);
-    if (!message) throw new Error("MessageRepository(getBranches): Message not found. This is likely an internal bug in assistant-ui.");
-    const { children } = message.prev ?? this.root;
-    return children;
-  }
-  /**
-  * Evicts optimistic messages (`metadata.isOptimistic`) on the branch the head
-  * just moved away from. Only that branch is walked, so an optimistic message
-  * added off the head branch (such as the server-id copy that replaces a
-  * client-id placeholder before the head moves to it) is kept until a
-  * `switchToBranch` or `resetHead` moves the head off the branch it is on.
-  * Keeps a client→server id swap from leaving a phantom sibling.
-  */
-  evictOffBranchOptimisticMessages(previousHead, currentHead) {
-    if (!previousHead) return;
-    const onHeadBranch = /* @__PURE__ */ new Set();
-    for (let current = currentHead; current; current = current.prev) onHeadBranch.add(current.current.id);
-    const stale = [];
-    for (let current = previousHead; current; current = current.prev) {
-      if (onHeadBranch.has(current.current.id)) break;
-      if (current.current.metadata?.isOptimistic) stale.push(current.current.id);
-    }
-    for (const id of stale) if (this.messages.has(id)) this.deleteMessage(id);
-  }
-  switchToBranch(messageId) {
-    const message = this.messages.get(messageId);
-    if (!message) throw new Error("MessageRepository(switchToBranch): Branch not found. This is likely an internal bug in assistant-ui.");
-    const previousHead = this.head;
-    this.selectPathTo(message);
-    this.head = findHead(message);
-    this.evictOffBranchOptimisticMessages(previousHead, this.head);
-    this._messages.dirty();
-  }
-  setHead(messageId, pruneChildren) {
-    if (messageId === null) {
-      this.clear();
-      return;
-    }
-    const message = this.messages.get(messageId);
-    if (!message) throw new Error(`MessageRepository(${pruneChildren ? "resetHead" : "import"}): Branch not found. This is likely an internal bug in assistant-ui.`);
-    const previousHead = this.head;
-    if (pruneChildren && message.children.length > 0) {
-      const pending = [...message.children];
-      while (pending.length > 0) {
-        const childId = pending.pop();
-        const childMessage = this.messages.get(childId);
-        if (childMessage) {
-          for (const descendantId of childMessage.children) pending.push(descendantId);
-          this.messages.delete(childId);
-        }
-      }
-      message.children = [];
-      message.next = null;
-    }
-    this.head = message;
-    this.selectPathTo(message);
-    this.evictOffBranchOptimisticMessages(previousHead, this.head);
-    this._messages.dirty();
-  }
-  resetHead(messageId) {
-    this.setHead(messageId, true);
-  }
-  clear() {
-    this.messages.clear();
-    this.head = null;
-    this.root = {
-      children: [],
-      next: null
-    };
-    this._messages.dirty();
-  }
-  export() {
-    const exportItems = [];
-    const pending = [...this.root.children].reverse();
-    while (pending.length > 0) {
-      const message = this.messages.get(pending.pop());
-      if (!message) continue;
-      for (let i = message.children.length - 1; i >= 0; i--) pending.push(message.children[i]);
-      if (message.current.metadata?.isOptimistic) continue;
-      let prev = message.prev;
-      while (prev && prev.current.metadata?.isOptimistic) prev = prev.prev;
-      exportItems.push({
-        message: message.current,
-        parentId: prev?.current.id ?? null
-      });
-    }
-    return {
-      headId: this.exportedHeadId(),
-      messages: exportItems
-    };
-  }
-  /**
-  * The head as it would be if the optimistic messages were deleted. An
-  * optimistic head resolves to a leaf of the exported tree, so an import
-  * returns to the branch that was visible instead of the one its persisted
-  * ancestor selects.
-  */
-  exportedHeadId() {
-    let head = this.head;
-    while (head?.current.metadata?.isOptimistic) head = head.prev;
-    if (head === this.head) return head?.current.id ?? null;
-    for (; ; ) {
-      const next = this.exportedChild(head ?? this.root);
-      if (!next) return head?.current.id ?? null;
-      head = next;
-    }
-  }
-  exportedChild(parent) {
-    const selected = parent.next;
-    if (selected) {
-      if (!selected.current.metadata?.isOptimistic) return selected;
-      const descendant = this.exportedChild(selected);
-      if (descendant) return descendant;
-    }
-    const selectedIndex = selected ? parent.children.indexOf(selected.current.id) : parent.children.length;
-    const siblings = [...parent.children.slice(0, selectedIndex).reverse(), ...parent.children.slice(selectedIndex + 1).reverse()];
-    for (const id of siblings) {
-      const child = this.messages.get(id);
-      if (!child) continue;
-      if (!child.current.metadata?.isOptimistic) return child;
-      const descendant = this.exportedChild(child);
-      if (descendant) return descendant;
-    }
-    return null;
-  }
-  /**
-  * Records the tree so a failed operation can put it back. Nodes are
-  * mutated in place, so their fields are copied, not just the map.
-  */
-  snapshot() {
-    const messages = new Map(this.messages);
-    const head = this.head;
-    const root4 = this.root;
-    const rootChildren = root4.children.slice();
-    const rootNext = root4.next;
-    const nodes = Array.from(messages.values(), (node2) => ({
-      node: node2,
-      prev: node2.prev,
-      next: node2.next,
-      current: node2.current,
-      level: node2.level,
-      children: node2.children.slice()
-    }));
-    return () => {
-      for (const { node: node2, ...fields } of nodes) Object.assign(node2, fields);
-      root4.children = rootChildren;
-      root4.next = rootNext;
-      this.root = root4;
-      this.messages = messages;
-      this.head = head;
-      this._messages.dirty();
-    };
-  }
-  /**
-  * Adds the exported messages and selects the exported head. If any message
-  * or the head cannot be placed, the repository is left as it was.
-  */
-  import({ headId, messages }) {
-    if (messages.length === 0) {
-      this.setHead(headId ?? null, false);
-      return;
-    }
-    const restore = this.snapshot();
-    try {
-      const ordered = withParentsFirst(messages, (id) => this.messages.has(id));
-      for (const { message, parentId } of ordered) this.addOrUpdateMessage(parentId, message);
-      const importedHeadId = headId ?? ordered.at(-1)?.message.id ?? null;
-      this.setHead(importedHeadId, false);
-    } catch (error) {
-      restore();
-      throw error;
-    }
-  }
-};
-var assertImportable = (data) => {
-  new MessageRepository().import(data);
-};
-var replaceMessageRepository = (repository, data) => {
-  assertImportable(data);
-  repository.clear();
-  repository.import(data);
-};
-
-// node_modules/@assistant-ui/core/dist/utils/getMessagePartKeys.js
-var keysByParts = /* @__PURE__ */ new WeakMap();
-var getMessagePartKeys = (parts) => {
-  const cached = keysByParts.get(parts);
-  if (cached) return cached;
-  const keyCounts = /* @__PURE__ */ new Map();
-  const identityKeys = parts.map((part) => {
-    const identity2 = part.type === "tool-call" ? part.toolCallId : "id" in part ? part.id : void 0;
-    if (!identity2) return void 0;
-    const key = `${part.type}:${identity2}`;
-    keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
-    return key;
-  });
-  const keys2 = parts.map((part, index3) => {
-    const key = identityKeys[index3];
-    return key && keyCounts.get(key) === 1 ? key : `${part.type}@${index3}`;
-  });
-  keysByParts.set(parts, keys2);
-  return keys2;
-};
-
-// node_modules/@assistant-ui/core/dist/utils/isCompositionKey.js
-var isCompositionKey = (event) => event.isComposing || event.keyCode === 229;
-
-// node_modules/@assistant-ui/core/dist/utils/hasMessageId.js
-var idSets = /* @__PURE__ */ new WeakMap();
-var hasMessageId = (messages, id) => {
-  let set = idSets.get(messages);
-  if (!set) {
-    set = new Set(messages.map((message) => message.id));
-    idSets.set(messages, set);
-  }
-  return set.has(id);
-};
-
-// node_modules/@assistant-ui/core/dist/utils/getSuggestionKeys.js
-var getSuggestionKeys = (suggestions) => {
-  const seen = /* @__PURE__ */ new Map();
-  return suggestions.map((suggestion) => {
-    const content3 = JSON.stringify([
-      suggestion.title,
-      suggestion.label,
-      suggestion.prompt
-    ]);
-    const occurrence = seen.get(content3) ?? 0;
-    seen.set(content3, occurrence + 1);
-    return occurrence === 0 ? content3 : `${content3}:${occurrence}`;
-  });
-};
-
-// node_modules/@assistant-ui/core/dist/runtimes/external-store/thread-message-converter.js
-var ThreadMessageConverter = class {
-  cache = /* @__PURE__ */ new WeakMap();
-  convertMessages(messages, converter) {
-    return messages.map((m, idx) => {
-      const newMessage = converter(this.cache.get(m), m, idx);
-      this.cache.set(m, newMessage);
-      return newMessage;
-    });
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/external-message-conversion.js
-var shallowArrayEqual = (a, b) => {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-};
-var EMPTY_METADATA_KEY = Object.freeze({});
-
-// node_modules/@assistant-ui/core/dist/types/message.js
-var MCP_APP_URI_SCHEME = "ui://";
-var isMcpAppUri = (uri) => !!uri?.startsWith(MCP_APP_URI_SCHEME);
-var toolApprovalAcceptsText = (approval) => approval.display === "text" || approval.display !== "questions" && approval.allowFreeform === true;
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/resolveToolApprovalResponse.js
-var APPROVED_BY_KIND = {
-  "allow-once": true,
-  "allow-always": true,
-  "reject-once": false,
-  "reject-always": false
-};
-var validateAnswers = (approval, answers) => {
-  const questions = approval.questions ?? [];
-  if (questions.length === 0) throw new Error(`Tool approval "${approval.id}" has display "questions" but declares no questions`);
-  const questionIds = /* @__PURE__ */ new Set();
-  for (const question of questions) {
-    if (questionIds.has(question.id)) throw new Error(`Tool approval "${approval.id}" declares question "${question.id}" more than once`);
-    questionIds.add(question.id);
-  }
-  for (const id of Object.keys(answers)) if (!questionIds.has(id)) throw new Error(`Tool approval "${approval.id}" has no question with id "${id}"`);
-  for (const question of questions) {
-    const answer = Object.hasOwn(answers, question.id) ? answers[question.id] : void 0;
-    const optionIds = answer?.optionIds ?? [];
-    const text7 = answer?.text;
-    if (!Array.isArray(optionIds) || text7 !== void 0 && typeof text7 !== "string") throw new Error(`Question "${question.id}" takes optionIds as an array and text as a string`);
-    if (optionIds.length === 0 && (text7 === void 0 || text7.trim() === "")) throw new Error(`Tool approval "${approval.id}" is missing an answer to question "${question.id}"`);
-    if (optionIds.length > 1 && !question.multiple) throw new Error(`Question "${question.id}" takes one option, not ${optionIds.length}`);
-    if (new Set(optionIds).size !== optionIds.length) throw new Error(`Question "${question.id}" lists an option more than once`);
-    for (const optionId of optionIds) if (!question.options?.some((option) => option.id === optionId)) throw new Error(`Question "${question.id}" has no option with id "${optionId}"`);
-    if (text7 !== void 0 && (question.options?.length ?? 0) > 0 && !question.allowFreeform) throw new Error(`Question "${question.id}" does not accept a typed answer; it must declare allowFreeform`);
-  }
-};
-var resolveQuestionsResponse = (approval, response) => {
-  const reason = response.reason;
-  if ("answers" in response) {
-    if ("approved" in response || "optionId" in response || "text" in response) throw new Error(`Tool approval "${approval.id}" takes its answers alone, without approved, optionId or text`);
-    validateAnswers(approval, response.answers);
-    return {
-      approvalId: approval.id,
-      approved: true,
-      answers: response.answers,
-      ...reason != null && { reason }
-    };
-  }
-  if ("approved" in response && response.approved === false && !("optionId" in response) && response.text === void 0) return {
-    approvalId: approval.id,
-    approved: false,
-    ...reason != null && { reason }
-  };
-  throw new Error(`Tool approval "${approval.id}" asks questions; respond with answers, or with approved: false to dismiss it`);
-};
-var resolveToolApprovalResponse = (approval, response) => {
-  if (approval.display === "questions") return resolveQuestionsResponse(approval, response);
-  if ("answers" in response) throw new Error(`Tool approval "${approval.id}" asks no questions; answers only resolve a display "questions" request`);
-  const text7 = response.text;
-  if (text7 !== void 0 && !toolApprovalAcceptsText(approval)) throw new Error(`Tool approval "${approval.id}" does not accept a free-form answer; the request must declare display "text" or allowFreeform`);
-  let approved;
-  let optionId;
-  if ("optionId" in response) {
-    const option = approval.options?.find((o) => o.id === response.optionId);
-    if (!option) throw new Error(`Tool approval has no option with id "${response.optionId}"`);
-    if ("approved" in response) approved = response.approved;
-    else {
-      if (!Object.hasOwn(APPROVED_BY_KIND, option.kind)) throw new Error(`Tool approval option "${option.id}" has a custom kind "${option.kind}"; respond with an explicit approved value instead`);
-      approved = APPROVED_BY_KIND[option.kind];
-    }
-    optionId = option.id;
-  } else if ("approved" in response) approved = response.approved;
-  else {
-    if (approval.display !== "text" && approval.display !== "select") throw new Error(`Tool approval "${approval.id}" is a decision, not a question; respond with an explicit approved value, optionally alongside the answer`);
-    approved = true;
-  }
-  return {
-    approvalId: approval.id,
-    approved,
-    ...optionId !== void 0 && { optionId },
-    ...text7 !== void 0 && { text: text7 },
-    ...response.reason != null && { reason: response.reason }
-  };
-};
-
-// node_modules/@assistant-ui/core/dist/types/attachment.js
-var isCreateAttachment = (attachment) => "content" in attachment && !("lastModified" in attachment);
-var isAttachmentComplete = (attachment) => attachment.status.type === "complete";
-
-// node_modules/@assistant-ui/core/dist/utils/run-lease.js
-var RunLeases = class {
-  _generation = 0;
-  begin() {
-    this._generation++;
-    return this.current();
-  }
-  current() {
-    const generation = this._generation;
-    return { isCurrent: () => generation === this._generation };
-  }
-  invalidate() {
-    this._generation++;
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/tool-call-tree.js
-function* walkToolCallTree(messages, options) {
-  const frames = [{
-    type: "messages",
-    values: messages,
-    index: 0
-  }];
-  let activeMessageArrays;
-  const pushMessagesFrame = (frame) => {
-    if (!activeMessageArrays) {
-      activeMessageArrays = /* @__PURE__ */ new WeakSet();
-      for (const active2 of frames) if (active2.type === "messages") activeMessageArrays.add(active2.values);
-    }
-    if (activeMessageArrays.has(frame.values)) return false;
-    activeMessageArrays.add(frame.values);
-    frames.push(frame);
-    return true;
-  };
-  while (frames.length > 0) {
-    const frame = frames[frames.length - 1];
-    if (frame.index >= frame.values.length) {
-      frames.pop();
-      if (frame.type === "messages") activeMessageArrays?.delete(frame.values);
-      continue;
-    }
-    if (frame.type === "messages") {
-      const message = frame.values[frame.index++];
-      if (message?.role !== "assistant" || !Array.isArray(message.content)) continue;
-      frames.push({
-        type: "content",
-        values: message.content,
-        messageId: message.id,
-        index: 0
-      });
-      continue;
-    }
-    const part = frame.values[frame.index++];
-    if (!part || part.type !== "tool-call") continue;
-    yield {
-      part,
-      messageId: frame.messageId
-    };
-    if (part.messages?.length && options?.shouldDescend?.(part) !== false) pushMessagesFrame({
-      type: "messages",
-      values: part.messages,
-      index: 0
-    });
-  }
-}
-
-// node_modules/@assistant-ui/core/dist/runtime/base/base-assistant-runtime-core.js
-var BaseAssistantRuntimeCore = class {
-  _contextProvider = new CompositeContextProvider();
-  registerModelContextProvider(provider) {
-    return this._contextProvider.registerModelContextProvider(provider);
-  }
-  getModelContextProvider() {
-    return this._contextProvider;
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/api/attachment-runtime.js
-var AttachmentRuntimeImpl = class {
-  get path() {
-    return this._core.path;
-  }
-  _core;
-  constructor(_core) {
-    this._core = _core;
-    this.__internal_bindMethods();
-  }
-  __internal_bindMethods() {
-    this.getState = this.getState.bind(this);
-    this.remove = this.remove.bind(this);
-    this.subscribe = this.subscribe.bind(this);
-  }
-  getState() {
-    return this._core.getState();
-  }
-  subscribe(callback) {
-    return this._core.subscribe(callback);
-  }
-};
-var ComposerAttachmentRuntime = class extends AttachmentRuntimeImpl {
-  _composerApi;
-  constructor(core, _composerApi) {
-    super(core);
-    this._composerApi = _composerApi;
-  }
-  remove() {
-    const core = this._composerApi.getState();
-    if (!core) throw new Error("Composer is not available");
-    return core.removeAttachment(this.getState().id);
-  }
-};
-var ThreadComposerAttachmentRuntimeImpl = class extends ComposerAttachmentRuntime {
-  get source() {
-    return "thread-composer";
-  }
-};
-var EditComposerAttachmentRuntimeImpl = class extends ComposerAttachmentRuntime {
-  get source() {
-    return "edit-composer";
-  }
-};
-var MessageAttachmentRuntimeImpl = class extends AttachmentRuntimeImpl {
-  get source() {
-    return "message";
-  }
-  remove() {
-    throw new Error("Message attachments cannot be removed");
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/api/composer-runtime.js
-var EMPTY_ARRAY2 = Object.freeze([]);
-var EMPTY_OBJECT = Object.freeze({});
-var getThreadComposerState = (runtime) => {
-  return Object.freeze({
-    type: "thread",
-    isEditing: runtime?.isEditing ?? false,
-    canCancel: runtime?.canCancel ?? false,
-    canSend: runtime?.canSend ?? false,
-    isEmpty: runtime?.isEmpty ?? true,
-    attachments: runtime?.attachments ?? EMPTY_ARRAY2,
-    text: runtime?.text ?? "",
-    role: runtime?.role ?? "user",
-    runConfig: runtime?.runConfig ?? EMPTY_OBJECT,
-    attachmentAccept: runtime?.attachmentAccept ?? "",
-    dictation: runtime?.dictation,
-    lastDictationEnd: runtime?.lastDictationEnd,
-    quote: runtime?.quote,
-    queue: runtime?.queue ?? EMPTY_ARRAY2,
-    submission: runtime?.submission,
-    inTransit: runtime?.inTransit ?? EMPTY_ARRAY2,
-    value: runtime?.text ?? ""
-  });
-};
-var getEditComposerState = (runtime) => {
-  return Object.freeze({
-    type: "edit",
-    isEditing: runtime?.isEditing ?? false,
-    canCancel: runtime?.canCancel ?? false,
-    canSend: runtime?.canSend ?? false,
-    isEmpty: runtime?.isEmpty ?? true,
-    text: runtime?.text ?? "",
-    role: runtime?.role ?? "user",
-    attachments: runtime?.attachments ?? EMPTY_ARRAY2,
-    runConfig: runtime?.runConfig ?? EMPTY_OBJECT,
-    attachmentAccept: runtime?.attachmentAccept ?? "",
-    dictation: runtime?.dictation,
-    lastDictationEnd: runtime?.lastDictationEnd,
-    quote: runtime?.quote,
-    queue: runtime?.queue ?? EMPTY_ARRAY2,
-    submission: runtime?.submission,
-    inTransit: runtime?.inTransit ?? EMPTY_ARRAY2,
-    parentId: runtime?.parentId ?? null,
-    sourceId: runtime?.sourceId ?? null,
-    value: runtime?.text ?? ""
-  });
-};
-var ComposerRuntimeImpl = class {
-  get path() {
-    return this._core.path;
-  }
-  _core;
-  constructor(_core) {
-    this._core = _core;
-  }
-  __internal_bindMethods() {
-    this.setText = this.setText.bind(this);
-    this.setRunConfig = this.setRunConfig.bind(this);
-    this.getState = this.getState.bind(this);
-    this.subscribe = this.subscribe.bind(this);
-    this.addAttachment = this.addAttachment.bind(this);
-    this.reset = this.reset.bind(this);
-    this.clearAttachments = this.clearAttachments.bind(this);
-    this.send = this.send.bind(this);
-    this.cancel = this.cancel.bind(this);
-    this.steerQueueItem = this.steerQueueItem.bind(this);
-    this.moveQueueItem = this.moveQueueItem.bind(this);
-    this.removeQueueItem = this.removeQueueItem.bind(this);
-    this.setRole = this.setRole.bind(this);
-    this.getAttachmentByIndex = this.getAttachmentByIndex.bind(this);
-    this.startDictation = this.startDictation.bind(this);
-    this.stopDictation = this.stopDictation.bind(this);
-    this.setQuote = this.setQuote.bind(this);
-    this.unstable_on = this.unstable_on.bind(this);
-  }
-  setText(text7, options) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.setText(text7, options);
-  }
-  setRunConfig(runConfig) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.setRunConfig(runConfig);
-  }
-  addAttachment(fileOrAttachment) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    return core.addAttachment(fileOrAttachment);
-  }
-  reset() {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    return core.reset();
-  }
-  clearAttachments() {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    return core.clearAttachments();
-  }
-  send(options) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.send(options);
-  }
-  cancel() {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.cancel();
-  }
-  steerQueueItem(queueItemId) {
-    this.moveQueueItem(queueItemId, {
-      lane: "steer",
-      insertAfter: null
-    });
-  }
-  moveQueueItem(queueItemId, placement) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.moveQueueItem(queueItemId, placement);
-  }
-  removeQueueItem(queueItemId) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.removeQueueItem(queueItemId);
-  }
-  setRole(role) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.setRole(role);
-  }
-  startDictation() {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.startDictation();
-  }
-  stopDictation() {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.stopDictation();
-  }
-  setQuote(quote) {
-    const core = this._core.getState();
-    if (!core) throw new Error("Composer is not available");
-    core.setQuote(quote);
-  }
-  subscribe(callback) {
-    return this._core.subscribe(callback);
-  }
-  _eventSubscriptionSubjects = /* @__PURE__ */ new Map();
-  /** @deprecated Experimental since 2024-10-12. Not scheduled for removal; the API may change in any release. */
-  unstable_on(event, callback) {
-    let subject = this._eventSubscriptionSubjects.get(event);
-    if (!subject) {
-      subject = new EventSubscriptionSubject({
-        event,
-        binding: this._core
-      });
-      this._eventSubscriptionSubjects.set(event, subject);
-    }
-    return subject.subscribe(callback);
-  }
-};
-var ThreadComposerRuntimeImpl = class extends ComposerRuntimeImpl {
-  get path() {
-    return this._core.path;
-  }
-  get type() {
-    return "thread";
-  }
-  _getState;
-  constructor(core) {
-    const stateBinding = new LazyMemoizeSubject({
-      path: core.path,
-      getState: () => getThreadComposerState(core.getState()),
-      subscribe: (callback) => core.subscribe(callback)
-    });
-    super({
-      path: core.path,
-      getState: () => core.getState(),
-      subscribe: (callback) => stateBinding.subscribe(callback)
-    });
-    this._getState = stateBinding.getState.bind(stateBinding);
-    this.__internal_bindMethods();
-  }
-  getState() {
-    return this._getState();
-  }
-  getAttachmentByIndex(idx) {
-    return new ThreadComposerAttachmentRuntimeImpl(new ShallowMemoizeSubject({
-      path: {
-        ...this.path,
-        attachmentSource: "thread-composer",
-        attachmentSelector: {
-          type: "index",
-          index: idx
-        },
-        ref: `${this.path.ref}.attachments[${idx}]`
-      },
-      getState: () => {
-        const attachment = this.getState().attachments[idx];
-        if (!attachment) return SKIP_UPDATE;
-        return {
-          ...attachment,
-          source: "thread-composer"
-        };
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._core);
-  }
-};
-var EditComposerRuntimeImpl = class extends ComposerRuntimeImpl {
-  get path() {
-    return this._core.path;
-  }
-  get type() {
-    return "edit";
-  }
-  _getState;
-  _beginEdit;
-  constructor(core, _beginEdit) {
-    const stateBinding = new LazyMemoizeSubject({
-      path: core.path,
-      getState: () => getEditComposerState(core.getState()),
-      subscribe: (callback) => core.subscribe(callback)
-    });
-    super({
-      path: core.path,
-      getState: () => core.getState(),
-      subscribe: (callback) => stateBinding.subscribe(callback)
-    });
-    this._beginEdit = _beginEdit;
-    this._getState = stateBinding.getState.bind(stateBinding);
-    this.__internal_bindMethods();
-  }
-  __internal_bindMethods() {
-    super.__internal_bindMethods();
-    this.beginEdit = this.beginEdit.bind(this);
-  }
-  getState() {
-    return this._getState();
-  }
-  beginEdit() {
-    this._beginEdit();
-  }
-  getAttachmentByIndex(idx) {
-    return new EditComposerAttachmentRuntimeImpl(new ShallowMemoizeSubject({
-      path: {
-        ...this.path,
-        attachmentSource: "edit-composer",
-        attachmentSelector: {
-          type: "index",
-          index: idx
-        },
-        ref: `${this.path.ref}.attachments[${idx}]`
-      },
-      getState: () => {
-        const attachment = this.getState().attachments[idx];
-        if (!attachment) return SKIP_UPDATE;
-        return {
-          ...attachment,
-          source: "edit-composer"
-        };
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._core);
-  }
-};
-
-// node_modules/assistant-stream/dist/core/utils/stream/PipeableTransformStream.js
-var PipeableTransformStream = class extends TransformStream {
-  constructor(transform) {
-    super();
-    const readable = transform(super.readable);
-    Object.defineProperty(this, "readable", {
-      value: readable,
-      writable: false
-    });
-  }
-};
+// node_modules/assistant-stream/dist/core/tool/ToolExecutionStream.js
+var import_secure_json_parse2 = __toESM(require_secure_json_parse(), 1);
 
 // node_modules/assistant-stream/dist/core/utils/withPromiseOrValue.js
 function withPromiseOrValue(callback, thenHandler, catchHandler) {
@@ -7567,6 +6309,7 @@ var ToolCallArgsReaderImpl = class {
       this.failure = { reason: error };
     } finally {
       this.finished = true;
+      if (!this.failure && this.handles.size > 0 && this.parseCurrentArgs()) this.updateHandles();
       for (const handle2 of this.handles) this.settleHandle(handle2);
       this.handles.clear();
     }
@@ -7576,12 +6319,13 @@ var ToolCallArgsReaderImpl = class {
     else handle2.end(this.args);
   }
   parseCurrentArgs(delta) {
-    if (this.parser?.currentTextLength === this.accumulatedText.length) return false;
     const previousArgs = this.args;
-    if (!this.parser) this.parser = IncrementalJsonObjectParser.from(this.accumulatedText, this.args);
-    else if (delta !== void 0 && this.parser.currentTextLength + delta.length === this.accumulatedText.length) this.parser = this.parser.append(delta);
-    else this.parser = IncrementalJsonObjectParser.from(this.accumulatedText, this.args);
-    this.args = this.parser.currentArgs;
+    let parser = this.parser;
+    if (parser?.currentTextLength !== this.accumulatedText.length) {
+      parser = parser !== void 0 && delta !== void 0 && parser.currentTextLength + delta.length === this.accumulatedText.length ? parser.append(delta) : IncrementalJsonObjectParser.from(this.accumulatedText, this.args);
+      this.parser = parser;
+    }
+    this.args = this.finished ? parser.finalArgs : parser.currentArgs;
     return this.args !== previousArgs;
   }
   updateHandles() {
@@ -7673,8 +6417,17 @@ var ToolCallReaderImpl = class {
   writable;
   resolve;
   argsText = "";
+  argsFailure;
+  getArgsText() {
+    if (this.argsFailure) throw this.argsFailure.reason;
+    return this.argsText;
+  }
   constructor() {
-    const stream = new TransformStream();
+    let depth2;
+    const stream = new TransformStream({ transform(text7, controller) {
+      depth2 = advanceJsonDepth(text7, depth2);
+      controller.enqueue(text7);
+    } });
     this.writable = stream.writable;
     this.args = new ToolCallArgsReaderImpl(stream.readable);
     const { promise, resolve } = promiseWithResolvers();
@@ -7682,17 +6435,19 @@ var ToolCallReaderImpl = class {
     this.response = new ToolCallResponseReaderImpl(promise);
   }
   async appendArgsTextDelta(text7) {
+    if (this.argsFailure) return;
     const writer = this.writable.getWriter();
     try {
       await writer.write(text7);
-    } catch (err) {
-      console.warn(err);
+      this.argsText += text7;
+    } catch (reason) {
+      this.argsFailure = { reason };
     } finally {
       writer.releaseLock();
     }
-    this.argsText += text7;
   }
   async finishArgsText() {
+    if (this.argsFailure) return;
     const writer = this.writable.getWriter();
     try {
       await writer.close();
@@ -7711,11 +6466,10 @@ var ToolCallReaderImpl = class {
 };
 
 // node_modules/assistant-stream/dist/core/tool/ToolExecutionStream.js
-var import_secure_json_parse2 = __toESM(require_secure_json_parse(), 1);
 var TOOL_EXECUTION_ID = Symbol.for("assistant-stream.tool-execution-id");
-var invokeExecutionCallback = (name2, callback, toolCallId, toolName, executionId) => {
+var invokeExecutionCallback = (name2, callback, toolCallId, toolName, executionId, resultEnqueued) => {
   try {
-    const result = callback?.(toolCallId, toolName, executionId);
+    const result = callback?.(toolCallId, toolName, executionId, resultEnqueued);
     Promise.resolve(result).catch((error) => {
       console.error(`[assistant-stream] ${name2} callback threw an error`, error);
     });
@@ -7743,20 +6497,27 @@ var ToolExecutionStream = class extends PipeableTransformStream {
     const executionIdsByPath = /* @__PURE__ */ new Map();
     const pendingExecutions = /* @__PURE__ */ new Map();
     const heldPartFinishes = /* @__PURE__ */ new Map();
-    let isStepOpen = false;
+    let openStepCount = 0;
+    const failedExecutionIds = /* @__PURE__ */ new Set();
     let nextPartIndex = 0;
+    const currentStepExecutions = /* @__PURE__ */ new Map();
+    const forgetExecution = (executionId, path2) => {
+      toolCallPromises.delete(executionId);
+      toolCallControllers.delete(executionId);
+      toolCallIdsWithBackendResult.delete(executionId);
+      toolCallIdsWithApproval.delete(executionId);
+      providerExecutedIds.delete(executionId);
+      failedExecutionIds.delete(executionId);
+      executionIdsByPath.delete(path2);
+      currentStepExecutions.delete(executionId);
+    };
     const finishPart = (chunk, executionId, controller) => {
       const toolCallPromise = executionId ? toolCallPromises.get(executionId) : void 0;
       const cleanup = () => {
-        if (!executionId) return;
-        toolCallPromises.delete(executionId);
-        toolCallControllers.delete(executionId);
-        toolCallIdsWithBackendResult.delete(executionId);
-        toolCallIdsWithApproval.delete(executionId);
-        providerExecutedIds.delete(executionId);
-        executionIdsByPath.delete(pathKey(chunk.path));
+        if (executionId) forgetExecution(executionId, pathKey(chunk.path));
       };
       if (toolCallPromise) toolCallPromise.then(() => {
+        if (!toolCallControllers.has(executionId)) return;
         cleanup();
         enqueueIfOpen(controller, chunk);
       });
@@ -7776,14 +6537,25 @@ var ToolExecutionStream = class extends PipeableTransformStream {
         }
       }
     };
+    const failOpenSteps = (controller) => {
+      openStepCount = 0;
+      for (const executionId of toolCallControllers.keys()) failedExecutionIds.add(executionId);
+      pendingExecutions.clear();
+      for (const [executionId, partFinish] of heldPartFinishes) finishPart(partFinish, executionId, controller);
+      heldPartFinishes.clear();
+    };
     super((readable) => {
       const transform = new TransformStream({
         async transform(chunk, controller) {
           const executionId = executionIdsByPath.get(pathKey(chunk.path));
-          if (chunk.type === "step-start") isStepOpen = true;
-          if (chunk.type === "step-finish" || chunk.type === "message-finish") {
-            isStepOpen = false;
-            runPendingExecutions(controller);
+          if (chunk.type === "step-start") {
+            openStepCount += 1;
+            currentStepExecutions.clear();
+          }
+          if (chunk.type === "error" && chunk.severity !== "warning" && chunk.severity !== "info" || (chunk.type === "step-finish" || chunk.type === "message-finish") && chunk.finishReason === "error" || chunk.type === "message-finish" && chunk.finishReason === "other") failOpenSteps(controller);
+          else if (chunk.type === "step-finish" && openStepCount > 0) {
+            openStepCount -= 1;
+            if (openStepCount === 0) runPendingExecutions(controller);
           }
           if (chunk.type !== "part-finish" || chunk.meta.type !== "tool-call") controller.enqueue(executionId ? withExecutionId(chunk, executionId) : chunk);
           switch (chunk.type) {
@@ -7794,6 +6566,7 @@ var ToolExecutionStream = class extends PipeableTransformStream {
                 const reader = new ToolCallReaderImpl();
                 const executionId2 = Symbol();
                 executionIdsByPath.set(String(partIndex), executionId2);
+                currentStepExecutions.set(executionId2, String(partIndex));
                 toolCallControllers.set(executionId2, reader);
                 if (chunk.part.providerExecuted) providerExecutedIds.add(executionId2);
                 const streamCallResult = internalOptions.streamCall({
@@ -7842,12 +6615,13 @@ var ToolExecutionStream = class extends PipeableTransformStream {
               if (toolCallIdsWithBackendResult.has(executionId2)) break;
               if (toolCallIdsWithApproval.has(executionId2)) break;
               if (providerExecutedIds.has(executionId2)) break;
+              if (failedExecutionIds.has(executionId2)) break;
               const execute = () => {
                 let isExecuting = false;
                 const promise = withPromiseOrValue(() => {
                   let args;
                   try {
-                    args = import_secure_json_parse2.default.parse(streamController.argsText);
+                    args = import_secure_json_parse2.default.parse(streamController.getArgsText());
                   } catch (e) {
                     throw new Error(`Function parameter parsing failed. ${JSON.stringify(e.message)}`);
                   }
@@ -7863,43 +6637,61 @@ var ToolExecutionStream = class extends PipeableTransformStream {
                   }
                   return executeResult;
                 }, (c2) => {
-                  if (isExecuting) invokeExecutionCallback("onExecutionEnd", internalOptions.onExecutionEnd, toolCallId, toolName, executionId2);
-                  if (c2 === void 0) return;
-                  const result = new ToolResponse({
-                    artifact: c2.artifact,
-                    result: c2.result,
-                    isError: c2.isError,
-                    messages: c2.messages,
-                    modelContent: c2.modelContent
-                  });
-                  streamController.setResponse(result);
-                  enqueueIfOpen(controller, withExecutionId({
-                    type: "result",
-                    path: chunk.path,
-                    ...result
-                  }, executionId2));
+                  let resultEnqueued = false;
+                  try {
+                    if (toolCallControllers.has(executionId2) && c2 !== void 0) {
+                      const result = new ToolResponse({
+                        artifact: c2.artifact,
+                        result: c2.result,
+                        isError: c2.isError,
+                        messages: c2.messages,
+                        modelContent: c2.modelContent
+                      });
+                      streamController.setResponse(result);
+                      resultEnqueued = enqueueIfOpen(controller, withExecutionId({
+                        type: "result",
+                        path: chunk.path,
+                        ...result
+                      }, executionId2));
+                    }
+                  } finally {
+                    if (isExecuting) invokeExecutionCallback("onExecutionEnd", internalOptions.onExecutionEnd, toolCallId, toolName, executionId2, resultEnqueued);
+                  }
                 }, (e) => {
-                  if (isExecuting) invokeExecutionCallback("onExecutionEnd", internalOptions.onExecutionEnd, toolCallId, toolName, executionId2);
-                  const result = new ToolResponse({
-                    result: String(e),
-                    isError: true
-                  });
-                  streamController.setResponse(result);
-                  enqueueIfOpen(controller, withExecutionId({
-                    type: "result",
-                    path: chunk.path,
-                    ...result
-                  }, executionId2));
+                  let resultEnqueued = false;
+                  try {
+                    if (toolCallControllers.has(executionId2)) {
+                      const result = new ToolResponse({
+                        result: String(e),
+                        isError: true
+                      });
+                      streamController.setResponse(result);
+                      resultEnqueued = enqueueIfOpen(controller, withExecutionId({
+                        type: "result",
+                        path: chunk.path,
+                        ...result
+                      }, executionId2));
+                    }
+                  } finally {
+                    if (isExecuting) invokeExecutionCallback("onExecutionEnd", internalOptions.onExecutionEnd, toolCallId, toolName, executionId2, resultEnqueued);
+                  }
                 });
                 if (promise) toolCallPromises.set(executionId2, promise);
               };
-              if (isStepOpen) pendingExecutions.set(executionId2, execute);
+              if (openStepCount > 0) pendingExecutions.set(executionId2, execute);
               else execute();
               break;
             }
             case "tool-call-approval":
               if (chunk.meta.type !== "tool-call" || !executionId) break;
               toolCallIdsWithApproval.add(executionId);
+              break;
+            case "step-reset":
+              for (const [executionId2, path2] of currentStepExecutions) {
+                pendingExecutions.delete(executionId2);
+                heldPartFinishes.delete(executionId2);
+                forgetExecution(executionId2, path2);
+              }
               break;
             case "part-finish":
               if (chunk.meta.type !== "tool-call") break;
@@ -7924,7 +6716,7 @@ var ToolExecutionStream = class extends PipeableTransformStream {
 var TOOL_EXECUTION_ID2 = Symbol.for("assistant-stream.tool-execution-id");
 var TOOL_ABORTED = Symbol("assistant-stream.tool-aborted");
 var isStandardSchemaV1 = (schema) => {
-  return typeof schema === "object" && schema !== null && "~standard" in schema && schema["~standard"].version === 1;
+  return (typeof schema === "object" || typeof schema === "function") && schema !== null && "~standard" in schema && schema["~standard"].version === 1;
 };
 var isThenable2 = (value) => typeof value?.then === "function";
 var raceWithAbort = async (value, abortSignal, delayAbort = false) => {
@@ -7947,8 +6739,13 @@ var cancelledToolResponse = () => new ToolResponse({
   result: "Tool execution was cancelled.",
   isError: true
 });
+var disabledToolResponse = (toolName) => new ToolResponse({
+  result: `Tool "${toolName}" is disabled.`,
+  isError: true
+});
 function getToolResponse(tools, abortSignal, toolCall, human) {
   const tool = tools?.[toolCall.toolName];
+  if (tool?.disabled && (tool.type === "frontend" || tool.execute || tool.streamCall)) return Promise.resolve(disabledToolResponse(toolCall.toolName));
   if (!tool?.execute) return void 0;
   const getResult = async (toolExecute) => {
     if (abortSignal.aborted) return cancelledToolResponse();
@@ -8003,7 +6800,9 @@ function getToolStreamResponse(tools, abortSignal, reader, context, human) {
     human: (payload) => human(context.toolCallId, payload, context.executionId),
     [TOOL_EXECUTION_ID2]: context.executionId
   };
-  return tools?.[context.toolName]?.streamCall?.(reader, executionContext);
+  const tool = tools?.[context.toolName];
+  if (tool?.disabled) return void 0;
+  return tool?.streamCall?.(reader, executionContext);
 }
 function toolResultStream(tools, abortSignal, human, options) {
   const toolsFn = typeof tools === "function" ? tools : () => tools;
@@ -8018,6 +6817,3251 @@ function toolResultStream(tools, abortSignal, human, options) {
   };
   return new ToolExecutionStream(executionOptions);
 }
+
+// node_modules/@assistant-ui/core/dist/adapters/attachment.js
+function fileMatchesAccept(file, acceptString) {
+  if (acceptString === "*") return true;
+  const allowedTypes = acceptString.split(",").map((type) => type.trim().toLowerCase());
+  const fileName = file.name.toLowerCase();
+  const fileMimeType = file.type.split(";", 1)[0].trim().toLowerCase();
+  for (const type of allowedTypes) {
+    if (type.startsWith(".") && fileName.endsWith(type)) return true;
+    if (type.includes("/") && type === fileMimeType) return true;
+    if (type.endsWith("/*")) {
+      const generalType = type.split("/")[0];
+      if (fileMimeType.startsWith(`${generalType}/`)) return true;
+    }
+  }
+  return false;
+}
+function partToCompleteAttachment(part) {
+  const id = generateId();
+  if (part.type === "image") return {
+    id,
+    type: "image",
+    name: part.filename ?? "image",
+    content: [part],
+    status: { type: "complete" }
+  };
+  if (part.type === "file") return {
+    id,
+    type: "document",
+    name: part.filename ?? "document",
+    contentType: part.mimeType,
+    content: [part],
+    status: { type: "complete" }
+  };
+  if (part.type === "audio") return {
+    id,
+    type: "audio",
+    name: `audio.${part.audio.format}`,
+    contentType: `audio/${part.audio.format}`,
+    content: [part],
+    status: { type: "complete" }
+  };
+  return {
+    id,
+    type: "data",
+    name: part.name,
+    content: [part],
+    status: { type: "complete" }
+  };
+}
+function liftNonTextParts(content3) {
+  const result = [];
+  for (const part of content3) if (part.type !== "text") result.push(partToCompleteAttachment(part));
+  return result;
+}
+
+// node_modules/@assistant-ui/core/dist/utils/text.js
+var getThreadMessageText = (message) => {
+  return message.content.filter((part) => part.type === "text").map((part) => part.text).join("\n\n");
+};
+
+// node_modules/@assistant-ui/core/dist/types/error.js
+var ERROR_SEVERITIES = [
+  "critical",
+  "warning",
+  "info"
+];
+var ERROR_DISPLAYS = [
+  "inline",
+  "toast",
+  "silent",
+  "dev-only"
+];
+var isAssistantError = (value) => {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value;
+  if (typeof candidate.code !== "string" || typeof candidate.message !== "string") return false;
+  if ("statusCode" in candidate && candidate.statusCode !== void 0 && typeof candidate.statusCode !== "number") return false;
+  if ("severity" in candidate && candidate.severity !== void 0 && (typeof candidate.severity !== "string" || !ERROR_SEVERITIES.includes(candidate.severity))) return false;
+  if ("display" in candidate && candidate.display !== void 0 && (typeof candidate.display !== "string" || !ERROR_DISPLAYS.includes(candidate.display))) return false;
+  return true;
+};
+var MESSAGE_NOT_SENT = Symbol.for("assistant-ui.message-not-sent");
+var MessageNotSentError = class extends Error {
+  [MESSAGE_NOT_SENT] = true;
+  constructor(message = "The message was not sent.") {
+    super(message);
+    this.name = "MessageNotSentError";
+  }
+};
+var isMessageNotSentError = (error) => typeof error === "object" && error !== null && MESSAGE_NOT_SENT in error;
+var toAssistantError = (error) => {
+  if (isAssistantError(error)) return error;
+  if (error instanceof Error) return {
+    code: "unknown",
+    message: error.message
+  };
+  if (typeof error === "string") return {
+    code: "unknown",
+    message: error
+  };
+  try {
+    return {
+      code: "unknown",
+      message: `[${typeof error}] ${String(error)}`
+    };
+  } catch {
+    return {
+      code: "unknown",
+      message: `[${typeof error}]`
+    };
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/utils/data-url.js
+var DEFAULT_BINARY_DATA_URL_MEDIA_TYPE = "application/octet-stream";
+function parseDataUrl(value, fallbackMimeType = DEFAULT_BINARY_DATA_URL_MEDIA_TYPE) {
+  const match = value.match(/^data:([^;,]*)(?:;[^;,]+)*;base64,([\s\S]*)$/i);
+  if (!match) return null;
+  return {
+    mimeType: match[1] ? match[1].toLowerCase() : fallbackMimeType,
+    data: match[2].replace(/%([\da-f]{2})/gi, (_match, hex) => String.fromCharCode(Number.parseInt(hex, 16))).replace(/[\t\n\r ]/g, "")
+  };
+}
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/stored-message-parts.js
+var storedMessageStatusGuardsByType = {
+  running: () => true,
+  "requires-action": (status) => typeof status.reason === "string",
+  complete: (status) => typeof status.reason === "string",
+  incomplete: (status) => (status.reason === void 0 || typeof status.reason === "string") && (status.error === void 0 || isJSONValue(status.error))
+};
+var hasMessageStatusType = (value) => isRecord(value) && typeof value.type === "string" && Object.hasOwn(storedMessageStatusGuardsByType, value.type);
+var isString = (value) => typeof value === "string";
+var isBoolean = (value) => typeof value === "boolean";
+var isOneOf = (...values) => (value) => typeof value === "string" && values.includes(value);
+var isArrayOf = (isItem) => (value) => Array.isArray(value) && value.every((item) => isItem(item));
+var optional = (isValid) => (value) => value == null || isValid(value);
+var objectWith = (fields) => (value) => isRecord(value) && Object.entries(fields).every(([key, isValid]) => isValid(value[key]));
+var isStoredToolApprovalConfirm = objectWith({
+  title: optional(isString),
+  description: optional(isString)
+});
+var isStoredToolApprovalOption = objectWith({
+  id: isString,
+  kind: isString,
+  label: optional(isString),
+  description: optional(isString),
+  grants: optional(isArrayOf(isString)),
+  confirm: optional((value) => isBoolean(value) || isStoredToolApprovalConfirm(value))
+});
+var isStoredToolApprovalQuestion = objectWith({
+  id: isString,
+  prompt: isString,
+  header: optional(isString),
+  options: optional(isArrayOf(objectWith({
+    id: isString,
+    label: isString,
+    description: optional(isString)
+  }))),
+  multiple: optional(isBoolean),
+  allowFreeform: optional(isBoolean)
+});
+var isStoredToolApprovalAnswer = objectWith({
+  optionIds: optional(isArrayOf(isString)),
+  text: optional(isString)
+});
+var isStoredToolApproval = objectWith({
+  id: isString,
+  prompt: optional(isString),
+  display: optional(isOneOf("decision", "select", "text", "questions")),
+  allowFreeform: optional(isBoolean),
+  dismissible: optional(isBoolean),
+  approved: (value) => value === void 0 || isBoolean(value),
+  reason: optional(isString),
+  isAutomatic: optional(isBoolean),
+  options: optional(isArrayOf(isStoredToolApprovalOption)),
+  optionId: optional(isString),
+  text: optional(isString),
+  questions: optional(isArrayOf(isStoredToolApprovalQuestion)),
+  answers: optional((value) => isRecord(value) && Object.values(value).every(isStoredToolApprovalAnswer)),
+  resolution: (value) => value === void 0 || isOneOf("cancelled", "expired")(value)
+});
+var hasReadableToolApproval = (part) => part.approval == null || isStoredToolApproval(part.approval);
+var isStoredToolCallMcp = objectWith({ app: optional(objectWith({
+  resourceUri: isString,
+  mimeType: optional(isString),
+  visibility: optional(isArrayOf(isOneOf("model", "app"))),
+  serverId: optional(isString)
+})) });
+var makeIsStoredMessagePart = (overrides, isReadableUnknownType) => {
+  const guards = {
+    text: (part) => typeof part.text === "string",
+    reasoning: (part) => typeof part.text === "string" || typeof part.unstable_summary === "string",
+    image: (part) => typeof part.image === "string",
+    file: (part) => typeof part.data === "string" && typeof part.mimeType === "string",
+    audio: (part) => isRecord(part.audio) && typeof part.audio.data === "string" && typeof part.audio.format === "string",
+    data: (part) => typeof part.name === "string",
+    source: (part) => typeof part.id === "string" && (part.sourceType === "url" ? typeof part.url === "string" : part.sourceType === "document" && typeof part.title === "string" && typeof part.mediaType === "string"),
+    "generative-ui": (part) => isRecord(part.spec),
+    "tool-call": (part) => typeof part.toolCallId === "string" && typeof part.toolName === "string" && isRecord(part.args) && typeof part.argsText === "string" && hasReadableToolApproval(part),
+    ...overrides
+  };
+  return (value) => isRecord(value) && typeof value.type === "string" && (Object.hasOwn(guards, value.type) ? guards[value.type](value) : isReadableUnknownType(value.type));
+};
+var isStoredMessagePart = makeIsStoredMessagePart({}, () => true);
+var optionalFieldGuards = {
+  file: {
+    filename: isString,
+    sourceType: (value) => value === "url" || value === "id"
+  },
+  image: { filename: isString },
+  source: {
+    title: isString,
+    filename: isString
+  },
+  "tool-call": {
+    approval: (value) => value !== null,
+    mcp: isStoredToolCallMcp
+  }
+};
+var withoutInvalidOptionals = (part) => {
+  const record = part;
+  const fields = typeof record.type === "string" && Object.hasOwn(optionalFieldGuards, record.type) ? optionalFieldGuards[record.type] : {};
+  const invalid = Object.entries(fields).filter(([key, isValid]) => record[key] !== void 0 && !isValid(record[key])).map(([key]) => key);
+  if (invalid.length === 0) return part;
+  const copy = { ...record };
+  for (const key of invalid) delete copy[key];
+  return copy;
+};
+var isStoredAuiV0Part = makeIsStoredMessagePart({
+  reasoning: (part) => (part.text === void 0 || typeof part.text === "string") && (part.unstable_summary === void 0 || typeof part.unstable_summary === "string") && (typeof part.text === "string" || typeof part.unstable_summary === "string"),
+  "tool-call": (part) => typeof part.toolCallId === "string" && typeof part.toolName === "string" && (part.args === void 0 || isRecord(part.args)) && (part.argsText === void 0 || typeof part.argsText === "string") && (part.args !== void 0 || part.argsText !== void 0) && hasReadableToolApproval(part)
+}, (type) => type.startsWith("data-"));
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/tool-interactions.js
+var TOOL_INTERACTION_LIMITS = {
+  entries: 32,
+  payloadLength: 16384,
+  logLength: 65536
+};
+var MAX_DEPTH = 64;
+var isPlainObject = (value) => {
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
+var isPlainJSON = (value, ancestors, depth2) => {
+  if (value === null) return true;
+  switch (typeof value) {
+    case "string":
+    case "boolean":
+      return true;
+    case "number":
+      return Number.isFinite(value);
+    case "object":
+      break;
+    default:
+      return false;
+  }
+  if (depth2 > MAX_DEPTH || ancestors.has(value)) return false;
+  ancestors.add(value);
+  const valid2 = Array.isArray(value) ? value.every((item) => isPlainJSON(item, ancestors, depth2 + 1)) : isPlainObject(value) && Object.values(value).every((item) => isPlainJSON(item, ancestors, depth2 + 1));
+  ancestors.delete(value);
+  return valid2;
+};
+var isJSONObjectValue = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var isInteractionType = (value) => value === "action" || value === "human-response";
+function createToolInteraction(input, occurredAt = Date.now()) {
+  const { type, payload } = input;
+  if (!isInteractionType(type)) throw new Error(`Unknown tool interaction type: ${String(type)}`);
+  if (!isPlainJSON(payload, /* @__PURE__ */ new Set(), 0)) throw new Error("A tool interaction payload must be plain JSON.");
+  if (type === "action" && !isJSONObjectValue(payload)) throw new Error("An action interaction payload must be a JSON object.");
+  const serialized = JSON.stringify(payload);
+  if (serialized.length > TOOL_INTERACTION_LIMITS.payloadLength) throw new Error(`A tool interaction payload is limited to ${TOOL_INTERACTION_LIMITS.payloadLength} characters of JSON.`);
+  return {
+    type,
+    occurredAt,
+    payload: JSON.parse(serialized)
+  };
+}
+function appendToolInteraction(log, interaction) {
+  const entries = [...log?.entries ?? [], interaction];
+  let omitted = log?.omitted ?? 0;
+  while (entries.length > 1 && (entries.length > TOOL_INTERACTION_LIMITS.entries || JSON.stringify(entries).length > TOOL_INTERACTION_LIMITS.logLength)) {
+    entries.shift();
+    omitted += 1;
+  }
+  return omitted > 0 ? {
+    entries,
+    omitted
+  } : { entries };
+}
+var readInteraction = (value) => {
+  if (!isJSONObjectValue(value)) return void 0;
+  const { type, occurredAt, payload } = value;
+  if (!isInteractionType(type)) return void 0;
+  if (typeof occurredAt !== "number" || !Number.isFinite(occurredAt)) return;
+  if (!isPlainJSON(payload, /* @__PURE__ */ new Set(), 0)) return void 0;
+  if (type === "action") return isJSONObjectValue(payload) ? {
+    type,
+    occurredAt,
+    payload
+  } : void 0;
+  return {
+    type,
+    occurredAt,
+    payload
+  };
+};
+function readToolInteractionLog(value) {
+  if (!isJSONObjectValue(value)) return void 0;
+  const { entries, omitted } = value;
+  const readable = Array.isArray(entries) ? entries.flatMap((entry) => {
+    const interaction = readInteraction(entry);
+    return interaction ? [interaction] : [];
+  }) : [];
+  let omittedEntries = typeof omitted === "number" && Number.isInteger(omitted) && omitted > 0 ? omitted : 0;
+  while (readable.length > 1 && (readable.length > TOOL_INTERACTION_LIMITS.entries || JSON.stringify(readable).length > TOOL_INTERACTION_LIMITS.logLength)) {
+    readable.shift();
+    omittedEntries += 1;
+  }
+  if (readable.length === 0 && omittedEntries === 0) return void 0;
+  return omittedEntries > 0 ? {
+    entries: readable,
+    omitted: omittedEntries
+  } : { entries: readable };
+}
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/thread-message-like.js
+var convertDataPrefixedPart = (type, data, id) => {
+  if (!type?.startsWith("data-")) return void 0;
+  return {
+    type: "data",
+    name: type.substring(5),
+    data,
+    ...typeof id === "string" && { id }
+  };
+};
+var isString2 = (value) => typeof value === "string";
+var keepWellFormed = (part) => isStoredMessagePart(part) ? withoutInvalidOptionals(part) : null;
+var fromThreadMessageLike = (like, fallbackId, fallbackStatus) => {
+  const { role, id, createdAt, attachments, status, metadata } = like;
+  const common = {
+    id: isString2(id) && id.length > 0 ? id : isString2(fallbackId) && fallbackId.length > 0 ? fallbackId : generateId(),
+    createdAt: createdAt ?? /* @__PURE__ */ new Date()
+  };
+  const content3 = typeof like.content === "string" ? [{
+    type: "text",
+    text: like.content
+  }] : like.content;
+  const sanitizeImageContent = ({ image: image3, ...rest }) => {
+    if (typeof image3 !== "string") return null;
+    const header = image3.slice(0, image3.indexOf(",") + 1);
+    if (parseDataUrl(header)?.mimeType.startsWith("image/") || /^(https:\/\/|blob:)/i.test(image3)) return withoutInvalidOptionals({
+      ...rest,
+      image: image3
+    });
+    console.warn(`Invalid image data format detected`);
+    return null;
+  };
+  if (role !== "user" && attachments?.length) throw new Error("attachments are only supported for user messages");
+  if (role !== "assistant" && status) throw new Error("status is only supported for assistant messages");
+  if (role !== "assistant" && metadata?.steps) throw new Error("metadata.steps is only supported for assistant messages");
+  switch (role) {
+    case "assistant":
+      return {
+        ...common,
+        role,
+        content: content3.map((part, index3) => {
+          const type = part.type;
+          switch (type) {
+            case "text":
+              if (!isString2(part.text) || !part.text.trim()) return null;
+              return part;
+            case "reasoning": {
+              const text7 = isString2(part.text) ? part.text : "";
+              const summary = isString2(part.unstable_summary) ? part.unstable_summary : void 0;
+              const redacted = typeof part.unstable_redacted === "boolean" ? part.unstable_redacted : void 0;
+              if (redacted !== true && !text7.trim() && !summary?.trim()) return null;
+              if (text7 === part.text && summary === part.unstable_summary && redacted === part.unstable_redacted) return part;
+              const { unstable_summary: _summary, unstable_redacted: _redacted, ...rest } = part;
+              return {
+                ...rest,
+                text: text7,
+                ...summary !== void 0 && { unstable_summary: summary },
+                ...redacted !== void 0 && { unstable_redacted: redacted }
+              };
+            }
+            case "file":
+            case "source":
+              return keepWellFormed(part);
+            case "image":
+              return sanitizeImageContent(part);
+            case "data":
+              return keepWellFormed(part);
+            case "generative-ui":
+              return keepWellFormed(part);
+            case "tool-call": {
+              const { parentId, messages, unstable_interactions, ...basePart } = part;
+              const interactions = readToolInteractionLog(unstable_interactions);
+              const commonProps = {
+                ...basePart,
+                toolCallId: part.toolCallId || `tool-${common.id}-${index3}`,
+                ...parentId !== void 0 && { parentId },
+                ...messages !== void 0 && { messages },
+                ...interactions !== void 0 && { unstable_interactions: interactions }
+              };
+              const normalizedPart = isRecord(part.args) ? {
+                ...commonProps,
+                args: part.args,
+                argsText: part.argsText ?? JSON.stringify(part.args)
+              } : {
+                ...commonProps,
+                args: parsePartialJsonObject(part.argsText ?? "") ?? {},
+                argsText: part.argsText ?? ""
+              };
+              return keepWellFormed(normalizedPart);
+            }
+            case "audio":
+              throw new Error(`Unsupported assistant message part type: ${type}`);
+            default: {
+              const dataType = type;
+              const converted = convertDataPrefixedPart(dataType, part.data, part.id);
+              if (converted) return converted;
+              throw new Error(`Unsupported assistant message part type: ${dataType}`);
+            }
+          }
+        }).filter((c2) => !!c2),
+        status: hasMessageStatusType(status) ? status : fallbackStatus,
+        metadata: {
+          ...metadata?.runId !== void 0 && { runId: metadata.runId },
+          unstable_state: metadata?.unstable_state ?? null,
+          unstable_annotations: metadata?.unstable_annotations ?? [],
+          unstable_data: metadata?.unstable_data ?? [],
+          custom: metadata?.custom ?? {},
+          steps: metadata?.steps ?? [],
+          ...metadata?.timing && { timing: metadata.timing },
+          ...metadata?.submittedFeedback && { submittedFeedback: metadata.submittedFeedback },
+          ...metadata?.isOptimistic && { isOptimistic: true },
+          ...metadata?.modality && { modality: metadata.modality }
+        }
+      };
+    case "user":
+      return {
+        ...common,
+        role,
+        content: content3.filter((part) => part.type !== "text" || isString2(part.text)).map((part) => {
+          const type = part.type;
+          switch (type) {
+            case "file":
+            case "image":
+            case "audio":
+            case "data":
+              return keepWellFormed(part);
+            case "text":
+              return part;
+            case "reasoning":
+            case "source":
+            case "generative-ui":
+            case "tool-call":
+              throw new Error(`Unsupported user message part type: ${type}`);
+            default: {
+              const dataType = type;
+              const converted = convertDataPrefixedPart(dataType, part.data, part.id);
+              if (converted) return converted;
+              throw new Error(`Unsupported user message part type: ${dataType}`);
+            }
+          }
+        }).filter((part) => part !== null),
+        attachments: (attachments ?? []).map((att) => ({
+          ...att,
+          content: (att.content ?? []).map((part) => {
+            const converted = convertDataPrefixedPart(part.type, part.data, "id" in part ? part.id : void 0);
+            if (converted) return converted;
+            return keepWellFormed(part);
+          }).filter((part) => part !== null)
+        })),
+        metadata: {
+          custom: metadata?.custom ?? {},
+          ...metadata?.isOptimistic && { isOptimistic: true },
+          ...metadata?.modality && { modality: metadata.modality }
+        }
+      };
+    case "system":
+      if (content3.length !== 1 || content3[0].type !== "text") throw new Error("System messages must have exactly one text message part.");
+      const [systemPart] = content3;
+      return {
+        ...common,
+        role,
+        content: isString2(systemPart.text) ? [systemPart] : [{
+          ...systemPart,
+          text: ""
+        }],
+        metadata: { custom: metadata?.custom ?? {} }
+      };
+    default:
+      throw new Error(`Unknown message role: ${role}`);
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/external-store-message.js
+var symbolInnerMessage = Symbol("innerMessage");
+var symbolInnerMessages = Symbol("innerMessages");
+var EMPTY_ARRAY = [];
+var bindExternalStoreMessage = (target, message) => {
+  if (symbolInnerMessage in target) return;
+  target[symbolInnerMessage] = message;
+};
+var getExternalStoreMessages = (input) => {
+  const container = "messages" in input && !("type" in input && input.type === "tool-call") ? input.messages : input;
+  const value = container[symbolInnerMessages] || container[symbolInnerMessage];
+  if (!value) return EMPTY_ARRAY;
+  if (Array.isArray(value)) return value;
+  container[symbolInnerMessages] = [value];
+  return container[symbolInnerMessages];
+};
+var FALLBACK_ID_PREFIX = "__external_store_fallback_";
+var dedupeMessagesById = (messages, onDuplicate) => {
+  const seenIds = /* @__PURE__ */ new Set();
+  const deduped = [];
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (seenIds.has(message.id)) {
+      onDuplicate(message.id);
+      continue;
+    }
+    seenIds.add(message.id);
+    deduped.push(message);
+  }
+  return deduped.length === messages.length ? messages : deduped.reverse();
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/tool-call-result.js
+var hasFinalResult = (part) => part.result !== void 0 && part.isPreliminary !== true;
+
+// node_modules/@assistant-ui/core/dist/utils/normalizePartStatus.js
+var COMPLETE_STATUS = Object.freeze({ type: "complete" });
+var RUNNING_STATUS = Object.freeze({ type: "running" });
+var INCOMPLETE_STATUSES = Object.freeze({
+  cancelled: Object.freeze({
+    type: "incomplete",
+    reason: "cancelled"
+  }),
+  length: Object.freeze({
+    type: "incomplete",
+    reason: "length"
+  }),
+  "content-filter": Object.freeze({
+    type: "incomplete",
+    reason: "content-filter"
+  }),
+  other: Object.freeze({
+    type: "incomplete",
+    reason: "other"
+  }),
+  error: Object.freeze({
+    type: "incomplete",
+    reason: "error"
+  })
+});
+var normalizePartStatus = (part) => {
+  const status = part.status;
+  if (!status || typeof status !== "object") return void 0;
+  const { type } = status;
+  if (type === "running") return RUNNING_STATUS;
+  if (type === "complete") return COMPLETE_STATUS;
+  if (type !== "incomplete") return void 0;
+  const { reason } = status;
+  return INCOMPLETE_STATUSES[reason === "cancelled" || reason === "length" || reason === "content-filter" || reason === "other" || reason === "error" ? reason : "other"];
+};
+var hasPendingToolAction = (part) => part.interrupt != null || part.approval != null && part.approval.approved === void 0 && part.approval.resolution === void 0;
+var toMessagePartStatus = (message, partIndex, part) => {
+  if (message.role !== "assistant") return COMPLETE_STATUS;
+  if (part.type === "tool-call") {
+    if (!hasFinalResult(part) || hasPendingToolAction(part)) return message.status;
+    else return COMPLETE_STATUS;
+  }
+  if (message.status.type === "running") {
+    const status = normalizePartStatus(part);
+    if (status) return status;
+  }
+  const isLastPart = partIndex === Math.max(0, message.content.length - 1);
+  if (message.status.type === "requires-action") return COMPLETE_STATUS;
+  return isLastPart ? message.status : COMPLETE_STATUS;
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/auto-status.js
+var hasRunningNestedReply = (part) => {
+  const last = part.messages?.at(-1);
+  return last?.role === "assistant" && last.status?.type === "running";
+};
+var getToolCallState = (content3, includeBackground = true) => {
+  let hasInterruptedToolCalls = false;
+  let hasPendingToolCalls = false;
+  let hasBackgroundToolCalls = false;
+  if (typeof content3 !== "string") for (const part of content3) {
+    if (part.type !== "tool-call") continue;
+    hasInterruptedToolCalls ||= hasPendingToolAction(part);
+    if (part.result === void 0) {
+      hasPendingToolCalls = true;
+      if (includeBackground) hasBackgroundToolCalls ||= hasRunningNestedReply(part);
+    }
+  }
+  return {
+    hasInterruptedToolCalls,
+    hasPendingToolCalls,
+    hasBackgroundToolCalls
+  };
+};
+var symbolAutoStatus = Symbol("autoStatus");
+var AUTO_STATUS_RUNNING = Object.freeze(Object.assign({ type: "running" }, { [symbolAutoStatus]: true }));
+var AUTO_STATUS_COMPLETE = Object.freeze(Object.assign({
+  type: "complete",
+  reason: "unknown"
+}, { [symbolAutoStatus]: true }));
+var AUTO_STATUS_CANCELLED = Object.freeze(Object.assign({
+  type: "incomplete",
+  reason: "cancelled"
+}, { [symbolAutoStatus]: true }));
+var AUTO_STATUS_PENDING = Object.freeze(Object.assign({
+  type: "requires-action",
+  reason: "tool-calls"
+}, { [symbolAutoStatus]: true }));
+var AUTO_STATUS_INTERRUPT = Object.freeze(Object.assign({
+  type: "requires-action",
+  reason: "interrupt"
+}, { [symbolAutoStatus]: true }));
+var isAutoStatus = (status) => status[symbolAutoStatus] === true;
+var getAutoStatus = (isLast, isRunning, hasInterruptedToolCalls, hasPendingToolCalls, error, isCancelled, hasBackgroundToolCalls) => {
+  if (isLast && error !== void 0 && error !== null) return Object.assign({
+    type: "incomplete",
+    reason: "error",
+    error
+  }, { [symbolAutoStatus]: true });
+  return isLast && isRunning ? AUTO_STATUS_RUNNING : hasInterruptedToolCalls ? AUTO_STATUS_INTERRUPT : hasBackgroundToolCalls && !isCancelled ? AUTO_STATUS_RUNNING : hasPendingToolCalls ? AUTO_STATUS_PENDING : isCancelled ? AUTO_STATUS_CANCELLED : AUTO_STATUS_COMPLETE;
+};
+var getRepositoryContentAutoStatus = (content3) => {
+  const { hasInterruptedToolCalls, hasPendingToolCalls } = getToolCallState(content3, false);
+  return getAutoStatus(false, false, hasInterruptedToolCalls, hasPendingToolCalls);
+};
+var getContentAutoStatus = (content3, isLast, isRunning) => {
+  const { hasInterruptedToolCalls, hasPendingToolCalls, hasBackgroundToolCalls } = getToolCallState(content3);
+  return getAutoStatus(isLast, isRunning, hasInterruptedToolCalls, hasPendingToolCalls, void 0, void 0, hasBackgroundToolCalls);
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/message-repository.js
+var ExportedMessageRepository = {
+  fromArray: (messages) => {
+    const conv = messages.map((m) => fromThreadMessageLike(m, typeof m.id === "string" && m.id.length > 0 ? m.id : generateId(), getRepositoryContentAutoStatus(m.content)));
+    return { messages: conv.map((m, idx) => ({
+      parentId: idx > 0 ? conv[idx - 1].id : null,
+      message: m
+    })) };
+  },
+  fromBranchableArray: (items, options) => {
+    return {
+      ...options?.headId !== void 0 ? { headId: options.headId } : void 0,
+      messages: items.map(({ message, parentId }) => {
+        if (!message.id) throw new Error("ExportedMessageRepository.fromBranchableArray: Each message must have an 'id' field set.");
+        return {
+          parentId,
+          message: fromThreadMessageLike(message, message.id, getRepositoryContentAutoStatus(message.content))
+        };
+      })
+    };
+  }
+};
+var findHead = (message) => {
+  let current = message;
+  while (current.next) current = current.next;
+  return "current" in current ? current : null;
+};
+var withParentsFirst = (messages, isStored) => {
+  const listed = new Set(messages.map((item) => item.message.id));
+  const added = /* @__PURE__ */ new Set();
+  const waiting = /* @__PURE__ */ new Map();
+  const ordered = [];
+  for (const item of messages) {
+    const { parentId } = item;
+    if (parentId !== null && listed.has(parentId) && !added.has(parentId) && !isStored(parentId)) {
+      const children = waiting.get(parentId);
+      if (children) children.push(item);
+      else waiting.set(parentId, [item]);
+      continue;
+    }
+    for (let i = ordered.push(item) - 1; i < ordered.length; i++) {
+      const { id } = ordered[i].message;
+      if (added.has(id)) continue;
+      added.add(id);
+      const children = waiting.get(id);
+      if (!children) continue;
+      waiting.delete(id);
+      ordered.push(...children);
+    }
+  }
+  for (const children of waiting.values()) ordered.push(...children);
+  return ordered;
+};
+var CachedValue = class {
+  _value = null;
+  func;
+  constructor(func) {
+    this.func = func;
+  }
+  get value() {
+    if (this._value === null) this._value = this.func();
+    return this._value;
+  }
+  dirty() {
+    this._value = null;
+  }
+};
+var MessageRepository = class {
+  messages = /* @__PURE__ */ new Map();
+  head = null;
+  root = {
+    children: [],
+    next: null
+  };
+  updateLevels(message, newLevel) {
+    const pending = [{
+      message,
+      level: newLevel
+    }];
+    while (pending.length > 0) {
+      const current = pending.pop();
+      current.message.level = current.level;
+      for (const childId of current.message.children) {
+        const childMessage = this.messages.get(childId);
+        if (childMessage) pending.push({
+          message: childMessage,
+          level: current.level + 1
+        });
+      }
+    }
+  }
+  selectPathTo(message) {
+    for (let current = message; current; current = current.prev) (current.prev ?? this.root).next = current;
+  }
+  performOp(newParent, child, operation) {
+    const parentOrRoot = child.prev ?? this.root;
+    const newParentOrRoot = newParent ?? this.root;
+    if (operation === "relink" && parentOrRoot === newParentOrRoot) return;
+    if (operation === "relink") {
+      for (let current = newParent; current; current = current.prev) if (current.current.id === child.current.id) throw new Error("MessageRepository(performOp/relink): A message with the same id already exists in the parent tree. This error occurs if the same message id is found multiple times. This is likely an internal bug in assistant-ui.");
+    }
+    if (operation !== "link") {
+      parentOrRoot.children = parentOrRoot.children.filter((m) => m !== child.current.id);
+      if (parentOrRoot.next === child) {
+        const fallbackId = parentOrRoot.children.at(-1);
+        const fallback = fallbackId ? this.messages.get(fallbackId) : null;
+        if (fallback === void 0) throw new Error("MessageRepository(performOp/cut): Fallback sibling message not found. This is likely an internal bug in assistant-ui.");
+        parentOrRoot.next = fallback;
+      }
+    }
+    if (operation !== "cut") {
+      newParentOrRoot.children = [...newParentOrRoot.children, child.current.id];
+      child.prev = newParent;
+      if (findHead(child) === this.head) this.selectPathTo(child);
+      else if (newParentOrRoot.next === null) {
+        newParentOrRoot.next = child;
+        if (this.head === newParentOrRoot) this.head = findHead(child);
+      }
+      const newLevel = newParent ? newParent.level + 1 : 0;
+      this.updateLevels(child, newLevel);
+    }
+  }
+  _messages = new CachedValue(() => {
+    const messages = new Array((this.head?.level ?? -1) + 1);
+    for (let current = this.head; current; current = current.prev) messages[current.level] = current.current;
+    return messages;
+  });
+  get headId() {
+    return this.head?.current.id ?? null;
+  }
+  get canonicalHeadId() {
+    let head = this.head;
+    while (head?.current.metadata?.isOptimistic) head = head.prev;
+    return head?.current.id ?? null;
+  }
+  getMessages(headId) {
+    if (headId === void 0 || headId === this.head?.current.id) return this._messages.value;
+    const headMessage = this.messages.get(headId);
+    if (!headMessage) throw new Error("MessageRepository(getMessages): Head message not found. This is likely an internal bug in assistant-ui.");
+    const messages = new Array(headMessage.level + 1);
+    for (let current = headMessage; current; current = current.prev) messages[current.level] = current.current;
+    return messages;
+  }
+  addOrUpdateMessage(parentId, message) {
+    const existingItem = this.messages.get(message.id);
+    const prev = parentId ? this.messages.get(parentId) : null;
+    if (prev === void 0) throw new Error("MessageRepository(addOrUpdateMessage): Parent message not found. This is likely an internal bug in assistant-ui.");
+    if (existingItem) {
+      this.performOp(prev, existingItem, "relink");
+      existingItem.current = message;
+      this._messages.dirty();
+      return;
+    }
+    const newItem = {
+      prev,
+      current: message,
+      next: null,
+      children: [],
+      level: prev ? prev.level + 1 : 0
+    };
+    this.messages.set(message.id, newItem);
+    this.performOp(prev, newItem, "link");
+    if (this.head === prev) {
+      this.head = newItem;
+      this.selectPathTo(newItem);
+    }
+    this._messages.dirty();
+  }
+  getMessage(messageId) {
+    const message = this.messages.get(messageId);
+    if (!message) throw new Error("MessageRepository(updateMessage): Message not found. This is likely an internal bug in assistant-ui.");
+    return {
+      parentId: message.prev?.current.id ?? null,
+      message: message.current,
+      index: message.level
+    };
+  }
+  deleteMessage(messageId, replacementId) {
+    const message = this.messages.get(messageId);
+    if (!message) throw new Error("MessageRepository(deleteMessage): Message not found. This is likely an internal bug in assistant-ui.");
+    const replacement = replacementId === void 0 ? message.prev : replacementId === null ? null : this.messages.get(replacementId);
+    if (replacement === void 0) throw new Error("MessageRepository(deleteMessage): Replacement not found. This is likely an internal bug in assistant-ui.");
+    for (let current = replacement; current; current = current.prev) if (current === message) throw new Error("MessageRepository(deleteMessage): Replacement is the deleted message or one of its descendants. This is likely an internal bug in assistant-ui.");
+    for (const child of message.children) {
+      const childMessage = this.messages.get(child);
+      if (!childMessage) throw new Error("MessageRepository(deleteMessage): Child message not found. This is likely an internal bug in assistant-ui.");
+      this.performOp(replacement, childMessage, "relink");
+    }
+    this.performOp(null, message, "cut");
+    this.messages.delete(messageId);
+    if (this.head === message) {
+      this.head = findHead(replacement ?? this.root);
+      if (this.head) this.selectPathTo(this.head);
+    }
+    this._messages.dirty();
+  }
+  hasChildren(messageId) {
+    return (this.messages.get(messageId)?.children.length ?? 0) > 0;
+  }
+  getBranches(messageId) {
+    const message = this.messages.get(messageId);
+    if (!message) throw new Error("MessageRepository(getBranches): Message not found. This is likely an internal bug in assistant-ui.");
+    const { children } = message.prev ?? this.root;
+    return children;
+  }
+  /**
+  * Evicts optimistic messages (`metadata.isOptimistic`) on the branch the head
+  * just moved away from. Only that branch is walked, so an optimistic message
+  * added off the head branch (such as the server-id copy that replaces a
+  * client-id placeholder before the head moves to it) is kept until a
+  * `switchToBranch` or `resetHead` moves the head off the branch it is on.
+  * Keeps a client→server id swap from leaving a phantom sibling.
+  */
+  evictOffBranchOptimisticMessages(previousHead, currentHead) {
+    if (!previousHead) return;
+    const onHeadBranch = /* @__PURE__ */ new Set();
+    for (let current = currentHead; current; current = current.prev) onHeadBranch.add(current.current.id);
+    const stale = [];
+    for (let current = previousHead; current; current = current.prev) {
+      if (onHeadBranch.has(current.current.id)) break;
+      if (current.current.metadata?.isOptimistic) stale.push(current.current.id);
+    }
+    for (const id of stale) if (this.messages.has(id)) this.deleteMessage(id);
+  }
+  switchToBranch(messageId) {
+    const message = this.messages.get(messageId);
+    if (!message) throw new Error("MessageRepository(switchToBranch): Branch not found. This is likely an internal bug in assistant-ui.");
+    const previousHead = this.head;
+    this.selectPathTo(message);
+    this.head = findHead(message);
+    this.evictOffBranchOptimisticMessages(previousHead, this.head);
+    this._messages.dirty();
+  }
+  setHead(messageId, pruneChildren) {
+    if (messageId === null) {
+      this.clear();
+      return;
+    }
+    const message = this.messages.get(messageId);
+    if (!message) throw new Error(`MessageRepository(${pruneChildren ? "resetHead" : "import"}): Branch not found. This is likely an internal bug in assistant-ui.`);
+    const previousHead = this.head;
+    if (pruneChildren && message.children.length > 0) {
+      const pending = [...message.children];
+      while (pending.length > 0) {
+        const childId = pending.pop();
+        const childMessage = this.messages.get(childId);
+        if (childMessage) {
+          for (const descendantId of childMessage.children) pending.push(descendantId);
+          this.messages.delete(childId);
+        }
+      }
+      message.children = [];
+      message.next = null;
+    }
+    this.head = message;
+    this.selectPathTo(message);
+    this.evictOffBranchOptimisticMessages(previousHead, this.head);
+    this._messages.dirty();
+  }
+  resetHead(messageId) {
+    this.setHead(messageId, true);
+  }
+  clear() {
+    this.messages.clear();
+    this.head = null;
+    this.root = {
+      children: [],
+      next: null
+    };
+    this._messages.dirty();
+  }
+  export() {
+    const exportItems = [];
+    const pending = [...this.root.children].reverse();
+    while (pending.length > 0) {
+      const message = this.messages.get(pending.pop());
+      if (!message) continue;
+      for (let i = message.children.length - 1; i >= 0; i--) pending.push(message.children[i]);
+      if (message.current.metadata?.isOptimistic) continue;
+      let prev = message.prev;
+      while (prev && prev.current.metadata?.isOptimistic) prev = prev.prev;
+      exportItems.push({
+        message: message.current,
+        parentId: prev?.current.id ?? null
+      });
+    }
+    return {
+      headId: this.exportedHeadId(),
+      messages: exportItems
+    };
+  }
+  /**
+  * The head as it would be if the optimistic messages were deleted. An
+  * optimistic head resolves to a leaf of the exported tree, so an import
+  * returns to the branch that was visible instead of the one its persisted
+  * ancestor selects.
+  */
+  exportedHeadId() {
+    let head = this.head;
+    while (head?.current.metadata?.isOptimistic) head = head.prev;
+    if (head === this.head) return head?.current.id ?? null;
+    for (; ; ) {
+      const next = this.exportedChild(head ?? this.root);
+      if (!next) return head?.current.id ?? null;
+      head = next;
+    }
+  }
+  exportedChild(parent) {
+    const selected = parent.next;
+    if (selected) {
+      if (!selected.current.metadata?.isOptimistic) return selected;
+      const descendant = this.exportedChild(selected);
+      if (descendant) return descendant;
+    }
+    const selectedIndex = selected ? parent.children.indexOf(selected.current.id) : parent.children.length;
+    const siblings = [...parent.children.slice(0, selectedIndex).reverse(), ...parent.children.slice(selectedIndex + 1).reverse()];
+    for (const id of siblings) {
+      const child = this.messages.get(id);
+      if (!child) continue;
+      if (!child.current.metadata?.isOptimistic) return child;
+      const descendant = this.exportedChild(child);
+      if (descendant) return descendant;
+    }
+    return null;
+  }
+  /**
+  * Records the tree so a failed operation can put it back. Nodes are
+  * mutated in place, so their fields are copied, not just the map.
+  */
+  snapshot() {
+    const messages = new Map(this.messages);
+    const head = this.head;
+    const root4 = this.root;
+    const rootChildren = root4.children.slice();
+    const rootNext = root4.next;
+    const nodes = Array.from(messages.values(), (node2) => ({
+      node: node2,
+      prev: node2.prev,
+      next: node2.next,
+      current: node2.current,
+      level: node2.level,
+      children: node2.children.slice()
+    }));
+    return () => {
+      for (const { node: node2, ...fields } of nodes) Object.assign(node2, fields);
+      root4.children = rootChildren;
+      root4.next = rootNext;
+      this.root = root4;
+      this.messages = messages;
+      this.head = head;
+      this._messages.dirty();
+    };
+  }
+  /**
+  * Adds the exported messages and selects the exported head. If any message
+  * or the head cannot be placed, the repository is left as it was.
+  */
+  import({ headId, messages }) {
+    if (messages.length === 0) {
+      this.setHead(headId ?? null, false);
+      return;
+    }
+    const restore = this.snapshot();
+    try {
+      const ordered = withParentsFirst(messages, (id) => this.messages.has(id));
+      for (const { message, parentId } of ordered) this.addOrUpdateMessage(parentId, message);
+      const importedHeadId = headId ?? ordered.at(-1)?.message.id ?? null;
+      this.setHead(importedHeadId, false);
+    } catch (error) {
+      restore();
+      throw error;
+    }
+  }
+};
+var assertImportable = (data) => {
+  new MessageRepository().import(data);
+};
+var selectRepositoryHead = (repository, headId) => {
+  repository.import({
+    headId,
+    messages: []
+  });
+};
+var replaceMessageRepository = (repository, data) => {
+  assertImportable(data);
+  repository.clear();
+  repository.import(data);
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/queue/queue-item.js
+var EMPTY_QUEUE_ITEMS = Object.freeze([]);
+
+// node_modules/@assistant-ui/core/dist/runtime/queue/message-queue.js
+var dispatchTransformControls = /* @__PURE__ */ new WeakMap();
+var __internal_bindNextDispatchTransform = (adapter) => {
+  const setDispatchTransform = adapter.__internal_setDispatchTransform;
+  if (setDispatchTransform) dispatchTransformControls.get(setDispatchTransform)?.bindNext();
+};
+var __internal_getDispatchTransform = (adapter) => {
+  const setDispatchTransform = adapter.__internal_setDispatchTransform;
+  return setDispatchTransform ? dispatchTransformControls.get(setDispatchTransform)?.getCurrent() : void 0;
+};
+
+// node_modules/@assistant-ui/core/dist/model-context/tool-call-text.js
+var resolveToolCallText = (text7, part) => {
+  if (!(part.status?.type === "running" || part.status?.type === "requires-action")) {
+    const value2 = text7.complete;
+    if (typeof value2 !== "function") return value2 ?? null;
+    return value2({
+      args: part.args,
+      result: part.result
+    });
+  }
+  const value = text7.running;
+  if (typeof value !== "function") return value ?? null;
+  return value({ args: part.args });
+};
+
+// node_modules/@assistant-ui/core/dist/react/model-context/toolbox.js
+var isStandaloneToolDisplay = (tool) => {
+  if (tool.display !== void 0) return tool.display === "standalone";
+  return tool.type === "human";
+};
+var makeToolCallTextComponent = (text7) => {
+  return function ToolCallTextComponent(part) {
+    return resolveToolCallText(text7, part);
+  };
+};
+
+// node_modules/@assistant-ui/store/dist/utils/useReplaySafeEffect.js
+var depsEqual = (a, b) => a.length === b.length && a.every((value, index3) => Object.is(value, b[index3]));
+var useReplaySafeEffect = (effect, deps) => {
+  const [cell] = useState2(() => ({ pending: void 0 }));
+  useEffect2(() => {
+    const pending = cell.pending;
+    cell.pending = void 0;
+    let current;
+    if (pending !== void 0 && depsEqual(pending.deps, deps)) current = pending;
+    else {
+      pending?.cleanup?.();
+      current = {
+        deps,
+        cleanup: effect()
+      };
+    }
+    return () => {
+      cell.pending = current;
+      queueMicrotask(() => {
+        if (cell.pending !== current) return;
+        cell.pending = void 0;
+        current.cleanup?.();
+      });
+    };
+  }, deps);
+};
+
+// node_modules/@assistant-ui/core/dist/react/runtimes/useRuntimeAdapters.js
+var RuntimeAdaptersContext = createContext(null);
+var useRuntimeAdapters = () => {
+  return useContext2(RuntimeAdaptersContext);
+};
+
+// node_modules/@assistant-ui/store/dist/utils/last-valid-cache.js
+var EMPTY = Symbol("last-valid-cache.empty");
+var createLastValidCache = (reportStale, scheduleExpiry) => {
+  let last = EMPTY;
+  let generation = 0;
+  const expire = () => {
+    const scheduledAt = generation;
+    scheduleExpiry(() => {
+      if (generation !== scheduledAt) return;
+      if (last === EMPTY) return;
+      last = EMPTY;
+      reportStale?.();
+    });
+  };
+  return { resolve: (valid2, resolveItem) => {
+    if (valid2) {
+      generation++;
+      last = resolveItem();
+      return last;
+    }
+    if (last !== EMPTY) expire();
+    return last === EMPTY ? resolveItem() : last;
+  } };
+};
+var createStaleReporter = (options) => () => {
+  if (!options.isCurrent()) return;
+  try {
+    if (options.isValid()) return;
+  } catch {
+  }
+  console.error(typeof options.index === "string" ? `${options.name}: id "${options.index}" is no longer present after the update settled; the scope throws on its next resolution.` : `${options.name}: index ${options.index} is still out of bounds after the update settled; the scope throws on its next resolution.`);
+};
+
+// node_modules/@assistant-ui/store/dist/utils/viewport-scroll.js
+var isViewportAtBottom = (metrics, contentInset = 0) => {
+  if (contentInset === 0) return Math.abs(metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight) <= 1 || metrics.scrollHeight <= metrics.clientHeight;
+  return metrics.scrollHeight - contentInset - metrics.scrollTop - metrics.clientHeight <= 1 || metrics.scrollHeight - contentInset <= metrics.clientHeight;
+};
+var viewportOverflows = (metrics, contentInset = 0) => {
+  if (contentInset === 0) return metrics.scrollHeight > metrics.clientHeight + 1;
+  return metrics.scrollHeight - contentInset > metrics.clientHeight + 1;
+};
+var isElement = (node2) => node2.nodeType === Node.ELEMENT_NODE;
+var observeContentResize = (el, callback) => {
+  const disposers = [];
+  const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => callback()) : null;
+  if (resizeObserver) {
+    resizeObserver.observe(el);
+    for (const child of el.children) resizeObserver.observe(child);
+    disposers.push(() => resizeObserver.disconnect());
+  }
+  if (typeof MutationObserver !== "undefined") {
+    const mutationObserver = new MutationObserver((mutations) => {
+      if (resizeObserver) for (const mutation of mutations) {
+        if (mutation.target !== el) continue;
+        for (const node2 of mutation.addedNodes) if (isElement(node2)) resizeObserver.observe(node2);
+        for (const node2 of mutation.removedNodes) if (isElement(node2)) resizeObserver.unobserve(node2);
+      }
+      if (mutations.some((mutation) => mutation.type !== "attributes" || mutation.attributeName !== "style")) callback();
+    });
+    mutationObserver.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true
+    });
+    disposers.push(() => mutationObserver.disconnect());
+  }
+  return () => {
+    for (const dispose of disposers) dispose();
+  };
+};
+
+// node_modules/@assistant-ui/store/dist/utils/thread-viewport-anchor.js
+var MESSAGE_SELECTOR = "[data-message-id]";
+var offsetInViewport = (element3, viewport) => element3.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+var measureFirstMessage = (viewport) => {
+  const element3 = viewport.querySelector(MESSAGE_SELECTOR);
+  const id = element3?.dataset["messageId"];
+  return element3 && id ? {
+    id,
+    offset: offsetInViewport(element3, viewport)
+  } : null;
+};
+var measureReaderMessage = (viewport) => {
+  const { top, bottom } = viewport.getBoundingClientRect();
+  let spanning = null;
+  for (const element3 of viewport.querySelectorAll(MESSAGE_SELECTOR)) {
+    const rect = element3.getBoundingClientRect();
+    if (rect.bottom <= top) continue;
+    if (rect.top >= bottom) break;
+    const id = element3.dataset["messageId"];
+    if (!id) continue;
+    if (rect.top >= top) return {
+      id,
+      offset: rect.top - top
+    };
+    spanning ??= {
+      id,
+      offset: rect.top - top
+    };
+  }
+  return spanning;
+};
+var findMessage = (viewport, id) => {
+  for (const element3 of viewport.querySelectorAll(MESSAGE_SELECTOR)) if (element3.dataset["messageId"] === id) return element3;
+  return null;
+};
+var createThreadViewportAnchor = () => {
+  let firstMessage = null;
+  let prependAnchor = null;
+  let heldScrollTop = 0;
+  const keepMessageAt = (element3, anchor) => {
+    const message = findMessage(element3, anchor.id);
+    if (!message) return false;
+    const delta = offsetInViewport(message, element3) - anchor.offset;
+    heldScrollTop = element3.scrollTop + delta;
+    if (Math.abs(delta) >= 1) element3.scrollTo({
+      top: heldScrollTop,
+      behavior: "instant"
+    });
+    heldScrollTop = element3.scrollTop;
+    return true;
+  };
+  return {
+    reset(element3) {
+      firstMessage = null;
+      prependAnchor = null;
+      heldScrollTop = element3.scrollTop;
+    },
+    release() {
+      prependAnchor = null;
+    },
+    releaseIfScrolled(element3) {
+      if (prependAnchor && Math.abs(element3.scrollTop - heldScrollTop) >= 1) prependAnchor = null;
+    },
+    measure(element3) {
+      firstMessage = measureFirstMessage(element3);
+    },
+    restoreOnGrowth(element3) {
+      if (prependAnchor && (!element3 || !keepMessageAt(element3, prependAnchor))) prependAnchor = null;
+    },
+    restoreAfterPrepend(element3, previousFirstMessageId, lastScrollHeight, lastScrollTop) {
+      const anchor = firstMessage;
+      if (anchor?.id === previousFirstMessageId && keepMessageAt(element3, anchor)) prependAnchor = measureReaderMessage(element3) ?? anchor;
+      else {
+        const top = element3.scrollHeight - (lastScrollHeight - lastScrollTop);
+        if (Math.abs(element3.scrollTop - top) >= 1) element3.scrollTo({
+          top,
+          behavior: "instant"
+        });
+      }
+    }
+  };
+};
+
+// node_modules/@assistant-ui/store/dist/utils/thread-viewport-auto-scroll.js
+var DISCLOSURE_SELECTOR = "[aria-expanded], summary";
+var TEXT_ENTRY_SELECTOR = [
+  "textarea",
+  "select",
+  "[contenteditable]:not([contenteditable='false'])",
+  "input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']):not([type='range']):not([type='file']):not([type='color'])"
+].join(", ");
+var SCROLL_KEYS = /* @__PURE__ */ new Set([
+  " ",
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End"
+]);
+var UPWARD_SCROLL_KEYS = /* @__PURE__ */ new Set([
+  "ArrowUp",
+  "PageUp",
+  "Home"
+]);
+var isOpeningDisclosure = (target) => {
+  const control = target.closest(DISCLOSURE_SELECTOR);
+  if (!control) return false;
+  if (control.tagName === "SUMMARY") return control.parentElement?.hasAttribute("open") === false;
+  const popup = control.getAttribute("aria-haspopup");
+  return control.getAttribute("aria-expanded") === "false" && (popup === null || popup === "false") && control.getAttribute("role") !== "combobox";
+};
+var isUpwardKey = (event) => UPWARD_SCROLL_KEYS.has(event.key) || event.key === " " && event.shiftKey;
+var createThreadViewportAutoScroll = (input) => {
+  let element3 = null;
+  let detachAttached = null;
+  let intent = null;
+  let isAtBottom = true;
+  let followBottom = true;
+  let followPaused = false;
+  let scrolledSincePause = false;
+  let upwardInput = false;
+  let upwardInputFrame = null;
+  let lastTouchY = null;
+  let contentInset = 0;
+  let directContentInset = 0;
+  const contentInsetEntries = /* @__PURE__ */ new Map();
+  let hasMessages = false;
+  let initialized = false;
+  let lastScrollTop = 0;
+  let lastScrollHeight = 0;
+  let lastObservedScrollHeight = 0;
+  let lastObservedClientHeight = 0;
+  let frame = null;
+  const anchor = createThreadViewportAnchor();
+  let prependFollowSuppressed = false;
+  let atNativeBottom = true;
+  const setAtBottom = (value) => {
+    if (value === isAtBottom) return;
+    isAtBottom = value;
+    input.onAtBottomChange(value);
+  };
+  const cancelFrame = () => {
+    if (frame === null) return;
+    cancelAnimationFrame(frame);
+    frame = null;
+  };
+  const clearUpwardInput = () => {
+    upwardInput = false;
+    if (upwardInputFrame === null) return;
+    cancelAnimationFrame(upwardInputFrame);
+    upwardInputFrame = null;
+  };
+  const noteUpwardInput = () => {
+    upwardInput = true;
+    if (upwardInputFrame !== null) cancelAnimationFrame(upwardInputFrame);
+    upwardInputFrame = requestAnimationFrame(() => {
+      upwardInputFrame = requestAnimationFrame(() => {
+        upwardInputFrame = null;
+        upwardInput = false;
+      });
+    });
+  };
+  const scrollToBottom = (behavior = "auto") => {
+    if (!element3) return;
+    followBottom = true;
+    followPaused = false;
+    scrolledSincePause = false;
+    clearUpwardInput();
+    intent = behavior;
+    anchor.release();
+    prependFollowSuppressed = false;
+    element3.scrollTo?.({
+      top: element3.scrollHeight,
+      behavior
+    });
+    lastScrollTop = element3.scrollTop;
+    lastScrollHeight = element3.scrollHeight;
+    handleScroll();
+  };
+  const scheduleScrollToBottom = (behavior) => {
+    intent = behavior;
+    if (typeof requestAnimationFrame === "undefined") return;
+    cancelFrame();
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      scrollToBottom(behavior);
+    });
+  };
+  const handleScroll = ({ preserveFollow = false, insetShrank = false, userScroll = false } = {}) => {
+    if (!element3) return;
+    anchor.releaseIfScrolled(element3);
+    const { autoScroll, holdFollow } = input.getOptions();
+    atNativeBottom = isViewportAtBottom(element3);
+    if (atNativeBottom) prependFollowSuppressed = false;
+    const newIsAtBottom = isViewportAtBottom(element3, contentInset);
+    const clientHeight = element3.clientHeight;
+    const clampTarget = Math.max(0, lastScrollHeight - clientHeight);
+    const clampedScrollTop = Math.min(lastScrollTop, clampTarget);
+    const scrolledUp = element3.scrollTop < clampedScrollTop && element3.scrollHeight >= lastScrollHeight;
+    const escapedClamp = userScroll && element3.scrollHeight >= lastScrollHeight && element3.scrollTop < lastScrollTop && element3.scrollTop > clampTarget;
+    const scrolledAway = scrolledUp || escapedClamp;
+    if (!holdFollow && !newIsAtBottom && (!autoScroll || !preserveFollow && intent === null && !followPaused && (scrolledAway || insetShrank))) followBottom = false;
+    if (!(intent !== null && !newIsAtBottom && lastScrollTop < element3.scrollTop)) {
+      if (newIsAtBottom) {
+        if (viewportOverflows(element3, contentInset)) {
+          intent = null;
+          if (followPaused && scrolledSincePause) followPaused = false;
+          scrolledSincePause = false;
+        }
+        if (!prependFollowSuppressed) followBottom = true;
+      } else if (scrolledAway) {
+        intent = null;
+        cancelFrame();
+        followBottom = false;
+      }
+      if (newIsAtBottom || intent === null) setAtBottom(newIsAtBottom);
+    }
+    lastScrollTop = element3.scrollTop;
+    lastScrollHeight = element3.scrollHeight;
+    anchor.measure(element3);
+  };
+  const onScroll = () => handleScroll({ userScroll: upwardInput });
+  const followGrowth = () => {
+    if (frame !== null) return;
+    const { autoScroll, holdFollow } = input.getOptions();
+    if (intent && holdFollow) intent = null;
+    else if (intent) scrollToBottom(intent);
+    else if (!holdFollow && autoScroll && followBottom && !followPaused) scrollToBottom("instant");
+    else anchor.restoreOnGrowth(element3);
+  };
+  const onContentResize = () => {
+    if (!element3) return;
+    for (const entry of contentInsetEntries.values()) if (entry.measure) entry.height = entry.measure();
+    const insetGrew = recalculateContentInset();
+    const { scrollHeight, clientHeight } = element3;
+    if (scrollHeight === lastObservedScrollHeight && clientHeight === lastObservedClientHeight) {
+      if (insetGrew !== null) {
+        if (insetGrew) followGrowth();
+        handleScroll({ insetShrank: !insetGrew });
+      }
+      return;
+    }
+    lastObservedScrollHeight = scrollHeight;
+    lastObservedClientHeight = clientHeight;
+    if (insetGrew === false) handleScroll({ insetShrank: true });
+    followGrowth();
+    handleScroll({ insetShrank: insetGrew === false });
+  };
+  const cancelPendingScrollToBottom = () => {
+    if (intent === null && frame === null) return;
+    intent = null;
+    cancelFrame();
+    handleScroll({ preserveFollow: true });
+  };
+  const cancelOnKeyDown = (event) => {
+    if (event.key !== "Enter" && !SCROLL_KEYS.has(event.key)) return;
+    if (event.target?.closest?.(TEXT_ENTRY_SELECTOR)) return;
+    cancelPendingScrollToBottom();
+  };
+  const pauseFollowOnExpand = (event) => {
+    const target = event.target;
+    if (!target?.closest?.("[data-message-id]") || target.closest(TEXT_ENTRY_SELECTOR) || !isOpeningDisclosure(target)) return;
+    followPaused = true;
+    scrolledSincePause = false;
+    intent = null;
+    cancelFrame();
+  };
+  const touchY = (event) => event.touches?.[0]?.clientY ?? null;
+  const nestedScrollerTakesUpward = (target) => {
+    for (let node2 = target instanceof Element ? target : null; node2 && node2 !== element3; node2 = node2.parentElement) if (node2.scrollTop > 0 && /^(auto|scroll)$/.test(getComputedStyle(node2).overflowY)) return true;
+    return false;
+  };
+  const noteScrollGesture = (event) => {
+    let upward = false;
+    if (event.type === "keydown") {
+      const keyEvent = event;
+      if (!SCROLL_KEYS.has(keyEvent.key)) return;
+      if (event.target?.closest?.(TEXT_ENTRY_SELECTOR)) return;
+      upward = isUpwardKey(keyEvent);
+    } else if (event.type === "pointerdown") {
+      if (event.target !== element3) return;
+    } else if (event.type === "wheel") upward = event.deltaY < 0;
+    else if (event.type === "touchmove") {
+      const y = touchY(event);
+      upward = y !== null && lastTouchY !== null && y > lastTouchY;
+      lastTouchY = y;
+    }
+    if (upward && !nestedScrollerTakesUpward(event.target)) noteUpwardInput();
+    else clearUpwardInput();
+    scrolledSincePause = true;
+  };
+  const noteTouchStart = (event) => {
+    lastTouchY = touchY(event);
+  };
+  const checkInitialize = () => {
+    if (!hasMessages) {
+      initialized = false;
+      return;
+    }
+    if (!input.getOptions().scrollToBottomOnInitialize || initialized) return;
+    initialized = true;
+    if (intent !== null) return;
+    scheduleScrollToBottom("instant");
+  };
+  const recalculateContentInset = () => {
+    let inset = directContentInset;
+    for (const entry of contentInsetEntries.values()) inset += entry.height;
+    if (contentInset === inset) return null;
+    const grew = inset > contentInset;
+    contentInset = inset;
+    input.onContentInsetChange?.(inset);
+    return grew;
+  };
+  const updateContentInset = () => {
+    const grew = recalculateContentInset();
+    if (grew === null) return;
+    const dimensionsChanged = element3 !== null && (element3.scrollHeight !== lastObservedScrollHeight || element3.clientHeight !== lastObservedClientHeight);
+    if (!grew && dimensionsChanged) handleScroll({ insetShrank: true });
+    if (grew || dimensionsChanged) followGrowth();
+    handleScroll({ insetShrank: !grew });
+    if (!element3) return;
+    lastObservedScrollHeight = element3.scrollHeight;
+    lastObservedClientHeight = element3.clientHeight;
+  };
+  return {
+    attach: (el) => {
+      detachAttached?.();
+      element3 = el;
+      intent = null;
+      lastScrollTop = el.scrollTop;
+      lastScrollHeight = el.scrollHeight;
+      lastObservedScrollHeight = 0;
+      lastObservedClientHeight = 0;
+      initialized = false;
+      followBottom = true;
+      followPaused = false;
+      scrolledSincePause = false;
+      clearUpwardInput();
+      lastTouchY = null;
+      anchor.reset(el);
+      prependFollowSuppressed = false;
+      atNativeBottom = isViewportAtBottom(el);
+      setAtBottom(true);
+      const disconnect = observeContentResize(el, onContentResize);
+      el.addEventListener("scroll", onScroll);
+      el.addEventListener("pointerdown", cancelPendingScrollToBottom);
+      el.addEventListener("wheel", cancelPendingScrollToBottom, { passive: true });
+      el.addEventListener("touchstart", cancelPendingScrollToBottom, { passive: true });
+      el.addEventListener("keydown", cancelOnKeyDown);
+      el.addEventListener("click", pauseFollowOnExpand, true);
+      for (const gesture of [
+        "pointerdown",
+        "wheel",
+        "touchmove",
+        "keydown"
+      ]) el.addEventListener(gesture, noteScrollGesture, { passive: true });
+      el.addEventListener("touchstart", noteTouchStart, { passive: true });
+      for (const gesture of [
+        "pointerdown",
+        "wheel",
+        "touchstart",
+        "keydown"
+      ]) el.addEventListener(gesture, anchor.release, { passive: true });
+      checkInitialize();
+      if (contentInset > 0) followGrowth();
+      const detach = () => {
+        if (detachAttached !== detach) return;
+        disconnect();
+        el.removeEventListener("scroll", onScroll);
+        el.removeEventListener("pointerdown", cancelPendingScrollToBottom);
+        el.removeEventListener("wheel", cancelPendingScrollToBottom);
+        el.removeEventListener("touchstart", cancelPendingScrollToBottom);
+        el.removeEventListener("keydown", cancelOnKeyDown);
+        el.removeEventListener("click", pauseFollowOnExpand, true);
+        for (const gesture of [
+          "pointerdown",
+          "wheel",
+          "touchmove",
+          "keydown"
+        ]) el.removeEventListener(gesture, noteScrollGesture);
+        el.removeEventListener("touchstart", noteTouchStart);
+        for (const gesture of [
+          "pointerdown",
+          "wheel",
+          "touchstart",
+          "keydown"
+        ]) el.removeEventListener(gesture, anchor.release);
+        cancelFrame();
+        clearUpwardInput();
+        if (element3 === el) element3 = null;
+        detachAttached = null;
+      };
+      detachAttached = detach;
+      return detach;
+    },
+    get isAtBottom() {
+      return isAtBottom;
+    },
+    scrollToBottom,
+    messagesPrepended: (previousFirstMessageId) => {
+      if (!element3 || input.getOptions().autoScroll && followBottom && !followPaused && atNativeBottom || intent !== null) return;
+      anchor.restoreAfterPrepend(element3, previousFirstMessageId, lastScrollHeight, lastScrollTop);
+      atNativeBottom = isViewportAtBottom(element3);
+      prependFollowSuppressed = !atNativeBottom;
+      if (!input.getOptions().holdFollow || atNativeBottom) followBottom = atNativeBottom;
+      lastScrollTop = element3.scrollTop;
+      lastScrollHeight = element3.scrollHeight;
+    },
+    setContentInset: (inset) => {
+      if (directContentInset === inset) return;
+      directContentInset = inset;
+      updateContentInset();
+    },
+    registerContentInset: (measure) => {
+      const id = Symbol();
+      const entry = {
+        height: 0,
+        measure
+      };
+      contentInsetEntries.set(id, entry);
+      return {
+        setHeight: (height) => {
+          if (!contentInsetEntries.has(id) || entry.height === height) return;
+          entry.height = height;
+          updateContentInset();
+        },
+        unregister: () => {
+          if (!contentInsetEntries.delete(id)) return;
+          updateContentInset();
+        }
+      };
+    },
+    setHasMessages: (value) => {
+      hasMessages = value;
+      checkInitialize();
+    },
+    runStarted: () => {
+      anchor.release();
+      followPaused = false;
+      scrolledSincePause = false;
+      if (input.getOptions().scrollToBottomOnRunStart) scheduleScrollToBottom("auto");
+    },
+    threadSwitched: () => {
+      anchor.release();
+      prependFollowSuppressed = false;
+      followPaused = false;
+      scrolledSincePause = false;
+      clearUpwardInput();
+      if (input.getOptions().scrollToBottomOnThreadSwitch) scheduleScrollToBottom("instant");
+    },
+    dispose: () => {
+      detachAttached?.();
+      cancelFrame();
+    }
+  };
+};
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/useSubscribable.js
+var useSubscribable = (subscribable, options) => {
+  unstable_useClientSource(options?.live ? subscribable.subscribe : void 0);
+  return useSyncExternalStore2(subscribable.subscribe, subscribable.getState, subscribable.getServerSnapshot);
+};
+
+// node_modules/@assistant-ui/core/dist/store/clients/model-context-client.js
+var EMPTY_TOOL_NAMES = [];
+var INITIAL_STATE = {
+  modelName: void 0,
+  toolNames: EMPTY_TOOL_NAMES
+};
+var toolNamesEqual = (a, b) => a === b || shallowEqual(a, b);
+var deriveState = (composite, prev) => {
+  const ctx = composite.getModelContext();
+  const modelName = ctx.config?.modelName;
+  const keys2 = ctx.tools ? Object.keys(ctx.tools).sort() : EMPTY_TOOL_NAMES;
+  const toolNames = keys2.length ? keys2 : EMPTY_TOOL_NAMES;
+  if (modelName === prev.modelName && toolNamesEqual(toolNames, prev.toolNames)) return prev;
+  return {
+    modelName,
+    toolNames
+  };
+};
+var useModelContext = (options = {}) => {
+  const optionsRef = useRef2(options);
+  useInsertionEffect2(() => {
+    optionsRef.current = options;
+  });
+  const composite = useMemo3(() => new CompositeContextProvider(() => optionsRef.current), []);
+  const { maxSystemLength, mergeSystem: mergeSystem2 } = options;
+  const appliedOptionsRef = useRef2({
+    maxSystemLength,
+    mergeSystem: mergeSystem2
+  });
+  useEffect2(() => {
+    const applied = appliedOptionsRef.current;
+    if (applied.maxSystemLength === maxSystemLength && applied.mergeSystem === mergeSystem2) return;
+    appliedOptionsRef.current = {
+      maxSystemLength,
+      mergeSystem: mergeSystem2
+    };
+    composite.notifySubscribers();
+  }, [
+    composite,
+    maxSystemLength,
+    mergeSystem2
+  ]);
+  const [state, setState] = useState2(() => deriveState(composite, INITIAL_STATE));
+  useEffect2(() => {
+    setState((prev) => deriveState(composite, prev));
+    return composite.subscribe(() => {
+      setState((prev_0) => deriveState(composite, prev_0));
+    });
+  }, [composite]);
+  return {
+    getState: () => deriveState(composite, state),
+    getModelContext: () => composite.getModelContext(),
+    subscribe: (callback) => composite.subscribe(callback),
+    register: (provider) => composite.registerModelContextProvider(provider)
+  };
+};
+var ModelContext = resource(useModelContext);
+
+// node_modules/@assistant-ui/core/dist/react/client/Tools.js
+var useTools = (t0) => {
+  const $ = c(16);
+  const { toolkit, mcpApp } = t0;
+  let t1;
+  if ($[0] !== mcpApp) {
+    t1 = mcpApp ? [withKey("mcpApp", mcpApp)] : [];
+    $[0] = mcpApp;
+    $[1] = t1;
+  } else t1 = $[1];
+  const mcpAppOutput = useResources(t1)[0];
+  const [toolUIs, setToolUIs] = useState2(_temp5);
+  let t2;
+  if ($[2] !== mcpAppOutput || $[3] !== toolUIs) {
+    t2 = {
+      toolUIs,
+      mcpApp: mcpAppOutput
+    };
+    $[2] = mcpAppOutput;
+    $[3] = toolUIs;
+    $[4] = t2;
+  } else t2 = $[4];
+  const state = t2;
+  const clientRef = useAssistantClientRef();
+  let t3;
+  if ($[5] === Symbol.for("react.memo_cache_sentinel")) {
+    t3 = (toolName, render2, options) => {
+      const registration = {
+        render: render2,
+        renderText: options?.renderText,
+        standalone: options?.standalone ?? false
+      };
+      setToolUIs((prev) => {
+        const next = nullProtoRecord(prev);
+        next[toolName] = [...next[toolName] ?? [], registration];
+        return next;
+      });
+      return () => {
+        setToolUIs((prev_0) => {
+          const registrations = prev_0[toolName]?.filter((r) => r !== registration) ?? [];
+          const next_0 = nullProtoRecord(prev_0);
+          if (registrations.length > 0) {
+            next_0[toolName] = registrations;
+            return next_0;
+          }
+          delete next_0[toolName];
+          return next_0;
+        });
+      };
+    };
+    $[5] = t3;
+  } else t3 = $[5];
+  const setToolUI = t3;
+  let t4;
+  let t5;
+  if ($[6] !== toolkit) {
+    t4 = () => {
+      if (!toolkit) return;
+      const unsubscribes = [];
+      for (const [toolName_0, tool] of Object.entries(toolkit)) {
+        const toolRender = "render" in tool ? tool.render : void 0;
+        const toolRenderText = "renderText" in tool ? tool.renderText : void 0;
+        const render_0 = toolRender ?? (toolRenderText ? makeToolCallTextComponent(toolRenderText) : void 0);
+        if (render_0) unsubscribes.push(setToolUI(toolName_0, render_0, {
+          standalone: isStandaloneToolDisplay(tool),
+          renderText: toolRenderText
+        }));
+      }
+      return () => runCleanups(unsubscribes);
+    };
+    t5 = [toolkit, setToolUI];
+    $[6] = toolkit;
+    $[7] = t4;
+    $[8] = t5;
+  } else {
+    t4 = $[7];
+    t5 = $[8];
+  }
+  useEffect2(t4, t5);
+  let t6;
+  if ($[9] !== clientRef || $[10] !== toolkit) {
+    t6 = () => {
+      if (!toolkit) return;
+      const toolsWithoutRender = Object.entries(toolkit).reduce(_temp24, nullProtoRecord());
+      return clientRef.current.modelContext().register({ getModelContext: () => ({ tools: toolsWithoutRender }) });
+    };
+    $[9] = clientRef;
+    $[10] = toolkit;
+    $[11] = t6;
+  } else t6 = $[11];
+  let t7;
+  if ($[12] !== toolkit) {
+    t7 = [toolkit];
+    $[12] = toolkit;
+    $[13] = t7;
+  } else t7 = $[13];
+  useAssistantScopeEffect("modelContext", t6, t7);
+  let t8;
+  if ($[14] !== state) {
+    t8 = {
+      getState: () => state,
+      setToolUI
+    };
+    $[14] = state;
+    $[15] = t8;
+  } else t8 = $[15];
+  return t8;
+};
+var Tools = resource(useTools);
+attachTransformScopes(useTools, (scopes, parent) => {
+  if (!scopes.modelContext && parent.modelContext.source === null) scopes.modelContext = ModelContext();
+});
+function _temp5() {
+  return nullProtoRecord();
+}
+function _temp24(acc, t0) {
+  const [name2, tool_0] = t0;
+  if (tool_0.type === "mcp") return acc;
+  const { display: _display, render: _render, renderText: _renderText, ...rest } = tool_0;
+  acc[name2] = rest;
+  return acc;
+}
+
+// node_modules/@assistant-ui/core/dist/react/client/DataRenderers.js
+var useDataRenderers = () => {
+  const $ = c(4);
+  const [state, setState] = useState2(_temp6);
+  let t0;
+  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
+    t0 = (name2, render2) => {
+      setState((prev) => {
+        const renderers = nullProtoRecord(prev.renderers);
+        renderers[name2] = [...renderers[name2] ?? [], render2];
+        return {
+          ...prev,
+          renderers
+        };
+      });
+      return () => {
+        setState((prev_0) => {
+          const renderers_0 = nullProtoRecord(prev_0.renderers);
+          const remaining = renderers_0[name2]?.filter((r) => r !== render2) ?? [];
+          if (remaining.length > 0) renderers_0[name2] = remaining;
+          else delete renderers_0[name2];
+          return {
+            ...prev_0,
+            renderers: renderers_0
+          };
+        });
+      };
+    };
+    $[0] = t0;
+  } else t0 = $[0];
+  const setDataUI = t0;
+  let t1;
+  if ($[1] === Symbol.for("react.memo_cache_sentinel")) {
+    t1 = (render_0) => {
+      setState((prev_1) => ({
+        ...prev_1,
+        fallbacks: [...prev_1.fallbacks, render_0]
+      }));
+      return () => {
+        setState((prev_2) => ({
+          ...prev_2,
+          fallbacks: prev_2.fallbacks.filter((r_0) => r_0 !== render_0)
+        }));
+      };
+    };
+    $[1] = t1;
+  } else t1 = $[1];
+  const setFallbackDataUI = t1;
+  let t2;
+  if ($[2] !== state) {
+    t2 = {
+      getState: () => state,
+      setDataUI,
+      setFallbackDataUI
+    };
+    $[2] = state;
+    $[3] = t2;
+  } else t2 = $[3];
+  return t2;
+};
+var DataRenderers = resource(useDataRenderers);
+function _temp6() {
+  return {
+    renderers: nullProtoRecord(),
+    fallbacks: []
+  };
+}
+
+// node_modules/@assistant-ui/core/dist/react/providers/useLastValidCache.js
+var useStaleReporter = (aui, { name: name2, key, isValid }) => {
+  const auiRef = useRef2(aui);
+  const keyRef = useRef2(key);
+  const isValidRef = useRef2(isValid);
+  useInsertionEffect2(() => {
+    auiRef.current = aui;
+    keyRef.current = key;
+    isValidRef.current = isValid;
+  });
+  const disposedRef = useRef2(false);
+  useEffect2(() => {
+    disposedRef.current = false;
+    return () => {
+      disposedRef.current = true;
+    };
+  }, []);
+  return useMemo3(() => createStaleReporter({
+    name: name2,
+    index: key,
+    isCurrent: () => !disposedRef.current && keyRef.current === key,
+    isValid: () => isValidRef.current(auiRef.current)
+  }), [name2, key]);
+};
+var useLastValidCache = (aui, options) => {
+  const $ = c(2);
+  const reportStale = useStaleReporter(aui, options);
+  let t0;
+  if ($[0] !== reportStale) {
+    t0 = createLastValidCache(reportStale, queueMicrotask);
+    $[0] = reportStale;
+    $[1] = t0;
+  } else t0 = $[1];
+  return t0;
+};
+var useLastValidCachePair = (aui, options) => {
+  const $ = c(5);
+  const reportStale = useStaleReporter(aui, options);
+  let t0;
+  if ($[0] !== reportStale) {
+    t0 = createLastValidCache(reportStale, queueMicrotask);
+    $[0] = reportStale;
+    $[1] = t0;
+  } else t0 = $[1];
+  let t1;
+  if ($[2] === Symbol.for("react.memo_cache_sentinel")) {
+    t1 = createLastValidCache(null, queueMicrotask);
+    $[2] = t1;
+  } else t1 = $[2];
+  let t2;
+  if ($[3] !== t0) {
+    t2 = [t0, t1];
+    $[3] = t0;
+    $[4] = t2;
+  } else t2 = $[4];
+  return t2;
+};
+
+// node_modules/@assistant-ui/core/dist/react/providers/AttachmentByIndexProvider.js
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+var countMessageAttachments = (aui) => {
+  const state = aui.message.getState();
+  return (state.submission?.attachments ?? state.attachments)?.length ?? 0;
+};
+var MessageAttachmentByIndexProvider = (t0) => {
+  const $ = c(13);
+  const { index: index3, children } = t0;
+  const aui = useAui();
+  let t1;
+  if ($[0] !== index3) {
+    t1 = (client) => index3 < countMessageAttachments(client);
+    $[0] = index3;
+    $[1] = t1;
+  } else t1 = $[1];
+  const isValid = t1;
+  let t2;
+  if ($[2] !== index3 || $[3] !== isValid) {
+    t2 = {
+      name: "MessageAttachmentByIndexProvider",
+      key: index3,
+      isValid
+    };
+    $[2] = index3;
+    $[3] = isValid;
+    $[4] = t2;
+  } else t2 = $[4];
+  const cache3 = useLastValidCache(aui, t2);
+  let t3;
+  if ($[5] !== cache3 || $[6] !== index3 || $[7] !== isValid) {
+    t3 = AuiConfig({ attachment: Derived({
+      source: "message",
+      query: {
+        type: "index",
+        index: index3
+      },
+      get: (aui_0) => cache3.resolve(isValid(aui_0), () => aui_0.message.attachment({ index: index3 }))
+    }) });
+    $[5] = cache3;
+    $[6] = index3;
+    $[7] = isValid;
+    $[8] = t3;
+  } else t3 = $[8];
+  const config = t3;
+  let t4;
+  if ($[9] !== aui || $[10] !== children || $[11] !== config) {
+    t4 = /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AuiProvider, {
+      extends: aui,
+      config,
+      children
+    });
+    $[9] = aui;
+    $[10] = children;
+    $[11] = config;
+    $[12] = t4;
+  } else t4 = $[12];
+  return t4;
+};
+
+// node_modules/@assistant-ui/core/dist/store/clients/thread-selection-events.js
+var useThreadSelectionEvents = (mainThreadId) => {
+  const $ = c(4);
+  const emit = useAssistantEmit();
+  const previousMainThreadIdRef = useRef2(mainThreadId);
+  let t0;
+  let t1;
+  if ($[0] !== emit || $[1] !== mainThreadId) {
+    t0 = () => {
+      const previousThreadId = previousMainThreadIdRef.current;
+      if (previousThreadId === mainThreadId) return;
+      previousMainThreadIdRef.current = mainThreadId;
+      emit("threads.selectionChanged", {
+        threadId: mainThreadId,
+        previousThreadId
+      });
+    };
+    t1 = [mainThreadId, emit];
+    $[0] = emit;
+    $[1] = mainThreadId;
+    $[2] = t0;
+    $[3] = t1;
+  } else {
+    t0 = $[2];
+    t1 = $[3];
+  }
+  useEffect2(t0, t1);
+};
+var useThreadListItemSelectionEvents = (threadId, isMain, t0) => {
+  const $ = c(8);
+  const wasMain = t0 === void 0 ? isMain : t0;
+  const emit = useAssistantEmit();
+  const t1 = isMain && wasMain;
+  let t2;
+  if ($[0] !== t1 || $[1] !== threadId) {
+    t2 = {
+      isMain: t1,
+      threadId
+    };
+    $[0] = t1;
+    $[1] = threadId;
+    $[2] = t2;
+  } else t2 = $[2];
+  const selectionRef = useRef2(t2);
+  let t3;
+  let t4;
+  if ($[3] !== emit || $[4] !== isMain || $[5] !== threadId) {
+    t3 = () => {
+      const previous3 = selectionRef.current;
+      if (previous3.isMain === isMain && previous3.threadId === threadId) return;
+      selectionRef.current = {
+        isMain,
+        threadId
+      };
+      emit(isMain ? "threadListItem.switchedTo" : "threadListItem.switchedAway", { threadId });
+    };
+    t4 = [
+      isMain,
+      threadId,
+      emit
+    ];
+    $[3] = emit;
+    $[4] = isMain;
+    $[5] = threadId;
+    $[6] = t3;
+    $[7] = t4;
+  } else {
+    t3 = $[6];
+    t4 = $[7];
+  }
+  useEffect2(t3, t4);
+};
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/createValueAccessor.js
+function createValueAccessor(value) {
+  return () => value;
+}
+
+// node_modules/@assistant-ui/core/dist/utils/silent-runtime-action.js
+var SILENT_RUNTIME_ACTION = Symbol.for("assistant-ui.silent-runtime-action");
+var isSilentRuntimeAction = (error) => typeof error === "object" && error !== null && SILENT_RUNTIME_ACTION in error;
+
+// node_modules/@assistant-ui/core/dist/utils/handle-runtime-action.js
+var handleRuntimeAction = (label, execute) => {
+  const task = execute();
+  task.catch((error) => {
+    if (isSilentRuntimeAction(error)) return;
+    console.error(`[assistant-ui] ${label} failed:`, error);
+  });
+  return task;
+};
+
+// node_modules/@assistant-ui/core/dist/utils/handle-thread-list-action.js
+var handleThreadListAction = (action, execute) => handleRuntimeAction(`thread list ${action}`, execute);
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-list-item-runtime-client.js
+var useThreadListItemClient = (t0) => {
+  const $ = c(30);
+  const { runtime, mainThreadIsRunning: t1 } = t0;
+  const mainThreadIsRunning = t1 === void 0 ? false : t1;
+  const runtimeState = useSubscribable(runtime);
+  let t2;
+  bb0: {
+    const isRunning = runtimeState.isRunning || runtimeState.isMain && mainThreadIsRunning;
+    if (isRunning === runtimeState.isRunning) {
+      t2 = runtimeState;
+      break bb0;
+    }
+    let t32;
+    if ($[0] !== isRunning || $[1] !== runtimeState) {
+      t32 = {
+        ...runtimeState,
+        isRunning
+      };
+      $[0] = isRunning;
+      $[1] = runtimeState;
+      $[2] = t32;
+    } else t32 = $[2];
+    t2 = t32;
+  }
+  const state = t2;
+  useThreadListItemSelectionEvents(runtimeState.id, runtimeState.isMain);
+  let t3;
+  if ($[3] !== state) {
+    t3 = createValueAccessor(state);
+    $[3] = state;
+    $[4] = t3;
+  } else t3 = $[4];
+  let t10;
+  let t4;
+  let t5;
+  let t6;
+  let t7;
+  let t8;
+  let t9;
+  if ($[5] !== runtime) {
+    t4 = (options) => handleThreadListAction("switch", () => runtime.switchTo(options));
+    t5 = (newTitle) => handleThreadListAction("rename", () => runtime.rename(newTitle));
+    t6 = (custom) => handleThreadListAction("update custom metadata", () => runtime.updateCustom(custom));
+    t7 = () => handleThreadListAction("archive", () => runtime.archive());
+    t8 = () => handleThreadListAction("unarchive", () => runtime.unarchive());
+    t9 = () => handleThreadListAction("delete", () => runtime.delete());
+    t10 = (options_0) => handleThreadListAction("generate title", () => runtime.generateTitle(options_0));
+    $[5] = runtime;
+    $[6] = t10;
+    $[7] = t4;
+    $[8] = t5;
+    $[9] = t6;
+    $[10] = t7;
+    $[11] = t8;
+    $[12] = t9;
+  } else {
+    t10 = $[6];
+    t4 = $[7];
+    t5 = $[8];
+    t6 = $[9];
+    t7 = $[10];
+    t8 = $[11];
+    t9 = $[12];
+  }
+  let t11;
+  let t12;
+  let t13;
+  if ($[13] !== runtime) {
+    t11 = () => handleThreadListAction("unmount", () => runtime.unmount());
+    t12 = () => {
+      handleThreadListAction("detach", () => runtime.unmount());
+    };
+    t13 = () => runtime;
+    $[13] = runtime;
+    $[14] = t11;
+    $[15] = t12;
+    $[16] = t13;
+  } else {
+    t11 = $[14];
+    t12 = $[15];
+    t13 = $[16];
+  }
+  let t14;
+  if ($[17] !== runtime.initialize || $[18] !== t10 || $[19] !== t11 || $[20] !== t12 || $[21] !== t13 || $[22] !== t3 || $[23] !== t4 || $[24] !== t5 || $[25] !== t6 || $[26] !== t7 || $[27] !== t8 || $[28] !== t9) {
+    t14 = {
+      getState: t3,
+      switchTo: t4,
+      rename: t5,
+      updateCustom: t6,
+      archive: t7,
+      unarchive: t8,
+      delete: t9,
+      generateTitle: t10,
+      initialize: runtime.initialize,
+      unmount: t11,
+      detach: t12,
+      __internal_getRuntime: t13
+    };
+    $[17] = runtime.initialize;
+    $[18] = t10;
+    $[19] = t11;
+    $[20] = t12;
+    $[21] = t13;
+    $[22] = t3;
+    $[23] = t4;
+    $[24] = t5;
+    $[25] = t6;
+    $[26] = t7;
+    $[27] = t8;
+    $[28] = t9;
+    $[29] = t14;
+  } else t14 = $[29];
+  return t14;
+};
+var ThreadListItemClient = resource(useThreadListItemClient);
+
+// node_modules/@assistant-ui/core/dist/react/providers/MessageByIndexProvider.js
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var MessageByIndexProvider = (t0) => {
+  const $ = c(22);
+  const { index: index3, children } = t0;
+  const aui = useAui();
+  let t1;
+  if ($[0] !== index3) {
+    t1 = (client) => index3 < client.thread.getState().messages.length;
+    $[0] = index3;
+    $[1] = t1;
+  } else t1 = $[1];
+  const isValid = t1;
+  let t2;
+  if ($[2] !== index3 || $[3] !== isValid) {
+    t2 = {
+      name: "MessageByIndexProvider",
+      key: index3,
+      isValid
+    };
+    $[2] = index3;
+    $[3] = isValid;
+    $[4] = t2;
+  } else t2 = $[4];
+  const [messageCache, composerCache] = useLastValidCachePair(aui, t2);
+  let t3;
+  if ($[5] !== composerCache || $[6] !== index3 || $[7] !== isValid || $[8] !== messageCache) {
+    let t42;
+    if ($[10] !== index3 || $[11] !== isValid || $[12] !== messageCache) {
+      t42 = (aui_0) => messageCache.resolve(isValid(aui_0), () => aui_0.thread.message({ index: index3 }));
+      $[10] = index3;
+      $[11] = isValid;
+      $[12] = messageCache;
+      $[13] = t42;
+    } else t42 = $[13];
+    let t5;
+    if ($[14] !== composerCache || $[15] !== index3 || $[16] !== isValid) {
+      t5 = (aui_1) => composerCache.resolve(isValid(aui_1), () => aui_1.thread.message({ index: index3 }).composer());
+      $[14] = composerCache;
+      $[15] = index3;
+      $[16] = isValid;
+      $[17] = t5;
+    } else t5 = $[17];
+    t3 = AuiConfig({
+      message: Derived({
+        source: "thread",
+        query: {
+          type: "index",
+          index: index3
+        },
+        get: t42
+      }),
+      composer: Derived({
+        source: "message",
+        query: {},
+        get: t5
+      })
+    });
+    $[5] = composerCache;
+    $[6] = index3;
+    $[7] = isValid;
+    $[8] = messageCache;
+    $[9] = t3;
+  } else t3 = $[9];
+  const config = t3;
+  let t4;
+  if ($[18] !== aui || $[19] !== children || $[20] !== config) {
+    t4 = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AuiProvider, {
+      extends: aui,
+      config,
+      children
+    });
+    $[18] = aui;
+    $[19] = children;
+    $[20] = config;
+    $[21] = t4;
+  } else t4 = $[21];
+  return t4;
+};
+
+// node_modules/@assistant-ui/core/dist/react/providers/PartByIndexProvider.js
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var PartByIndexProvider = (t0) => {
+  const $ = c(13);
+  const { index: index3, children } = t0;
+  const aui = useAui();
+  let t1;
+  if ($[0] !== index3) {
+    t1 = (client) => index3 < client.message.getState().parts.length;
+    $[0] = index3;
+    $[1] = t1;
+  } else t1 = $[1];
+  const isValid = t1;
+  let t2;
+  if ($[2] !== index3 || $[3] !== isValid) {
+    t2 = {
+      name: "PartByIndexProvider",
+      key: index3,
+      isValid
+    };
+    $[2] = index3;
+    $[3] = isValid;
+    $[4] = t2;
+  } else t2 = $[4];
+  const cache3 = useLastValidCache(aui, t2);
+  let t3;
+  if ($[5] !== cache3 || $[6] !== index3 || $[7] !== isValid) {
+    t3 = AuiConfig({ part: Derived({
+      source: "message",
+      query: {
+        type: "index",
+        index: index3
+      },
+      get: (aui_0) => cache3.resolve(isValid(aui_0), () => aui_0.message.part({ index: index3 }))
+    }) });
+    $[5] = cache3;
+    $[6] = index3;
+    $[7] = isValid;
+    $[8] = t3;
+  } else t3 = $[8];
+  const config = t3;
+  let t4;
+  if ($[9] !== aui || $[10] !== children || $[11] !== config) {
+    t4 = /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AuiProvider, {
+      extends: aui,
+      config,
+      children
+    });
+    $[9] = aui;
+    $[10] = children;
+    $[11] = config;
+    $[12] = t4;
+  } else t4 = $[12];
+  return t4;
+};
+
+// node_modules/@assistant-ui/core/dist/react/providers/TextMessagePartProvider.js
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+var useTextMessagePartClient = (t0) => {
+  const $ = c(7);
+  const { text: text7, isRunning } = t0;
+  let t1;
+  if ($[0] !== isRunning) {
+    t1 = isRunning ? { type: "running" } : { type: "complete" };
+    $[0] = isRunning;
+    $[1] = t1;
+  } else t1 = $[1];
+  let t2;
+  if ($[2] !== t1 || $[3] !== text7) {
+    t2 = {
+      type: "text",
+      text: text7,
+      status: t1
+    };
+    $[2] = t1;
+    $[3] = text7;
+    $[4] = t2;
+  } else t2 = $[4];
+  const state = t2;
+  let t3;
+  if ($[5] !== state) {
+    t3 = {
+      getState: () => state,
+      addToolResult: _temp7,
+      resumeToolCall: _temp25,
+      respondToToolApproval: _temp33,
+      unstable_recordInteraction: _temp42
+    };
+    $[5] = state;
+    $[6] = t3;
+  } else t3 = $[6];
+  return t3;
+};
+var TextMessagePartClient = resource(useTextMessagePartClient);
+var TextMessagePartProvider = (t0) => {
+  const $ = c(7);
+  const { text: text7, isRunning: t1, children } = t0;
+  const isRunning = t1 === void 0 ? false : t1;
+  const aui = useAui();
+  let t2;
+  if ($[0] !== isRunning || $[1] !== text7) {
+    t2 = AuiConfig({ part: TextMessagePartClient({
+      text: text7,
+      isRunning
+    }) });
+    $[0] = isRunning;
+    $[1] = text7;
+    $[2] = t2;
+  } else t2 = $[2];
+  const config = t2;
+  let t3;
+  if ($[3] !== aui || $[4] !== children || $[5] !== config) {
+    t3 = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AuiProvider, {
+      extends: aui,
+      config,
+      children
+    });
+    $[3] = aui;
+    $[4] = children;
+    $[5] = config;
+    $[6] = t3;
+  } else t3 = $[6];
+  return t3;
+};
+function _temp7() {
+  throw new Error("Not supported");
+}
+function _temp25() {
+  throw new Error("Not supported");
+}
+function _temp33() {
+  throw new Error("Not supported");
+}
+async function _temp42() {
+  throw new Error("Not supported");
+}
+
+// node_modules/@assistant-ui/core/dist/utils/getGroupStatus.js
+var getGroupStatus = (parts) => {
+  for (const part of parts) if (part?.status.type === "running") return RUNNING_STATUS;
+  return parts.at(-1)?.status ?? COMPLETE_STATUS;
+};
+var getGroupSummary = (parts, indices) => {
+  const counts = {
+    running: 0,
+    complete: 0,
+    incomplete: 0,
+    requiresAction: 0
+  };
+  let status = COMPLETE_STATUS;
+  let isRunning = false;
+  let startedAt;
+  let completedAt;
+  let isSettled = true;
+  for (const index3 of indices) {
+    const timing2 = parts[index3]?.timing;
+    if (timing2) {
+      startedAt = Math.min(startedAt ?? timing2.startedAt, timing2.startedAt);
+      if (timing2.completedAt === void 0) isSettled = false;
+      else completedAt = Math.max(completedAt ?? timing2.completedAt, timing2.completedAt);
+    }
+    status = parts[index3]?.status ?? COMPLETE_STATUS;
+    switch (status.type) {
+      case "running":
+        counts.running++;
+        isRunning = true;
+        break;
+      case "complete":
+        counts.complete++;
+        break;
+      case "incomplete":
+        counts.incomplete++;
+        break;
+      case "requires-action":
+        counts.requiresAction++;
+    }
+  }
+  const timing = startedAt === void 0 ? void 0 : !isRunning && isSettled && completedAt !== void 0 ? {
+    startedAt,
+    completedAt
+  } : { startedAt };
+  return {
+    status: isRunning ? RUNNING_STATUS : status,
+    counts,
+    ...timing && { timing }
+  };
+};
+
+// node_modules/@assistant-ui/core/dist/store/clients/chain-of-thought-client.js
+var useChainOfThoughtClient = (t0) => {
+  const $ = c(11);
+  const { parts, getMessagePart } = t0;
+  const [collapsed, setCollapsed] = useState2(true);
+  let t1;
+  if ($[0] !== parts) {
+    t1 = getGroupStatus(parts);
+    $[0] = parts;
+    $[1] = t1;
+  } else t1 = $[1];
+  const status = t1;
+  let t2;
+  if ($[2] !== collapsed || $[3] !== parts || $[4] !== status) {
+    t2 = {
+      parts,
+      collapsed,
+      status
+    };
+    $[2] = collapsed;
+    $[3] = parts;
+    $[4] = status;
+    $[5] = t2;
+  } else t2 = $[5];
+  const state = t2;
+  let t3;
+  if ($[6] !== state) {
+    t3 = () => state;
+    $[6] = state;
+    $[7] = t3;
+  } else t3 = $[7];
+  let t4;
+  if ($[8] !== getMessagePart || $[9] !== t3) {
+    t4 = {
+      getState: t3,
+      setCollapsed,
+      part: getMessagePart
+    };
+    $[8] = getMessagePart;
+    $[9] = t3;
+    $[10] = t4;
+  } else t4 = $[10];
+  return t4;
+};
+var ChainOfThoughtClient = resource(useChainOfThoughtClient);
+
+// node_modules/@assistant-ui/core/dist/utils/getMessagePartKeys.js
+var keysByParts = /* @__PURE__ */ new WeakMap();
+var getMessagePartKeys = (parts) => {
+  const cached = keysByParts.get(parts);
+  if (cached) return cached;
+  const keyCounts = /* @__PURE__ */ new Map();
+  const identityKeys = parts.map((part) => {
+    const identity2 = part.type === "tool-call" ? part.toolCallId : "id" in part ? part.id : void 0;
+    if (!identity2) return void 0;
+    const key = `${part.type}:${identity2}`;
+    keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
+    return key;
+  });
+  const keys2 = parts.map((part, index3) => {
+    const key = identityKeys[index3];
+    return key && keyCounts.get(key) === 1 ? key : `${part.type}@${index3}`;
+  });
+  keysByParts.set(parts, keys2);
+  return keys2;
+};
+
+// node_modules/@assistant-ui/core/dist/react/providers/ChainOfThoughtByIndicesProvider.js
+var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+var ChainOfThoughtPartsContext = createContext(null);
+var ChainOfThoughtByIndicesProvider = (t0) => {
+  const $ = c(13);
+  const { startIndex, endIndex, children } = t0;
+  const parts = useAuiState(_temp8).slice(startIndex, endIndex + 1);
+  let t1;
+  if ($[0] !== endIndex || $[1] !== startIndex) {
+    t1 = (s_0) => getMessagePartKeys(s_0.message.parts).slice(startIndex, endIndex + 1);
+    $[0] = endIndex;
+    $[1] = startIndex;
+    $[2] = t1;
+  } else t1 = $[2];
+  const partKeys = useAuiState(useShallowSelector(t1));
+  let t2;
+  if ($[3] !== partKeys || $[4] !== startIndex) {
+    t2 = {
+      partKeys,
+      startIndex
+    };
+    $[3] = partKeys;
+    $[4] = startIndex;
+    $[5] = t2;
+  } else t2 = $[5];
+  const partsContext = t2;
+  const parentAui = useAui();
+  const config = AuiConfig({ chainOfThought: ChainOfThoughtClient({
+    parts,
+    getMessagePart: (t3) => {
+      const { index: index3 } = t3;
+      if (index3 < 0 || index3 >= parts.length) throw new Error(`ChainOfThought part index ${index3} is out of bounds (0..${parts.length - 1})`);
+      return parentAui.message.part({ index: startIndex + index3 });
+    }
+  }) });
+  let t4;
+  if ($[6] !== children || $[7] !== config || $[8] !== parentAui) {
+    t4 = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AuiProvider, {
+      extends: parentAui,
+      config,
+      children
+    });
+    $[6] = children;
+    $[7] = config;
+    $[8] = parentAui;
+    $[9] = t4;
+  } else t4 = $[9];
+  let t5;
+  if ($[10] !== partsContext || $[11] !== t4) {
+    t5 = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ChainOfThoughtPartsContext.Provider, {
+      value: partsContext,
+      children: t4
+    });
+    $[10] = partsContext;
+    $[11] = t4;
+    $[12] = t5;
+  } else t5 = $[12];
+  return t5;
+};
+function _temp8(s) {
+  return s.message.parts;
+}
+
+// node_modules/@assistant-ui/core/dist/react/providers/SuggestionByIndexProvider.js
+var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+var SuggestionByIndexProvider = (t0) => {
+  const $ = c(6);
+  const { index: index3, children } = t0;
+  const aui = useAui();
+  let t1;
+  if ($[0] !== index3) {
+    t1 = AuiConfig({ suggestion: Derived({
+      source: "suggestions",
+      query: { index: index3 },
+      get: (aui_0) => aui_0.suggestions.suggestion({ index: index3 })
+    }) });
+    $[0] = index3;
+    $[1] = t1;
+  } else t1 = $[1];
+  const config = t1;
+  let t2;
+  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
+    t2 = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AuiProvider, {
+      extends: aui,
+      config,
+      children
+    });
+    $[2] = aui;
+    $[3] = children;
+    $[4] = config;
+    $[5] = t2;
+  } else t2 = $[5];
+  return t2;
+};
+
+// node_modules/@assistant-ui/core/dist/runtimes/inert/InertThreadRuntimeCore.js
+var createInertComposer = (createError, isEditing) => ({
+  attachments: [],
+  attachmentAccept: "*",
+  async addAttachment() {
+    throw createError();
+  },
+  async removeAttachment() {
+    throw createError();
+  },
+  isEditing,
+  canCancel: false,
+  canSend: false,
+  isEmpty: true,
+  text: "",
+  setText() {
+    throw createError();
+  },
+  role: "user",
+  setRole() {
+    throw createError();
+  },
+  runConfig: {},
+  setRunConfig() {
+    throw createError();
+  },
+  async reset() {
+  },
+  async clearAttachments() {
+  },
+  send() {
+    throw createError();
+  },
+  cancel() {
+  },
+  queue: [],
+  moveQueueItem() {
+  },
+  removeQueueItem() {
+  },
+  dictation: void 0,
+  startDictation() {
+    throw createError();
+  },
+  stopDictation() {
+  },
+  quote: void 0,
+  setQuote() {
+    throw createError();
+  },
+  subscribe() {
+    return () => {
+    };
+  },
+  unstable_on() {
+    return () => {
+    };
+  }
+});
+var InertThreadRuntimeCore = class extends BaseSubscribable {
+  switchToBranch() {
+    throw this.error;
+  }
+  append() {
+    throw this.error;
+  }
+  deleteMessage() {
+    throw this.error;
+  }
+  startRun() {
+    throw this.error;
+  }
+  resumeRun() {
+    throw this.error;
+  }
+  cancelRun() {
+    throw this.error;
+  }
+  /** @deprecated Experimental since 2026-08-14. Not scheduled for removal; the API may change in any release. */
+  unstable_notifySessionReset() {
+    throw this.error;
+  }
+  addToolResult() {
+    throw this.error;
+  }
+  resumeToolCall() {
+    throw this.error;
+  }
+  respondToToolApproval() {
+    throw this.error;
+  }
+  /** @deprecated Experimental since 2026-09-23. Not scheduled for removal; the API may change in any release. */
+  async unstable_recordToolInteraction(_options) {
+    throw this.error;
+  }
+  speak() {
+    throw this.error;
+  }
+  stopSpeaking() {
+    throw this.error;
+  }
+  connectVoice() {
+    throw this.error;
+  }
+  disconnectVoice() {
+    throw this.error;
+  }
+  muteVoice() {
+    throw this.error;
+  }
+  unmuteVoice() {
+    throw this.error;
+  }
+  submitFeedback() {
+    throw this.error;
+  }
+  exportExternalState() {
+    throw this.error;
+  }
+  importExternalState() {
+    throw this.error;
+  }
+  beginEdit() {
+    throw this.error;
+  }
+  import() {
+    throw this.error;
+  }
+  reset() {
+    throw this.error;
+  }
+  getModelContext() {
+    return {};
+  }
+  getEditComposer() {
+  }
+  getVoiceVolume = () => 0;
+  subscribeVoiceVolume = () => () => {
+  };
+  speech = void 0;
+  voice = void 0;
+  capabilities = {
+    switchToBranch: false,
+    switchBranchDuringRun: false,
+    edit: false,
+    delete: false,
+    reload: false,
+    refetchThread: false,
+    cancel: false,
+    unstable_copy: false,
+    speech: false,
+    dictation: false,
+    voice: false,
+    attachments: false,
+    feedback: false,
+    queue: false,
+    answerToolCall: false
+  };
+  isDisabled = false;
+  isSendDisabled = false;
+  state = null;
+  suggestions = [];
+  extras = void 0;
+  /** @deprecated Experimental since 2024-10-12. Not scheduled for removal; the API may change in any release. */
+  unstable_on() {
+    return () => {
+    };
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/utils/report-run-failure.js
+var reportRunFailure = (label, task) => {
+  Promise.resolve(task).catch((error) => {
+    if (isMessageNotSentError(error)) return;
+    console.error(`[assistant-ui] ${label} failed`, error);
+  });
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/api/attachment-runtime.js
+var AttachmentRuntimeImpl = class {
+  get path() {
+    return this._core.path;
+  }
+  _core;
+  constructor(_core) {
+    this._core = _core;
+    this.__internal_bindMethods();
+  }
+  __internal_bindMethods() {
+    this.getState = this.getState.bind(this);
+    this.remove = this.remove.bind(this);
+    this.subscribe = this.subscribe.bind(this);
+  }
+  getState() {
+    return this._core.getState();
+  }
+  subscribe(callback) {
+    return this._core.subscribe(callback);
+  }
+};
+var ComposerAttachmentRuntime = class extends AttachmentRuntimeImpl {
+  _composerApi;
+  constructor(core, _composerApi) {
+    super(core);
+    this._composerApi = _composerApi;
+  }
+  remove() {
+    const core = this._composerApi.getState();
+    if (!core) throw new Error("Composer is not available");
+    const index3 = this.path.attachmentSelector.index;
+    return core.removeAttachment(this.getState().id, index3);
+  }
+};
+var ThreadComposerAttachmentRuntimeImpl = class extends ComposerAttachmentRuntime {
+  get source() {
+    return "thread-composer";
+  }
+};
+var EditComposerAttachmentRuntimeImpl = class extends ComposerAttachmentRuntime {
+  get source() {
+    return "edit-composer";
+  }
+};
+var MessageAttachmentRuntimeImpl = class extends AttachmentRuntimeImpl {
+  get source() {
+    return "message";
+  }
+  remove() {
+    throw new Error("Message attachments cannot be removed");
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/api/composer-runtime.js
+var EMPTY_ARRAY2 = Object.freeze([]);
+var EMPTY_OBJECT2 = Object.freeze({});
+var getThreadComposerState = (runtime) => {
+  return Object.freeze({
+    type: "thread",
+    isEditing: runtime?.isEditing ?? false,
+    canCancel: runtime?.canCancel ?? false,
+    canSend: runtime?.canSend ?? false,
+    isEmpty: runtime?.isEmpty ?? true,
+    attachments: runtime?.attachments ?? EMPTY_ARRAY2,
+    text: runtime?.text ?? "",
+    role: runtime?.role ?? "user",
+    runConfig: runtime?.runConfig ?? EMPTY_OBJECT2,
+    attachmentAccept: runtime?.attachmentAccept ?? "",
+    dictation: runtime?.dictation,
+    lastDictationEnd: runtime?.lastDictationEnd,
+    quote: runtime?.quote,
+    queue: runtime?.queue ?? EMPTY_ARRAY2,
+    submission: runtime?.submission,
+    inTransit: runtime?.inTransit ?? EMPTY_ARRAY2,
+    value: runtime?.text ?? ""
+  });
+};
+var getEditComposerState = (runtime) => {
+  return Object.freeze({
+    type: "edit",
+    isEditing: runtime?.isEditing ?? false,
+    canCancel: runtime?.canCancel ?? false,
+    canSend: runtime?.canSend ?? false,
+    isEmpty: runtime?.isEmpty ?? true,
+    text: runtime?.text ?? "",
+    role: runtime?.role ?? "user",
+    attachments: runtime?.attachments ?? EMPTY_ARRAY2,
+    runConfig: runtime?.runConfig ?? EMPTY_OBJECT2,
+    attachmentAccept: runtime?.attachmentAccept ?? "",
+    dictation: runtime?.dictation,
+    lastDictationEnd: runtime?.lastDictationEnd,
+    quote: runtime?.quote,
+    queue: runtime?.queue ?? EMPTY_ARRAY2,
+    submission: runtime?.submission,
+    inTransit: runtime?.inTransit ?? EMPTY_ARRAY2,
+    parentId: runtime?.parentId ?? null,
+    sourceId: runtime?.sourceId ?? null,
+    value: runtime?.text ?? ""
+  });
+};
+var ComposerRuntimeImpl = class {
+  get path() {
+    return this._core.path;
+  }
+  _core;
+  constructor(_core) {
+    this._core = _core;
+  }
+  __internal_bindMethods() {
+    this.setText = this.setText.bind(this);
+    this.setRunConfig = this.setRunConfig.bind(this);
+    this.getState = this.getState.bind(this);
+    this.subscribe = this.subscribe.bind(this);
+    this.addAttachment = this.addAttachment.bind(this);
+    this.reset = this.reset.bind(this);
+    this.clearAttachments = this.clearAttachments.bind(this);
+    this.send = this.send.bind(this);
+    this.cancel = this.cancel.bind(this);
+    this.steerQueueItem = this.steerQueueItem.bind(this);
+    this.moveQueueItem = this.moveQueueItem.bind(this);
+    this.removeQueueItem = this.removeQueueItem.bind(this);
+    this.setRole = this.setRole.bind(this);
+    this.getAttachmentByIndex = this.getAttachmentByIndex.bind(this);
+    this.startDictation = this.startDictation.bind(this);
+    this.stopDictation = this.stopDictation.bind(this);
+    this.setQuote = this.setQuote.bind(this);
+    this.unstable_on = this.unstable_on.bind(this);
+  }
+  setText(text7, options) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.setText(text7, options);
+  }
+  setRunConfig(runConfig) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.setRunConfig(runConfig);
+  }
+  addAttachment(fileOrAttachment) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    return core.addAttachment(fileOrAttachment);
+  }
+  reset() {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    return core.reset();
+  }
+  clearAttachments() {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    return core.clearAttachments();
+  }
+  send(options) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.send(options);
+  }
+  cancel() {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.cancel();
+  }
+  steerQueueItem(queueItemId) {
+    this.moveQueueItem(queueItemId, {
+      lane: "steer",
+      insertAfter: null
+    });
+  }
+  moveQueueItem(queueItemId, placement) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.moveQueueItem(queueItemId, placement);
+  }
+  removeQueueItem(queueItemId) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.removeQueueItem(queueItemId);
+  }
+  setRole(role) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.setRole(role);
+  }
+  startDictation() {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.startDictation();
+  }
+  stopDictation() {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.stopDictation();
+  }
+  setQuote(quote) {
+    const core = this._core.getState();
+    if (!core) throw new Error("Composer is not available");
+    core.setQuote(quote);
+  }
+  subscribe(callback) {
+    return this._core.subscribe(callback);
+  }
+  _eventSubscriptionSubjects = /* @__PURE__ */ new Map();
+  /** @deprecated Experimental since 2024-10-12. Not scheduled for removal; the API may change in any release. */
+  unstable_on(event, callback) {
+    let subject = this._eventSubscriptionSubjects.get(event);
+    if (!subject) {
+      subject = new EventSubscriptionSubject({
+        event,
+        binding: this._core
+      });
+      this._eventSubscriptionSubjects.set(event, subject);
+    }
+    return subject.subscribe(callback);
+  }
+};
+var attachmentSnapshots = (source) => {
+  const cache3 = /* @__PURE__ */ new WeakMap();
+  return (attachment) => {
+    const previous3 = cache3.get(attachment);
+    const next = {
+      ...attachment,
+      source
+    };
+    if (previous3 && shallowEqual2(previous3, next)) return previous3;
+    const snapshot = Object.freeze(next);
+    cache3.set(attachment, snapshot);
+    return snapshot;
+  };
+};
+var threadAttachmentSnapshot = attachmentSnapshots("thread-composer");
+var editAttachmentSnapshot = attachmentSnapshots("edit-composer");
+var ThreadComposerRuntimeImpl = class extends ComposerRuntimeImpl {
+  get path() {
+    return this._core.path;
+  }
+  get type() {
+    return "thread";
+  }
+  _getState;
+  constructor(core) {
+    const stateBinding = new LazyMemoizeSubject({
+      path: core.path,
+      getState: () => getThreadComposerState(core.getState()),
+      subscribe: (callback) => core.subscribe(callback)
+    });
+    super({
+      path: core.path,
+      getState: () => core.getState(),
+      subscribe: (callback) => stateBinding.subscribe(callback)
+    });
+    this._getState = stateBinding.getState.bind(stateBinding);
+    this.__internal_bindMethods();
+  }
+  getState() {
+    return this._getState();
+  }
+  getAttachmentByIndex(idx) {
+    return new ThreadComposerAttachmentRuntimeImpl(new ShallowMemoizeSubject({
+      path: {
+        ...this.path,
+        attachmentSource: "thread-composer",
+        attachmentSelector: {
+          type: "index",
+          index: idx
+        },
+        ref: `${this.path.ref}.attachments[${idx}]`
+      },
+      getState: () => {
+        const attachment = this.getState().attachments[idx];
+        if (!attachment) return SKIP_UPDATE;
+        return threadAttachmentSnapshot(attachment);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._core);
+  }
+};
+var EditComposerRuntimeImpl = class extends ComposerRuntimeImpl {
+  get path() {
+    return this._core.path;
+  }
+  get type() {
+    return "edit";
+  }
+  _getState;
+  _beginEdit;
+  constructor(core, _beginEdit) {
+    const stateBinding = new LazyMemoizeSubject({
+      path: core.path,
+      getState: () => getEditComposerState(core.getState()),
+      subscribe: (callback) => core.subscribe(callback)
+    });
+    super({
+      path: core.path,
+      getState: () => core.getState(),
+      subscribe: (callback) => stateBinding.subscribe(callback)
+    });
+    this._beginEdit = _beginEdit;
+    this._getState = stateBinding.getState.bind(stateBinding);
+    this.__internal_bindMethods();
+  }
+  __internal_bindMethods() {
+    super.__internal_bindMethods();
+    this.beginEdit = this.beginEdit.bind(this);
+  }
+  getState() {
+    return this._getState();
+  }
+  beginEdit() {
+    this._beginEdit();
+  }
+  getAttachmentByIndex(idx) {
+    return new EditComposerAttachmentRuntimeImpl(new ShallowMemoizeSubject({
+      path: {
+        ...this.path,
+        attachmentSource: "edit-composer",
+        attachmentSelector: {
+          type: "index",
+          index: idx
+        },
+        ref: `${this.path.ref}.attachments[${idx}]`
+      },
+      getState: () => {
+        const attachment = this.getState().attachments[idx];
+        if (!attachment) return SKIP_UPDATE;
+        return editAttachmentSnapshot(attachment);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._core);
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/resolveToolApprovalResponse.js
+var APPROVED_BY_KIND = {
+  "allow-once": true,
+  "allow-always": true,
+  "reject-once": false,
+  "reject-always": false
+};
+var validateAnswers = (approval, answers) => {
+  const questions = approval.questions ?? [];
+  if (questions.length === 0) throw new Error(`Tool approval "${approval.id}" has display "questions" but declares no questions`);
+  const questionIds = /* @__PURE__ */ new Set();
+  for (const question of questions) {
+    if (questionIds.has(question.id)) throw new Error(`Tool approval "${approval.id}" declares question "${question.id}" more than once`);
+    questionIds.add(question.id);
+  }
+  for (const id of Object.keys(answers)) if (!questionIds.has(id)) throw new Error(`Tool approval "${approval.id}" has no question with id "${id}"`);
+  for (const question of questions) {
+    const answer = Object.hasOwn(answers, question.id) ? answers[question.id] : void 0;
+    const optionIds = answer?.optionIds ?? [];
+    const text7 = answer?.text;
+    if (!Array.isArray(optionIds) || text7 !== void 0 && typeof text7 !== "string") throw new Error(`Question "${question.id}" takes optionIds as an array and text as a string`);
+    if (optionIds.length === 0 && (text7 === void 0 || text7.trim() === "")) throw new Error(`Tool approval "${approval.id}" is missing an answer to question "${question.id}"`);
+    if (optionIds.length > 1 && !question.multiple) throw new Error(`Question "${question.id}" takes one option, not ${optionIds.length}`);
+    if (new Set(optionIds).size !== optionIds.length) throw new Error(`Question "${question.id}" lists an option more than once`);
+    for (const optionId of optionIds) {
+      const declared = question.options?.filter((option) => option.id === optionId).length ?? 0;
+      if (declared === 0) throw new Error(`Question "${question.id}" has no option with id "${optionId}"`);
+      if (declared > 1) throw new Error(`Question "${question.id}" declares option "${optionId}" more than once`);
+    }
+    if (text7 !== void 0 && (question.options?.length ?? 0) > 0 && !question.allowFreeform) throw new Error(`Question "${question.id}" does not accept a typed answer; it must declare allowFreeform`);
+  }
+};
+var resolveQuestionsResponse = (approval, response) => {
+  const reason = response.reason;
+  if ("answers" in response) {
+    if ("approved" in response || "optionId" in response || "text" in response) throw new Error(`Tool approval "${approval.id}" takes its answers alone, without approved, optionId or text`);
+    validateAnswers(approval, response.answers);
+    return {
+      approvalId: approval.id,
+      approved: true,
+      answers: response.answers,
+      ...reason != null && { reason }
+    };
+  }
+  if ("approved" in response && response.approved === false && !("optionId" in response) && response.text === void 0) return {
+    approvalId: approval.id,
+    approved: false,
+    ...reason != null && { reason }
+  };
+  throw new Error(`Tool approval "${approval.id}" asks questions; respond with answers, or with approved: false to dismiss it`);
+};
+var resolveToolApprovalResponse = (approval, response) => {
+  if (approval.display === "questions") return resolveQuestionsResponse(approval, response);
+  if ("answers" in response) throw new Error(`Tool approval "${approval.id}" asks no questions; answers only resolve a display "questions" request`);
+  const text7 = response.text;
+  if (text7 !== void 0 && !toolApprovalAcceptsText(approval)) throw new Error(`Tool approval "${approval.id}" does not accept a free-form answer; the request must declare display "text" or allowFreeform`);
+  let approved;
+  let optionId;
+  if ("optionId" in response) {
+    const [option, ...duplicates] = approval.options?.filter((o) => o.id === response.optionId) ?? [];
+    if (!option) throw new Error(`Tool approval has no option with id "${response.optionId}"`);
+    if (duplicates.length > 0) throw new Error(`Tool approval "${approval.id}" declares option "${response.optionId}" more than once`);
+    if ("approved" in response) approved = response.approved;
+    else {
+      if (!Object.hasOwn(APPROVED_BY_KIND, option.kind)) throw new Error(`Tool approval option "${option.id}" has a custom kind "${option.kind}"; respond with an explicit approved value instead`);
+      approved = APPROVED_BY_KIND[option.kind];
+    }
+    optionId = option.id;
+  } else if ("approved" in response) approved = response.approved;
+  else {
+    if (approval.display !== "text" && approval.display !== "select") throw new Error(`Tool approval "${approval.id}" is a decision, not a question; respond with an explicit approved value, optionally alongside the answer`);
+    approved = true;
+  }
+  return {
+    approvalId: approval.id,
+    approved,
+    ...optionId !== void 0 && { optionId },
+    ...text7 !== void 0 && { text: text7 },
+    ...response.reason != null && { reason: response.reason }
+  };
+};
 
 // node_modules/@assistant-ui/core/dist/runtime/api/message-part-runtime.js
 var MessagePartRuntimeImpl = class {
@@ -8096,7 +10140,11 @@ var MessagePartRuntimeImpl = class {
     if (state.type !== "tool-call") throw new Error("Tried to respond to tool approval on non-tool message part");
     if (!this.threadApi) throw new Error("Thread API is not available");
     const core = this.getInteractionCore();
-    const part = this.interactionMessageId === void 0 ? void 0 : core.getMessageById(this.interactionMessageId)?.message.content.find((part2) => part2.type === "tool-call" && part2.toolCallId === state.toolCallId);
+    const content3 = this.interactionMessageId === void 0 ? void 0 : core.getMessageById(this.interactionMessageId)?.message.content;
+    const isOriginalToolCall = (part2) => part2?.type === "tool-call" && part2.toolCallId === state.toolCallId;
+    const selector = this.path.messagePartSelector;
+    const ownPart = selector.type === "index" ? content3?.[selector.index] : void 0;
+    const part = isOriginalToolCall(ownPart) ? ownPart : selector.type === "toolCallId" ? content3?.find(isOriginalToolCall) : void 0;
     const approval = part?.type === "tool-call" ? part.approval : void 0;
     if (!approval || approval.approved !== void 0 || approval.resolution !== void 0) throw new Error("Tool call has no pending approval");
     return core.respondToToolApproval(resolveToolApprovalResponse(approval, response));
@@ -8118,67 +10166,6 @@ var MessagePartRuntimeImpl = class {
   subscribe(callback) {
     return this.contentBinding.subscribe(callback);
   }
-};
-
-// node_modules/@assistant-ui/core/dist/types/error.js
-var ERROR_SEVERITIES = [
-  "critical",
-  "warning",
-  "info"
-];
-var ERROR_DISPLAYS = [
-  "inline",
-  "toast",
-  "silent",
-  "dev-only"
-];
-var isAssistantError = (value) => {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value;
-  if (typeof candidate.code !== "string" || typeof candidate.message !== "string") return false;
-  if ("statusCode" in candidate && candidate.statusCode !== void 0 && typeof candidate.statusCode !== "number") return false;
-  if ("severity" in candidate && candidate.severity !== void 0 && (typeof candidate.severity !== "string" || !ERROR_SEVERITIES.includes(candidate.severity))) return false;
-  if ("display" in candidate && candidate.display !== void 0 && (typeof candidate.display !== "string" || !ERROR_DISPLAYS.includes(candidate.display))) return false;
-  return true;
-};
-var MESSAGE_NOT_SENT = Symbol.for("assistant-ui.message-not-sent");
-var MessageNotSentError = class extends Error {
-  [MESSAGE_NOT_SENT] = true;
-  constructor(message = "The message was not sent.") {
-    super(message);
-    this.name = "MessageNotSentError";
-  }
-};
-var isMessageNotSentError = (error) => typeof error === "object" && error !== null && MESSAGE_NOT_SENT in error;
-var toAssistantError = (error) => {
-  if (isAssistantError(error)) return error;
-  if (error instanceof Error) return {
-    code: "unknown",
-    message: error.message
-  };
-  if (typeof error === "string") return {
-    code: "unknown",
-    message: error
-  };
-  try {
-    return {
-      code: "unknown",
-      message: `[${typeof error}] ${String(error)}`
-    };
-  } catch {
-    return {
-      code: "unknown",
-      message: `[${typeof error}]`
-    };
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/utils/report-run-failure.js
-var reportRunFailure = (label, task) => {
-  Promise.resolve(task).catch((error) => {
-    if (isMessageNotSentError(error)) return;
-    console.error(`[assistant-ui] ${label} failed`, error);
-  });
 };
 
 // node_modules/@assistant-ui/core/dist/runtime/api/message-runtime.js
@@ -8345,6 +10332,30 @@ var MessageRuntimeImpl = class {
   }
 };
 
+// node_modules/@assistant-ui/core/dist/runtime/utils/run-state.js
+var RUN_STATES = {
+  run_stale: "stale",
+  run_in_progress: "in-progress"
+};
+var isEmptyReply = (message) => message.content.every((part) => (part.type === "text" || part.type === "reasoning") && part.text.trim() === "");
+var getMessageRunState = (message) => {
+  if (message.role !== "assistant") return void 0;
+  const status = message.status;
+  if (status?.type !== "incomplete" || status.reason !== "error") return;
+  const error = status.error;
+  if (typeof error !== "object" || error === null || Array.isArray(error)) return;
+  const code4 = error.code;
+  const state = typeof code4 === "string" ? RUN_STATES[code4] : void 0;
+  return state === "stale" && !isEmptyReply(message) ? void 0 : state;
+};
+var getThreadRunState = (isRunning, messages, replyState) => {
+  if (isRunning) return "in-progress";
+  const last = messages.at(-1);
+  if (last?.role === "user") return replyState;
+  const state = last && getMessageRunState(last);
+  return state === "stale" ? "interrupted" : state;
+};
+
 // node_modules/@assistant-ui/core/dist/runtime/utils/append-message.js
 var toAppendMessage = (messages, message) => {
   if (typeof message === "string") return {
@@ -8395,6 +10406,7 @@ var getThreadRuntimeCoreIsRunning = (runtime) => {
   return lastMessage?.role === "assistant" && lastMessage.status.type === "running";
 };
 var getThreadState = (runtime, threadListItemState) => {
+  const isRunning = getThreadRuntimeCoreIsRunning(runtime);
   return Object.freeze({
     threadId: threadListItemState.id,
     metadata: threadListItemState,
@@ -8404,8 +10416,9 @@ var getThreadState = (runtime, threadListItemState) => {
     isLoading: runtime.isLoading,
     hasEarlier: runtime.hasEarlier ?? false,
     isLoadingEarlier: runtime.isLoadingEarlier ?? false,
-    isRunning: getThreadRuntimeCoreIsRunning(runtime),
+    isRunning,
     canResume: runtime.canResume ?? false,
+    runState: getThreadRunState(isRunning, runtime.messages, runtime.__internal_replyRunState),
     messages: runtime.messages,
     state: runtime.state,
     suggestions: runtime.suggestions,
@@ -8578,23 +10591,31 @@ var ThreadRuntimeImpl = class {
     }, () => this._threadBinding.getState().getMessageById(messageId));
   }
   _getMessageRuntime(path2, callback) {
+    let source;
+    let state;
     return new MessageRuntimeImpl(new ShallowMemoizeSubject({
       path: path2,
       getState: () => {
         const { message, parentId, index: index3 } = callback() ?? {};
-        const { messages, speech: speechState } = this._threadBinding.getState();
+        const thread = this._threadBinding.getState();
         if (!message || parentId === void 0 || index3 === void 0) return SKIP_UPDATE;
-        const branches = this._threadBinding.getState().getBranches(message.id);
-        return {
+        const branches = thread.getBranches(message.id);
+        const isLast = thread.messages.at(-1)?.id === message.id;
+        const branchNumber = branches.indexOf(message.id) + 1;
+        const speech = thread.speech?.messageId === message.id ? thread.speech : void 0;
+        if (state !== void 0 && source === message && state.index === index3 && state.isLast === isLast && state.parentId === parentId && state.branchNumber === branchNumber && state.branchCount === branches.length && state.speech === speech) return state;
+        source = message;
+        state = {
           ...message,
           [symbolInnerMessage]: message[symbolInnerMessage],
           index: index3,
-          isLast: messages.at(-1)?.id === message.id,
+          isLast,
           parentId,
-          branchNumber: branches.indexOf(message.id) + 1,
+          branchNumber,
           branchCount: branches.length,
-          speech: speechState?.messageId === message.id ? speechState : void 0
+          speech
         };
+        return state;
       },
       subscribe: (callback2) => this._threadBinding.subscribe(callback2)
     }), this._threadBinding);
@@ -8615,8 +10636,2429 @@ var ThreadRuntimeImpl = class {
   }
 };
 
-// node_modules/@assistant-ui/core/dist/runtime/queue/queue-item.js
-var EMPTY_QUEUE_ITEMS = Object.freeze([]);
+// node_modules/@assistant-ui/core/dist/runtime/utils/composer-event-payload.js
+var composerEventContext = (threadId, messageId) => ({
+  threadId,
+  ...messageId !== void 0 && { messageId }
+});
+var composerSendPayload = (chars, attachments, suggestion = false) => ({
+  chars,
+  attachments,
+  ...suggestion && { suggestion: true }
+});
+var composerTextChangePayload = (text7, origin) => ({
+  text: text7,
+  origin
+});
+var attachmentAddPayload = (contentType) => contentType ? { contentType } : {};
+var attachmentAddErrorPayload = (reason, message, attachmentId, contentType) => ({
+  ...attachmentId !== void 0 && { attachmentId },
+  reason,
+  message,
+  ...attachmentAddPayload(contentType)
+});
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/liveRef.js
+var liveRef = (get) => ({ get current() {
+  return get();
+} });
+
+// node_modules/@assistant-ui/core/dist/utils/getAttachmentKeys.js
+var identities = /* @__PURE__ */ new WeakMap();
+var nextIdentity = 0;
+var getAttachmentKeys = (attachments) => {
+  const counts = /* @__PURE__ */ new Map();
+  for (const { id } of attachments) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const occurrences = /* @__PURE__ */ new Map();
+  return attachments.map((attachment) => {
+    if (counts.get(attachment.id) === 1) return `attachment:${attachment.id}`;
+    let identity2 = identities.get(attachment);
+    if (identity2 === void 0) {
+      identity2 = nextIdentity++;
+      identities.set(attachment, identity2);
+    }
+    const occurrence = occurrences.get(attachment) ?? 0;
+    occurrences.set(attachment, occurrence + 1);
+    return `attachment@${identity2}:${occurrence}`;
+  });
+};
+
+// node_modules/@assistant-ui/core/dist/store/useAttachmentLookup.js
+var useAttachmentLookup = (attachments, createElement2) => {
+  const $ = c(9);
+  let t0;
+  if ($[0] !== attachments || $[1] !== createElement2) {
+    t0 = getAttachmentKeys(attachments).map((key, index3) => createElement2(key, attachments[index3], index3));
+    $[0] = attachments;
+    $[1] = createElement2;
+    $[2] = t0;
+  } else t0 = $[2];
+  const lookup = useClientLookup(t0);
+  const t1 = useShallowStable(lookup.state);
+  let t2;
+  if ($[3] !== attachments || $[4] !== lookup) {
+    t2 = (selector) => {
+      if ("index" in selector) return lookup.get(selector);
+      const index_0 = attachments.findIndex((attachment) => attachment.id === selector.id);
+      if (index_0 === -1) throw new Error(`useClientLookup: key "${selector.id}" not found (ignore if recovered)`);
+      return lookup.get({ index: index_0 });
+    };
+    $[3] = attachments;
+    $[4] = lookup;
+    $[5] = t2;
+  } else t2 = $[5];
+  let t3;
+  if ($[6] !== t1 || $[7] !== t2) {
+    t3 = {
+      state: t1,
+      get: t2
+    };
+    $[6] = t1;
+    $[7] = t2;
+    $[8] = t3;
+  } else t3 = $[8];
+  return t3;
+};
+
+// node_modules/@assistant-ui/core/dist/store/clients/queue-item-client.js
+var useQueueItemClient = ({ item, onMove, onRemove }) => {
+  return {
+    getState: () => item,
+    steer: () => onMove({
+      lane: "steer",
+      insertAfter: null
+    }),
+    move: onMove,
+    remove: onRemove
+  };
+};
+var QueueItemClient = resource(useQueueItemClient);
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/attachment-runtime-client.js
+var useAttachmentRuntimeClient = (t0) => {
+  const $ = c(9);
+  const { runtime } = t0;
+  const state = useSubscribable(runtime);
+  let t1;
+  if ($[0] !== state) {
+    t1 = createValueAccessor(state);
+    $[0] = state;
+    $[1] = t1;
+  } else t1 = $[1];
+  let t2;
+  let t3;
+  if ($[2] !== runtime) {
+    t2 = () => handleRuntimeAction("attachment remove", runtime.remove);
+    t3 = () => runtime;
+    $[2] = runtime;
+    $[3] = t2;
+    $[4] = t3;
+  } else {
+    t2 = $[3];
+    t3 = $[4];
+  }
+  let t4;
+  if ($[5] !== t1 || $[6] !== t2 || $[7] !== t3) {
+    t4 = {
+      getState: t1,
+      remove: t2,
+      __internal_getRuntime: t3
+    };
+    $[5] = t1;
+    $[6] = t2;
+    $[7] = t3;
+    $[8] = t4;
+  } else t4 = $[8];
+  return t4;
+};
+var AttachmentRuntimeClient = resource(useAttachmentRuntimeClient);
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/composer-runtime-client.js
+var useComposerAttachmentClientByIndex = (t0) => {
+  const $ = c(5);
+  const { runtime, index: index3 } = t0;
+  let t1;
+  if ($[0] !== index3 || $[1] !== runtime) {
+    t1 = runtime.getAttachmentByIndex(index3);
+    $[0] = index3;
+    $[1] = runtime;
+    $[2] = t1;
+  } else t1 = $[2];
+  const attachmentRuntime = t1;
+  let t2;
+  if ($[3] !== attachmentRuntime) {
+    t2 = AttachmentRuntimeClient({ runtime: attachmentRuntime });
+    $[3] = attachmentRuntime;
+    $[4] = t2;
+  } else t2 = $[4];
+  return useResource(t2);
+};
+var ComposerAttachmentClientByIndex = resource(useComposerAttachmentClientByIndex);
+var toComposerState = (runtimeState, attachments, queue) => ({
+  text: runtimeState.text,
+  role: runtimeState.role,
+  attachments,
+  runConfig: runtimeState.runConfig,
+  isEditing: runtimeState.isEditing,
+  canCancel: runtimeState.canCancel,
+  canSend: runtimeState.canSend,
+  attachmentAccept: runtimeState.attachmentAccept,
+  isEmpty: runtimeState.isEmpty,
+  type: runtimeState.type ?? "thread",
+  dictation: runtimeState.dictation,
+  lastDictationEnd: runtimeState.lastDictationEnd,
+  quote: runtimeState.quote,
+  queue,
+  submission: runtimeState.submission,
+  inTransit: runtimeState.inTransit
+});
+var createGetState = (runtime, runtimeState, state) => {
+  let overlaySnapshot;
+  let overlay;
+  return () => {
+    const snapshot = runtime.getState();
+    if (snapshot === runtimeState) return state;
+    if (snapshot !== overlaySnapshot) {
+      overlaySnapshot = snapshot;
+      overlay = toComposerState(snapshot, state.attachments, state.queue);
+    }
+    return overlay;
+  };
+};
+var useComposerClient = (t0) => {
+  const $ = c(51);
+  const { threadIdRef, messageIdRef, runtime, isSuggestion } = t0;
+  let t1;
+  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
+    t1 = { live: true };
+    $[0] = t1;
+  } else t1 = $[0];
+  const runtimeState = useSubscribable(runtime, t1);
+  const emit = useAssistantEmit();
+  const pendingSuggestion = useRef2(false);
+  let t2;
+  let t3;
+  if ($[1] !== emit || $[2] !== messageIdRef || $[3] !== runtime || $[4] !== threadIdRef) {
+    t2 = () => {
+      const unsubscribers = [];
+      const getEventContext = () => composerEventContext(threadIdRef.current, messageIdRef?.current);
+      const sendUnsubscribe = runtime.unstable_on("send", (payload) => {
+        const suggestion = pendingSuggestion.current;
+        pendingSuggestion.current = false;
+        emit("composer.send", {
+          ...getEventContext(),
+          ...composerSendPayload(payload.chars, payload.attachments, suggestion)
+        });
+      });
+      unsubscribers.push(sendUnsubscribe);
+      const attachmentUnsubscribe = runtime.unstable_on("attachmentAdd", (payload_0) => {
+        emit("composer.attachmentAdd", {
+          ...getEventContext(),
+          ...attachmentAddPayload(payload_0.contentType)
+        });
+      });
+      unsubscribers.push(attachmentUnsubscribe);
+      unsubscribers.push(runtime.unstable_on("attachmentAddError", (payload_1) => {
+        emit("composer.attachmentAddError", {
+          ...getEventContext(),
+          ...attachmentAddErrorPayload(payload_1.reason, payload_1.message, payload_1.attachmentId || void 0, payload_1.contentType)
+        });
+      }));
+      unsubscribers.push(runtime.unstable_on("textChange", (payload_2) => {
+        emit("composer.textChange", {
+          ...getEventContext(),
+          ...composerTextChangePayload(payload_2.text, payload_2.origin)
+        });
+      }));
+      return () => runCleanups(unsubscribers);
+    };
+    t3 = [
+      runtime,
+      emit,
+      threadIdRef,
+      messageIdRef
+    ];
+    $[1] = emit;
+    $[2] = messageIdRef;
+    $[3] = runtime;
+    $[4] = threadIdRef;
+    $[5] = t2;
+    $[6] = t3;
+  } else {
+    t2 = $[5];
+    t3 = $[6];
+  }
+  useEffect2(t2, t3);
+  let t4;
+  if ($[7] !== runtime) {
+    t4 = (key, _attachment, index3) => withKey(key, ComposerAttachmentClientByIndex({
+      runtime,
+      index: index3
+    }), [runtime, index3]);
+    $[7] = runtime;
+    $[8] = t4;
+  } else t4 = $[8];
+  const attachments = useAttachmentLookup(runtimeState.attachments, t4);
+  const queue = runtimeState.queue;
+  let t5;
+  if ($[9] !== queue || $[10] !== runtime) {
+    let t62;
+    if ($[12] !== runtime) {
+      t62 = (item) => withKey(item.id, QueueItemClient({
+        item,
+        onMove: (placement) => runtime.moveQueueItem(item.id, placement),
+        onRemove: () => runtime.removeQueueItem(item.id)
+      }));
+      $[12] = runtime;
+      $[13] = t62;
+    } else t62 = $[13];
+    t5 = queue.map(t62);
+    $[9] = queue;
+    $[10] = runtime;
+    $[11] = t5;
+  } else t5 = $[11];
+  const queueItems = useClientLookup(t5);
+  let t6;
+  if ($[14] !== attachments.state || $[15] !== queue || $[16] !== runtimeState) {
+    t6 = toComposerState(runtimeState, attachments.state, queue);
+    $[14] = attachments.state;
+    $[15] = queue;
+    $[16] = runtimeState;
+    $[17] = t6;
+  } else t6 = $[17];
+  const state = t6;
+  let t7;
+  if ($[18] !== runtime || $[19] !== runtimeState || $[20] !== state) {
+    t7 = createGetState(runtime, runtimeState, state);
+    $[18] = runtime;
+    $[19] = runtimeState;
+    $[20] = state;
+    $[21] = t7;
+  } else t7 = $[21];
+  const getState = t7;
+  let t8;
+  if ($[22] !== isSuggestion || $[23] !== runtime) {
+    t8 = (options) => {
+      const state_0 = runtime.getState();
+      pendingSuggestion.current = state_0.canSend && (isSuggestion?.(state_0.text) ?? false);
+      runtime.send(options);
+    };
+    $[22] = isSuggestion;
+    $[23] = runtime;
+    $[24] = t8;
+  } else t8 = $[24];
+  let t9;
+  if ($[25] !== emit || $[26] !== messageIdRef || $[27] !== runtime || $[28] !== threadIdRef) {
+    t9 = () => {
+      if (!messageIdRef && runtime.getState().canCancel) emit("composer.cancel", { threadId: threadIdRef.current });
+      runtime.cancel();
+    };
+    $[25] = emit;
+    $[26] = messageIdRef;
+    $[27] = runtime;
+    $[28] = threadIdRef;
+    $[29] = t9;
+  } else t9 = $[29];
+  const t10 = runtime.beginEdit ?? _temp9;
+  let t11;
+  if ($[30] !== queueItems) {
+    t11 = (selector) => {
+      if ("id" in selector) return queueItems.get({ key: selector.id });
+      else return queueItems.get(selector);
+    };
+    $[30] = queueItems;
+    $[31] = t11;
+  } else t11 = $[31];
+  let t12;
+  if ($[32] !== runtime) {
+    t12 = () => runtime;
+    $[32] = runtime;
+    $[33] = t12;
+  } else t12 = $[33];
+  let t13;
+  if ($[34] !== attachments.get || $[35] !== getState || $[36] !== runtime.addAttachment || $[37] !== runtime.clearAttachments || $[38] !== runtime.reset || $[39] !== runtime.setQuote || $[40] !== runtime.setRole || $[41] !== runtime.setRunConfig || $[42] !== runtime.setText || $[43] !== runtime.startDictation || $[44] !== runtime.stopDictation || $[45] !== t10 || $[46] !== t11 || $[47] !== t12 || $[48] !== t8 || $[49] !== t9) {
+    t13 = {
+      getState,
+      setText: runtime.setText,
+      setRole: runtime.setRole,
+      setRunConfig: runtime.setRunConfig,
+      addAttachment: runtime.addAttachment,
+      reset: runtime.reset,
+      clearAttachments: runtime.clearAttachments,
+      send: t8,
+      cancel: t9,
+      beginEdit: t10,
+      startDictation: runtime.startDictation,
+      stopDictation: runtime.stopDictation,
+      setQuote: runtime.setQuote,
+      attachment: attachments.get,
+      queueItem: t11,
+      __internal_getRuntime: t12
+    };
+    $[34] = attachments.get;
+    $[35] = getState;
+    $[36] = runtime.addAttachment;
+    $[37] = runtime.clearAttachments;
+    $[38] = runtime.reset;
+    $[39] = runtime.setQuote;
+    $[40] = runtime.setRole;
+    $[41] = runtime.setRunConfig;
+    $[42] = runtime.setText;
+    $[43] = runtime.startDictation;
+    $[44] = runtime.stopDictation;
+    $[45] = t10;
+    $[46] = t11;
+    $[47] = t12;
+    $[48] = t8;
+    $[49] = t9;
+    $[50] = t13;
+  } else t13 = $[50];
+  return t13;
+};
+var ComposerClient = resource(useComposerClient);
+function _temp9() {
+  throw new Error("beginEdit is not supported in this runtime");
+}
+
+// node_modules/@assistant-ui/core/dist/store/clients/no-op-composer-client.js
+var useNoOpComposerClient = (t0) => {
+  const $ = c(7);
+  const { type } = t0;
+  let t1;
+  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
+    t1 = [];
+    $[0] = t1;
+  } else t1 = $[0];
+  let t2;
+  if ($[1] === Symbol.for("react.memo_cache_sentinel")) {
+    t2 = {};
+    $[1] = t2;
+  } else t2 = $[1];
+  let t3;
+  if ($[2] === Symbol.for("react.memo_cache_sentinel")) {
+    t3 = [];
+    $[2] = t3;
+  } else t3 = $[2];
+  let t4;
+  if ($[3] !== type) {
+    t4 = {
+      isEditing: false,
+      isEmpty: true,
+      text: "",
+      attachmentAccept: "*",
+      attachments: t1,
+      role: "user",
+      runConfig: t2,
+      canCancel: false,
+      canSend: false,
+      type,
+      dictation: void 0,
+      quote: void 0,
+      queue: t3,
+      submission: void 0,
+      inTransit: void 0
+    };
+    $[3] = type;
+    $[4] = t4;
+  } else t4 = $[4];
+  const state = t4;
+  let t5;
+  if ($[5] !== state) {
+    t5 = {
+      getState: () => state,
+      setText: _temp10,
+      setRole: _temp26,
+      setRunConfig: _temp34,
+      addAttachment: _temp43,
+      clearAttachments: _temp52,
+      attachment: _temp62,
+      reset: _temp72,
+      send: _temp82,
+      cancel: _temp92,
+      startDictation: _temp0,
+      stopDictation: _temp1,
+      beginEdit: _temp102,
+      setQuote: _temp11,
+      queueItem: _temp12
+    };
+    $[5] = state;
+    $[6] = t5;
+  } else t5 = $[6];
+  return t5;
+};
+var NoOpComposerClient = resource(useNoOpComposerClient);
+function _temp10() {
+  throw new Error("Not supported");
+}
+function _temp26() {
+  throw new Error("Not supported");
+}
+function _temp34() {
+  throw new Error("Not supported");
+}
+function _temp43() {
+  throw new Error("Not supported");
+}
+function _temp52() {
+  throw new Error("Not supported");
+}
+function _temp62() {
+  throw new Error("Not supported");
+}
+function _temp72() {
+  throw new Error("Not supported");
+}
+function _temp82() {
+  throw new Error("Not supported");
+}
+function _temp92() {
+  throw new Error("Not supported");
+}
+function _temp0() {
+  throw new Error("Not supported");
+}
+function _temp1() {
+  throw new Error("Not supported");
+}
+function _temp102() {
+  throw new Error("Not supported");
+}
+function _temp11() {
+  throw new Error("Not supported");
+}
+function _temp12() {
+  throw new Error("Not supported");
+}
+
+// node_modules/@assistant-ui/core/dist/store/clients/thread-message-client.js
+var useThreadMessagePartClient = (t0) => {
+  const $ = c(8);
+  const { part, isMessageRunning } = t0;
+  let t1;
+  if ($[0] !== isMessageRunning || $[1] !== part) {
+    t1 = isMessageRunning ? normalizePartStatus(part) ?? COMPLETE_STATUS : COMPLETE_STATUS;
+    $[0] = isMessageRunning;
+    $[1] = part;
+    $[2] = t1;
+  } else t1 = $[2];
+  let t2;
+  if ($[3] !== part || $[4] !== t1) {
+    t2 = {
+      ...part,
+      status: t1
+    };
+    $[3] = part;
+    $[4] = t1;
+    $[5] = t2;
+  } else t2 = $[5];
+  const state = t2;
+  let t3;
+  if ($[6] !== state) {
+    t3 = {
+      getState: () => state,
+      addToolResult: _temp13,
+      resumeToolCall: _temp27,
+      respondToToolApproval: _temp35,
+      unstable_recordInteraction: _temp44
+    };
+    $[6] = state;
+    $[7] = t3;
+  } else t3 = $[7];
+  return t3;
+};
+var ThreadMessagePartClient = resource(useThreadMessagePartClient);
+var useThreadMessageAttachmentClient = ({ attachment }) => {
+  return {
+    getState: () => attachment,
+    remove: () => {
+      throw new Error("Not supported");
+    }
+  };
+};
+var ThreadMessageAttachmentClient = resource(useThreadMessageAttachmentClient);
+var useThreadMessageClient = (t0) => {
+  const $ = c(37);
+  const { message, index: index3, isLast: t1, branchNumber: t2, branchCount: t3, submission } = t0;
+  const isLast = t1 === void 0 ? true : t1;
+  const branchNumber = t2 === void 0 ? 1 : t2;
+  const branchCount = t3 === void 0 ? 1 : t3;
+  const [isCopiedState, setIsCopied] = useState2(false);
+  const [isHoveringState, setIsHovering] = useState2(false);
+  const isMessageRunning = message.role === "assistant" && message.status.type === "running";
+  let t4;
+  let t5;
+  if ($[0] !== isMessageRunning || $[1] !== message.content) {
+    const partKeys = getMessagePartKeys(message.content);
+    t4 = useClientLookup;
+    t5 = message.content.map((part, idx) => withKey(partKeys[idx], ThreadMessagePartClient({
+      part,
+      isMessageRunning
+    }), [part, isMessageRunning]));
+    $[0] = isMessageRunning;
+    $[1] = message.content;
+    $[2] = t4;
+    $[3] = t5;
+  } else {
+    t4 = $[2];
+    t5 = $[3];
+  }
+  const parts = t4(t5);
+  let t6;
+  if ($[4] !== message.attachments || $[5] !== submission?.attachments) {
+    t6 = submission?.attachments ?? message.attachments ?? [];
+    $[4] = message.attachments;
+    $[5] = submission?.attachments;
+    $[6] = t6;
+  } else t6 = $[6];
+  const attachments = useAttachmentLookup(t6, _temp53);
+  let t7;
+  if ($[7] === Symbol.for("react.memo_cache_sentinel")) {
+    t7 = NoOpComposerClient({ type: "edit" });
+    $[7] = t7;
+  } else t7 = $[7];
+  const composer = useClientResource(t7);
+  const composerState = composer.state;
+  const t8 = parts.state;
+  let t9;
+  if ($[8] !== message) {
+    t9 = getMessageRunState(message);
+    $[8] = message;
+    $[9] = t9;
+  } else t9 = $[9];
+  let t10;
+  if ($[10] !== branchCount || $[11] !== branchNumber || $[12] !== composerState || $[13] !== index3 || $[14] !== isCopiedState || $[15] !== isHoveringState || $[16] !== isLast || $[17] !== message || $[18] !== parts.state || $[19] !== submission || $[20] !== t9) {
+    t10 = {
+      ...message,
+      parts: t8,
+      composer: composerState,
+      parentId: null,
+      index: index3,
+      isLast,
+      branchNumber,
+      branchCount,
+      speech: void 0,
+      isCopied: isCopiedState,
+      isHovering: isHoveringState,
+      submission,
+      runState: t9
+    };
+    $[10] = branchCount;
+    $[11] = branchNumber;
+    $[12] = composerState;
+    $[13] = index3;
+    $[14] = isCopiedState;
+    $[15] = isHoveringState;
+    $[16] = isLast;
+    $[17] = message;
+    $[18] = parts.state;
+    $[19] = submission;
+    $[20] = t9;
+    $[21] = t10;
+  } else t10 = $[21];
+  const state = t10;
+  let t11;
+  if ($[22] !== state) {
+    t11 = () => state;
+    $[22] = state;
+    $[23] = t11;
+  } else t11 = $[23];
+  let t12;
+  if ($[24] !== composer.methods) {
+    t12 = () => composer.methods;
+    $[24] = composer.methods;
+    $[25] = t12;
+  } else t12 = $[25];
+  let t13;
+  if ($[26] !== message.content || $[27] !== parts) {
+    t13 = (selector) => {
+      if ("index" in selector) return parts.get({ index: selector.index });
+      else return parts.get({ index: message.content.findIndex((part_0) => part_0.type === "tool-call" && part_0.toolCallId === selector.toolCallId) });
+    };
+    $[26] = message.content;
+    $[27] = parts;
+    $[28] = t13;
+  } else t13 = $[28];
+  let t14;
+  if ($[29] !== message) {
+    t14 = () => getThreadMessageText(message);
+    $[29] = message;
+    $[30] = t14;
+  } else t14 = $[30];
+  let t15;
+  if ($[31] !== attachments.get || $[32] !== t11 || $[33] !== t12 || $[34] !== t13 || $[35] !== t14) {
+    t15 = {
+      getState: t11,
+      composer: t12,
+      part: t13,
+      attachment: attachments.get,
+      delete: _temp63,
+      reload: _temp73,
+      speak: _temp83,
+      stopSpeaking: _temp93,
+      submitFeedback: _temp02,
+      switchToBranch: _temp14,
+      getCopyText: t14,
+      setIsCopied,
+      setIsHovering
+    };
+    $[31] = attachments.get;
+    $[32] = t11;
+    $[33] = t12;
+    $[34] = t13;
+    $[35] = t14;
+    $[36] = t15;
+  } else t15 = $[36];
+  return t15;
+};
+var ThreadMessageClient = resource(useThreadMessageClient);
+function _temp13() {
+  throw new Error("Not supported");
+}
+function _temp27() {
+  throw new Error("Not supported");
+}
+function _temp35() {
+  throw new Error("Not supported");
+}
+async function _temp44() {
+}
+function _temp53(key, attachment) {
+  return withKey(key, ThreadMessageAttachmentClient({ attachment }), [attachment]);
+}
+function _temp63() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+function _temp73() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+function _temp83() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+function _temp93() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+function _temp02() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+function _temp14() {
+  throw new Error("Not supported in ThreadMessageProvider");
+}
+
+// node_modules/@assistant-ui/core/dist/store/clients/submission-message.js
+var submissionThreadMessage = (submission) => fromThreadMessageLike({
+  role: submission.role,
+  content: submission.role === "system" || submission.text ? [{
+    type: "text",
+    text: submission.text
+  }] : [],
+  attachments: [],
+  metadata: { custom: { ...submission.quote ? { quote: submission.quote } : {} } }
+}, submission.id, {
+  type: "complete",
+  reason: "unknown"
+});
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/message-part-runtime-client.js
+var useMessagePartClient = (t0) => {
+  const $ = c(17);
+  const { runtime } = t0;
+  const state = useSubscribable(runtime);
+  let t1;
+  if ($[0] !== state) {
+    t1 = createValueAccessor(state);
+    $[0] = state;
+    $[1] = t1;
+  } else t1 = $[1];
+  let t2;
+  let t3;
+  let t4;
+  if ($[2] !== runtime) {
+    t2 = (result) => runtime.addToolResult(result);
+    t3 = (payload) => runtime.resumeToolCall(payload);
+    t4 = (response) => runtime.respondToToolApproval(response);
+    $[2] = runtime;
+    $[3] = t2;
+    $[4] = t3;
+    $[5] = t4;
+  } else {
+    t2 = $[3];
+    t3 = $[4];
+    t4 = $[5];
+  }
+  let t5;
+  if ($[6] !== runtime.unstable_recordInteraction) {
+    t5 = runtime.unstable_recordInteraction && { unstable_recordInteraction: (input) => runtime.unstable_recordInteraction(input) };
+    $[6] = runtime.unstable_recordInteraction;
+    $[7] = t5;
+  } else t5 = $[7];
+  let t6;
+  if ($[8] !== runtime) {
+    t6 = () => runtime;
+    $[8] = runtime;
+    $[9] = t6;
+  } else t6 = $[9];
+  let t7;
+  if ($[10] !== t1 || $[11] !== t2 || $[12] !== t3 || $[13] !== t4 || $[14] !== t5 || $[15] !== t6) {
+    t7 = {
+      getState: t1,
+      addToolResult: t2,
+      resumeToolCall: t3,
+      respondToToolApproval: t4,
+      ...t5,
+      __internal_getRuntime: t6
+    };
+    $[10] = t1;
+    $[11] = t2;
+    $[12] = t3;
+    $[13] = t4;
+    $[14] = t5;
+    $[15] = t6;
+    $[16] = t7;
+  } else t7 = $[16];
+  return t7;
+};
+var MessagePartClient = resource(useMessagePartClient);
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/message-runtime-client.js
+var useMessageAttachmentClientByIndex = (t0) => {
+  const $ = c(5);
+  const { runtime, index: index3 } = t0;
+  let t1;
+  if ($[0] !== index3 || $[1] !== runtime) {
+    t1 = runtime.getAttachmentByIndex(index3);
+    $[0] = index3;
+    $[1] = runtime;
+    $[2] = t1;
+  } else t1 = $[2];
+  const attachmentRuntime = t1;
+  let t2;
+  if ($[3] !== attachmentRuntime) {
+    t2 = AttachmentRuntimeClient({ runtime: attachmentRuntime });
+    $[3] = attachmentRuntime;
+    $[4] = t2;
+  } else t2 = $[4];
+  return useResource(t2);
+};
+var MessageAttachmentClientByIndex = resource(useMessageAttachmentClientByIndex);
+var useMessagePartByIndex = (t0) => {
+  const $ = c(5);
+  const { runtime, index: index3 } = t0;
+  let t1;
+  if ($[0] !== index3 || $[1] !== runtime) {
+    t1 = runtime.getMessagePartByIndex(index3);
+    $[0] = index3;
+    $[1] = runtime;
+    $[2] = t1;
+  } else t1 = $[2];
+  const partRuntime = t1;
+  let t2;
+  if ($[3] !== partRuntime) {
+    t2 = MessagePartClient({ runtime: partRuntime });
+    $[3] = partRuntime;
+    $[4] = t2;
+  } else t2 = $[4];
+  return useResource(t2);
+};
+var MessagePartByIndex = resource(useMessagePartByIndex);
+var createPartAccessor = (content3, parts) => (selector) => {
+  if ("index" in selector) return parts.get({ index: selector.index });
+  const index3 = content3.findIndex((part) => part.type === "tool-call" && part.toolCallId === selector.toolCallId);
+  return parts.get({ index: index3 });
+};
+var useMessageClient = (t0) => {
+  const $ = c(76);
+  const { runtime, threadIdRef, threadId, isLast } = t0;
+  const runtimeState = useSubscribable(runtime);
+  const emit = useAssistantEmit();
+  const [isCopiedState, setIsCopied] = useState2(false);
+  const [isHoveringState, setIsHovering] = useState2(false);
+  let t1;
+  if ($[0] !== runtime) {
+    t1 = liveRef(() => runtime.getState().id);
+    $[0] = runtime;
+    $[1] = t1;
+  } else t1 = $[1];
+  const messageIdRef = t1;
+  const { status, id: messageId } = runtimeState;
+  const previousStatus = useRef2(status);
+  let t2;
+  if ($[2] !== emit || $[3] !== runtime || $[4] !== threadId) {
+    t2 = (event) => {
+      emit(event, {
+        threadId,
+        messageId: runtime.getState().id
+      });
+    };
+    $[2] = emit;
+    $[3] = runtime;
+    $[4] = threadId;
+    $[5] = t2;
+  } else t2 = $[5];
+  const emitMessageEvent = t2;
+  let t3;
+  let t4;
+  if ($[6] !== emit || $[7] !== messageId || $[8] !== status || $[9] !== threadId) {
+    t3 = () => {
+      const previous3 = previousStatus.current;
+      previousStatus.current = status;
+      if (status?.type === "incomplete" && status.reason === "error" && (previous3?.type !== "incomplete" || previous3.reason !== "error")) emit("message.error", {
+        threadId,
+        messageId,
+        reason: "error"
+      });
+    };
+    t4 = [
+      status,
+      messageId,
+      emit,
+      threadId
+    ];
+    $[6] = emit;
+    $[7] = messageId;
+    $[8] = status;
+    $[9] = threadId;
+    $[10] = t3;
+    $[11] = t4;
+  } else {
+    t3 = $[10];
+    t4 = $[11];
+  }
+  useEffect2(t3, t4);
+  let t5;
+  if ($[12] !== messageIdRef || $[13] !== runtime.composer || $[14] !== threadIdRef) {
+    t5 = ComposerClient({
+      runtime: runtime.composer,
+      threadIdRef,
+      messageIdRef
+    });
+    $[12] = messageIdRef;
+    $[13] = runtime.composer;
+    $[14] = threadIdRef;
+    $[15] = t5;
+  } else t5 = $[15];
+  const composer = useClientResource(t5);
+  let t6;
+  if ($[16] !== runtime || $[17] !== runtimeState.content) {
+    let t72;
+    if ($[19] !== runtime) {
+      t72 = (key, idx) => withKey(key, MessagePartByIndex({
+        runtime,
+        index: idx
+      }), [runtime, idx]);
+      $[19] = runtime;
+      $[20] = t72;
+    } else t72 = $[20];
+    t6 = getMessagePartKeys(runtimeState.content).map(t72);
+    $[16] = runtime;
+    $[17] = runtimeState.content;
+    $[18] = t6;
+  } else t6 = $[18];
+  const parts = useClientLookup(t6);
+  let t7;
+  if ($[21] !== runtimeState.attachments) {
+    t7 = runtimeState.attachments ?? [];
+    $[21] = runtimeState.attachments;
+    $[22] = t7;
+  } else t7 = $[22];
+  let t8;
+  if ($[23] !== runtime) {
+    t8 = (key_0, _attachment, index3) => withKey(key_0, MessageAttachmentClientByIndex({
+      runtime,
+      index: index3
+    }), [runtime, index3]);
+    $[23] = runtime;
+    $[24] = t8;
+  } else t8 = $[24];
+  const attachments = useAttachmentLookup(t7, t8);
+  const t9 = runtimeState;
+  let t10;
+  if ($[25] !== isLast) {
+    t10 = isLast === false ? { isLast } : {};
+    $[25] = isLast;
+    $[26] = t10;
+  } else t10 = $[26];
+  const t11 = runtimeState;
+  let t12;
+  if ($[27] !== t11) {
+    t12 = getMessageRunState(t11);
+    $[27] = t11;
+    $[28] = t12;
+  } else t12 = $[28];
+  let t13;
+  if ($[29] !== composer.state || $[30] !== isCopiedState || $[31] !== isHoveringState || $[32] !== parts.state || $[33] !== t10 || $[34] !== t12 || $[35] !== t9) {
+    t13 = {
+      ...t9,
+      ...t10,
+      runState: t12,
+      parts: parts.state,
+      composer: composer.state,
+      isCopied: isCopiedState,
+      isHovering: isHoveringState
+    };
+    $[29] = composer.state;
+    $[30] = isCopiedState;
+    $[31] = isHoveringState;
+    $[32] = parts.state;
+    $[33] = t10;
+    $[34] = t12;
+    $[35] = t9;
+    $[36] = t13;
+  } else t13 = $[36];
+  const state = t13;
+  let t14;
+  if ($[37] !== state) {
+    t14 = createValueAccessor(state);
+    $[37] = state;
+    $[38] = t14;
+  } else t14 = $[38];
+  let t15;
+  if ($[39] !== composer.methods) {
+    t15 = createValueAccessor(composer.methods);
+    $[39] = composer.methods;
+    $[40] = t15;
+  } else t15 = $[40];
+  let t16;
+  if ($[41] !== runtime) {
+    t16 = () => runtime.delete();
+    $[41] = runtime;
+    $[42] = t16;
+  } else t16 = $[42];
+  let t17;
+  let t18;
+  if ($[43] !== emitMessageEvent || $[44] !== runtime) {
+    t17 = (config) => {
+      emitMessageEvent("message.reload");
+      return runtime.reload(config);
+    };
+    t18 = () => {
+      emitMessageEvent("message.speak");
+      return runtime.speak();
+    };
+    $[43] = emitMessageEvent;
+    $[44] = runtime;
+    $[45] = t17;
+    $[46] = t18;
+  } else {
+    t17 = $[45];
+    t18 = $[46];
+  }
+  let t19;
+  let t20;
+  if ($[47] !== runtime) {
+    t19 = () => runtime.stopSpeaking();
+    t20 = (feedback) => runtime.submitFeedback(feedback);
+    $[47] = runtime;
+    $[48] = t19;
+    $[49] = t20;
+  } else {
+    t19 = $[48];
+    t20 = $[49];
+  }
+  let t21;
+  if ($[50] !== emitMessageEvent || $[51] !== runtime) {
+    t21 = (options) => {
+      emitMessageEvent("message.branchSwitched");
+      return runtime.switchToBranch(options);
+    };
+    $[50] = emitMessageEvent;
+    $[51] = runtime;
+    $[52] = t21;
+  } else t21 = $[52];
+  let t22;
+  if ($[53] !== runtime) {
+    t22 = () => runtime.unstable_getCopyText();
+    $[53] = runtime;
+    $[54] = t22;
+  } else t22 = $[54];
+  let t23;
+  if ($[55] !== parts || $[56] !== runtimeState.content) {
+    t23 = createPartAccessor(runtimeState.content, parts);
+    $[55] = parts;
+    $[56] = runtimeState.content;
+    $[57] = t23;
+  } else t23 = $[57];
+  let t24;
+  if ($[58] !== emitMessageEvent) {
+    t24 = (value) => {
+      if (value) emitMessageEvent("message.copied");
+      setIsCopied(value);
+    };
+    $[58] = emitMessageEvent;
+    $[59] = t24;
+  } else t24 = $[59];
+  let t25;
+  if ($[60] !== runtime) {
+    t25 = () => runtime;
+    $[60] = runtime;
+    $[61] = t25;
+  } else t25 = $[61];
+  let t26;
+  if ($[62] !== attachments.get || $[63] !== t14 || $[64] !== t15 || $[65] !== t16 || $[66] !== t17 || $[67] !== t18 || $[68] !== t19 || $[69] !== t20 || $[70] !== t21 || $[71] !== t22 || $[72] !== t23 || $[73] !== t24 || $[74] !== t25) {
+    t26 = {
+      getState: t14,
+      composer: t15,
+      delete: t16,
+      reload: t17,
+      speak: t18,
+      stopSpeaking: t19,
+      submitFeedback: t20,
+      switchToBranch: t21,
+      getCopyText: t22,
+      part: t23,
+      attachment: attachments.get,
+      setIsCopied: t24,
+      setIsHovering,
+      __internal_getRuntime: t25
+    };
+    $[62] = attachments.get;
+    $[63] = t14;
+    $[64] = t15;
+    $[65] = t16;
+    $[66] = t17;
+    $[67] = t18;
+    $[68] = t19;
+    $[69] = t20;
+    $[70] = t21;
+    $[71] = t22;
+    $[72] = t23;
+    $[73] = t24;
+    $[74] = t25;
+    $[75] = t26;
+  } else t26 = $[75];
+  return t26;
+};
+var MessageClient = resource(useMessageClient);
+
+// node_modules/@assistant-ui/core/dist/store/clients/suggestions.js
+var withCustom = (suggestion, custom) => custom === void 0 ? suggestion : {
+  ...suggestion,
+  custom
+};
+var isSameSuggestion = (a, b) => {
+  const { custom: aCustom, ...aRest } = a;
+  const { custom: bCustom, ...bRest } = b;
+  return shallowEqual(aRest, bRest) && (aCustom === bCustom || aCustom !== void 0 && bCustom !== void 0 && shallowEqual(aCustom, bCustom));
+};
+var useStableSuggestionsState = (next) => {
+  const cell = useMemo3(() => ({}), []);
+  const previous3 = cell.state;
+  const suggestions = [];
+  next.suggestions.forEach((suggestion) => {
+    const previousSuggestion = previous3?.suggestions[suggestions.length];
+    suggestions.push(previousSuggestion && isSameSuggestion(previousSuggestion, suggestion) ? previousSuggestion : suggestion);
+  });
+  const state = previous3 && shallowEqual(suggestions, previous3.suggestions) ? previous3 : { suggestions };
+  cell.state = state;
+  return state;
+};
+var useSuggestionClient = (state) => {
+  return { getState: () => state };
+};
+var SuggestionClient = resource(useSuggestionClient);
+var useSuggestionsClient = (nextState) => {
+  const $ = c(9);
+  const state = useStableSuggestionsState(nextState);
+  let t0;
+  if ($[0] !== state.suggestions) {
+    t0 = state.suggestions.map(_temp15);
+    $[0] = state.suggestions;
+    $[1] = t0;
+  } else t0 = $[1];
+  const suggestionClients = useClientLookup(t0);
+  let t1;
+  if ($[2] !== state) {
+    t1 = () => state;
+    $[2] = state;
+    $[3] = t1;
+  } else t1 = $[3];
+  let t2;
+  if ($[4] !== suggestionClients) {
+    t2 = (t32) => {
+      const { index: index_0 } = t32;
+      return suggestionClients.get({ index: index_0 });
+    };
+    $[4] = suggestionClients;
+    $[5] = t2;
+  } else t2 = $[5];
+  let t3;
+  if ($[6] !== t1 || $[7] !== t2) {
+    t3 = {
+      getState: t1,
+      suggestion: t2
+    };
+    $[6] = t1;
+    $[7] = t2;
+    $[8] = t3;
+  } else t3 = $[8];
+  return t3;
+};
+var useStaticSuggestions = (suggestions) => {
+  const $ = c(6);
+  let t0;
+  if ($[0] !== suggestions) {
+    t0 = suggestions ?? [];
+    $[0] = suggestions;
+    $[1] = t0;
+  } else t0 = $[1];
+  let t1;
+  if ($[2] !== t0) {
+    t1 = t0.map(_temp28);
+    $[2] = t0;
+    $[3] = t1;
+  } else t1 = $[3];
+  let t2;
+  if ($[4] !== t1) {
+    t2 = { suggestions: t1 };
+    $[4] = t1;
+    $[5] = t2;
+  } else t2 = $[5];
+  return useSuggestionsClient(t2);
+};
+var Suggestions = resource(useStaticSuggestions);
+var useThreadSuggestions = (suggestions) => {
+  const $ = c(4);
+  let t0;
+  if ($[0] !== suggestions) {
+    t0 = suggestions.map(_temp36);
+    $[0] = suggestions;
+    $[1] = t0;
+  } else t0 = $[1];
+  let t1;
+  if ($[2] !== t0) {
+    t1 = { suggestions: t0 };
+    $[2] = t0;
+    $[3] = t1;
+  } else t1 = $[3];
+  return useSuggestionsClient(t1);
+};
+var ThreadSuggestions = resource(useThreadSuggestions);
+function _temp15(suggestion, index3) {
+  return withKey(index3, SuggestionClient(suggestion), [suggestion]);
+}
+function _temp28(s) {
+  return typeof s === "string" ? {
+    title: s,
+    label: "",
+    prompt: s
+  } : withCustom({
+    title: s.title,
+    label: s.label,
+    prompt: s.prompt
+  }, s.custom);
+}
+function _temp36(s) {
+  return withCustom({
+    title: s.title ?? s.prompt,
+    label: s.label ?? "",
+    prompt: s.prompt
+  }, s.custom);
+}
+
+// node_modules/@assistant-ui/core/dist/store/clients/thread-tasks.js
+var getStatusReason = (status) => "reason" in status ? status.reason : void 0;
+var getStatusError = (status) => "error" in status ? status.error : void 0;
+var MAX_TASK_DEPTH = 32;
+var taskKeys = /* @__PURE__ */ new WeakMap();
+var getTaskKey = (task) => taskKeys.get(task) ?? task.id;
+var resolveStatus = (message, partIndex, part) => "status" in message && message.status ? toMessagePartStatus(message, partIndex, part) : COMPLETE_STATUS;
+var createTaskDeriver = () => {
+  let previous3 = [];
+  let previousEntries = /* @__PURE__ */ new Map();
+  return (messages) => {
+    const tasks = [];
+    const entries = /* @__PURE__ */ new Map();
+    let allEntriesReused = true;
+    const visit2 = (threadMessages, parentTaskId, depth2, path2) => {
+      if (depth2 > MAX_TASK_DEPTH) return;
+      for (const [messageIndex, message] of threadMessages.entries()) for (const [partIndex, part] of message.content.entries()) {
+        if (part.type !== "tool-call" || part.messages === void 0) continue;
+        const nestedMessages = part.messages;
+        const status = resolveStatus(message, partIndex, part);
+        const statusReason = getStatusReason(status);
+        const statusError = getStatusError(status);
+        const entryKey = `${path2}${messageIndex}.${partIndex}`;
+        const previousEntry = previousEntries.get(entryKey);
+        const task = previousEntry?.part === part && previousEntry.statusType === status.type && previousEntry.statusReason === statusReason && Object.is(previousEntry.statusError, statusError) && previousEntry.messages === nestedMessages && previousEntry.task.messageId === message.id && previousEntry.task.parentTaskId === parentTaskId && previousEntry.task.depth === depth2 ? previousEntry.task : {
+          id: part.toolCallId,
+          toolName: part.toolName,
+          args: part.args,
+          result: part.result,
+          ...part.isError === void 0 ? void 0 : { isError: part.isError },
+          status,
+          timing: part.timing,
+          messageId: message.id,
+          parentTaskId,
+          depth: depth2,
+          messages: nestedMessages
+        };
+        if (task !== previousEntry?.task) {
+          allEntriesReused = false;
+          taskKeys.set(task, entryKey);
+        }
+        tasks.push(task);
+        entries.set(entryKey, {
+          task,
+          part,
+          statusType: status.type,
+          statusReason,
+          statusError,
+          messages: nestedMessages
+        });
+        visit2(nestedMessages, task.id, depth2 + 1, `${entryKey}.`);
+      }
+    };
+    visit2(messages, null, 0, "");
+    const result = allEntriesReused && tasks.length === previous3.length && tasks.every((task, index3) => task === previous3[index3]) ? previous3 : tasks;
+    previous3 = result;
+    previousEntries = entries;
+    return result;
+  };
+};
+var useTaskClient = ({ task }) => ({ getState: () => task });
+var TaskClient = resource(useTaskClient);
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-runtime-client.js
+var useMessageClientById = (t0) => {
+  const $ = c(8);
+  const { runtime, id, threadIdRef, threadId, isLast } = t0;
+  let t1;
+  if ($[0] !== id || $[1] !== runtime) {
+    t1 = runtime.getMessageById(id);
+    $[0] = id;
+    $[1] = runtime;
+    $[2] = t1;
+  } else t1 = $[2];
+  const messageRuntime = t1;
+  let t2;
+  if ($[3] !== isLast || $[4] !== messageRuntime || $[5] !== threadId || $[6] !== threadIdRef) {
+    t2 = MessageClient({
+      runtime: messageRuntime,
+      threadIdRef,
+      threadId,
+      isLast
+    });
+    $[3] = isLast;
+    $[4] = messageRuntime;
+    $[5] = threadId;
+    $[6] = threadIdRef;
+    $[7] = t2;
+  } else t2 = $[7];
+  return useResource(t2);
+};
+var MessageClientById = resource(useMessageClientById);
+var useThreadRuntimeBinding = (runtime, isRunning) => {
+  const $ = c(31);
+  const emit = useAssistantEmit();
+  let t0;
+  let t1;
+  if ($[0] !== emit || $[1] !== runtime) {
+    t0 = () => {
+      const unsubscribers = [];
+      for (const event of [
+        "runStart",
+        "runEnd",
+        "initialize",
+        "modelContextUpdate"
+      ]) {
+        const unsubscribe = runtime.unstable_on(event, () => {
+          const threadId = runtime.getState()?.threadId || "unknown";
+          emit(`thread.${event}`, { threadId });
+        });
+        unsubscribers.push(unsubscribe);
+      }
+      unsubscribers.push(runtime.unstable_on("historyWriteError", (payload) => {
+        const threadId_0 = runtime.getState()?.threadId || "unknown";
+        emit("thread.historyWriteError", {
+          threadId: threadId_0,
+          operation: payload.operation,
+          messageIds: payload.messageIds,
+          message: payload.message
+        });
+      }), runtime.unstable_on("toolApprovalAnswered", (payload_0) => {
+        const threadId_1 = runtime.getState()?.threadId || "unknown";
+        emit("thread.toolApprovalAnswered", {
+          threadId: threadId_1,
+          ...payload_0
+        });
+      }));
+      return () => runCleanups(unsubscribers);
+    };
+    t1 = [runtime, emit];
+    $[0] = emit;
+    $[1] = runtime;
+    $[2] = t0;
+    $[3] = t1;
+  } else {
+    t0 = $[2];
+    t1 = $[3];
+  }
+  useEffect2(t0, t1);
+  let t2;
+  if ($[4] !== runtime) {
+    t2 = liveRef(() => runtime.getState().threadId);
+    $[4] = runtime;
+    $[5] = t2;
+  } else t2 = $[5];
+  const threadIdRef = t2;
+  let t3;
+  if ($[6] !== emit || $[7] !== runtime) {
+    t3 = (event_0) => {
+      emit(event_0, { threadId: runtime.getState().threadId });
+    };
+    $[6] = emit;
+    $[7] = runtime;
+    $[8] = t3;
+  } else t3 = $[8];
+  const emitThreadEvent = t3;
+  let t4;
+  if ($[9] !== runtime) {
+    t4 = (text7) => runtime.getState().suggestions.some((suggestion) => suggestion.prompt === text7);
+    $[9] = runtime;
+    $[10] = t4;
+  } else t4 = $[10];
+  const isSuggestion = t4;
+  let t5;
+  if ($[11] !== emit || $[12] !== isSuggestion || $[13] !== runtime) {
+    t5 = (message) => {
+      const appended = typeof message === "string" ? { content: [{
+        type: "text",
+        text: message
+      }] } : message;
+      if ((appended.role ?? "user") === "user") {
+        const text_0 = appended.content.map(_temp16).join("");
+        emit("composer.send", {
+          threadId: runtime.getState().threadId,
+          ...composerSendPayload(text_0.length, appended.attachments?.length ?? 0, isSuggestion(text_0))
+        });
+      }
+      runtime.append(message);
+    };
+    $[11] = emit;
+    $[12] = isSuggestion;
+    $[13] = runtime;
+    $[14] = t5;
+  } else t5 = $[14];
+  let t6;
+  if ($[15] !== emitThreadEvent || $[16] !== isRunning || $[17] !== runtime) {
+    t6 = () => {
+      if (isRunning) emitThreadEvent("thread.cancelRun");
+      runtime.cancelRun();
+    };
+    $[15] = emitThreadEvent;
+    $[16] = isRunning;
+    $[17] = runtime;
+    $[18] = t6;
+  } else t6 = $[18];
+  let t7;
+  if ($[19] !== runtime) {
+    t7 = () => runtime.loadEarlier();
+    $[19] = runtime;
+    $[20] = t7;
+  } else t7 = $[20];
+  let t8;
+  if ($[21] !== emitThreadEvent || $[22] !== runtime) {
+    t8 = () => {
+      runtime.connectVoice();
+      emitThreadEvent("thread.voiceStarted");
+    };
+    $[21] = emitThreadEvent;
+    $[22] = runtime;
+    $[23] = t8;
+  } else t8 = $[23];
+  let t9;
+  if ($[24] !== isSuggestion || $[25] !== t5 || $[26] !== t6 || $[27] !== t7 || $[28] !== t8 || $[29] !== threadIdRef) {
+    t9 = {
+      threadIdRef,
+      isSuggestion,
+      append: t5,
+      cancelRun: t6,
+      loadEarlier: t7,
+      connectVoice: t8
+    };
+    $[24] = isSuggestion;
+    $[25] = t5;
+    $[26] = t6;
+    $[27] = t7;
+    $[28] = t8;
+    $[29] = threadIdRef;
+    $[30] = t9;
+  } else t9 = $[30];
+  return t9;
+};
+var createTaskAccessor = (tasks, taskClients) => (selector) => {
+  if ("id" in selector) {
+    const task = tasks.find((candidate) => candidate.id === selector.id);
+    return taskClients.get({ key: task ? getTaskKey(task) : selector.id });
+  }
+  return taskClients.get(selector);
+};
+var createMessageAccessor = (messages) => (selector) => {
+  if ("id" in selector) return messages.get({ key: selector.id });
+  else return messages.get(selector);
+};
+var useThreadClient = (t0) => {
+  const $ = c(95);
+  const { runtime } = t0;
+  const runtimeState = useSubscribable(runtime);
+  const { threadIdRef, isSuggestion, append, cancelRun, loadEarlier, connectVoice } = useThreadRuntimeBinding(runtime, runtimeState.isRunning);
+  let t1;
+  if ($[0] !== isSuggestion || $[1] !== runtime.composer || $[2] !== threadIdRef) {
+    t1 = ComposerClient({
+      runtime: runtime.composer,
+      threadIdRef,
+      isSuggestion
+    });
+    $[0] = isSuggestion;
+    $[1] = runtime.composer;
+    $[2] = threadIdRef;
+    $[3] = t1;
+  } else t1 = $[3];
+  const composer = useClientResource(t1);
+  let t2;
+  if ($[4] !== runtimeState.suggestions) {
+    t2 = ThreadSuggestions(runtimeState.suggestions);
+    $[4] = runtimeState.suggestions;
+    $[5] = t2;
+  } else t2 = $[5];
+  const suggestions = useClientResource(t2);
+  let t3;
+  if ($[6] === Symbol.for("react.memo_cache_sentinel")) {
+    t3 = createTaskDeriver();
+    $[6] = t3;
+  } else t3 = $[6];
+  const taskDeriver = t3;
+  let t4;
+  if ($[7] !== runtimeState.messages) {
+    t4 = taskDeriver(runtimeState.messages);
+    $[7] = runtimeState.messages;
+    $[8] = t4;
+  } else t4 = $[8];
+  const tasks = t4;
+  let t5;
+  if ($[9] !== tasks) {
+    t5 = tasks.map(_temp29);
+    $[9] = tasks;
+    $[10] = t5;
+  } else t5 = $[10];
+  const taskClients = useClientLookup(t5);
+  const submission = composer.state.submission;
+  const inTransit = composer.state.inTransit;
+  let t6;
+  if ($[11] !== inTransit) {
+    t6 = inTransit ?? [];
+    $[11] = inTransit;
+    $[12] = t6;
+  } else t6 = $[12];
+  let t7;
+  if ($[13] !== submission) {
+    t7 = submission ? [submission] : [];
+    $[13] = submission;
+    $[14] = t7;
+  } else t7 = $[14];
+  let t8;
+  if ($[15] !== t6 || $[16] !== t7) {
+    t8 = [...t6, ...t7];
+    $[15] = t6;
+    $[16] = t7;
+    $[17] = t8;
+  } else t8 = $[17];
+  const pending = t8;
+  let t9;
+  if ($[18] !== pending) {
+    t9 = pending.map(submissionThreadMessage);
+    $[18] = pending;
+    $[19] = t9;
+  } else t9 = $[19];
+  const pendingMessages = t9;
+  const lastIndex = runtimeState.messages.length - 1;
+  let t10;
+  if ($[20] !== lastIndex || $[21] !== pending || $[22] !== pendingMessages || $[23] !== runtime || $[24] !== runtimeState.messages || $[25] !== runtimeState.threadId || $[26] !== threadIdRef) {
+    let t112;
+    if ($[28] !== lastIndex || $[29] !== pending.length || $[30] !== runtime || $[31] !== runtimeState.threadId || $[32] !== threadIdRef) {
+      t112 = (m, index3) => {
+        const isLast = index3 === lastIndex && pending.length > 0 ? false : void 0;
+        return withKey(m.id, MessageClientById({
+          runtime,
+          id: m.id,
+          threadIdRef,
+          threadId: runtimeState.threadId,
+          isLast
+        }), [
+          runtime,
+          m.id,
+          threadIdRef,
+          runtimeState.threadId,
+          isLast
+        ]);
+      };
+      $[28] = lastIndex;
+      $[29] = pending.length;
+      $[30] = runtime;
+      $[31] = runtimeState.threadId;
+      $[32] = threadIdRef;
+      $[33] = t112;
+    } else t112 = $[33];
+    const t122 = runtimeState.messages.map(t112);
+    let t132;
+    if ($[34] !== pending || $[35] !== pendingMessages || $[36] !== runtimeState.messages.length) {
+      t132 = pending.map((row, index_0) => withKey(row.id, ThreadMessageClient({
+        message: pendingMessages[index_0],
+        submission: row,
+        index: runtimeState.messages.length + index_0,
+        isLast: index_0 === pending.length - 1
+      }), [
+        pendingMessages[index_0],
+        row,
+        runtimeState.messages.length,
+        index_0,
+        pending.length
+      ]));
+      $[34] = pending;
+      $[35] = pendingMessages;
+      $[36] = runtimeState.messages.length;
+      $[37] = t132;
+    } else t132 = $[37];
+    t10 = [...t122, ...t132];
+    $[20] = lastIndex;
+    $[21] = pending;
+    $[22] = pendingMessages;
+    $[23] = runtime;
+    $[24] = runtimeState.messages;
+    $[25] = runtimeState.threadId;
+    $[26] = threadIdRef;
+    $[27] = t10;
+  } else t10 = $[27];
+  const messages = useClientLookup(t10);
+  const t11 = messages.state.length === 0 && !runtimeState.isLoading;
+  const t12 = runtimeState.canResume ?? false;
+  let t13;
+  if ($[38] !== composer.state || $[39] !== messages.state || $[40] !== runtimeState.capabilities || $[41] !== runtimeState.extras || $[42] !== runtimeState.hasEarlier || $[43] !== runtimeState.isDisabled || $[44] !== runtimeState.isLoading || $[45] !== runtimeState.isLoadingEarlier || $[46] !== runtimeState.isRunning || $[47] !== runtimeState.isSendDisabled || $[48] !== runtimeState.runState || $[49] !== runtimeState.speech || $[50] !== runtimeState.state || $[51] !== runtimeState.suggestions || $[52] !== runtimeState.voice || $[53] !== t11 || $[54] !== t12 || $[55] !== tasks) {
+    t13 = {
+      isEmpty: t11,
+      isDisabled: runtimeState.isDisabled,
+      isSendDisabled: runtimeState.isSendDisabled,
+      isLoading: runtimeState.isLoading,
+      hasEarlier: runtimeState.hasEarlier,
+      isLoadingEarlier: runtimeState.isLoadingEarlier,
+      isRunning: runtimeState.isRunning,
+      canResume: t12,
+      runState: runtimeState.runState,
+      capabilities: runtimeState.capabilities,
+      state: runtimeState.state,
+      suggestions: runtimeState.suggestions,
+      extras: runtimeState.extras,
+      speech: runtimeState.speech,
+      voice: runtimeState.voice,
+      composer: composer.state,
+      messages: messages.state,
+      tasks
+    };
+    $[38] = composer.state;
+    $[39] = messages.state;
+    $[40] = runtimeState.capabilities;
+    $[41] = runtimeState.extras;
+    $[42] = runtimeState.hasEarlier;
+    $[43] = runtimeState.isDisabled;
+    $[44] = runtimeState.isLoading;
+    $[45] = runtimeState.isLoadingEarlier;
+    $[46] = runtimeState.isRunning;
+    $[47] = runtimeState.isSendDisabled;
+    $[48] = runtimeState.runState;
+    $[49] = runtimeState.speech;
+    $[50] = runtimeState.state;
+    $[51] = runtimeState.suggestions;
+    $[52] = runtimeState.voice;
+    $[53] = t11;
+    $[54] = t12;
+    $[55] = tasks;
+    $[56] = t13;
+  } else t13 = $[56];
+  const state = t13;
+  let t14;
+  if ($[57] !== state) {
+    t14 = () => state;
+    $[57] = state;
+    $[58] = t14;
+  } else t14 = $[58];
+  let t15;
+  if ($[59] !== composer.methods) {
+    t15 = createValueAccessor(composer.methods);
+    $[59] = composer.methods;
+    $[60] = t15;
+  } else t15 = $[60];
+  let t16;
+  if ($[61] !== suggestions.methods) {
+    t16 = createValueAccessor(suggestions.methods);
+    $[61] = suggestions.methods;
+    $[62] = t16;
+  } else t16 = $[62];
+  let t17;
+  if ($[63] !== taskClients || $[64] !== tasks) {
+    t17 = createTaskAccessor(tasks, taskClients);
+    $[63] = taskClients;
+    $[64] = tasks;
+    $[65] = t17;
+  } else t17 = $[65];
+  const t18 = runtime.deleteMessage;
+  const t19 = runtime.startRun;
+  const t20 = runtime.resumeRun;
+  const t21 = runtime.importExternalState;
+  const t22 = runtime.getModelContext;
+  const t23 = runtime.export;
+  const t24 = runtime.import;
+  const t25 = runtime.reset;
+  const t26 = runtime.stopSpeaking;
+  const t27 = runtime.disconnectVoice;
+  const t28 = runtime.getVoiceVolume;
+  const t29 = runtime.subscribeVoiceVolume;
+  const t30 = runtime.muteVoice;
+  const t31 = runtime.unmuteVoice;
+  let t32;
+  if ($[66] !== messages) {
+    t32 = createMessageAccessor(messages);
+    $[66] = messages;
+    $[67] = t32;
+  } else t32 = $[67];
+  let t33;
+  if ($[68] !== runtime) {
+    t33 = createValueAccessor(runtime);
+    $[68] = runtime;
+    $[69] = t33;
+  } else t33 = $[69];
+  let t34;
+  if ($[70] !== append || $[71] !== cancelRun || $[72] !== connectVoice || $[73] !== loadEarlier || $[74] !== runtime.deleteMessage || $[75] !== runtime.disconnectVoice || $[76] !== runtime.export || $[77] !== runtime.getModelContext || $[78] !== runtime.getVoiceVolume || $[79] !== runtime.import || $[80] !== runtime.importExternalState || $[81] !== runtime.muteVoice || $[82] !== runtime.reset || $[83] !== runtime.resumeRun || $[84] !== runtime.startRun || $[85] !== runtime.stopSpeaking || $[86] !== runtime.subscribeVoiceVolume || $[87] !== runtime.unmuteVoice || $[88] !== t14 || $[89] !== t15 || $[90] !== t16 || $[91] !== t17 || $[92] !== t32 || $[93] !== t33) {
+    t34 = {
+      getState: t14,
+      composer: t15,
+      suggestions: t16,
+      task: t17,
+      append,
+      deleteMessage: t18,
+      startRun: t19,
+      resumeRun: t20,
+      importExternalState: t21,
+      cancelRun,
+      loadEarlier,
+      getModelContext: t22,
+      export: t23,
+      import: t24,
+      reset: t25,
+      stopSpeaking: t26,
+      connectVoice,
+      disconnectVoice: t27,
+      getVoiceVolume: t28,
+      subscribeVoiceVolume: t29,
+      muteVoice: t30,
+      unmuteVoice: t31,
+      message: t32,
+      __internal_getRuntime: t33
+    };
+    $[70] = append;
+    $[71] = cancelRun;
+    $[72] = connectVoice;
+    $[73] = loadEarlier;
+    $[74] = runtime.deleteMessage;
+    $[75] = runtime.disconnectVoice;
+    $[76] = runtime.export;
+    $[77] = runtime.getModelContext;
+    $[78] = runtime.getVoiceVolume;
+    $[79] = runtime.import;
+    $[80] = runtime.importExternalState;
+    $[81] = runtime.muteVoice;
+    $[82] = runtime.reset;
+    $[83] = runtime.resumeRun;
+    $[84] = runtime.startRun;
+    $[85] = runtime.stopSpeaking;
+    $[86] = runtime.subscribeVoiceVolume;
+    $[87] = runtime.unmuteVoice;
+    $[88] = t14;
+    $[89] = t15;
+    $[90] = t16;
+    $[91] = t17;
+    $[92] = t32;
+    $[93] = t33;
+    $[94] = t34;
+  } else t34 = $[94];
+  return t34;
+};
+var ThreadClient = resource(useThreadClient);
+function _temp16(part) {
+  return part.type === "text" ? part.text : "";
+}
+function _temp29(task) {
+  return withKey(getTaskKey(task), TaskClient({ task }), [task]);
+}
+
+// node_modules/@assistant-ui/core/dist/store/clients/runtime-adapter.js
+var baseRuntimeAdapterTransformScopes = (scopes, parent) => {
+  scopes.thread ??= Derived({
+    source: "threads",
+    query: { type: "main" },
+    get: (aui) => aui.threads.thread("main")
+  });
+  scopes.threadListItem ??= Derived({
+    source: "threads",
+    query: { type: "main" },
+    get: (aui) => aui.threads.item("main")
+  });
+  scopes.composer ??= Derived({
+    source: "thread",
+    query: {},
+    get: (aui) => aui.threads.thread("main").composer()
+  });
+  if (!scopes.modelContext && parent.modelContext.source === null) scopes.modelContext = ModelContext();
+  if (!scopes.suggestions && parent.suggestions.source === null) scopes.suggestions = Derived({
+    source: "thread",
+    query: {},
+    get: (aui) => aui.thread.suggestions()
+  });
+};
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/useAfterStateCommit.js
+var useAfterStateCommit = (renderedState, getLatestState) => {
+  const [session] = useState2(() => ({
+    committed: void 0,
+    unmounted: false,
+    waiters: /* @__PURE__ */ new Set(),
+    delayed: /* @__PURE__ */ new WeakMap()
+  }));
+  useEffect2(() => {
+    session.committed = { state: renderedState };
+    if (!Object.is(renderedState, getLatestState())) return;
+    const waiters = [...session.waiters];
+    session.waiters.clear();
+    for (const resolve of waiters) resolve();
+  });
+  useEffect2(() => {
+    session.unmounted = false;
+    return () => {
+      session.unmounted = true;
+      session.committed = void 0;
+      const waiters_0 = [...session.waiters];
+      session.waiters.clear();
+      for (const resolve_0 of waiters_0) resolve_0();
+    };
+  }, [session]);
+  return useCallback2((promise) => {
+    const cached = session.delayed.get(promise);
+    if (cached) return cached;
+    const delayed = promise.then((value) => new Promise((resolve_1) => {
+      const committed = session.committed;
+      if (session.unmounted || committed !== void 0 && Object.is(committed.state, getLatestState())) {
+        resolve_1(value);
+        return;
+      }
+      const release2 = () => {
+        clearTimeout(timeout);
+        session.waiters.delete(release2);
+        resolve_1(value);
+      };
+      const timeout = setTimeout(release2, 100);
+      session.waiters.add(release2);
+    }));
+    session.delayed.set(promise, delayed);
+    return delayed;
+  }, [session, getLatestState]);
+};
+
+// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-list-runtime-client.js
+var useThreadListItemClientById = (t0) => {
+  const $ = c(6);
+  const { runtime, id, mainThreadIsRunning } = t0;
+  let t1;
+  if ($[0] !== id || $[1] !== runtime) {
+    t1 = runtime.getItemById(id);
+    $[0] = id;
+    $[1] = runtime;
+    $[2] = t1;
+  } else t1 = $[2];
+  const threadListItemRuntime = t1;
+  let t2;
+  if ($[3] !== mainThreadIsRunning || $[4] !== threadListItemRuntime) {
+    t2 = ThreadListItemClient({
+      runtime: threadListItemRuntime,
+      mainThreadIsRunning
+    });
+    $[3] = mainThreadIsRunning;
+    $[4] = threadListItemRuntime;
+    $[5] = t2;
+  } else t2 = $[5];
+  return useResource(t2);
+};
+var ThreadListItemClientById = resource(useThreadListItemClientById);
+var useThreadListRuntimeBinding = (runtime, afterStateCommit) => {
+  const $ = c(23);
+  const emit = useAssistantEmit();
+  let t0;
+  let t1;
+  if ($[0] !== emit || $[1] !== runtime) {
+    t0 = () => runtime.unstable_subscribeThreadEvents((t22) => {
+      const { threadId, type } = t22;
+      if (threadId === runtime.getState().mainThreadId) return;
+      emit(`thread.${type}`, { threadId });
+    });
+    t1 = [runtime, emit];
+    $[0] = emit;
+    $[1] = runtime;
+    $[2] = t0;
+    $[3] = t1;
+  } else {
+    t0 = $[2];
+    t1 = $[3];
+  }
+  useEffect2(t0, t1);
+  let t2;
+  let t3;
+  if ($[4] !== runtime) {
+    t2 = (threadId_0, options) => handleThreadListAction("switch", () => runtime.switchToThread(threadId_0, options));
+    t3 = () => handleThreadListAction("create", () => runtime.switchToNewThread());
+    $[4] = runtime;
+    $[5] = t2;
+    $[6] = t3;
+  } else {
+    t2 = $[5];
+    t3 = $[6];
+  }
+  let t4;
+  let t5;
+  if ($[7] !== afterStateCommit || $[8] !== runtime) {
+    t4 = () => afterStateCommit(runtime.getLoadThreadsPromise());
+    t5 = () => afterStateCommit(runtime.reload());
+    $[7] = afterStateCommit;
+    $[8] = runtime;
+    $[9] = t4;
+    $[10] = t5;
+  } else {
+    t4 = $[9];
+    t5 = $[10];
+  }
+  let t6;
+  if ($[11] !== runtime) {
+    t6 = () => runtime.reloadMainThread();
+    $[11] = runtime;
+    $[12] = t6;
+  } else t6 = $[12];
+  let t7;
+  if ($[13] !== afterStateCommit || $[14] !== runtime) {
+    t7 = () => afterStateCommit(runtime.loadMore());
+    $[13] = afterStateCommit;
+    $[14] = runtime;
+    $[15] = t7;
+  } else t7 = $[15];
+  let t8;
+  if ($[16] !== t2 || $[17] !== t3 || $[18] !== t4 || $[19] !== t5 || $[20] !== t6 || $[21] !== t7) {
+    t8 = {
+      switchToThread: t2,
+      switchToNewThread: t3,
+      getLoadThreadsPromise: t4,
+      reload: t5,
+      reloadMainThread: t6,
+      loadMore: t7
+    };
+    $[16] = t2;
+    $[17] = t3;
+    $[18] = t4;
+    $[19] = t5;
+    $[20] = t6;
+    $[21] = t7;
+    $[22] = t8;
+  } else t8 = $[22];
+  return t8;
+};
+var useThreadListClient = (t0) => {
+  const $ = c(39);
+  const { runtime, __internal_assistantRuntime } = t0;
+  const runtimeState = useSubscribable(runtime);
+  const afterStateCommit = useAfterStateCommit(runtimeState, runtime.getState);
+  useThreadSelectionEvents(runtimeState.mainThreadId);
+  const binding = useThreadListRuntimeBinding(runtime, afterStateCommit);
+  let t1;
+  if ($[0] !== runtime.main) {
+    t1 = ThreadClient({ runtime: runtime.main });
+    $[0] = runtime.main;
+    $[1] = t1;
+  } else t1 = $[1];
+  const main = useClientResource(t1);
+  let t2;
+  if ($[2] !== main.state || $[3] !== runtime || $[4] !== runtimeState.threadItems) {
+    t2 = Object.keys(runtimeState.threadItems).map((id) => withKey(id, ThreadListItemClientById({
+      runtime,
+      id,
+      mainThreadIsRunning: main.state.isRunning
+    }), [
+      runtime,
+      id,
+      main.state.isRunning
+    ]));
+    $[2] = main.state;
+    $[3] = runtime;
+    $[4] = runtimeState.threadItems;
+    $[5] = t2;
+  } else t2 = $[5];
+  const threadItems = useClientLookup(t2);
+  const t3 = runtimeState.newThreadId ?? null;
+  let t4;
+  if ($[6] !== main.state || $[7] !== runtimeState.archivedThreadIds || $[8] !== runtimeState.canUnarchive || $[9] !== runtimeState.hasMore || $[10] !== runtimeState.isLoading || $[11] !== runtimeState.isLoadingMore || $[12] !== runtimeState.loadError || $[13] !== runtimeState.mainThreadId || $[14] !== runtimeState.switchError || $[15] !== runtimeState.threadIds || $[16] !== t3 || $[17] !== threadItems.state) {
+    t4 = {
+      canUnarchive: runtimeState.canUnarchive,
+      mainThreadId: runtimeState.mainThreadId,
+      newThreadId: t3,
+      isLoading: runtimeState.isLoading,
+      loadError: runtimeState.loadError,
+      switchError: runtimeState.switchError,
+      isLoadingMore: runtimeState.isLoadingMore,
+      hasMore: runtimeState.hasMore,
+      threadIds: runtimeState.threadIds,
+      archivedThreadIds: runtimeState.archivedThreadIds,
+      threadItems: threadItems.state,
+      main: main.state
+    };
+    $[6] = main.state;
+    $[7] = runtimeState.archivedThreadIds;
+    $[8] = runtimeState.canUnarchive;
+    $[9] = runtimeState.hasMore;
+    $[10] = runtimeState.isLoading;
+    $[11] = runtimeState.isLoadingMore;
+    $[12] = runtimeState.loadError;
+    $[13] = runtimeState.mainThreadId;
+    $[14] = runtimeState.switchError;
+    $[15] = runtimeState.threadIds;
+    $[16] = t3;
+    $[17] = threadItems.state;
+    $[18] = t4;
+  } else t4 = $[18];
+  const state = t4;
+  let t5;
+  if ($[19] !== state) {
+    t5 = () => state;
+    $[19] = state;
+    $[20] = t5;
+  } else t5 = $[20];
+  let t6;
+  if ($[21] !== main.methods) {
+    t6 = createValueAccessor(main.methods);
+    $[21] = main.methods;
+    $[22] = t6;
+  } else t6 = $[22];
+  let t7;
+  if ($[23] !== state || $[24] !== threadItems) {
+    t7 = (threadIdOrOptions) => {
+      if (threadIdOrOptions === "main") return threadItems.get({ key: state.mainThreadId });
+      if ("id" in threadIdOrOptions) return threadItems.get({ key: threadIdOrOptions.id });
+      const { index: index3, archived: t82 } = threadIdOrOptions;
+      const id_0 = (t82 === void 0 ? false : t82) ? state.archivedThreadIds[index3] : state.threadIds[index3];
+      return threadItems.get({ key: id_0 });
+    };
+    $[23] = state;
+    $[24] = threadItems;
+    $[25] = t7;
+  } else t7 = $[25];
+  const t8 = binding.switchToThread;
+  const t9 = binding.switchToNewThread;
+  const t10 = binding.getLoadThreadsPromise;
+  const t11 = binding.reload;
+  const t12 = binding.reloadMainThread;
+  const t13 = binding.loadMore;
+  let t14;
+  if ($[26] !== __internal_assistantRuntime) {
+    t14 = createValueAccessor(__internal_assistantRuntime);
+    $[26] = __internal_assistantRuntime;
+    $[27] = t14;
+  } else t14 = $[27];
+  let t15;
+  if ($[28] !== binding.getLoadThreadsPromise || $[29] !== binding.loadMore || $[30] !== binding.reload || $[31] !== binding.reloadMainThread || $[32] !== binding.switchToNewThread || $[33] !== binding.switchToThread || $[34] !== t14 || $[35] !== t5 || $[36] !== t6 || $[37] !== t7) {
+    t15 = {
+      getState: t5,
+      thread: t6,
+      item: t7,
+      switchToThread: t8,
+      switchToNewThread: t9,
+      getLoadThreadsPromise: t10,
+      reload: t11,
+      reloadMainThread: t12,
+      loadMore: t13,
+      __internal_getAssistantRuntime: t14
+    };
+    $[28] = binding.getLoadThreadsPromise;
+    $[29] = binding.loadMore;
+    $[30] = binding.reload;
+    $[31] = binding.reloadMainThread;
+    $[32] = binding.switchToNewThread;
+    $[33] = binding.switchToThread;
+    $[34] = t14;
+    $[35] = t5;
+    $[36] = t6;
+    $[37] = t7;
+    $[38] = t15;
+  } else t15 = $[38];
+  return t15;
+};
+var ThreadListClient = resource(useThreadListClient);
+
+// node_modules/@assistant-ui/core/dist/react/RuntimeAdapter.js
+var useRuntimeAdapter = (runtime) => {
+  const $ = c(7);
+  const clientRef = useAssistantClientRef();
+  let t0;
+  if ($[0] !== clientRef || $[1] !== runtime) {
+    t0 = () => runtime.registerModelContextProvider(clientRef.current.modelContext());
+    $[0] = clientRef;
+    $[1] = runtime;
+    $[2] = t0;
+  } else t0 = $[2];
+  let t1;
+  if ($[3] !== runtime) {
+    t1 = [runtime];
+    $[3] = runtime;
+    $[4] = t1;
+  } else t1 = $[4];
+  useAssistantScopeEffect("modelContext", t0, t1);
+  let t2;
+  if ($[5] !== runtime) {
+    t2 = ThreadListClient({
+      runtime: runtime.threads,
+      __internal_assistantRuntime: runtime
+    });
+    $[5] = runtime;
+    $[6] = t2;
+  } else t2 = $[6];
+  return useResource(t2);
+};
+var RuntimeAdapter = resource(useRuntimeAdapter);
+var runtimeAdapterTransformScopes = (scopes, parent) => {
+  baseRuntimeAdapterTransformScopes(scopes, parent);
+  if (!scopes.tools && parent.tools.source === null) scopes.tools = Tools({});
+  if (!scopes.dataRenderers && parent.dataRenderers.source === null) scopes.dataRenderers = DataRenderers();
+};
+attachTransformScopes(useRuntimeAdapter, runtimeAdapterTransformScopes);
+
+// node_modules/@assistant-ui/core/dist/runtime/base/base-assistant-runtime-core.js
+var BaseAssistantRuntimeCore = class {
+  _contextProvider = new CompositeContextProvider();
+  registerModelContextProvider(provider) {
+    return this._contextProvider.registerModelContextProvider(provider);
+  }
+  getModelContextProvider() {
+    return this._contextProvider;
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/thread-runtime-lifecycle.js
+var generations = /* @__PURE__ */ new WeakMap();
+var captureThreadRuntimeGeneration = (runtime) => {
+  let generation = generations.get(runtime);
+  if (!generation) {
+    generation = new AbortController();
+    generations.set(runtime, generation);
+  }
+  return generation.signal;
+};
+var disposals = /* @__PURE__ */ new WeakMap();
+var disposalOf = (runtime) => {
+  let disposal = disposals.get(runtime);
+  if (!disposal) {
+    disposal = new AbortController();
+    disposals.set(runtime, disposal);
+  }
+  return disposal;
+};
+var captureThreadRuntimeDisposal = (runtime) => disposalOf(runtime).signal;
+var invalidateThreadRuntime = (runtime) => {
+  const generation = generations.get(runtime);
+  if (generation?.signal.aborted) return;
+  generations.delete(runtime);
+  generation?.abort();
+};
+var endMediaSession = (end, what) => {
+  try {
+    end();
+  } catch (error) {
+    console.error(`[assistant-ui] ${what} cleanup threw while discarding a thread runtime`, error);
+  }
+};
+var endMediaSessions = (runtime) => {
+  if (runtime.voice) endMediaSession(() => runtime.disconnectVoice(), "Voice");
+  if (runtime.composer.dictation) endMediaSession(() => runtime.composer.stopDictation(), "Dictation");
+  const edits = runtime.__internal_getEditComposers?.() ?? runtime.messages.map((message) => runtime.getEditComposer(message.id));
+  for (const edit of edits) if (edit?.dictation) endMediaSession(() => edit.stopDictation(), "Dictation");
+  if (runtime.speech) endMediaSession(() => runtime.stopSpeaking(), "Speech");
+};
+var disposeThreadRuntime = (runtime) => {
+  const generation = generations.get(runtime) ?? new AbortController();
+  generations.set(runtime, generation);
+  generation.abort();
+  disposalOf(runtime).abort();
+  endMediaSessions(runtime);
+};
+
+// node_modules/@assistant-ui/core/dist/runtimes/external-store/external-store-thread-list-runtime-core.js
+var EMPTY_ARRAY3 = Object.freeze([]);
+var DEFAULT_THREAD_ID = "DEFAULT_THREAD_ID";
+var DEFAULT_THREADS = Object.freeze([DEFAULT_THREAD_ID]);
+var DEFAULT_THREAD = Object.freeze({
+  id: DEFAULT_THREAD_ID,
+  remoteId: void 0,
+  externalId: void 0,
+  status: "regular"
+});
+var RESOLVED_PROMISE = Promise.resolve();
+var DEFAULT_THREAD_DATA = Object.freeze(nullProtoRecord({ [DEFAULT_THREAD_ID]: DEFAULT_THREAD }));
+var ExternalStoreThreadListRuntimeCore = class extends BaseSubscribable {
+  _mainThreadId = DEFAULT_THREAD_ID;
+  _threads = DEFAULT_THREADS;
+  _archivedThreads = EMPTY_ARRAY3;
+  _threadData = DEFAULT_THREAD_DATA;
+  adapter = {};
+  get isLoading() {
+    return this.adapter.isLoading ?? false;
+  }
+  get canUnarchive() {
+    return !!this.adapter.onUnarchive;
+  }
+  get newThreadId() {
+  }
+  get threadIds() {
+    return this._threads;
+  }
+  get archivedThreadIds() {
+    return this._archivedThreads;
+  }
+  get threadItems() {
+    return this._threadData;
+  }
+  getLoadThreadsPromise() {
+    return RESOLVED_PROMISE;
+  }
+  _mainThread;
+  get mainThreadId() {
+    return this._mainThreadId;
+  }
+  threadFactory;
+  constructor(adapter = {}, threadFactory) {
+    super();
+    this.threadFactory = threadFactory;
+    this.__internal_setAdapter(adapter, true);
+  }
+  getMainThreadRuntimeCore() {
+    return this._mainThread;
+  }
+  getThreadRuntimeCore(threadId) {
+    return threadId === this._mainThreadId ? this._mainThread : void 0;
+  }
+  getItemById(threadId) {
+    return Object.hasOwn(this._threadData, threadId) ? this._threadData[threadId] : void 0;
+  }
+  __internal_setAdapter(adapter, initialLoad = false) {
+    const previousAdapter = this.adapter;
+    this.adapter = adapter;
+    const newThreadId = adapter.threadId ?? DEFAULT_THREAD_ID;
+    const newThreads = adapter.threads ?? EMPTY_ARRAY3;
+    const newArchivedThreads = adapter.archivedThreads ?? EMPTY_ARRAY3;
+    const previousThreadId = previousAdapter.threadId ?? DEFAULT_THREAD_ID;
+    const previousThreads = previousAdapter.threads ?? EMPTY_ARRAY3;
+    const previousArchivedThreads = previousAdapter.archivedThreads ?? EMPTY_ARRAY3;
+    if (!initialLoad && (previousAdapter.isLoading ?? false) === (adapter.isLoading ?? false) && !!previousAdapter.onUnarchive === !!adapter.onUnarchive && previousThreadId === newThreadId && previousThreads === newThreads && previousArchivedThreads === newArchivedThreads) return;
+    if (previousThreads !== newThreads || previousArchivedThreads !== newArchivedThreads || previousThreadId !== newThreadId) this._threadData = nullProtoRecord(Object.fromEntries(adapter.threads?.map((t) => [t.id, {
+      ...t,
+      remoteId: t.remoteId,
+      externalId: t.externalId,
+      status: "regular"
+    }]) ?? []), Object.fromEntries(adapter.archivedThreads?.map((t) => [t.id, {
+      ...t,
+      remoteId: t.remoteId,
+      externalId: t.externalId,
+      status: "archived"
+    }]) ?? []));
+    if (previousThreads !== newThreads || this._threads === DEFAULT_THREADS && previousThreadId !== newThreadId) this._threads = this.adapter.threads?.map((t) => t.id) ?? EMPTY_ARRAY3;
+    if (previousArchivedThreads !== newArchivedThreads) this._archivedThreads = this.adapter.archivedThreads?.map((t) => t.id) ?? EMPTY_ARRAY3;
+    if (initialLoad || previousThreadId !== newThreadId) {
+      if (!initialLoad) disposeThreadRuntime(this._mainThread);
+      this._mainThreadId = newThreadId;
+      this._mainThread = this.threadFactory();
+    }
+    if (!Object.hasOwn(this._threadData, this._mainThreadId)) this._threadData = nullProtoRecord(this._threadData, { [this._mainThreadId]: {
+      id: this._mainThreadId,
+      remoteId: void 0,
+      externalId: void 0,
+      status: "regular"
+    } });
+    this._notifySubscribers();
+  }
+  async reloadMainThread() {
+    if (!this._mainThread.unstable_refetchThread) return;
+    await this._mainThread.unstable_refetchThread();
+  }
+  async switchToThread(threadId, _options) {
+    if (this._mainThreadId === threadId) return;
+    const onSwitchToThread = this.adapter.onSwitchToThread;
+    if (!onSwitchToThread) throw new Error("External store adapter does not support switching to thread");
+    await onSwitchToThread(threadId);
+  }
+  async switchToNewThread() {
+    const onSwitchToNewThread = this.adapter.onSwitchToNewThread;
+    if (!onSwitchToNewThread) throw new Error("External store adapter does not support switching to new thread");
+    await onSwitchToNewThread();
+  }
+  async rename(threadId, newTitle) {
+    const onRename = this.adapter.onRename;
+    if (!onRename) throw new Error("External store adapter does not support renaming");
+    await onRename(threadId, newTitle);
+  }
+  async updateCustom(threadId, custom) {
+    const onUpdateCustom = this.adapter.onUpdateCustom;
+    if (!onUpdateCustom) throw new Error("External store adapter does not support updating custom metadata");
+    await onUpdateCustom(threadId, custom);
+  }
+  async detach() {
+  }
+  async archive(threadId) {
+    const onArchive = this.adapter.onArchive;
+    if (!onArchive) throw new Error("External store adapter does not support archiving");
+    await onArchive(threadId);
+  }
+  async unarchive(threadId) {
+    const onUnarchive = this.adapter.onUnarchive;
+    if (!onUnarchive) throw new Error("External store adapter does not support unarchiving");
+    await onUnarchive(threadId);
+  }
+  async delete(threadId) {
+    const onDelete = this.adapter.onDelete;
+    if (!onDelete) throw new Error("External store adapter does not support deleting");
+    await onDelete(threadId);
+  }
+  initialize(threadId) {
+    return Promise.resolve({
+      remoteId: threadId,
+      externalId: void 0
+    });
+  }
+  generateTitle() {
+    throw new Error("Method not implemented.");
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/load-earlier.js
+var LoadEarlier = class {
+  pending;
+  get isLoading() {
+    return this.pending !== void 0;
+  }
+  load(callback, onError, onChange) {
+    if (this.pending) return this.pending;
+    if (!callback) return Promise.resolve();
+    const loading = Promise.resolve().then(() => callback()).catch(onError).finally(() => {
+      this.pending = void 0;
+      onChange(false);
+    });
+    this.pending = loading;
+    onChange(true);
+    return loading;
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtimes/external-store/thread-message-converter.js
+var isWeakKey = (value) => typeof value === "object" && value !== null || typeof value === "function";
+var ThreadMessageConverter = class {
+  cache = /* @__PURE__ */ new WeakMap();
+  convertMessages(messages, converter) {
+    return messages.map((m, idx) => {
+      if (!isWeakKey(m)) return converter(void 0, m, idx);
+      const newMessage = converter(this.cache.get(m), m, idx);
+      this.cache.set(m, newMessage);
+      return newMessage;
+    });
+  }
+};
+
+// node_modules/@assistant-ui/core/dist/runtimes/external-store/reconcile-host-messages.js
+var sameMessageValue = (left, right, depth2 = 0) => {
+  if (Object.is(left, right)) return true;
+  if (left === null || typeof left !== "object" || right === null || typeof right !== "object" || depth2 >= 100) return false;
+  const prototype = Object.getPrototypeOf(left);
+  if (prototype !== Object.getPrototypeOf(right)) return false;
+  if (Array.isArray(left) && Array.isArray(right)) {
+    if (left.length !== right.length) return false;
+  } else if (prototype !== Object.prototype && prototype !== null) return false;
+  const keys2 = Object.keys(left);
+  return keys2.length === Object.keys(right).length && keys2.every((key) => Object.hasOwn(right, key) && sameMessageValue(Reflect.get(left, key), Reflect.get(right, key), depth2 + 1));
+};
+function evictDeletedMessage(repository, messageId, expectedMessage) {
+  if (messageId.startsWith("__external_store_fallback_") && !expectedMessage) return false;
+  try {
+    const current = repository.getMessage(messageId).message;
+    if (messageId.startsWith("__external_store_fallback_") && current !== expectedMessage) return false;
+  } catch {
+    return false;
+  }
+  repository.deleteMessage(messageId);
+  return true;
+}
+function reconcileHostRepository(repository, incoming, messages) {
+  const incomingIds = new Set(incoming.map(({ message }) => message.id));
+  for (let i = 0; i < incoming.length; i++) repository.addOrUpdateMessage(incoming[i].parentId, messages[i]);
+  for (const { message } of repository.export().messages) if (!incomingIds.has(message.id)) repository.deleteMessage(message.id);
+}
+function reconcileHostMessages(repository, messages, previousMessages, branches, errorIdsByRepository) {
+  const incomingIds = new Set(messages.map((message) => message.id));
+  const hostDeletedMessages = /* @__PURE__ */ new Map();
+  for (let i = 1; i < messages.length; i++) {
+    const messageId = messages[i].id;
+    const parentId2 = messages[i - 1].id;
+    let previousParentId;
+    try {
+      previousParentId = repository.getMessage(messageId).parentId;
+    } catch {
+      continue;
+    }
+    if (previousParentId === parentId2) continue;
+    const previousPath = repository.getMessages(messageId);
+    const ancestorIndex = previousPath.findIndex((message) => message.id === parentId2);
+    if (ancestorIndex === -1) continue;
+    for (let j = ancestorIndex + 1; j < previousPath.length - 1; j++) {
+      const skipped = previousPath[j];
+      if (!incomingIds.has(skipped.id)) hostDeletedMessages.set(skipped.id, skipped);
+    }
+  }
+  const previousHostTail = previousMessages?.at(-1);
+  const incomingTail = messages.at(-1);
+  const parentId = messages.at(-2)?.id ?? null;
+  if (previousHostTail?.role === "user" && incomingTail?.role === "user" && !incomingIds.has(previousHostTail.id) && (previousMessages?.at(-2)?.id ?? null) === parentId && branches.getMessageById(previousHostTail.id)?.parentId === parentId) {
+    const candidates2 = branches.getBranches(previousHostTail.id).map((id) => repository.getMessage(id).message).filter((message) => message.id === incomingTail.id || message.role === "user" && sameMessageValue(message.content, incomingTail.content) && sameMessageValue(message.attachments, incomingTail.attachments) && sameMessageValue(message.metadata.custom["quote"], incomingTail.metadata.custom["quote"]));
+    const [candidate] = candidates2;
+    if (candidates2.length === 1 && candidate?.id === previousHostTail.id) hostDeletedMessages.set(candidate.id, candidate);
+  }
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i];
+    const parent = messages[i - 1];
+    repository.addOrUpdateMessage(parent?.id ?? null, message);
+  }
+  for (const [id, message] of hostDeletedMessages) evictDeletedMessage(repository, id, message);
+  let errorMessageIds = errorIdsByRepository.get(repository);
+  if (!errorMessageIds) {
+    errorMessageIds = new Set(repository.export().messages.map(({ message }) => message.id).filter(isErrorMessageId));
+    errorIdsByRepository.set(repository, errorMessageIds);
+  }
+  for (const id of errorMessageIds) {
+    if (incomingIds.has(id)) continue;
+    if (repository.hasChildren(id)) continue;
+    errorMessageIds.delete(id);
+    evictDeletedMessage(repository, id);
+  }
+  for (const message of messages) if (isErrorMessageId(message.id)) errorMessageIds.add(message.id);
+  return incomingIds;
+}
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/external-message-conversion.js
+var shallowArrayEqual = (a, b) => {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
+var EMPTY_METADATA_KEY = Object.freeze({});
+
+// node_modules/@assistant-ui/core/dist/types/attachment.js
+var isCreateAttachment = (attachment) => "content" in attachment && !("lastModified" in attachment);
+var isAttachmentComplete = (attachment) => attachment.status.type === "complete";
 
 // node_modules/@assistant-ui/core/dist/runtime/utils/attachment-add-operations.js
 var AttachmentAddOperations = class {
@@ -8695,7 +13137,70 @@ var drainAttachmentAdd = async (result, accept) => {
   } else accept(await result);
 };
 
+// node_modules/@assistant-ui/core/dist/runtime/utils/composer-submission.js
+var draftAttachments = /* @__PURE__ */ new WeakMap();
+var getDraftAttachments = (attachments) => {
+  const cached = draftAttachments.get(attachments);
+  if (cached) return cached;
+  const seen = /* @__PURE__ */ new Set();
+  let distinct;
+  attachments.forEach((attachment, index3) => {
+    if (seen.has(attachment)) {
+      distinct ??= [...attachments];
+      distinct[index3] = { ...attachment };
+    } else seen.add(attachment);
+  });
+  if (distinct) draftAttachments.set(attachments, distinct);
+  return distinct ?? attachments;
+};
+var mergeDraftText = (returned, current) => [returned, current].filter(Boolean).join("\n");
+var mergeDraftAttachments = (returned, current, detached) => {
+  if (detached) return [...returned, ...current];
+  const byId = new Map(returned.map((attachment) => [attachment.id, attachment]));
+  return current.map((attachment) => byId.get(attachment.id) ?? attachment);
+};
+var matchInTransit = (entries, messageKeys, isEligible = () => true) => {
+  const claimed = /* @__PURE__ */ new Set();
+  const landed = /* @__PURE__ */ new Set();
+  for (const entry of entries) {
+    const keys2 = messageKeys(entry);
+    if (keys2 === void 0) continue;
+    let lastKnownIndex = -1;
+    for (let index3 = 0; index3 < keys2.length; index3++) if (entry.known.has(keys2[index3])) lastKnownIndex = index3;
+    let key;
+    for (let index3 = lastKnownIndex + 1; index3 < keys2.length; index3++) {
+      const candidate = keys2[index3];
+      if (!entry.known.has(candidate) && !claimed.has(candidate) && isEligible(entry, candidate)) {
+        key = candidate;
+        break;
+      }
+    }
+    if (key === void 0) continue;
+    claimed.add(key);
+    landed.add(entry);
+  }
+  return {
+    landed,
+    claimed
+  };
+};
+var retainInTransit = (entries, match) => entries.filter((entry) => !match.landed.has(entry)).map((entry) => ({
+  ...entry,
+  known: /* @__PURE__ */ new Set([...entry.known, ...match.claimed])
+}));
+
 // node_modules/@assistant-ui/core/dist/runtime/utils/attachment-send-operations.js
+var settleAttachmentBatch = (sent, results, isRemoved) => {
+  const attachments = [];
+  for (const [index3, result] of results.entries()) {
+    if (result.status === "rejected") return result;
+    if (!isRemoved(sent[index3])) attachments.push(result.value);
+  }
+  return {
+    status: "fulfilled",
+    attachments
+  };
+};
 var AttachmentSendOperations = class {
   entries = /* @__PURE__ */ new WeakMap();
   removals = /* @__PURE__ */ new WeakMap();
@@ -8766,6 +13271,15 @@ var AttachmentSendOperations = class {
     if (record?.dispatched || record?.phase === "complete") return void 0;
     return this.restore(attachment);
   }
+  restoreUnsentAttachments(attachments) {
+    return attachments.flatMap((attachment) => {
+      const restored = this.restoreUnsent(attachment);
+      return restored ? [restored] : [];
+    });
+  }
+  restoreDraftAttachments(submitted, current, detached) {
+    return mergeDraftAttachments(this.restoreUnsentAttachments(submitted), detached ? current : this.restoreUnsentAttachments(current), detached);
+  }
   adoptFrom(source, attachment) {
     const record = source.removals.get(attachment);
     if (record) this.removals.set(attachment, record);
@@ -8794,6 +13308,14 @@ var AttachmentSendOperations = class {
       });
     });
   }
+  sendBatch(attachments, adds, adapter, signal) {
+    const sent = attachments.filter((attachment) => !this.isRemoved(attachment));
+    for (const attachment of sent) adds.cancel(attachment.id);
+    return {
+      sent,
+      settled: Promise.allSettled(sent.map((attachment) => this.send(attachment, adapter, signal)))
+    };
+  }
   async send(attachment, adapter, signal) {
     if (isAttachmentComplete(attachment)) return attachment;
     const entry = this.entries.get(attachment) ?? {};
@@ -8812,26 +13334,6 @@ var AttachmentSendOperations = class {
     return replacement;
   }
 };
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/composer-submission.js
-var matchInTransit = (entries, messageKeys, isEligible = () => true) => {
-  const claimed = /* @__PURE__ */ new Set();
-  const landed = /* @__PURE__ */ new Set();
-  for (const entry of entries) {
-    const key = messageKeys(entry)?.find((candidate) => !entry.known.has(candidate) && !claimed.has(candidate) && isEligible(entry, candidate));
-    if (key === void 0) continue;
-    claimed.add(key);
-    landed.add(entry);
-  }
-  return {
-    landed,
-    claimed
-  };
-};
-var retainInTransit = (entries, match) => entries.filter((entry) => !match.landed.has(entry)).map((entry) => ({
-  ...entry,
-  known: /* @__PURE__ */ new Set([...entry.known, ...match.claimed])
-}));
 
 // node_modules/@assistant-ui/core/dist/runtime/base/dictation-session.js
 var DictationSessionController = class {
@@ -9075,6 +13577,7 @@ var DictationSessionController = class {
 };
 
 // node_modules/@assistant-ui/core/dist/runtime/base/base-composer-runtime-core.js
+var visibleThreadMessages = /* @__PURE__ */ new WeakMap();
 var BaseComposerRuntimeCore = class extends BaseSubscribable {
   isEditing = true;
   enrichWithComposerMetadata(message, composerMetadata) {
@@ -9098,7 +13601,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     return this._attachments;
   }
   setAttachments(value) {
-    this._attachments = value;
+    this._attachments = getDraftAttachments(value);
     this._notifySubscribers();
   }
   get isEmpty() {
@@ -9146,10 +13649,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
   _writeText(value, origin) {
     if (this._text === value) return;
     this._text = value;
-    this._pendingTextChanges.push({
-      text: value,
-      origin
-    });
+    this._pendingTextChanges.push(composerTextChangePayload(value, origin));
   }
   _notifySubscribers() {
     this._notifyDepth++;
@@ -9208,6 +13708,11 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
   */
   threadMessageIds(_role) {
   }
+  _inTransitMessageIds(role, known) {
+    const messages = visibleThreadMessages.get(this)?.();
+    if (!messages) return this.threadMessageIds(role);
+    return (known ? messages.filter((message) => message.role === role || known.has(message.id)) : messages).map((message) => message.id);
+  }
   /**
   * Releases the messages in transit that the thread now shows. Each new
   * message stands in for the oldest send still waiting for one, and only
@@ -9215,7 +13720,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
   */
   settleInTransit() {
     if (this._inTransit.length === 0) return;
-    const match = matchInTransit(this._inTransit, (entry) => this.threadMessageIds(entry.submission.role));
+    const match = matchInTransit(this._inTransit, (entry) => this._inTransitMessageIds(entry.submission.role, entry.known));
     if (match.landed.size === 0) return;
     this._setInTransit(retainInTransit(this._inTransit, match));
     this._notifySubscribers();
@@ -9331,23 +13836,21 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     const submission = this._submission;
     const context = this._submissionSend;
     if (!submission || !context) return;
-    const sent = submission.attachments.filter((attachment) => !this._attachmentSends.isRemoved(attachment));
-    for (const attachment of sent) this._cancelAttachmentAdd(attachment.id);
-    const settled = await Promise.allSettled(sent.map((attachment) => this._attachmentSends.send(attachment, adapter, context.controller.signal)));
+    const batch = this._attachmentSends.sendBatch(submission.attachments, this._attachmentAddOperations, adapter, context.controller.signal);
+    const settled = await batch.settled;
     if (generation !== this._sendGeneration) return;
-    const rejection = settled.find((result) => result.status === "rejected");
-    if (rejection) {
-      this._returnSubmissionToDraft(sent, settled, rejection.reason);
+    const result = settleAttachmentBatch(batch.sent, settled, (attachment) => this._attachmentSends.isRemoved(attachment));
+    if (result.status === "rejected") {
+      this._returnSubmissionToDraft(batch.sent, settled, result.reason);
       return;
     }
-    const finalAttachments = settled.flatMap((result, index3) => this._attachmentSends.isRemoved(sent[index3]) || result.status === "rejected" ? [] : [result.value]);
     const submitted = this._submission ?? submission;
-    if (!submitted.text.trim() && finalAttachments.length === 0) {
+    if (!submitted.text.trim() && result.attachments.length === 0) {
       this._endSubmission();
       this._returnToDraft(submitted);
       return;
     }
-    this._dispatch(generation, submitted, finalAttachments, context, true);
+    this._dispatch(generation, submitted, result.attachments, context, true);
   }
   _dispatch(generation, draft, attachments, context, isSubmission) {
     const message = {
@@ -9378,7 +13881,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
         const delivered = new Map(draft.attachments.map((attachment, index3) => [attachment.id, returned.attachments[index3]]));
         this._attachments = this._attachments.map((attachment) => delivered.get(attachment.id) ?? attachment);
       }
-      const known = this.threadMessageIds(draft.role);
+      const known = this._inTransitMessageIds(draft.role);
       if (known) this._setInTransit([...this._inTransit, {
         submission: sent,
         known: new Set(known)
@@ -9404,10 +13907,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     if (isSubmission) {
       for (const attachment of draft.attachments) if (!isAttachmentComplete(attachment)) this._attachmentSends.dispatchRemoval(attachment, () => void this._retrySubmittedRemoval(attachment, cleanupOwner, cleanupEpoch));
     }
-    this._notifyEventSubscribers("send", {
-      chars: draft.text.length,
-      attachments: attachments.length
-    });
+    this._notifyEventSubscribers("send", composerSendPayload(draft.text.length, attachments.length));
     if (!isSubmission) return;
     if (this.queue.length > queued) this._leaveTransit(sent);
     this._notifySubscribers();
@@ -9449,32 +13949,14 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     this._endSubmission();
     this._returnToDraft(submission);
   }
-  /**
-  * Takes a send's content back into the draft, ahead of anything written
-  * since. A composer that kept its draft only takes back the state the
-  * attachments came back in, such as the reason one failed, and leaves an
-  * attachment being removed to its removal.
-  */
   _returnToDraft(submission) {
-    if (this.detachesDraftOnSend) {
-      const returned = submission.attachments.flatMap((attachment) => {
-        const restored = this._attachmentSends.restoreUnsent(attachment);
-        return restored ? [restored] : [];
-      });
-      this._attachments = [...returned, ...this._attachments];
-      const text7 = [submission.text, this._text].filter(Boolean).join("\n");
+    const detached = this.detachesDraftOnSend;
+    this._attachments = this._attachmentSends.restoreDraftAttachments(submission.attachments, this._attachments, detached);
+    if (detached) {
+      const text7 = mergeDraftText(submission.text, this._text);
       this._writeText(text7, "return");
       this._rebaseDictation(text7);
       this._quote = this._quote ?? submission.quote;
-    } else {
-      const returned = new Map(submission.attachments.flatMap((attachment) => {
-        const restored = this._attachmentSends.restoreUnsent(attachment);
-        return restored ? [[attachment.id, restored]] : [];
-      }));
-      this._attachments = this._attachments.flatMap((attachment) => {
-        const restored = this._attachmentSends.restoreUnsent(attachment);
-        return restored ? [returned.get(attachment.id) ?? restored] : [];
-      });
     }
     this._notifySubscribers();
   }
@@ -9502,7 +13984,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     this._writeText(draft.text, "return");
     this._rebaseDictation(draft.text);
     this._quote = draft.quote;
-    this._attachments = draft.attachments ?? [];
+    this._attachments = getDraftAttachments(draft.attachments ?? []);
     this._notifySubscribers();
     return true;
   }
@@ -9512,7 +13994,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
   * untouched.
   */
   retractDraft(draft) {
-    const attachmentsUntouched = draft.attachments !== void 0 ? this._attachments === draft.attachments : this._attachments.length === 0;
+    const attachmentsUntouched = draft.attachments !== void 0 ? this._attachments === getDraftAttachments(draft.attachments) : this._attachments.length === 0;
     if (this._text !== draft.text || this._quote !== draft.quote || !attachmentsUntouched) return;
     this._writeText("", "send");
     this._rebaseDictation("");
@@ -9560,7 +14042,7 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
       };
       this._attachments = [...this._attachments, a];
       this._notifySubscribers();
-      this._notifyEventSubscribers("attachmentAdd", { ...a.contentType ? { contentType: a.contentType } : void 0 });
+      this._notifyEventSubscribers("attachmentAdd", attachmentAddPayload(a.contentType));
       return;
     }
     const adapter = this.getAttachmentAdapter();
@@ -9621,28 +14103,26 @@ var BaseComposerRuntimeCore = class extends BaseSubscribable {
     }
     if (this._attachmentAddOperations.isCancelled(operation)) return;
     if (lastAttachment?.status.type === "incomplete" && lastAttachment.status.reason === "error") this._safeEmitAttachmentAddError("adapter-error", lastAttachment.status.message ?? "Attachment upload did not complete successfully.", lastAttachment.id, void 0, lastAttachment.contentType || fileOrAttachment.type);
-    else this._notifyEventSubscribers("attachmentAdd", { ...lastAttachment?.contentType ? { contentType: lastAttachment.contentType } : fileOrAttachment.type ? { contentType: fileOrAttachment.type } : void 0 });
+    else this._notifyEventSubscribers("attachmentAdd", attachmentAddPayload(lastAttachment?.contentType || fileOrAttachment.type));
   }
   _safeEmitAttachmentAddError(reason, message, attachmentId, error, contentType) {
     try {
       this._notifyEventSubscribers("attachmentAddError", {
-        reason,
-        message,
-        ...attachmentId !== void 0 && { attachmentId },
-        ...error !== void 0 && { error },
-        ...contentType ? { contentType } : void 0
+        ...attachmentAddErrorPayload(reason, message, attachmentId, contentType),
+        ...error !== void 0 && { error }
       });
     } catch (subscriberError) {
       console.error("[assistant-ui] attachmentAddError subscriber threw:", subscriberError);
     }
   }
-  async removeAttachment(attachmentId) {
-    const attachment = this._attachments.find((candidate) => candidate.id === attachmentId) ?? this._submission?.attachments.find((candidate) => candidate.id === attachmentId);
+  async removeAttachment(attachmentId, index3) {
+    const indexed = index3 === void 0 ? void 0 : this._attachments[index3];
+    const attachment = indexed?.id === attachmentId ? indexed : this._attachments.find((candidate) => candidate.id === attachmentId) ?? this._submission?.attachments.find((candidate) => candidate.id === attachmentId);
     if (!attachment) throw new Error("Attachment not found");
     const adapter = this.getAttachmentAdapter();
     if (!isAttachmentComplete(attachment) && !adapter) throw new Error("Attachments are not supported");
     if (!this._attachmentSends.beginRemoval(attachment)) return;
-    this._cancelAttachmentAdd(attachmentId);
+    if (!isAttachmentComplete(attachment)) this._cancelAttachmentAdd(attachment.id);
     this._notifySubscribers();
     await this._attachmentSends.remove(attachment, adapter, (_error, message) => {
       const fail = (candidate) => this._attachmentSends.transfer(candidate, {
@@ -9736,7 +14216,7 @@ var isCancelable = (runtime) => {
   if (!runtime.capabilities?.cancel) return false;
   return getThreadRuntimeCoreIsRunning(runtime);
 };
-var DefaultThreadComposerRuntimeCore = class extends BaseComposerRuntimeCore {
+var DefaultThreadComposerRuntimeCore = class DefaultThreadComposerRuntimeCore2 extends BaseComposerRuntimeCore {
   get canCancel() {
     return this.isSubmitting || isCancelable(this.runtime);
   }
@@ -9796,6 +14276,7 @@ var DefaultThreadComposerRuntimeCore = class extends BaseComposerRuntimeCore {
   constructor(runtime) {
     super();
     this.runtime = runtime;
+    visibleThreadMessages.set(this, () => this.threadMessageIds === DefaultThreadComposerRuntimeCore2.prototype.threadMessageIds ? runtime.messages : void 0);
     this.connect();
   }
   connect() {
@@ -9845,6 +14326,15 @@ var DefaultThreadComposerRuntimeCore = class extends BaseComposerRuntimeCore {
     this.runtime.cancelRun();
   }
 };
+
+// node_modules/@assistant-ui/core/dist/runtime/utils/composer-edit-draft.js
+var getComposerEditDraft = (message, attachments = message.attachments ?? []) => ({
+  text: getThreadMessageText(message),
+  role: message.role,
+  quote: message.metadata.custom.quote,
+  attachments: message.role === "user" ? [...attachments, ...liftNonTextParts(message.content)] : attachments,
+  nonTextPassthrough: message.role === "user" ? [] : message.content.filter((part) => part.type !== "text")
+});
 
 // node_modules/@assistant-ui/core/dist/runtime/base/default-edit-composer-runtime-core.js
 var DefaultEditComposerRuntimeCore = class extends BaseComposerRuntimeCore {
@@ -9901,18 +14391,12 @@ var DefaultEditComposerRuntimeCore = class extends BaseComposerRuntimeCore {
     };
     this._parentId = parentId;
     this._sourceId = message.id;
-    this.setText(getThreadMessageText(message));
-    this.setRole(message.role);
-    let attachments;
-    if (message.role === "user") {
-      attachments = [...message.attachments ?? [], ...liftNonTextParts(message.content)];
-      this._nonTextPassthrough = [];
-    } else {
-      attachments = message.attachments ?? [];
-      this._nonTextPassthrough = message.content.filter((p) => p.type !== "text");
-    }
-    this.setAttachments(attachments);
-    this.setQuote(message.metadata.custom.quote);
+    const draft = getComposerEditDraft(message);
+    this.setText(draft.text);
+    this.setRole(draft.role);
+    this._nonTextPassthrough = draft.nonTextPassthrough;
+    this.setAttachments(draft.attachments);
+    this.setQuote(draft.quote);
     this.setRunConfig({ ...runtime.composer.runConfig });
   }
   get parentId() {
@@ -9950,283 +14434,158 @@ var DefaultEditComposerRuntimeCore = class extends BaseComposerRuntimeCore {
   }
 };
 
-// node_modules/@assistant-ui/core/dist/model-context/interactable-composer-metadata.js
-function unstable_getInteractableSnapshots(message) {
-  const metadata = message.metadata;
-  if (!metadata || typeof metadata !== "object") return void 0;
-  const custom = metadata.custom;
-  if (!custom || typeof custom !== "object") return void 0;
-  const items = custom.interactables;
-  return Array.isArray(items) ? items : void 0;
-}
-function interactableToolName(name2) {
-  return `update_${name2.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
-}
-var getArrayItemId = (item) => {
-  if (!isRecord(item)) return void 0;
-  const id = item.id;
-  return typeof id === "string" || typeof id === "number" ? id : void 0;
-};
-function overlayPartialPath(prev, value, partialPath = []) {
-  if (!isRecord(prev) || !isRecord(value)) return value;
-  const next = {
-    ...prev,
-    ...value
+// node_modules/@assistant-ui/core/dist/runtime/base/speech-session.js
+var SpeechSessionController = class {
+  session;
+  replacingMessageId;
+  notifications = 0;
+  creatingMessageId;
+  pending;
+  host;
+  constructor(host) {
+    this.host = host;
+  }
+  notify = () => {
+    this.notifications++;
+    this.host.notify(this.host.state.speech);
   };
-  const [key, ...rest] = partialPath;
-  if (key !== void 0 && Object.hasOwn(value, key)) next[key] = overlayPartialPath(prev[key], value[key], rest);
-  return next;
-}
-function applyArrayUpdate(prev, update, mintId, partialPath) {
-  let next = Array.isArray(update.set) ? [...update.set] : [...prev];
-  if (update.clear === true) next = [];
-  if (Array.isArray(update.remove) && update.remove.length > 0) {
-    const ids = new Set(update.remove);
-    next = next.filter((item) => {
-      const id = getArrayItemId(item);
-      return id !== void 0 ? !ids.has(id) : !ids.has(item);
-    });
-  }
-  const patches = update.update;
-  if (Array.isArray(patches) && patches.length > 0) {
-    const patchesById = /* @__PURE__ */ new Map();
-    for (const candidate of patches) {
-      const id = getArrayItemId(candidate);
-      if (id !== void 0 && !Number.isNaN(id) && !patchesById.has(id)) patchesById.set(id, candidate);
+  notifyRollback() {
+    try {
+      this.notify();
+    } catch (notificationError) {
+      console.error("[assistant-ui] Speech rollback notification threw", notificationError);
     }
-    const streaming = partialPath?.[0] === "update" ? {
-      patch: patches[Number(partialPath[1])],
-      rest: partialPath.slice(2)
-    } : void 0;
-    next = next.map((item) => {
-      const id = getArrayItemId(item);
-      if (id === void 0 || !isRecord(item)) return item;
-      const patch2 = patchesById.get(id);
-      if (!patch2) return item;
-      return streaming && patch2 === streaming.patch ? overlayPartialPath(item, patch2, streaming.rest) : {
-        ...item,
-        ...patch2
-      };
-    });
   }
-  if (Array.isArray(update.add) && update.add.length > 0) {
-    const added = mintId ? update.add.map((item) => {
-      if (!isRecord(item) || item.id !== void 0) return item;
-      const id = mintId();
-      return id === void 0 ? item : {
-        ...item,
-        id
-      };
-    }) : update.add;
-    next = [...next, ...added];
-  }
-  return next;
-}
-function shallowMergeInteractableState(prev, partial, options) {
-  if (!isRecord(prev) || !isRecord(partial)) return partial;
-  const baseline = isRecord(options?.arrayBaseline) ? options.arrayBaseline : prev;
-  const partialPath = options?.partialPath;
-  const next = Object.entries(prev);
-  for (const [key, value] of Object.entries(partial)) {
-    const baseValue = baseline[key];
-    const streamingPath = partialPath?.[0] === key ? partialPath.slice(1) : void 0;
-    if (Array.isArray(baseValue) && isRecord(value)) {
-      const mintId = options?.idFactory && (options.idKeyedFields === void 0 || options.idKeyedFields.has(key)) ? () => options.idFactory?.(key) : void 0;
-      next.push([key, applyArrayUpdate(baseValue, value, mintId, streamingPath)]);
-    } else if (streamingPath) next.push([key, overlayPartialPath(prev[key], value, streamingPath)]);
-    else next.push([key, value]);
-  }
-  return Object.fromEntries(next);
-}
-function shallowDiffInteractableState(known, next) {
-  if (!isRecord(known) || !isRecord(next)) return void 0;
-  for (const key of Object.keys(known)) if (!Object.hasOwn(next, key)) return void 0;
-  const diff = [];
-  for (const [key, value] of Object.entries(next)) if (!Object.hasOwn(known, key) || !isJSONValueEqual(known[key], value)) diff.push([key, value]);
-  const changed = diff.length;
-  if (changed === 0 || changed === Object.keys(next).length) return void 0;
-  return Object.fromEntries(diff);
-}
-var asToolCallPart = (part) => {
-  if (!part || typeof part !== "object") return void 0;
-  const p = part;
-  return p.type === "tool-call" ? p : void 0;
-};
-var toolResultRecord = (result) => {
-  if (typeof result === "string" && result.startsWith("{")) try {
-    result = JSON.parse(result);
-  } catch {
-    return;
-  }
-  return isRecord(result) ? result : void 0;
-};
-var isInteractableCreateCall = (p, id, name2) => p.toolCallId === id && (p.toolName === name2 || toolResultRecord(p.result)?.interactable === name2);
-var updateCallTargets = (p, id) => {
-  if (!p.args || typeof p.args !== "object") return false;
-  const result = toolResultRecord(p.result);
-  if (result?.success === false) return false;
-  if (typeof result?.id === "string") return result.id === id;
-  const argsId = p.args.id;
-  return argsId === id || argsId === void 0;
-};
-var createAddedItemIdFactory = (result) => {
-  const value = toolResultRecord(result)?.addedItemIds;
-  if (!isRecord(value)) return void 0;
-  const idsByField = /* @__PURE__ */ new Map();
-  for (const [field, ids] of Object.entries(value)) {
-    if (!Array.isArray(ids)) continue;
-    const stringIds = ids.filter((item) => typeof item === "string");
-    if (stringIds.length > 0) idsByField.set(field, stringIds);
-  }
-  if (idsByField.size === 0) return void 0;
-  return (field) => idsByField.get(field)?.shift();
-};
-var versionsCache = /* @__PURE__ */ new WeakMap();
-function unstable_getInteractableVersions(messages, id, name2) {
-  let byName = versionsCache.get(messages);
-  if (!byName) {
-    byName = /* @__PURE__ */ new Map();
-    versionsCache.set(messages, byName);
-  }
-  let byId = byName.get(name2);
-  if (!byId) {
-    byId = /* @__PURE__ */ new Map();
-    byName.set(name2, byId);
-  }
-  const cached = byId.get(id);
-  if (cached) return cached;
-  const toolName = interactableToolName(name2);
-  const versions = [];
-  const current = () => versions[versions.length - 1];
-  for (const msg of messages) {
-    if (msg.role === "user") {
-      const entry = unstable_getInteractableSnapshots(msg)?.find((it) => it.id === id);
-      if (!entry) continue;
-      if (entry.partial) {
-        const prev = current();
-        if (prev) versions.push({
-          state: shallowMergeInteractableState(prev.state, entry.state),
-          origin: "user-edit"
-        });
-      } else versions.push({
-        state: entry.state,
-        origin: "user-edit"
-      });
-      continue;
+  runPending(pending) {
+    if (pending?.type !== "speak") return;
+    try {
+      this.speak(pending.adapter, pending.message);
+    } catch (error) {
+      console.error("[assistant-ui] Deferred speech request threw", error);
     }
-    if (msg.role !== "assistant") continue;
-    for (const part of msg.content ?? []) {
-      const p = asToolCallPart(part);
-      if (!p) continue;
-      if (isInteractableCreateCall(p, id, name2)) {
-        if (p.args && typeof p.args === "object") versions.push({
-          state: p.args,
-          origin: "create",
-          toolCallId: id
-        });
-      } else if (p.toolName === toolName && updateCallTargets(p, id)) {
-        const prev = current();
-        if (prev) {
-          const { id: _id, ...partial } = p.args;
-          const idFactory = createAddedItemIdFactory(p.result);
-          versions.push({
-            state: idFactory ? shallowMergeInteractableState(prev.state, partial, { idFactory }) : shallowMergeInteractableState(prev.state, partial),
-            origin: "update",
-            toolCallId: p.toolCallId
-          });
-        }
+  }
+  cancelReplaced(messageId, cancel) {
+    this.replacingMessageId = messageId;
+    try {
+      cancel();
+    } finally {
+      this.replacingMessageId = void 0;
+    }
+  }
+  settle(hadPrevious) {
+    const pending = this.pending;
+    this.pending = void 0;
+    const notifications = this.notifications;
+    this.runPending(pending);
+    if (hadPrevious && !this.session && this.notifications === notifications) this.notifyRollback();
+  }
+  get cancel() {
+    return this.session?.cancel;
+  }
+  stop(messageId) {
+    if (this.replacingMessageId !== void 0) {
+      if (this.pending?.type === "speak" && (messageId === void 0 || messageId === this.pending.message.id)) {
+        this.pending = { type: "stop" };
+        return true;
       }
+      return messageId === void 0 || messageId === this.replacingMessageId;
     }
+    if (this.creatingMessageId !== void 0) {
+      if (this.pending?.type === "stop") return false;
+      const target = this.pending?.type === "speak" ? this.pending.message.id : this.creatingMessageId;
+      if (messageId !== void 0 && messageId !== target) return false;
+      this.pending = { type: "stop" };
+      return true;
+    }
+    const session = this.session;
+    if (!session || messageId !== void 0 && session.messageId !== messageId) return false;
+    notifySubscribers2([session.cancel, this.notify]);
+    return true;
   }
-  byId.set(id, versions);
-  return versions;
-}
-function findModelKnownState(messages, id, name2) {
-  const versions = unstable_getInteractableVersions(messages, id, name2);
-  const last = versions[versions.length - 1];
-  return last ? { state: last.state } : void 0;
-}
-function gateInteractableComposerMetadata(meta, messages) {
-  if (!meta) return void 0;
-  const { interactables, ...rest } = meta;
-  const gated = { ...rest };
-  if (Array.isArray(interactables)) {
-    const pending = [];
-    for (const it of interactables) {
-      if (false) console.warn(`[Interactables] state for "${it.name}" (${it.id}) is not JSON-equatable (an undefined, NaN, Infinity, function, or symbol value?). It will be re-snapshotted on every send, recreating per-message growth. Use plain JSON values.`);
-      const known = findModelKnownState(messages, it.id, it.name);
-      if (!known) {
-        pending.push({
-          id: it.id,
-          name: it.name,
-          state: it.state
-        });
-        continue;
-      }
-      if (isJSONValueEqual(it.state, known.state)) continue;
-      const diff = shallowDiffInteractableState(known.state, it.state);
-      pending.push(diff ? {
-        id: it.id,
-        name: it.name,
-        state: diff,
-        partial: true
-      } : {
-        id: it.id,
-        name: it.name,
-        state: it.state
+  speak(adapter, message) {
+    if (this.replacingMessageId !== void 0) return;
+    if (this.creatingMessageId !== void 0) {
+      this.pending = {
+        type: "speak",
+        adapter,
+        message
+      };
+      return;
+    }
+    const previous3 = this.session;
+    let utterance;
+    try {
+      if (previous3) this.cancelReplaced(previous3.messageId, () => {
+        previous3.cancel();
+        this.host.onReplacementCleared?.();
       });
+      this.creatingMessageId = message.id;
+      try {
+        utterance = adapter.speak(getThreadMessageText(message));
+      } finally {
+        this.creatingMessageId = void 0;
+      }
+    } catch (error) {
+      this.settle(previous3 !== void 0);
+      throw error;
     }
-    if (pending.length) gated.interactables = pending;
+    if (this.pending) {
+      try {
+        this.cancelReplaced(message.id, () => utterance.cancel());
+      } catch (cancelError) {
+        console.error("[assistant-ui] Superseded speech cancel threw", cancelError);
+      }
+      this.settle(previous3 !== void 0);
+      return;
+    }
+    let unsubscribe;
+    const clear = () => {
+      this.session = void 0;
+      this.host.state.speech = void 0;
+      const cleanup = unsubscribe;
+      unsubscribe = void 0;
+      cleanup?.();
+    };
+    const cancel = () => {
+      if (this.session !== session) return;
+      try {
+        clear();
+      } finally {
+        utterance.cancel();
+      }
+    };
+    const session = {
+      messageId: message.id,
+      cancel
+    };
+    const update = () => {
+      if (this.session !== session) return;
+      if (utterance.status.type === "ended") notifySubscribers2([clear, this.notify]);
+      else {
+        this.host.state.speech = {
+          messageId: message.id,
+          status: utterance.status
+        };
+        this.notify();
+      }
+    };
+    this.session = session;
+    try {
+      unsubscribe = utterance.subscribe(update);
+      if (this.session !== session) {
+        unsubscribe();
+        return;
+      }
+      update();
+    } catch (error) {
+      if (this.session === session) try {
+        notifySubscribers2([cancel, this.notify]);
+      } catch (cleanupError) {
+        console.error("[assistant-ui] Speech rollback cleanup threw", cleanupError);
+      }
+      throw error;
+    }
   }
-  return Object.keys(gated).length ? gated : void 0;
-}
-
-// node_modules/@assistant-ui/core/dist/runtime/utils/thread-runtime-lifecycle.js
-var generations = /* @__PURE__ */ new WeakMap();
-var captureThreadRuntimeGeneration = (runtime) => {
-  let generation = generations.get(runtime);
-  if (!generation) {
-    generation = new AbortController();
-    generations.set(runtime, generation);
-  }
-  return generation.signal;
-};
-var disposals = /* @__PURE__ */ new WeakMap();
-var disposalOf = (runtime) => {
-  let disposal = disposals.get(runtime);
-  if (!disposal) {
-    disposal = new AbortController();
-    disposals.set(runtime, disposal);
-  }
-  return disposal;
-};
-var captureThreadRuntimeDisposal = (runtime) => disposalOf(runtime).signal;
-var invalidateThreadRuntime = (runtime) => {
-  const generation = generations.get(runtime);
-  if (generation?.signal.aborted) return;
-  generations.delete(runtime);
-  generation?.abort();
-};
-var endMediaSession = (end, what) => {
-  try {
-    end();
-  } catch (error) {
-    console.error(`[assistant-ui] ${what} cleanup threw while discarding a thread runtime`, error);
-  }
-};
-var endMediaSessions = (runtime) => {
-  if (runtime.voice) endMediaSession(() => runtime.disconnectVoice(), "Voice");
-  if (runtime.composer.dictation) endMediaSession(() => runtime.composer.stopDictation(), "Dictation");
-  const edits = runtime.__internal_getEditComposers?.() ?? runtime.messages.map((message) => runtime.getEditComposer(message.id));
-  for (const edit of edits) if (edit?.dictation) endMediaSession(() => edit.stopDictation(), "Dictation");
-  if (runtime.speech) endMediaSession(() => runtime.stopSpeaking(), "Speech");
-};
-var disposeThreadRuntime = (runtime) => {
-  const generation = generations.get(runtime) ?? new AbortController();
-  generations.set(runtime, generation);
-  generation.abort();
-  disposalOf(runtime).abort();
-  endMediaSessions(runtime);
 };
 
 // node_modules/@assistant-ui/core/dist/runtime/base/voice-session.js
@@ -10617,7 +14976,7 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
     onDisconnected: () => this._onVoiceDisconnected(),
     enrichAppendMetadata: (message) => this.enrichAppendMetadata(message),
     resolveAppendParent: (parentId) => this._resolveAppendParent(parentId),
-    stopSpeakingForVoiceMessage: () => this.speech && this._isVoiceMessage(this.speech.messageId) ? this._stopSpeaking : void 0
+    stopSpeakingForVoiceMessage: () => this.speech && this._isVoiceMessage(this.speech.messageId) ? this._speechController.cancel : void 0
   });
   get _voiceMessages() {
     return this._voiceController.voiceMessages;
@@ -10651,6 +15010,25 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
     let mostRecentAssistantMessage;
     for (const message of this.messages) if (message.role === "assistant") mostRecentAssistantMessage = message;
     return mostRecentAssistantMessage?.metadata.unstable_state ?? null;
+  }
+  _replyRunState;
+  _refreshRun;
+  get __internal_replyRunState() {
+    return this._replyRunState;
+  }
+  __internal_setReplyRunState(state) {
+    if (state === this._replyRunState) return;
+    this._replyRunState = state;
+    this._notifySubscribers();
+  }
+  __internal_refreshRun() {
+    return this._refreshRun?.() ?? Promise.resolve();
+  }
+  __internal_registerRunRefresh(refresh) {
+    this._refreshRun = refresh;
+    return () => {
+      if (this._refreshRun === refresh) this._refreshRun = void 0;
+    };
   }
   composer = new DefaultThreadComposerRuntimeCore(this);
   _contextProvider;
@@ -10806,81 +15184,20 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
     }
     this._notifySubscribers();
   }
-  _stopSpeaking;
-  _replacingSpeech = false;
   speech;
+  _speechController = new SpeechSessionController({
+    state: this,
+    notify: () => this._notifySubscribers()
+  });
   speak(messageId) {
     const adapter = this.adapters?.speech;
     if (!adapter) throw new Error("Speech adapter not configured");
     const entry = this.getMessageById(messageId);
     if (!entry) throw new Error(`Message not found: ${messageId}`);
-    const { message } = entry;
-    if (this._replacingSpeech) return;
-    const previousStop = this._stopSpeaking;
-    let utterance;
-    try {
-      this._replacingSpeech = true;
-      try {
-        previousStop?.();
-      } finally {
-        this._replacingSpeech = false;
-      }
-      utterance = adapter.speak(getThreadMessageText(message));
-    } catch (error) {
-      if (previousStop && !this._stopSpeaking) try {
-        this._notifySubscribers();
-      } catch (notificationError) {
-        console.error("[assistant-ui] Speech rollback notification threw", notificationError);
-      }
-      throw error;
-    }
-    let unsub;
-    const clear = () => {
-      this._stopSpeaking = void 0;
-      this.speech = void 0;
-      const cleanup = unsub;
-      unsub = void 0;
-      cleanup?.();
-    };
-    const stop = () => {
-      if (this._stopSpeaking !== stop) return;
-      try {
-        clear();
-      } finally {
-        utterance.cancel();
-      }
-    };
-    const update = () => {
-      if (this._stopSpeaking !== stop) return;
-      if (utterance.status.type === "ended") notifySubscribers2([clear, () => this._notifySubscribers()]);
-      else {
-        this.speech = {
-          messageId,
-          status: utterance.status
-        };
-        this._notifySubscribers();
-      }
-    };
-    this._stopSpeaking = stop;
-    try {
-      unsub = utterance.subscribe(update);
-      if (this._stopSpeaking !== stop) {
-        unsub();
-        return;
-      }
-      update();
-    } catch (error) {
-      if (this._stopSpeaking === stop) try {
-        notifySubscribers2([stop, () => this._notifySubscribers()]);
-      } catch (cleanupError) {
-        console.error("[assistant-ui] Speech rollback cleanup threw", cleanupError);
-      }
-      throw error;
-    }
+    this._speechController.speak(adapter, entry.message);
   }
   stopSpeaking() {
-    if (!this._stopSpeaking) throw new Error("No message is being spoken");
-    notifySubscribers2([this._stopSpeaking, () => this._notifySubscribers()]);
+    if (!this._speechController.stop()) throw new Error("No message is being spoken");
   }
   get voice() {
     return this._voiceController.voice;
@@ -10915,6 +15232,14 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
   unmuteVoice() {
     this._voiceController.unmuteVoice();
   }
+  /**
+  * Whether `initialize` was raised but is still waiting to be delivered. A
+  * subscriber that attaches meanwhile gets it from that delivery, not from
+  * the replay.
+  */
+  _isInitializeHeld() {
+    return false;
+  }
   ensureInitialized() {
     if (this._isInitialized) return false;
     this._isInitialized = true;
@@ -10947,7 +15272,7 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
       this._eventSubscribers.set(event, subscribers);
     }
     subscribers.add(wrapped);
-    if (event === "initialize" && this._isInitialized) queueMicrotask(() => {
+    if (event === "initialize" && this._isInitialized && !this._isInitializeHeld()) queueMicrotask(() => {
       if (subscribers.has(wrapped)) notifyEventListeners([wrapped], {}, `Thread runtime "${event}"`);
     });
     return () => {
@@ -10956,455 +15281,61 @@ var BaseThreadRuntimeCore = class extends BaseSubscribable {
   }
 };
 
-// node_modules/@assistant-ui/core/dist/runtime/api/thread-list-item-runtime.js
-var ThreadListItemRuntimeImpl = class {
-  get path() {
-    return this._core.path;
-  }
-  _core;
-  _threadListBinding;
-  constructor(_core, _threadListBinding) {
-    this._core = _core;
-    this._threadListBinding = _threadListBinding;
-    this.__internal_bindMethods();
-  }
-  __internal_bindMethods() {
-    this.switchTo = this.switchTo.bind(this);
-    this.rename = this.rename.bind(this);
-    this.updateCustom = this.updateCustom.bind(this);
-    this.archive = this.archive.bind(this);
-    this.unarchive = this.unarchive.bind(this);
-    this.delete = this.delete.bind(this);
-    this.initialize = this.initialize.bind(this);
-    this.generateTitle = this.generateTitle.bind(this);
-    this.subscribe = this.subscribe.bind(this);
-    this.unstable_on = this.unstable_on.bind(this);
-    this.getState = this.getState.bind(this);
-    this.detach = this.detach.bind(this);
-  }
-  getState() {
-    return this._core.getState();
-  }
-  switchTo(options) {
-    const state = this._core.getState();
-    return this._threadListBinding.switchToThread(state.id, options);
-  }
-  rename(newTitle) {
-    const state = this._core.getState();
-    return this._threadListBinding.rename(state.id, newTitle);
-  }
-  updateCustom(custom) {
-    const state = this._core.getState();
-    if (!this._threadListBinding.updateCustom) throw new Error("Thread list runtime does not support updating custom metadata");
-    return this._threadListBinding.updateCustom(state.id, custom);
-  }
-  archive() {
-    const state = this._core.getState();
-    return this._threadListBinding.archive(state.id);
-  }
-  unarchive() {
-    const state = this._core.getState();
-    return this._threadListBinding.unarchive(state.id);
-  }
-  delete() {
-    const state = this._core.getState();
-    return this._threadListBinding.delete(state.id);
-  }
-  initialize() {
-    const state = this._core.getState();
-    return this._threadListBinding.initialize(state.id);
-  }
-  generateTitle(options) {
-    const state = this._core.getState();
-    return this._threadListBinding.generateTitle(state.id, options);
-  }
-  /** @deprecated Experimental since 2024-10-12. Not scheduled for removal; the API may change in any release. */
-  unstable_on(event, callback) {
-    let prevIsMain = this._core.getState().isMain;
-    let prevThreadId = this._core.getState().id;
-    return this.subscribe(() => {
-      const currentState = this._core.getState();
-      const newIsMain = currentState.isMain;
-      const newThreadId = currentState.id;
-      if (prevIsMain === newIsMain && prevThreadId === newThreadId) return;
-      prevIsMain = newIsMain;
-      prevThreadId = newThreadId;
-      if (event === "switchedTo" && !newIsMain) return;
-      if (event === "switchedAway" && newIsMain) return;
-      notifyEventListeners([callback], {}, `Thread list item "${event}"`);
-    });
-  }
-  subscribe(callback) {
-    return this._core.subscribe(callback);
-  }
-  detach() {
-    const state = this._core.getState();
-    this._threadListBinding.detach(state.id);
-  }
-  __internal_getRuntime() {
-    return this;
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/api/thread-list-runtime.js
-var RESOLVED_PROMISE = Promise.resolve();
-var NOOP_UNSUBSCRIBE = () => {
-};
-var getThreadListState = (threadList) => {
-  return {
-    canUnarchive: threadList.canUnarchive ?? true,
-    mainThreadId: threadList.mainThreadId,
-    newThreadId: threadList.newThreadId,
-    threadIds: threadList.threadIds,
-    archivedThreadIds: threadList.archivedThreadIds,
-    isLoading: threadList.isLoading,
-    loadError: threadList.loadError,
-    switchError: threadList.switchError,
-    isLoadingMore: threadList.isLoadingMore ?? false,
-    hasMore: threadList.hasMore ?? false,
-    threadItems: threadList.threadItems
-  };
-};
-var getThreadListItemState = (threadList, threadId) => {
-  if (threadId === void 0) return SKIP_UPDATE;
-  const threadData = threadList.getItemById(threadId);
-  if (!threadData) return SKIP_UPDATE;
-  return {
-    id: threadData.id,
-    remoteId: threadData.remoteId,
-    externalId: threadData.externalId,
-    title: threadData.title,
-    status: threadData.status,
-    lastMessageAt: threadData.lastMessageAt,
-    custom: threadData.custom,
-    isMain: threadData.id === threadList.mainThreadId,
-    isRunning: threadList.unstable_isThreadRunning?.(threadData.id) ?? false
-  };
-};
-var ThreadListRuntimeImpl = class {
-  _getState;
-  _stateBinding;
-  _core;
-  _runtimeFactory;
-  constructor(_core, _runtimeFactory = ThreadRuntimeImpl) {
-    this._core = _core;
-    this._runtimeFactory = _runtimeFactory;
-    const stateBinding = new LazyMemoizeSubject({
-      path: {},
-      getState: () => getThreadListState(_core),
-      subscribe: (callback) => _core.subscribe(callback)
-    });
-    this._getState = stateBinding.getState.bind(stateBinding);
-    this._stateBinding = stateBinding;
-    this._mainThreadListItemRuntime = new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
-      path: {
-        ref: `threadItems[main]`,
-        threadSelector: { type: "main" }
-      },
-      getState: () => {
-        return getThreadListItemState(this._core, this._core.mainThreadId);
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._core);
-    this.main = new _runtimeFactory(new NestedSubscriptionSubject({
-      path: {
-        ref: "threads.main",
-        threadSelector: { type: "main" }
-      },
-      getState: () => _core.getMainThreadRuntimeCore(),
-      subscribe: (callback) => _core.subscribe(callback)
-    }), this._mainThreadListItemRuntime);
-    this.__internal_bindMethods();
-  }
-  __internal_bindMethods() {
-    this.switchToThread = this.switchToThread.bind(this);
-    this.switchToNewThread = this.switchToNewThread.bind(this);
-    this.unstable_subscribeThreadEvents = this.unstable_subscribeThreadEvents.bind(this);
-    this.getLoadThreadsPromise = this.getLoadThreadsPromise.bind(this);
-    this.reload = this.reload.bind(this);
-    this.reloadMainThread = this.reloadMainThread.bind(this);
-    this.loadMore = this.loadMore.bind(this);
-    this.getState = this.getState.bind(this);
-    this.subscribe = this.subscribe.bind(this);
-    this.getById = this.getById.bind(this);
-    this.getItemById = this.getItemById.bind(this);
-    this.getItemByIndex = this.getItemByIndex.bind(this);
-    this.getArchivedItemByIndex = this.getArchivedItemByIndex.bind(this);
-  }
-  switchToThread(threadId, options) {
-    return this._core.switchToThread(threadId, options);
-  }
-  switchToNewThread() {
-    return this._core.switchToNewThread();
-  }
-  /** @deprecated Experimental since 2026-09-01. Not scheduled for removal; the API may change in any release. */
-  unstable_subscribeThreadEvents(callback) {
-    return this._core.unstable_subscribeThreadEvents?.(callback) ?? NOOP_UNSUBSCRIBE;
-  }
-  getLoadThreadsPromise() {
-    return this._core.getLoadThreadsPromise();
-  }
-  reload() {
-    return this._core.reload?.() ?? RESOLVED_PROMISE;
-  }
-  reloadMainThread() {
-    return this._core.reloadMainThread?.() ?? RESOLVED_PROMISE;
-  }
-  loadMore() {
-    return this._core.loadMore?.() ?? RESOLVED_PROMISE;
-  }
-  getState() {
-    return this._getState();
-  }
-  subscribe(callback) {
-    return this._stateBinding.subscribe(callback);
-  }
-  _mainThreadListItemRuntime;
-  main;
-  get mainItem() {
-    return this._mainThreadListItemRuntime;
-  }
-  _createItemStateBinding(threadId) {
-    return new ShallowMemoizeSubject({
-      path: {
-        ref: `threadItems[threadId=${threadId}]`,
-        threadSelector: {
-          type: "threadId",
-          threadId
-        }
-      },
-      getState: () => {
-        return getThreadListItemState(this._core, threadId);
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    });
-  }
-  getById(threadId) {
-    return new this._runtimeFactory(new NestedSubscriptionSubject({
-      path: {
-        ref: `threads[threadId=${JSON.stringify(threadId)}]`,
-        threadSelector: {
-          type: "threadId",
-          threadId
-        }
-      },
-      getState: () => this._core.getThreadRuntimeCore(threadId),
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._createItemStateBinding(threadId));
-  }
-  getItemByIndex(idx) {
-    return new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
-      path: {
-        ref: `threadItems[${idx}]`,
-        threadSelector: {
-          type: "index",
-          index: idx
-        }
-      },
-      getState: () => {
-        return getThreadListItemState(this._core, this._core.threadIds[idx]);
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._core);
-  }
-  getArchivedItemByIndex(idx) {
-    return new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
-      path: {
-        ref: `archivedThreadItems[${idx}]`,
-        threadSelector: {
-          type: "archiveIndex",
-          index: idx
-        }
-      },
-      getState: () => {
-        return getThreadListItemState(this._core, this._core.archivedThreadIds[idx]);
-      },
-      subscribe: (callback) => this._core.subscribe(callback)
-    }), this._core);
-  }
-  getItemById(threadId) {
-    return new ThreadListItemRuntimeImpl(this._createItemStateBinding(threadId), this._core);
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/api/assistant-runtime.js
-var AssistantRuntimeImpl = class {
-  threads;
-  _thread;
-  _core;
-  constructor(_core) {
-    this._core = _core;
-    this.threads = new ThreadListRuntimeImpl(_core.threads);
-    this._thread = this.threads.main;
-    this.__internal_bindMethods();
-  }
-  __internal_bindMethods() {
-    this.registerModelContextProvider = this.registerModelContextProvider.bind(this);
-  }
-  get thread() {
-    return this._thread;
-  }
-  registerModelContextProvider(provider) {
-    return this._core.registerModelContextProvider(provider);
-  }
-};
-
-// node_modules/@assistant-ui/core/dist/runtime/queue/message-queue.js
-var dispatchTransformControls = /* @__PURE__ */ new WeakMap();
-var __internal_bindNextDispatchTransform = (adapter) => {
-  const setDispatchTransform = adapter.__internal_setDispatchTransform;
-  if (setDispatchTransform) dispatchTransformControls.get(setDispatchTransform)?.bindNext();
-};
-var __internal_getDispatchTransform = (adapter) => {
-  const setDispatchTransform = adapter.__internal_setDispatchTransform;
-  return setDispatchTransform ? dispatchTransformControls.get(setDispatchTransform)?.getCurrent() : void 0;
-};
-
-// node_modules/@assistant-ui/core/dist/runtimes/external-store/external-store-thread-list-runtime-core.js
-var EMPTY_ARRAY3 = Object.freeze([]);
-var DEFAULT_THREAD_ID = "DEFAULT_THREAD_ID";
-var DEFAULT_THREADS = Object.freeze([DEFAULT_THREAD_ID]);
-var DEFAULT_THREAD = Object.freeze({
-  id: DEFAULT_THREAD_ID,
-  remoteId: void 0,
-  externalId: void 0,
-  status: "regular"
-});
-var RESOLVED_PROMISE2 = Promise.resolve();
-var DEFAULT_THREAD_DATA = Object.freeze(nullProtoRecord({ [DEFAULT_THREAD_ID]: DEFAULT_THREAD }));
-var ExternalStoreThreadListRuntimeCore = class extends BaseSubscribable {
-  _mainThreadId = DEFAULT_THREAD_ID;
-  _threads = DEFAULT_THREADS;
-  _archivedThreads = EMPTY_ARRAY3;
-  _threadData = DEFAULT_THREAD_DATA;
-  adapter = {};
-  get isLoading() {
-    return this.adapter.isLoading ?? false;
-  }
-  get canUnarchive() {
-    return !!this.adapter.onUnarchive;
-  }
-  get newThreadId() {
-  }
-  get threadIds() {
-    return this._threads;
-  }
-  get archivedThreadIds() {
-    return this._archivedThreads;
-  }
-  get threadItems() {
-    return this._threadData;
-  }
-  getLoadThreadsPromise() {
-    return RESOLVED_PROMISE2;
-  }
-  _mainThread;
-  get mainThreadId() {
-    return this._mainThreadId;
-  }
-  threadFactory;
-  constructor(adapter = {}, threadFactory) {
-    super();
-    this.threadFactory = threadFactory;
-    this.__internal_setAdapter(adapter, true);
-  }
-  getMainThreadRuntimeCore() {
-    return this._mainThread;
-  }
-  getThreadRuntimeCore() {
-    throw new Error("Method not implemented.");
-  }
-  getItemById(threadId) {
-    return Object.hasOwn(this._threadData, threadId) ? this._threadData[threadId] : void 0;
-  }
-  __internal_setAdapter(adapter, initialLoad = false) {
-    const previousAdapter = this.adapter;
-    this.adapter = adapter;
-    const newThreadId = adapter.threadId ?? DEFAULT_THREAD_ID;
-    const newThreads = adapter.threads ?? EMPTY_ARRAY3;
-    const newArchivedThreads = adapter.archivedThreads ?? EMPTY_ARRAY3;
-    const previousThreadId = previousAdapter.threadId ?? DEFAULT_THREAD_ID;
-    const previousThreads = previousAdapter.threads ?? EMPTY_ARRAY3;
-    const previousArchivedThreads = previousAdapter.archivedThreads ?? EMPTY_ARRAY3;
-    if (!initialLoad && (previousAdapter.isLoading ?? false) === (adapter.isLoading ?? false) && !!previousAdapter.onUnarchive === !!adapter.onUnarchive && previousThreadId === newThreadId && previousThreads === newThreads && previousArchivedThreads === newArchivedThreads) return;
-    if (previousThreads !== newThreads || previousArchivedThreads !== newArchivedThreads || previousThreadId !== newThreadId) this._threadData = nullProtoRecord(Object.fromEntries(adapter.threads?.map((t) => [t.id, {
-      ...t,
-      remoteId: t.remoteId,
-      externalId: t.externalId,
-      status: "regular"
-    }]) ?? []), Object.fromEntries(adapter.archivedThreads?.map((t) => [t.id, {
-      ...t,
-      remoteId: t.remoteId,
-      externalId: t.externalId,
-      status: "archived"
-    }]) ?? []));
-    if (previousThreads !== newThreads || this._threads === DEFAULT_THREADS && previousThreadId !== newThreadId) this._threads = this.adapter.threads?.map((t) => t.id) ?? EMPTY_ARRAY3;
-    if (previousArchivedThreads !== newArchivedThreads) this._archivedThreads = this.adapter.archivedThreads?.map((t) => t.id) ?? EMPTY_ARRAY3;
-    if (initialLoad || previousThreadId !== newThreadId) {
-      if (!initialLoad) disposeThreadRuntime(this._mainThread);
-      this._mainThreadId = newThreadId;
-      this._mainThread = this.threadFactory();
+// node_modules/@assistant-ui/core/dist/runtime/utils/tool-call-tree.js
+function* walkToolCallTree(messages, options) {
+  const frames = [{
+    type: "messages",
+    values: messages,
+    parent: void 0,
+    index: 0
+  }];
+  let activeMessageArrays;
+  const pushMessagesFrame = (frame) => {
+    if (!activeMessageArrays) {
+      activeMessageArrays = /* @__PURE__ */ new WeakSet();
+      for (const active2 of frames) if (active2.type === "messages") activeMessageArrays.add(active2.values);
     }
-    if (!Object.hasOwn(this._threadData, this._mainThreadId)) this._threadData = nullProtoRecord(this._threadData, { [this._mainThreadId]: {
-      id: this._mainThreadId,
-      remoteId: void 0,
-      externalId: void 0,
-      status: "regular"
-    } });
-    this._notifySubscribers();
-  }
-  async reloadMainThread() {
-    if (!this._mainThread.unstable_refetchThread) return;
-    await this._mainThread.unstable_refetchThread();
-  }
-  async switchToThread(threadId, _options) {
-    if (this._mainThreadId === threadId) return;
-    const onSwitchToThread = this.adapter.onSwitchToThread;
-    if (!onSwitchToThread) throw new Error("External store adapter does not support switching to thread");
-    await onSwitchToThread(threadId);
-  }
-  async switchToNewThread() {
-    const onSwitchToNewThread = this.adapter.onSwitchToNewThread;
-    if (!onSwitchToNewThread) throw new Error("External store adapter does not support switching to new thread");
-    await onSwitchToNewThread();
-  }
-  async rename(threadId, newTitle) {
-    const onRename = this.adapter.onRename;
-    if (!onRename) throw new Error("External store adapter does not support renaming");
-    await onRename(threadId, newTitle);
-  }
-  async updateCustom(threadId, custom) {
-    const onUpdateCustom = this.adapter.onUpdateCustom;
-    if (!onUpdateCustom) throw new Error("External store adapter does not support updating custom metadata");
-    await onUpdateCustom(threadId, custom);
-  }
-  async detach() {
-  }
-  async archive(threadId) {
-    const onArchive = this.adapter.onArchive;
-    if (!onArchive) throw new Error("External store adapter does not support archiving");
-    await onArchive(threadId);
-  }
-  async unarchive(threadId) {
-    const onUnarchive = this.adapter.onUnarchive;
-    if (!onUnarchive) throw new Error("External store adapter does not support unarchiving");
-    await onUnarchive(threadId);
-  }
-  async delete(threadId) {
-    const onDelete = this.adapter.onDelete;
-    if (!onDelete) throw new Error("External store adapter does not support deleting");
-    await onDelete(threadId);
-  }
-  initialize(threadId) {
-    return Promise.resolve({
-      remoteId: threadId,
-      externalId: void 0
+    if (activeMessageArrays.has(frame.values)) return false;
+    activeMessageArrays.add(frame.values);
+    frames.push(frame);
+    return true;
+  };
+  while (frames.length > 0) {
+    const frame = frames[frames.length - 1];
+    if (frame.index >= frame.values.length) {
+      frames.pop();
+      if (frame.type === "messages") activeMessageArrays?.delete(frame.values);
+      continue;
+    }
+    if (frame.type === "messages") {
+      const message = frame.values[frame.index++];
+      if (message?.role !== "assistant" || !Array.isArray(message.content)) continue;
+      frames.push({
+        type: "content",
+        values: message.content,
+        message,
+        parent: frame.parent,
+        index: 0
+      });
+      continue;
+    }
+    const part = frame.values[frame.index++];
+    if (!part || part.type !== "tool-call") continue;
+    const entry = {
+      part,
+      messageId: frame.message.id,
+      message: frame.message,
+      parent: frame.parent
+    };
+    yield entry;
+    if (part.messages?.length && options?.shouldDescend?.(part) !== false) pushMessagesFrame({
+      type: "messages",
+      values: part.messages,
+      parent: entry,
+      index: 0
     });
   }
-  generateTitle() {
-    throw new Error("Method not implemented.");
-  }
-};
+}
 
 // node_modules/@assistant-ui/core/dist/runtimes/tool-invocations/ToolInvocationTracker.js
 var TOOL_EXECUTION_ID3 = Symbol.for("assistant-stream.tool-execution-id");
@@ -11430,7 +15361,15 @@ var isEquivalentCompleteArgsText = (previous3, next) => {
   if (previousValue === void 0 || nextValue === void 0) return false;
   return isJSONValueEqual(previousValue, nextValue);
 };
-var hasFinalResult = (part) => part.result !== void 0 && part.isPreliminary !== true;
+var getRunState = (toolCall) => {
+  let running = false;
+  for (let entry = toolCall; entry; entry = entry.parent) {
+    const status = entry.message.status;
+    if (status?.type === "incomplete" && status.reason === "error") return "failed";
+    if (status?.type === "running") running = true;
+  }
+  return running ? "running" : void 0;
+};
 var getToolExecutionId = (value) => value[TOOL_EXECUTION_ID3];
 var ToolInvocationTracker = class {
   _getTools;
@@ -11446,6 +15385,13 @@ var ToolInvocationTracker = class {
   * snapshot carries.
   */
   _discardedToolCallIds = /* @__PURE__ */ new Set();
+  /**
+  * Tool calls that `restore()` named and no snapshot has shown so far. Only
+  * the id is kept, not a restored entry: a host may serialize a call again
+  * before it shows it, and later snapshots have to be compared against the
+  * form the snapshot carried, not the one that was handed over.
+  */
+  _pendingRestoreToolCallIds = /* @__PURE__ */ new Set();
   _settledResolvers = [];
   _statuses = /* @__PURE__ */ new Map();
   _ac = new AbortController();
@@ -11483,8 +15429,8 @@ var ToolInvocationTracker = class {
     this._controller = controller;
     const human = (toolCallId, payload, executionId) => this._onHumanInput(toolCallId, payload, executionId);
     const transform = toolResultStream(() => this._getWrappedTools(), () => this._ac.signal, human, {
-      onExecutionStart: (id, _name, executionId) => this._onExecutionStart(id, executionId),
-      onExecutionEnd: (id, _name, executionId) => this._onExecutionEnd(id, executionId)
+      onExecutionStart: (id, name2, executionId) => this._onExecutionStart(id, name2, executionId),
+      onExecutionEnd: (id, _name, executionId, resultEnqueued) => this._onExecutionEnd(id, executionId, resultEnqueued)
     });
     stream.pipeThrough(transform).pipeThrough(new AssistantMetaTransformStream()).pipeTo(new WritableStream({ write: (chunk) => {
       try {
@@ -11496,6 +15442,11 @@ var ToolInvocationTracker = class {
     } })).catch((err) => {
       console.error("[ToolInvocationTracker] stream pipeline failed; will attempt single restart on next setState", err);
       this._pipelineDead = true;
+      for (const [toolCallId, entry] of this._entries) {
+        if (!entry.awaitingResult) continue;
+        entry.awaitingResult = false;
+        this._deleteStatus(toolCallId);
+      }
     });
   }
   /**
@@ -11525,7 +15476,8 @@ var ToolInvocationTracker = class {
         this._initPipeline();
       }
       if (this._lastSnapshot && this._lastSnapshot.messages === snapshot.messages && this._lastSnapshot.isRunning === snapshot.isRunning && this._lastSnapshot.isLoading === snapshot.isLoading && (snapshot.isRunning || ![...this._entries.values()].some((entry) => entry.controller && entry.ownershipDeferred))) return;
-      if (snapshot.isLoading === true) this._pendingRestore = true;
+      const restoreFromLoading = snapshot.isLoading === true;
+      if (restoreFromLoading) this._pendingRestore = true;
       const previousIsRunning = this._isRunning;
       this._isRunning = snapshot.isRunning;
       try {
@@ -11535,9 +15487,26 @@ var ToolInvocationTracker = class {
         throw err;
       }
       this._lastSnapshot = snapshot;
-      this._pendingRestore = false;
+      this._pendingRestore = restoreFromLoading;
     } catch (err) {
       console.error("[ToolInvocationTracker] setState failed; snapshot dropped", err);
+    }
+  }
+  /**
+  * Mark the tool calls in `messages` as historical: the snapshot that first
+  * shows one of them records it as restored instead of running it. Calls
+  * that are active are not marked. Used by callers like `import`, which give
+  * the host messages that come back in an ordinary live snapshot.
+  */
+  restore(messages) {
+    try {
+      this._pendingRestoreToolCallIds.clear();
+      for (const { part } of walkToolCallTree(messages)) {
+        if (this._entries.get(part.toolCallId)?.controller) continue;
+        this._pendingRestoreToolCallIds.add(part.toolCallId);
+      }
+    } catch (err) {
+      console.error("[ToolInvocationTracker] restore failed", err);
     }
   }
   /**
@@ -11550,6 +15519,7 @@ var ToolInvocationTracker = class {
       this._pendingRestore = true;
       this._entries.clear();
       this._discardedToolCallIds.clear();
+      this._pendingRestoreToolCallIds.clear();
       this._lastSnapshot = null;
       this.abort();
       if (this._statuses.size > 0) {
@@ -11661,25 +15631,24 @@ var ToolInvocationTracker = class {
         ...tool,
         ...execute !== void 0 && { execute: (...[args, context]) => {
           const executionId = getToolExecutionId(context);
-          const entry = this._captureExecution(context.toolCallId, executionId);
+          const entry = this._captureExecution(context.toolCallId, name2, executionId);
           if (!entry || entry.skipExecute) return new Promise(() => {
           });
           entry.executeStarted = true;
           return execute(args, context);
         } },
-        ...streamCall !== void 0 && { streamCall: (...[reader, context]) => {
-          const executionId = getToolExecutionId(context);
-          const entry = this._captureExecution(context.toolCallId, executionId);
+        streamCall: (...[reader, context]) => {
+          const entry = this._captureExecution(context.toolCallId, name2, getToolExecutionId(context));
           if (!entry || entry.discarded) return;
-          return streamCall(reader, context);
-        } }
+          return streamCall?.(reader, context);
+        }
       }];
     }));
   }
-  _captureExecution(toolCallId, executionId) {
+  _captureExecution(toolCallId, toolName, executionId) {
     if (executionId === void 0) return void 0;
     const entry = this._entries.get(toolCallId);
-    if (!entry?.controller) return void 0;
+    if (!entry?.controller || entry.toolName !== toolName) return void 0;
     if (entry.executionId === void 0) entry.executionId = executionId;
     return entry.executionId === executionId ? entry : void 0;
   }
@@ -11688,6 +15657,10 @@ var ToolInvocationTracker = class {
       const entry = this._entries.get(toolCallId);
       if (!entry?.controller || entry.executionId !== executionId) {
         reject(/* @__PURE__ */ new Error("Tool execution aborted"));
+        return;
+      }
+      if (entry.argsChangedAfterHandover) {
+        reject(/* @__PURE__ */ new Error("Tool call arguments changed while waiting for human input"));
         return;
       }
       const previous3 = this._humanInput.get(toolCallId);
@@ -11709,16 +15682,20 @@ var ToolInvocationTracker = class {
       });
     });
   }
-  _onExecutionStart(toolCallId, executionId) {
-    if (!this._captureExecution(toolCallId, executionId)) return;
+  _onExecutionStart(toolCallId, toolName, executionId) {
+    if (!this._captureExecution(toolCallId, toolName, executionId)) return;
     if (this._entries.get(toolCallId).skipExecute) return;
     this._executing.add(executionId);
     if (this._humanInput.get(toolCallId)?.executionId === executionId) return;
     this._setStatus(toolCallId, { type: "executing" });
   }
-  _onExecutionEnd(toolCallId, executionId) {
+  _onExecutionEnd(toolCallId, executionId, resultEnqueued = false) {
     if (executionId === void 0 || !this._executing.delete(executionId)) return;
-    if (this._entries.get(toolCallId)?.executionId === executionId) this._deleteStatus(toolCallId);
+    const entry = this._entries.get(toolCallId);
+    if (entry?.executionId === executionId) {
+      if (this._pipelineDead || !resultEnqueued) this._deleteStatus(toolCallId);
+      else entry.awaitingResult = true;
+    }
     const pending = [];
     this._settledResolvers.forEach(({ executionIds, resolve }) => {
       if ([...executionIds].some((id) => this._executing.has(id))) {
@@ -11741,17 +15718,24 @@ var ToolInvocationTracker = class {
     const executionId = getToolExecutionId(chunk);
     const entry = this._entries.get(toolCallId);
     if (!entry || entry.executionId !== executionId) return;
-    if (entry?.hasResult) return;
-    if (entry.skipExecute) return;
-    this._invokeOnResult({
-      type: "add-tool-result",
-      toolCallId,
-      toolName: chunk.meta.toolName,
-      result: chunk.result,
-      isError: chunk.isError,
-      ...chunk.artifact !== void 0 && { artifact: chunk.artifact },
-      ...chunk.modelContent !== void 0 && { modelContent: chunk.modelContent }
-    });
+    try {
+      if (entry?.hasResult) return;
+      if (entry.skipExecute) return;
+      this._invokeOnResult({
+        type: "add-tool-result",
+        toolCallId,
+        toolName: chunk.meta.toolName,
+        result: chunk.result,
+        isError: chunk.isError,
+        ...chunk.artifact !== void 0 && { artifact: chunk.artifact },
+        ...chunk.modelContent !== void 0 && { modelContent: chunk.modelContent }
+      });
+    } finally {
+      if (entry.awaitingResult) {
+        entry.awaitingResult = false;
+        this._deleteStatus(toolCallId);
+      }
+    }
   }
   _invokeOnResult(command) {
     try {
@@ -11803,19 +15787,53 @@ var ToolInvocationTracker = class {
     }
     const ownership = this._isClientToolCall?.(content3);
     if (ownership === false) return;
+    if (ownership === void 0 && entry.runFailed) return;
     entry.ownershipDeferred = false;
     if (ownership === true) entry.clientOwned = true;
   }
   /**
+  * An error cuts a run off before the provider has answered or gated the
+  * calls it made, so those calls are not handed over. They wait until a run
+  * takes their message up again and finishes by itself; an error that is
+  * cleared or a different turn that runs leaves them waiting.
+  */
+  _resolveRunFailed(entry, runState) {
+    if (!entry.controller) return;
+    if (runState === "failed") {
+      entry.runFailed = true;
+      if (entry.argsComplete && !entry.clientOwned && !entry.executeStarted) entry.skipExecute = true;
+    } else if (runState === "running" && this._isRunning) entry.runFailed = false;
+  }
+  /**
   * Closing the args stream hands the call to the client executor, so it may
   * only happen once the provider can no longer speak about that call. The run
-  * ending is the only universal signal for that; an adapter that reports the
-  * call as client-owned has said it earlier, per call.
+  * ending is the only universal signal for that, except when it ended in an
+  * error; an adapter that reports the call as client-owned has said it
+  * earlier, per call.
   */
-  _shouldCloseArgsStream({ argsText, hasResult, clientOwned, ownershipDeferred }) {
+  _shouldCloseArgsStream({ argsText, hasResult, clientOwned, ownershipDeferred, runFailed }) {
     if (hasResult) return true;
     if (!isArgsTextComplete(argsText)) return false;
-    return clientOwned || !this._isRunning && !ownershipDeferred;
+    if (clientOwned) return true;
+    return !this._isRunning && !ownershipDeferred && !runFailed;
+  }
+  /**
+  * An args stream can only grow, so once the snapshot swaps a call's args
+  * for different ones the open stream can no longer carry what the thread
+  * shows. `execute` has seen nothing while the stream is open, so the call
+  * is begun again from the snapshot's args at the moment it would be handed
+  * over (A.2).
+  */
+  _isReplacedAtHandover(entry, content3) {
+    if (!entry.controller || entry.argsComplete || entry.skipExecute) return false;
+    if (entry.toolName === content3.toolName && (content3.argsText.startsWith(entry.argsText) || isEquivalentCompleteArgsText(entry.argsText, content3.argsText))) return false;
+    return this._shouldCloseArgsStream({
+      argsText: content3.argsText,
+      hasResult: false,
+      clientOwned: entry.clientOwned,
+      ownershipDeferred: entry.ownershipDeferred,
+      runFailed: entry.runFailed
+    });
   }
   _startActiveEntry(toolCallId, toolName, skipExecute, discarded, clientOwned, ownershipDeferred, providerExecuted) {
     const entry = {
@@ -11831,7 +15849,8 @@ var ToolInvocationTracker = class {
       discarded,
       argsComplete: false,
       clientOwned,
-      ownershipDeferred
+      ownershipDeferred,
+      runFailed: false
     };
     this._entries.set(toolCallId, entry);
     return entry;
@@ -11873,6 +15892,7 @@ var ToolInvocationTracker = class {
             toolCallId: content3.toolCallId
           });
           entry.argsText = content3.argsText;
+          entry.argsChangedAfterHandover = true;
           shouldWriteArgsText = false;
           this._rejectHumanInput(content3.toolCallId, /* @__PURE__ */ new Error("Tool call arguments changed while waiting for human input"));
         }
@@ -11882,7 +15902,8 @@ var ToolInvocationTracker = class {
             argsText: content3.argsText,
             hasResult,
             clientOwned: entry.clientOwned,
-            ownershipDeferred: entry.ownershipDeferred
+            ownershipDeferred: entry.ownershipDeferred,
+            runFailed: entry.runFailed
           });
           if (shouldClose) entry.controller.argsText.close();
           entry.argsText = content3.argsText;
@@ -11904,7 +15925,8 @@ var ToolInvocationTracker = class {
           argsText: content3.argsText,
           hasResult,
           clientOwned: entry.clientOwned,
-          ownershipDeferred: entry.ownershipDeferred
+          ownershipDeferred: entry.ownershipDeferred,
+          runFailed: entry.runFailed
         });
         if (shouldClose) entry.controller.argsText.close();
         entry.argsText = content3.argsText;
@@ -11912,11 +15934,12 @@ var ToolInvocationTracker = class {
       }
     }
     if (!entry.argsComplete && entry.controller) {
-      if (this._shouldCloseArgsStream({
+      if (!(!hasResult && !entry.skipExecute && (content3.argsText !== entry.argsText || content3.toolName !== entry.toolName)) && this._shouldCloseArgsStream({
         argsText: entry.argsText,
         hasResult,
         clientOwned: entry.clientOwned,
-        ownershipDeferred: entry.ownershipDeferred
+        ownershipDeferred: entry.ownershipDeferred,
+        runFailed: entry.runFailed
       })) {
         entry.controller.argsText.close();
         entry.argsComplete = true;
@@ -11925,14 +15948,25 @@ var ToolInvocationTracker = class {
   }
   _processMessages(messages, discardedToolCallIds) {
     const isRestore = this._pendingRestore;
-    for (const { part: content3 } of walkToolCallTree(messages)) {
+    const restoredToolCallIds = /* @__PURE__ */ new Set();
+    for (const toolCall of walkToolCallTree(messages)) {
+      const content3 = toolCall.part;
       const existing = this._entries.get(content3.toolCallId);
-      if (isRestore) {
-        if (!existing?.controller) this._entries.set(content3.toolCallId, {
-          toolName: content3.toolName,
-          argsText: content3.argsText,
-          hasResult: hasFinalResult(content3)
-        });
+      const isRestoredCall = this._pendingRestoreToolCallIds.delete(content3.toolCallId) || restoredToolCallIds.has(content3.toolCallId);
+      if (isRestore || isRestoredCall) {
+        if (!existing?.controller) {
+          if (existing && restoredToolCallIds.has(content3.toolCallId)) {
+            if (content3.argsText !== existing.argsText) (existing.otherArgsTexts ??= /* @__PURE__ */ new Set()).add(content3.argsText);
+            existing.hasResult ||= hasFinalResult(content3);
+          } else {
+            restoredToolCallIds.add(content3.toolCallId);
+            this._entries.set(content3.toolCallId, {
+              toolName: content3.toolName,
+              argsText: content3.argsText,
+              hasResult: hasFinalResult(content3)
+            });
+          }
+        }
         continue;
       }
       let entry = existing;
@@ -11940,7 +15974,7 @@ var ToolInvocationTracker = class {
       if (hasFinalResult(content3)) this._discardedToolCallIds.delete(content3.toolCallId);
       if (entry && !entry.controller) {
         if (entry.hasResult) continue;
-        if (!(content3.argsText !== entry.argsText && !(isArgsTextComplete(entry.argsText) && isArgsTextComplete(content3.argsText) && isEquivalentCompleteArgsText(entry.argsText, content3.argsText))) && !hasFinalResult(content3)) continue;
+        if (!(content3.argsText !== entry.argsText && !entry.otherArgsTexts?.has(content3.argsText) && ![entry.argsText, ...entry.otherArgsTexts ?? []].some((argsText) => isArgsTextComplete(argsText) && isArgsTextComplete(content3.argsText) && isEquivalentCompleteArgsText(argsText, content3.argsText))) && !hasFinalResult(content3)) continue;
         this._entries.delete(content3.toolCallId);
         entry = void 0;
       }
@@ -11955,7 +15989,12 @@ var ToolInvocationTracker = class {
       if (content3.result !== void 0) entry.skipExecute = true;
       if (content3.approval !== void 0) entry.skipExecute = true;
       if (content3.providerExecuted === true) entry.skipExecute = true;
+      this._resolveRunFailed(entry, getRunState(toolCall));
       this._resolveDeferredOwnership(entry, content3);
+      if (this._isReplacedAtHandover(entry, content3)) {
+        this._rejectHumanInput(content3.toolCallId, /* @__PURE__ */ new Error("Tool call arguments changed while waiting for human input"));
+        entry = this._startActiveEntry(content3.toolCallId, content3.toolName, false, false, entry.clientOwned, entry.ownershipDeferred, false);
+      }
       this._processArgsText(entry, content3);
       if (content3.result !== void 0 && !entry.hasResult) {
         const { controller: activeController } = entry;
@@ -11977,22 +16016,19 @@ var ToolInvocationTracker = class {
   }
 };
 
-// node_modules/@assistant-ui/core/dist/runtime/utils/load-earlier.js
-var LoadEarlier = class {
-  pending;
-  get isLoading() {
-    return this.pending !== void 0;
+// node_modules/@assistant-ui/core/dist/utils/run-lease.js
+var RunLeases = class {
+  _generation = 0;
+  begin() {
+    this._generation++;
+    return this.current();
   }
-  load(callback, onError, onChange) {
-    if (this.pending) return this.pending;
-    if (!callback) return Promise.resolve();
-    const loading = Promise.resolve().then(() => callback()).catch(onError).finally(() => {
-      this.pending = void 0;
-      onChange(false);
-    });
-    this.pending = loading;
-    onChange(true);
-    return loading;
+  current() {
+    const generation = this._generation;
+    return { isCurrent: () => generation === this._generation };
+  }
+  invalidate() {
+    this._generation++;
   }
 };
 
@@ -12106,6 +16142,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     for (const window2 of this._pendingDeleteWindows) if ([...window2.suffix].every((id) => !incomingIds.has(id))) this._pendingDeleteWindows.delete(window2);
   }
   _optimistic = null;
+  _errorMessageIdsByRepository = /* @__PURE__ */ new WeakMap();
+  _completedHostSnapshots = 0;
   _storeMessages = [];
   _importedMessageIds;
   _runStartLeases = new RunLeases();
@@ -12114,6 +16152,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
   _cancelledToolTurn = null;
   _cancelledRunIds = /* @__PURE__ */ new Set();
   _pendingCancelResyncs = /* @__PURE__ */ new Set();
+  _rollbackPath;
+  _trailingUserRollback;
   _movedLeaf;
   _store;
   _getInitializePromise;
@@ -12233,14 +16273,56 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     }
     this._updateStoreSnapshot(store);
   }
+  _heldEvents = null;
+  _initializeHeld = false;
+  _notifyEventSubscribers(event, payload) {
+    if (this._heldEvents) {
+      if (event === "initialize") this._initializeHeld = true;
+      this._heldEvents.push(() => {
+        if (event === "initialize") this._initializeHeld = false;
+        super._notifyEventSubscribers(event, payload);
+      });
+      return;
+    }
+    super._notifyEventSubscribers(event, payload);
+  }
+  _isInitializeHeld() {
+    return this._initializeHeld;
+  }
+  /**
+  * Applies a host snapshot at once but holds the lifecycle events it raises
+  * (`initialize`, `runStart`, `runEnd`). The returned function delivers
+  * them, so a caller can publish the state before paint and still reach
+  * listeners that subscribe later in the same commit. Until then, every
+  * event the thread raises queues behind the held ones, so listeners see
+  * them in order.
+  */
+  __internal_setAdapterHoldingEvents(store) {
+    const held = this._heldEvents ??= [];
+    const deliver = () => {
+      if (this._heldEvents !== held) return;
+      try {
+        while (held.length > 0) held.shift()();
+      } finally {
+        this._heldEvents = null;
+      }
+    };
+    try {
+      this.__internal_setAdapter(store);
+    } catch (error) {
+      deliver();
+      throw error;
+    }
+    return deliver;
+  }
   _evictPlaceholder() {
     if (!this._optimistic) return;
     try {
-      this.repository.getMessage(this._optimistic.id);
+      this.repository.getMessage(this._optimistic.message.id);
     } catch {
       return;
     }
-    this.repository.deleteMessage(this._optimistic.id);
+    this.repository.deleteMessage(this._optimistic.message.id);
   }
   _updateStoreSnapshot(store, fromHostSnapshot = true, force = false) {
     const previousIsRunning = this._effectiveIsRunning;
@@ -12260,11 +16342,13 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       this._pendingDeleteEvictions.clear();
       this._pendingDeleteWindows.clear();
       this._submittedFeedback.clear();
+      this._rollbackPath = void 0;
+      this._trailingUserRollback = void 0;
       this._movedLeaf = void 0;
       const head = this.repository.getMessages();
-      const tail = head.at(-1);
-      this._optimistic = tail?.metadata.isOptimistic ? {
-        id: tail.id,
+      const tail2 = head.at(-1);
+      this._optimistic = tail2?.metadata.isOptimistic ? {
+        message: tail2,
         parentId: head.at(-2)?.id ?? null
       } : null;
     }
@@ -12275,7 +16359,7 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     }
     if (this.extras !== store.extras) this.extras = store.extras;
     const newSuggestions = store.suggestions ?? EMPTY_ARRAY4;
-    if (!shallowEqual(this.suggestions, newSuggestions)) this.suggestions = newSuggestions;
+    if (!shallowEqual2(this.suggestions, newSuggestions)) this.suggestions = newSuggestions;
     const newCapabilities = {
       switchToBranch: this._store.setMessages !== void 0,
       switchBranchDuringRun: false,
@@ -12293,7 +16377,7 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       queue: this._store.queue !== void 0,
       answerToolCall: this._store.onAddToolResult !== void 0 || this._store.onResumeToolCall !== void 0 || this._store.onRespondToToolApproval !== void 0 || this._store.unstable_enableToolInvocations === true
     };
-    if (!shallowEqual(this._capabilities, newCapabilities)) this._capabilities = newCapabilities;
+    if (!shallowEqual2(this._capabilities, newCapabilities)) this._capabilities = newCapabilities;
     let messages;
     let preservingImportedMessages = false;
     let importPathChanged = false;
@@ -12301,6 +16385,7 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       this._importedMessageIds = void 0;
       if (!force && oldStore && !repositoryChanged && oldStore.isRunning === store.isRunning && oldStore.messageRepository === store.messageRepository && previousIsRunning === isRunning) {
         if (fromHostSnapshot && this._pendingDeleteWindows.size > 0) this._closeDeleteWindows(new Set(store.messageRepository.messages.map(({ message }) => message.id)));
+        if (fromHostSnapshot) this._driveLoadingTransition(oldStore);
         this._notifySubscribers();
         return;
       }
@@ -12308,29 +16393,19 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       if (fromHostSnapshot && this._pendingDeleteWindows.size > 0) this._closeDeleteWindows(new Set(incoming.map(({ message }) => message.id)));
       const headId = store.messageRepository.headId ?? incoming.at(-1)?.message.id ?? null;
       this._evictPlaceholder();
-      if (oldStore && !force && !repositoryChanged && oldStore.messageRepository === store.messageRepository) {
-        this.repository.import({
-          headId,
-          messages: []
-        });
-        messages = this.repository.getMessages();
-      } else {
-        const incomingIds = new Set(incoming.map(({ message }) => message.id));
+      if (!oldStore || force || repositoryChanged || oldStore.messageRepository !== store.messageRepository) {
         const reconciledMessages = this._applySubmittedFeedback(incoming.map(({ message }) => message));
-        for (let i = 0; i < incoming.length; i++) this.repository.addOrUpdateMessage(incoming[i].parentId, reconciledMessages[i]);
-        for (const { message } of this.repository.export().messages) if (!incomingIds.has(message.id)) this.repository.deleteMessage(message.id);
+        reconcileHostRepository(this.repository, incoming, reconciledMessages);
         this._pendingDeleteEvictions.clear();
-        this.repository.import({
-          headId,
-          messages: []
-        });
-        messages = this.repository.getMessages();
       }
+      selectRepositoryHead(this.repository, headId);
+      messages = this.repository.getMessages();
     } else if (store.messages) {
       if (oldStore) {
         if (oldStore.convertMessage !== store.convertMessage) this._converter = new ThreadMessageConverter();
         else if (!force && !repositoryChanged && oldStore.isRunning === store.isRunning && oldStore.messages === store.messages && previousIsRunning === isRunning) {
           if (fromHostSnapshot && this._pendingDeleteWindows.size > 0) this._closeDeleteWindows(new Set(this._storeMessages.map((message) => message.id)));
+          if (fromHostSnapshot) this._driveLoadingTransition(oldStore);
           this._notifySubscribers();
           return;
         }
@@ -12373,38 +16448,12 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
         importPathChanged = importedMessageIds !== void 0;
         this._importedMessageIds = void 0;
       }
-      const incomingIds = new Set(messages.map((message) => message.id));
-      const hostDeletedMessages = /* @__PURE__ */ new Map();
-      for (let i = 1; i < messages.length; i++) {
-        const messageId = messages[i].id;
-        const parentId = messages[i - 1].id;
-        let previousParentId;
-        try {
-          previousParentId = this.repository.getMessage(messageId).parentId;
-        } catch {
-          continue;
-        }
-        if (previousParentId === parentId) continue;
-        const previousPath = this.repository.getMessages(messageId);
-        const ancestorIndex = previousPath.findIndex((message) => message.id === parentId);
-        if (ancestorIndex === -1) continue;
-        for (let j = ancestorIndex + 1; j < previousPath.length - 1; j++) {
-          const skipped = previousPath[j];
-          if (!incomingIds.has(skipped.id)) hostDeletedMessages.set(skipped.id, skipped);
-        }
-      }
-      for (let i = 0; i < messages.length; i++) {
-        const message = messages[i];
-        const parent = messages[i - 1];
-        this.repository.addOrUpdateMessage(parent?.id ?? null, message);
-      }
-      for (const [id, message] of hostDeletedMessages) this._evictDeletedMessage(id, message, false);
+      const incomingIds = reconcileHostMessages(this.repository, messages, isRunning && !repositoryChanged ? this._storeMessages : void 0, this, this._errorMessageIdsByRepository);
       if (this._pendingDeleteEvictions.size > 0 && oldStore?.messages !== store.messages || fromHostSnapshot && this._pendingDeleteWindows.size > 0) {
-        const incomingIds2 = new Set(messages.map((m) => m.id));
-        if (fromHostSnapshot) this._closeDeleteWindows(incomingIds2);
+        if (fromHostSnapshot) this._closeDeleteWindows(incomingIds);
         if (oldStore?.messages !== store.messages) for (const [id, pending] of this._pendingDeleteEvictions) {
           if (pending.reloaded) continue;
-          if (incomingIds2.has(id)) {
+          if (incomingIds.has(id)) {
             if (pending.calls.size === 0) this._pendingDeleteEvictions.delete(id);
             continue;
           }
@@ -12418,6 +16467,18 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
         }
       }
     } else throw new Error("ExternalStoreAdapter must provide either 'messages' or 'messageRepository'");
+    const tail = messages.findLast((message) => !message.metadata?.isOptimistic);
+    if (tail?.role !== "user") this._trailingUserRollback = void 0;
+    else {
+      const rollback = this._trailingUserRollback;
+      const previousPath = rollback?.id === tail.id ? rollback.path : this._rollbackPath;
+      const { parentId } = this.repository.getMessage(tail.id);
+      const previousRoot = previousPath?.[0];
+      this._trailingUserRollback = previousPath && !previousPath.some((message) => message.id === tail.id) && (parentId === null ? !previousRoot || this.repository.getBranches(tail.id).includes(previousRoot.id) : previousPath.some((message) => message.id === parentId)) ? {
+        id: tail.id,
+        path: previousPath
+      } : void 0;
+    }
     this._storeMessages = messages;
     if (messages.length > 0) this.ensureInitialized();
     const movedLeaf = this._movedLeaf;
@@ -12435,41 +16496,39 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       }
     }
     this._effectiveIsRunning = isRunning;
+    const completedHostSnapshots = this._completedHostSnapshots;
     if (previousIsRunning !== isRunning) {
       if (isRunning) {
         const scope = this._cancelledToolTurn;
         if (scope?.lease.isCurrent()) {
-          const tail = messages.at(-1);
-          if (tail?.role === "assistant" && scope.messageIds.has(tail.id)) this._cancelledToolTurn = null;
-          else if ((tail?.role === "assistant" ? messages.at(-2)?.id ?? null : tail?.id ?? null) === scope.parentId) scope.parentOpen = false;
+          const tail2 = messages.at(-1);
+          if (tail2?.role === "assistant" && scope.messageIds.has(tail2.id)) this._cancelledToolTurn = null;
+          else if ((tail2?.role === "assistant" ? messages.at(-2)?.id ?? null : tail2?.id ?? null) === scope.parentId) scope.parentOpen = false;
         }
         this._notifyEventSubscribers("runStart", {});
       } else this._notifyEventSubscribers("runEnd", {});
+      if (this._completedHostSnapshots !== completedHostSnapshots) return;
     }
     let optimisticId = null;
     if (hasUpcomingMessage(isRunning, messages)) {
       const parentId = messages.at(-1)?.id ?? null;
       if (importPathChanged) this.repository.resetHead(parentId);
       if (this._optimistic?.parentId !== parentId) this._optimistic = {
-        id: generateId(),
-        parentId
+        parentId,
+        message: fromThreadMessageLike({
+          role: "assistant",
+          content: [],
+          metadata: { isOptimistic: true }
+        }, generateId(), { type: "running" })
       };
-      optimisticId = this._optimistic.id;
-      this.repository.addOrUpdateMessage(parentId, fromThreadMessageLike({
-        role: "assistant",
-        content: [],
-        metadata: { isOptimistic: true }
-      }, optimisticId, { type: "running" }));
+      optimisticId = this._optimistic.message.id;
+      this.repository.addOrUpdateMessage(parentId, this._optimistic.message);
     }
     if (optimisticId === null) this._optimistic = null;
     const visibleHeadId = optimisticId ?? messages.at(-1)?.id ?? null;
-    if (store.messageRepository || preservingImportedMessages) this.repository.import({
-      headId: visibleHeadId,
-      messages: []
-    });
+    if (store.messageRepository || preservingImportedMessages) selectRepositoryHead(this.repository, visibleHeadId);
     else this.repository.resetHead(visibleHeadId);
-    const messagesSnapshot = this.repository.getMessages();
-    if (!this._messages || !shallowArrayEqual(this._messages, messagesSnapshot)) this._messages = messagesSnapshot;
+    this._syncRepositoryMessages();
     if (this._voiceMessages.length > 0) {
       const hostIds = new Set(this._messages.map((message) => message.id));
       const remaining = this._voiceMessages.filter((message) => !hostIds.has(message.id));
@@ -12481,8 +16540,17 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     if (fromHostSnapshot) {
       if (repositoryChanged) this._runTrackerUpdate(() => this._toolInvocations?.reset());
       this._runTrackerUpdate(() => this._driveToolInvocations());
+      this._completedHostSnapshots++;
     }
     this._notifySubscribers();
+  }
+  /**
+  * The tracker treats the first snapshot after loading as history, so it has
+  * to see loading end even when the messages did not change with it.
+  */
+  _driveLoadingTransition(oldStore) {
+    if ((oldStore.isLoading ?? false) === (this._store.isLoading ?? false)) return;
+    this._runTrackerUpdate(() => this._driveToolInvocations());
   }
   _claimToolInvocations(retained) {
     this._toolInvocations = retained.tracker;
@@ -12608,11 +16676,18 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     const onBranchChange = this._store.unstable_onBranchChange;
     const pendingResume = this._pendingResume;
     const previousHeadId = onBranchChange || pendingResume ? this.repository.canonicalHeadId : null;
+    const previousBranchHeadId = this.repository.headId;
     this.repository.switchToBranch(branchId);
     this._pendingDeleteWindows.clear();
     for (const [id, pending] of this._pendingDeleteEvictions) if (pending.calls.size > 0) pending.reloaded = true;
     else this._pendingDeleteEvictions.delete(id);
-    this.updateMessages(this.repository.getMessages());
+    const messages = this.repository.getMessages();
+    if (this.repository.headId !== previousBranchHeadId) {
+      this._rollbackPath = messages;
+      this._trailingUserRollback = void 0;
+    }
+    this._toolInvocations?.restore(messages);
+    this.updateMessages(messages);
     if (pendingResume && this.repository.canonicalHeadId !== previousHeadId) this._clearPendingResume(pendingResume);
     if (onBranchChange) this._notifyBranchChange(previousHeadId, onBranchChange);
   }
@@ -12748,16 +16823,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     this.updateMessages(messages.filter((message) => message.id !== messageId));
     this._evictDeletedMessage(messageId);
   }
-  _evictDeletedMessage(messageId, expectedMessage, publish = true) {
-    if (messageId.startsWith("__external_store_fallback_") && !expectedMessage) return;
-    try {
-      const current = this.repository.getMessage(messageId).message;
-      if (messageId.startsWith("__external_store_fallback_") && current !== expectedMessage) return;
-    } catch {
-      return;
-    }
-    this.repository.deleteMessage(messageId);
-    if (publish) this._publishRepositoryMessages();
+  _evictDeletedMessage(messageId, expectedMessage) {
+    if (evictDeletedMessage(this.repository, messageId, expectedMessage)) this._publishRepositoryMessages();
   }
   _publishRepositoryMessages() {
     this._syncRepositoryMessages();
@@ -12765,7 +16832,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
   }
   _syncRepositoryMessages() {
     const messages = this.repository.getMessages();
-    if (!shallowArrayEqual(this._messages, messages)) this._messages = messages;
+    if (!this._messages || !shallowArrayEqual(this._messages, messages)) this._messages = messages;
+    this._rollbackPath = this._messages;
   }
   getQueueItems() {
     return this._store?.queue?.items ?? EMPTY_QUEUE_ITEMS;
@@ -12850,6 +16918,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     this._cancelRunResyncLeases.invalidate();
     this._cancelledToolTurn = null;
     this._cancelledRunIds.clear();
+    this._rollbackPath = void 0;
+    this._trailingUserRollback = void 0;
     const pendingResume = this._pendingResume;
     this._runTrackerUpdate(() => this._toolInvocations?.reset());
     this._store.onLoadExternalState(state);
@@ -12866,6 +16936,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     this._cancelRunResyncLeases.invalidate();
     this._cancelledToolTurn = null;
     this._cancelledRunIds.clear();
+    this._rollbackPath = void 0;
+    this._trailingUserRollback = void 0;
     this._clearPendingResume(this._pendingResume);
     this._runTrackerUpdate(() => this._toolInvocations?.reset());
     this._store.queue?.__internal_notifyCancelled?.();
@@ -12895,6 +16967,8 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     const messages = this.repository.getMessages();
     const previousMessage = messages[messages.length - 1];
     const cancelledTailId = previousMessage?.id ?? null;
+    const rollback = this._trailingUserRollback;
+    const previousPath = rollback?.id === cancelledTailId ? rollback.path : void 0;
     const runStartLease = this._runStartLeases.current();
     const trailingUserLeaf = isRunning && this._store.setMessages !== void 0 && previousMessage?.role === "user" && previousMessage.id === messages.at(-1)?.id && previousMessage.content.every((part) => part.type === "text") ? previousMessage : void 0;
     let movedLeaf;
@@ -12905,7 +16979,7 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
         quote: trailingUserLeaf.metadata.custom.quote
       };
       if (this.composer.restoreDraft(draft)) {
-        this.repository.deleteMessage(trailingUserLeaf.id);
+        this._deleteMovedLeaf(trailingUserLeaf.id, previousPath);
         movedLeaf = {
           id: trailingUserLeaf.id,
           draft,
@@ -12921,10 +16995,10 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       if (!(this._getEffectiveIsRunning(this._store) && (!runStartLease.isCurrent() || (this.repository.getMessages().at(-2)?.id ?? null) !== cancelledTailId))) this.dropEmptyOptimisticHead();
       if (movedLeaf) {
         const current = this.repository.getMessages();
-        if (this._movedLeaf === movedLeaf && current.at(-1)?.id === movedLeaf.id && this.composer.text === movedLeaf.draft.text) this.repository.deleteMessage(movedLeaf.id);
+        if (this._movedLeaf === movedLeaf && current.at(-1)?.id === movedLeaf.id && this.composer.text === movedLeaf.draft.text) this._deleteMovedLeaf(movedLeaf.id, previousPath);
       }
       this._publishRepositoryMessages();
-      const view = this._messages.filter((m) => m.id !== this._optimistic?.id);
+      const view = this._messages.filter((m) => m.id !== this._optimistic?.message.id);
       if (!shallowArrayEqual(view, this._storeMessages)) this.updateMessages(view);
     };
     this._pendingCancelResyncs.add(resync);
@@ -12932,6 +17006,21 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
       this._pendingCancelResyncs.delete(resync);
       resync();
     }, 0);
+  }
+  _deleteMovedLeaf(messageId, previousPath) {
+    const { parentId } = this.repository.getMessage(messageId);
+    this.repository.deleteMessage(messageId);
+    if (!previousPath) return;
+    const headId = previousPath.findLast((message) => {
+      if (message.metadata?.isOptimistic) return false;
+      try {
+        this.repository.getMessage(message.id);
+        return true;
+      } catch {
+        return false;
+      }
+    })?.id ?? parentId;
+    if (headId !== this.repository.headId) selectRepositoryHead(this.repository, headId);
   }
   _settleCancelResyncs() {
     for (const resync of this._pendingCancelResyncs) resync();
@@ -12977,9 +17066,13 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     this._cancelledRunIds.clear();
     this._submittedFeedback.clear();
     this._importedMessageIds = void 0;
+    this._trailingUserRollback = void 0;
     const repo = new MessageRepository();
     repo.import(ExportedMessageRepository.fromArray(initialMessages ?? []));
-    this.updateMessages(repo.getMessages());
+    const messages = repo.getMessages();
+    this._rollbackPath = messages;
+    this._toolInvocations?.restore(messages);
+    this.updateMessages(messages);
     this._clearPendingResume(pendingResume);
   }
   import(data) {
@@ -12991,10 +17084,12 @@ var ExternalStoreThreadRuntimeCore = class extends BaseThreadRuntimeCore {
     this._cancelledToolTurn = null;
     this._cancelledRunIds.clear();
     this._submittedFeedback.clear();
+    this._trailingUserRollback = void 0;
     super.import(data);
     this._clearPendingResume(pendingResume);
     const messages = this.repository.getMessages();
     this._importedMessageIds = messages.map((message) => message.id);
+    this._toolInvocations?.restore(messages);
     this._store.onImport(messages);
   }
   updateMessages = (messages) => {
@@ -13021,3168 +17116,348 @@ var ExternalStoreRuntimeCore = class extends BaseAssistantRuntimeCore {
     this.threads.__internal_setAdapter(getThreadListAdapter(adapter));
     this.threads.getMainThreadRuntimeCore().__internal_setAdapter(adapter);
   }
+  /**
+  * Like `setAdapter`, but returns a function that delivers the thread
+  * lifecycle events the update raised instead of delivering them during it.
+  */
+  __internal_setAdapterHoldingEvents(adapter) {
+    this._adapter = adapter;
+    this.threads.__internal_setAdapter(getThreadListAdapter(adapter));
+    return this.threads.getMainThreadRuntimeCore().__internal_setAdapterHoldingEvents(adapter);
+  }
 };
 
-// node_modules/@assistant-ui/core/dist/utils/resolveToolRender.js
-var resolveToolRender = (toolsState, part, byName) => {
-  const named = toolsState.toolUIs[part.toolName]?.[0]?.render ?? null;
-  if (named) return named;
-  if (byName) return byName;
-  if (isMcpAppUri(part.mcp?.app?.resourceUri) && toolsState.mcpApp) return toolsState.mcpApp.render;
-  return null;
+// node_modules/@assistant-ui/core/dist/runtime/api/thread-list-item-runtime.js
+var ThreadListItemRuntimeImpl = class {
+  get path() {
+    return this._core.path;
+  }
+  _core;
+  _threadListBinding;
+  constructor(_core, _threadListBinding) {
+    this._core = _core;
+    this._threadListBinding = _threadListBinding;
+    this.__internal_bindMethods();
+  }
+  __internal_bindMethods() {
+    this.switchTo = this.switchTo.bind(this);
+    this.rename = this.rename.bind(this);
+    this.updateCustom = this.updateCustom.bind(this);
+    this.archive = this.archive.bind(this);
+    this.unarchive = this.unarchive.bind(this);
+    this.delete = this.delete.bind(this);
+    this.initialize = this.initialize.bind(this);
+    this.generateTitle = this.generateTitle.bind(this);
+    this.subscribe = this.subscribe.bind(this);
+    this.unstable_on = this.unstable_on.bind(this);
+    this.getState = this.getState.bind(this);
+    this.unmount = this.unmount.bind(this);
+    this.detach = this.detach.bind(this);
+  }
+  getState() {
+    return this._core.getState();
+  }
+  switchTo(options) {
+    const state = this._core.getState();
+    return this._threadListBinding.switchToThread(state.id, options);
+  }
+  rename(newTitle) {
+    const state = this._core.getState();
+    return this._threadListBinding.rename(state.id, newTitle);
+  }
+  updateCustom(custom) {
+    const state = this._core.getState();
+    if (!this._threadListBinding.updateCustom) throw new Error("Thread list runtime does not support updating custom metadata");
+    return this._threadListBinding.updateCustom(state.id, custom);
+  }
+  archive() {
+    const state = this._core.getState();
+    return this._threadListBinding.archive(state.id);
+  }
+  unarchive() {
+    const state = this._core.getState();
+    return this._threadListBinding.unarchive(state.id);
+  }
+  delete() {
+    const state = this._core.getState();
+    return this._threadListBinding.delete(state.id);
+  }
+  initialize() {
+    const state = this._core.getState();
+    return this._threadListBinding.initialize(state.id);
+  }
+  generateTitle(options) {
+    const state = this._core.getState();
+    return this._threadListBinding.generateTitle(state.id, options);
+  }
+  /** @deprecated Experimental since 2024-10-12. Not scheduled for removal; the API may change in any release. */
+  unstable_on(event, callback) {
+    let prevIsMain = this._core.getState().isMain;
+    let prevThreadId = this._core.getState().id;
+    return this.subscribe(() => {
+      const currentState = this._core.getState();
+      const newIsMain = currentState.isMain;
+      const newThreadId = currentState.id;
+      if (prevIsMain === newIsMain && prevThreadId === newThreadId) return;
+      prevIsMain = newIsMain;
+      prevThreadId = newThreadId;
+      if (event === "switchedTo" && !newIsMain) return;
+      if (event === "switchedAway" && newIsMain) return;
+      notifyEventListeners([callback], {}, `Thread list item "${event}"`);
+    });
+  }
+  subscribe(callback) {
+    return this._core.subscribe(callback);
+  }
+  unmount() {
+    const state = this._core.getState();
+    return this._threadListBinding.detach(state.id);
+  }
+  /** @deprecated Use `unmount()`. */
+  detach() {
+    handleThreadListAction("detach", () => this.unmount());
+  }
+  __internal_getRuntime() {
+    return this;
+  }
 };
 
-// node_modules/@assistant-ui/core/dist/react/client/DataRenderers.js
-var useDataRenderers = () => {
-  const $ = c(4);
-  const [state, setState] = useState2(_temp5);
-  let t0;
-  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
-    t0 = (name2, render2) => {
-      setState((prev) => {
-        const renderers = nullProtoRecord(prev.renderers);
-        renderers[name2] = [...renderers[name2] ?? [], render2];
-        return {
-          ...prev,
-          renderers
-        };
-      });
-      return () => {
-        setState((prev_0) => {
-          const renderers_0 = nullProtoRecord(prev_0.renderers);
-          const remaining = renderers_0[name2]?.filter((r) => r !== render2) ?? [];
-          if (remaining.length > 0) renderers_0[name2] = remaining;
-          else delete renderers_0[name2];
-          return {
-            ...prev_0,
-            renderers: renderers_0
-          };
-        });
-      };
-    };
-    $[0] = t0;
-  } else t0 = $[0];
-  const setDataUI = t0;
-  let t1;
-  if ($[1] === Symbol.for("react.memo_cache_sentinel")) {
-    t1 = (render_0) => {
-      setState((prev_1) => ({
-        ...prev_1,
-        fallbacks: [...prev_1.fallbacks, render_0]
-      }));
-      return () => {
-        setState((prev_2) => ({
-          ...prev_2,
-          fallbacks: prev_2.fallbacks.filter((r_0) => r_0 !== render_0)
-        }));
-      };
-    };
-    $[1] = t1;
-  } else t1 = $[1];
-  const setFallbackDataUI = t1;
-  let t2;
-  if ($[2] !== state) {
-    t2 = {
-      getState: () => state,
-      setDataUI,
-      setFallbackDataUI
-    };
-    $[2] = state;
-    $[3] = t2;
-  } else t2 = $[3];
-  return t2;
-};
-var DataRenderers = resource(useDataRenderers);
-function _temp5() {
-  return {
-    renderers: nullProtoRecord(),
-    fallbacks: []
-  };
-}
-
-// node_modules/@assistant-ui/store/dist/utils/useIsomorphicLayoutEffect.js
-var subscribeNever = () => () => {
-};
-var useIsServerRender = () => {
-  return useSyncExternalStore2(subscribeNever, _temp6, _temp23);
-};
-var useIsomorphicLayoutEffect = (effect, deps) => {
-  (useIsServerRender() ? useEffect2 : useLayoutEffect)(effect, deps);
-};
-function _temp6() {
-  return false;
-}
-function _temp23() {
-  return typeof document === "undefined";
-}
-
-// node_modules/@assistant-ui/store/dist/utils/useReplaySafeEffect.js
-var depsEqual = (a, b) => a.length === b.length && a.every((value, index3) => Object.is(value, b[index3]));
-var useReplaySafeEffect = (effect, deps) => {
-  const [cell] = useState2(() => ({ pending: void 0 }));
-  useEffect2(() => {
-    const pending = cell.pending;
-    cell.pending = void 0;
-    let current;
-    if (pending !== void 0 && depsEqual(pending.deps, deps)) current = pending;
-    else {
-      pending?.cleanup?.();
-      current = {
-        deps,
-        cleanup: effect()
-      };
-    }
+// node_modules/@assistant-ui/core/dist/runtimes/remote-thread-list/empty-thread-core.js
+var createEmptyThreadError = () => /* @__PURE__ */ new Error("This is the empty thread, the placeholder assistant-ui shows for a thread whose runtime has not mounted: while the thread list loads, while a thread you opened is still mounting, and for a listed thread that is not open. It cannot run actions. If the thread is loading or mounting, this call came too early, often from the first render or an effect that runs on mount: call the method from an event handler, or wait until `useAuiState((s) => s.thread.isLoading)` is false. If the thread is not open, switch to it first.");
+var EmptyThreadRuntimeCore = class extends InertThreadRuntimeCore {
+  get error() {
+    return createEmptyThreadError();
+  }
+  messages = [];
+  composer = createInertComposer(createEmptyThreadError, true);
+  isLoading = true;
+  getMessageById() {
+  }
+  getBranches() {
+    return [];
+  }
+  export() {
+    return { messages: [] };
+  }
+  subscribe() {
     return () => {
-      cell.pending = current;
-      queueMicrotask(() => {
-        if (cell.pending !== current) return;
-        cell.pending = void 0;
-        current.cleanup?.();
-      });
     };
-  }, deps);
+  }
+  waitForUpdate() {
+    return Promise.reject(createEmptyThreadError());
+  }
 };
+var EMPTY_THREAD_CORE = new EmptyThreadRuntimeCore();
 
-// node_modules/@assistant-ui/core/dist/store/clients/model-context-client.js
-var EMPTY_TOOL_NAMES = [];
-var INITIAL_STATE = {
-  modelName: void 0,
-  toolNames: EMPTY_TOOL_NAMES
+// node_modules/@assistant-ui/core/dist/runtime/api/thread-list-runtime.js
+var RESOLVED_PROMISE2 = Promise.resolve();
+var NOOP_UNSUBSCRIBE = () => {
 };
-var toolNamesEqual = (a, b) => a === b || shallowEqual(a, b);
-var deriveState = (composite, prev) => {
-  const ctx = composite.getModelContext();
-  const modelName = ctx.config?.modelName;
-  const keys2 = ctx.tools ? Object.keys(ctx.tools).sort() : EMPTY_TOOL_NAMES;
-  const toolNames = keys2.length ? keys2 : EMPTY_TOOL_NAMES;
-  if (modelName === prev.modelName && toolNamesEqual(toolNames, prev.toolNames)) return prev;
+var getThreadListState = (threadList) => {
   return {
-    modelName,
-    toolNames
+    canUnarchive: threadList.canUnarchive ?? true,
+    mainThreadId: threadList.mainThreadId,
+    newThreadId: threadList.newThreadId,
+    threadIds: threadList.threadIds,
+    archivedThreadIds: threadList.archivedThreadIds,
+    isLoading: threadList.isLoading,
+    loadError: threadList.loadError,
+    switchError: threadList.switchError,
+    isLoadingMore: threadList.isLoadingMore ?? false,
+    hasMore: threadList.hasMore ?? false,
+    threadItems: threadList.threadItems
   };
 };
-var useModelContext = (options = {}) => {
-  const optionsRef = useRef3(options);
-  useInsertionEffect3(() => {
-    optionsRef.current = options;
-  });
-  const composite = useMemo2(() => new CompositeContextProvider(() => optionsRef.current), []);
-  const { maxSystemLength, mergeSystem: mergeSystem2 } = options;
-  const appliedOptionsRef = useRef3({
-    maxSystemLength,
-    mergeSystem: mergeSystem2
-  });
-  useEffect2(() => {
-    const applied = appliedOptionsRef.current;
-    if (applied.maxSystemLength === maxSystemLength && applied.mergeSystem === mergeSystem2) return;
-    appliedOptionsRef.current = {
-      maxSystemLength,
-      mergeSystem: mergeSystem2
-    };
-    composite.notifySubscribers();
-  }, [
-    composite,
-    maxSystemLength,
-    mergeSystem2
-  ]);
-  const [state, setState] = useState2(() => deriveState(composite, INITIAL_STATE));
-  useEffect2(() => {
-    setState((prev) => deriveState(composite, prev));
-    return composite.subscribe(() => {
-      setState((prev_0) => deriveState(composite, prev_0));
+var getThreadListItemState = (threadList, threadId) => {
+  if (threadId === void 0) return SKIP_UPDATE;
+  const threadData = threadList.getItemById(threadId);
+  if (!threadData) return SKIP_UPDATE;
+  return {
+    id: threadData.id,
+    remoteId: threadData.remoteId,
+    externalId: threadData.externalId,
+    title: threadData.title,
+    status: threadData.status,
+    lastMessageAt: threadData.lastMessageAt,
+    custom: threadData.custom,
+    isMain: threadData.id === threadList.mainThreadId,
+    isRunning: threadList.unstable_isThreadRunning?.(threadData.id) ?? false,
+    isMounted: threadList.__internal_isThreadMounted?.(threadData.id) ?? threadList.getThreadRuntimeCore(threadData.id) !== void 0
+  };
+};
+var ThreadListRuntimeImpl = class {
+  _getState;
+  _stateBinding;
+  _core;
+  _runtimeFactory;
+  constructor(_core, _runtimeFactory = ThreadRuntimeImpl) {
+    this._core = _core;
+    this._runtimeFactory = _runtimeFactory;
+    const stateBinding = new LazyMemoizeSubject({
+      path: {},
+      getState: () => getThreadListState(_core),
+      subscribe: (callback) => _core.subscribe(callback)
     });
-  }, [composite]);
-  return {
-    getState: () => deriveState(composite, state),
-    getModelContext: () => composite.getModelContext(),
-    subscribe: (callback) => composite.subscribe(callback),
-    register: (provider) => composite.registerModelContextProvider(provider)
-  };
-};
-var ModelContext = resource(useModelContext);
-
-// node_modules/@assistant-ui/core/dist/model-context/tool-call-text.js
-var resolveToolCallText = (text7, part) => {
-  if (!(part.status?.type === "running" || part.status?.type === "requires-action")) {
-    const value2 = text7.complete;
-    if (typeof value2 !== "function") return value2 ?? null;
-    return value2({
-      args: part.args,
-      result: part.result
-    });
+    this._getState = stateBinding.getState.bind(stateBinding);
+    this._stateBinding = stateBinding;
+    this._mainThreadListItemRuntime = new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
+      path: {
+        ref: `threadItems[main]`,
+        threadSelector: { type: "main" }
+      },
+      getState: () => {
+        return getThreadListItemState(this._core, this._core.mainThreadId);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._core);
+    this.main = new _runtimeFactory(new NestedSubscriptionSubject({
+      path: {
+        ref: "threads.main",
+        threadSelector: { type: "main" }
+      },
+      getState: () => _core.getMainThreadRuntimeCore(),
+      subscribe: (callback) => _core.subscribe(callback)
+    }), this._mainThreadListItemRuntime);
+    this.__internal_bindMethods();
   }
-  const value = text7.running;
-  if (typeof value !== "function") return value ?? null;
-  return value({ args: part.args });
-};
-
-// node_modules/@assistant-ui/core/dist/react/model-context/toolbox.js
-var isStandaloneToolDisplay = (tool) => {
-  if (tool.display !== void 0) return tool.display === "standalone";
-  return tool.type === "human";
-};
-var makeToolCallTextComponent = (text7) => {
-  return function ToolCallTextComponent(part) {
-    return resolveToolCallText(text7, part);
-  };
-};
-
-// node_modules/@assistant-ui/core/dist/react/client/Tools.js
-var useTools = (t0) => {
-  const $ = c(16);
-  const { toolkit, mcpApp } = t0;
-  let t1;
-  if ($[0] !== mcpApp) {
-    t1 = mcpApp ? [withKey("mcpApp", mcpApp)] : [];
-    $[0] = mcpApp;
-    $[1] = t1;
-  } else t1 = $[1];
-  const mcpAppOutput = useResources(t1)[0];
-  const [toolUIs, setToolUIs] = useState2(_temp7);
-  let t2;
-  if ($[2] !== mcpAppOutput || $[3] !== toolUIs) {
-    t2 = {
-      toolUIs,
-      mcpApp: mcpAppOutput
-    };
-    $[2] = mcpAppOutput;
-    $[3] = toolUIs;
-    $[4] = t2;
-  } else t2 = $[4];
-  const state = t2;
-  const clientRef = useAssistantClientRef();
-  let t3;
-  if ($[5] === Symbol.for("react.memo_cache_sentinel")) {
-    t3 = (toolName, render2, options) => {
-      const registration = {
-        render: render2,
-        renderText: options?.renderText,
-        standalone: options?.standalone ?? false
-      };
-      setToolUIs((prev) => {
-        const next = nullProtoRecord(prev);
-        next[toolName] = [...next[toolName] ?? [], registration];
-        return next;
-      });
-      return () => {
-        setToolUIs((prev_0) => {
-          const registrations = prev_0[toolName]?.filter((r) => r !== registration) ?? [];
-          const next_0 = nullProtoRecord(prev_0);
-          if (registrations.length > 0) {
-            next_0[toolName] = registrations;
-            return next_0;
-          }
-          delete next_0[toolName];
-          return next_0;
-        });
-      };
-    };
-    $[5] = t3;
-  } else t3 = $[5];
-  const setToolUI = t3;
-  let t4;
-  let t5;
-  if ($[6] !== toolkit) {
-    t4 = () => {
-      if (!toolkit) return;
-      const unsubscribes = [];
-      for (const [toolName_0, tool] of Object.entries(toolkit)) {
-        const toolRender = "render" in tool ? tool.render : void 0;
-        const toolRenderText = "renderText" in tool ? tool.renderText : void 0;
-        const render_0 = toolRender ?? (toolRenderText ? makeToolCallTextComponent(toolRenderText) : void 0);
-        if (render_0) unsubscribes.push(setToolUI(toolName_0, render_0, {
-          standalone: isStandaloneToolDisplay(tool),
-          renderText: toolRenderText
-        }));
-      }
-      return () => runCleanups(unsubscribes);
-    };
-    t5 = [toolkit, setToolUI];
-    $[6] = toolkit;
-    $[7] = t4;
-    $[8] = t5;
-  } else {
-    t4 = $[7];
-    t5 = $[8];
+  __internal_bindMethods() {
+    this.switchToThread = this.switchToThread.bind(this);
+    this.switchToNewThread = this.switchToNewThread.bind(this);
+    this.unstable_subscribeThreadEvents = this.unstable_subscribeThreadEvents.bind(this);
+    this.getLoadThreadsPromise = this.getLoadThreadsPromise.bind(this);
+    this.reload = this.reload.bind(this);
+    this.reloadMainThread = this.reloadMainThread.bind(this);
+    this.loadMore = this.loadMore.bind(this);
+    this.getState = this.getState.bind(this);
+    this.subscribe = this.subscribe.bind(this);
+    this.getById = this.getById.bind(this);
+    this.getItemById = this.getItemById.bind(this);
+    this.getItemByIndex = this.getItemByIndex.bind(this);
+    this.getArchivedItemByIndex = this.getArchivedItemByIndex.bind(this);
   }
-  useEffect2(t4, t5);
-  let t6;
-  if ($[9] !== clientRef || $[10] !== toolkit) {
-    t6 = () => {
-      if (!toolkit) return;
-      const toolsWithoutRender = Object.entries(toolkit).reduce(_temp24, nullProtoRecord());
-      return clientRef.current.modelContext().register({ getModelContext: () => ({ tools: toolsWithoutRender }) });
-    };
-    $[9] = clientRef;
-    $[10] = toolkit;
-    $[11] = t6;
-  } else t6 = $[11];
-  let t7;
-  if ($[12] !== toolkit) {
-    t7 = [toolkit];
-    $[12] = toolkit;
-    $[13] = t7;
-  } else t7 = $[13];
-  useAssistantScopeEffect("modelContext", t6, t7);
-  let t8;
-  if ($[14] !== state) {
-    t8 = {
-      getState: () => state,
-      setToolUI
-    };
-    $[14] = state;
-    $[15] = t8;
-  } else t8 = $[15];
-  return t8;
-};
-var Tools = resource(useTools);
-attachTransformScopes(useTools, (scopes, parent) => {
-  if (!scopes.modelContext && parent.modelContext.source === null) scopes.modelContext = ModelContext();
-});
-function _temp7() {
-  return nullProtoRecord();
-}
-function _temp24(acc, t0) {
-  const [name2, tool_0] = t0;
-  if (tool_0.type === "mcp") return acc;
-  const { display: _display, render: _render, renderText: _renderText, ...rest } = tool_0;
-  acc[name2] = rest;
-  return acc;
-}
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/useSubscribable.js
-var useSubscribable = (subscribable, options) => {
-  unstable_useClientSource(options?.live ? subscribable.subscribe : void 0);
-  return useSyncExternalStore2(subscribable.subscribe, subscribable.getState, subscribable.getServerSnapshot);
-};
-
-// node_modules/@assistant-ui/core/dist/utils/silent-runtime-action.js
-var SILENT_RUNTIME_ACTION = Symbol.for("assistant-ui.silent-runtime-action");
-var isSilentRuntimeAction = (error) => typeof error === "object" && error !== null && SILENT_RUNTIME_ACTION in error;
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/handle-runtime-action.js
-var handleRuntimeAction = (label, execute) => {
-  const task = execute();
-  task.catch((error) => {
-    if (isSilentRuntimeAction(error)) return;
-    console.error(`[assistant-ui] ${label} failed:`, error);
-  });
-  return task;
-};
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/attachment-runtime-client.js
-var useAttachmentRuntimeClient = (t0) => {
-  const $ = c(9);
-  const { runtime } = t0;
-  const state = useSubscribable(runtime);
-  let t1;
-  if ($[0] !== state) {
-    t1 = () => state;
-    $[0] = state;
-    $[1] = t1;
-  } else t1 = $[1];
-  let t2;
-  let t3;
-  if ($[2] !== runtime) {
-    t2 = () => handleRuntimeAction("attachment remove", runtime.remove);
-    t3 = () => runtime;
-    $[2] = runtime;
-    $[3] = t2;
-    $[4] = t3;
-  } else {
-    t2 = $[3];
-    t3 = $[4];
+  switchToThread(threadId, options) {
+    return this._core.switchToThread(threadId, options);
   }
-  let t4;
-  if ($[5] !== t1 || $[6] !== t2 || $[7] !== t3) {
-    t4 = {
-      getState: t1,
-      remove: t2,
-      __internal_getRuntime: t3
-    };
-    $[5] = t1;
-    $[6] = t2;
-    $[7] = t3;
-    $[8] = t4;
-  } else t4 = $[8];
-  return t4;
-};
-var AttachmentRuntimeClient = resource(useAttachmentRuntimeClient);
-
-// node_modules/@assistant-ui/core/dist/store/clients/queue-item-client.js
-var useQueueItemClient = ({ item, onMove, onRemove }) => {
-  return {
-    getState: () => item,
-    steer: () => onMove({
-      lane: "steer",
-      insertAfter: null
-    }),
-    move: onMove,
-    remove: onRemove
-  };
-};
-var QueueItemClient = resource(useQueueItemClient);
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/composer-runtime-client.js
-var useComposerAttachmentClientByIndex = (t0) => {
-  const $ = c(5);
-  const { runtime, index: index3 } = t0;
-  let t1;
-  if ($[0] !== index3 || $[1] !== runtime) {
-    t1 = runtime.getAttachmentByIndex(index3);
-    $[0] = index3;
-    $[1] = runtime;
-    $[2] = t1;
-  } else t1 = $[2];
-  const attachmentRuntime = t1;
-  let t2;
-  if ($[3] !== attachmentRuntime) {
-    t2 = AttachmentRuntimeClient({ runtime: attachmentRuntime });
-    $[3] = attachmentRuntime;
-    $[4] = t2;
-  } else t2 = $[4];
-  return useResource(t2);
-};
-var ComposerAttachmentClientByIndex = resource(useComposerAttachmentClientByIndex);
-var toComposerState = (runtimeState, attachments, queue) => ({
-  text: runtimeState.text,
-  role: runtimeState.role,
-  attachments,
-  runConfig: runtimeState.runConfig,
-  isEditing: runtimeState.isEditing,
-  canCancel: runtimeState.canCancel,
-  canSend: runtimeState.canSend,
-  attachmentAccept: runtimeState.attachmentAccept,
-  isEmpty: runtimeState.isEmpty,
-  type: runtimeState.type ?? "thread",
-  dictation: runtimeState.dictation,
-  lastDictationEnd: runtimeState.lastDictationEnd,
-  quote: runtimeState.quote,
-  queue,
-  submission: runtimeState.submission,
-  inTransit: runtimeState.inTransit
-});
-var createGetState = (runtime, runtimeState, state) => {
-  let overlaySnapshot;
-  let overlay;
-  return () => {
-    const snapshot = runtime.getState();
-    if (snapshot === runtimeState) return state;
-    if (snapshot !== overlaySnapshot) {
-      overlaySnapshot = snapshot;
-      overlay = toComposerState(snapshot, state.attachments, state.queue);
-    }
-    return overlay;
-  };
-};
-var useComposerClient = (t0) => {
-  const $ = c(56);
-  const { threadIdRef, messageIdRef, runtime, isSuggestion } = t0;
-  let t1;
-  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
-    t1 = { live: true };
-    $[0] = t1;
-  } else t1 = $[0];
-  const runtimeState = useSubscribable(runtime, t1);
-  const emit = useAssistantEmit();
-  const pendingSuggestion = useRef3(false);
-  let t2;
-  let t3;
-  if ($[1] !== emit || $[2] !== messageIdRef || $[3] !== runtime || $[4] !== threadIdRef) {
-    t2 = () => {
-      const unsubscribers = [];
-      const sendUnsubscribe = runtime.unstable_on("send", (payload) => {
-        const suggestion = pendingSuggestion.current;
-        pendingSuggestion.current = false;
-        emit("composer.send", {
-          threadId: threadIdRef.current,
-          ...messageIdRef && { messageId: messageIdRef.current },
-          chars: payload.chars,
-          attachments: payload.attachments,
-          ...suggestion ? { suggestion: true } : void 0
-        });
-      });
-      unsubscribers.push(sendUnsubscribe);
-      const attachmentUnsubscribe = runtime.unstable_on("attachmentAdd", (payload_0) => {
-        emit("composer.attachmentAdd", {
-          threadId: threadIdRef.current,
-          ...messageIdRef && { messageId: messageIdRef.current },
-          ...payload_0.contentType ? { contentType: payload_0.contentType } : void 0
-        });
-      });
-      unsubscribers.push(attachmentUnsubscribe);
-      unsubscribers.push(runtime.unstable_on("attachmentAddError", (payload_1) => {
-        emit("composer.attachmentAddError", {
-          threadId: threadIdRef.current,
-          ...messageIdRef && { messageId: messageIdRef.current },
-          ...payload_1.attachmentId && { attachmentId: payload_1.attachmentId },
-          reason: payload_1.reason,
-          message: payload_1.message,
-          ...payload_1.contentType ? { contentType: payload_1.contentType } : void 0
-        });
-      }));
-      unsubscribers.push(runtime.unstable_on("textChange", (payload_2) => {
-        emit("composer.textChange", {
-          threadId: threadIdRef.current,
-          ...messageIdRef && { messageId: messageIdRef.current },
-          text: payload_2.text,
-          origin: payload_2.origin
-        });
-      }));
-      return () => runCleanups(unsubscribers);
-    };
-    t3 = [
-      runtime,
-      emit,
-      threadIdRef,
-      messageIdRef
-    ];
-    $[1] = emit;
-    $[2] = messageIdRef;
-    $[3] = runtime;
-    $[4] = threadIdRef;
-    $[5] = t2;
-    $[6] = t3;
-  } else {
-    t2 = $[5];
-    t3 = $[6];
+  switchToNewThread() {
+    return this._core.switchToNewThread();
   }
-  useEffect2(t2, t3);
-  let t4;
-  if ($[7] !== runtime || $[8] !== runtimeState.attachments) {
-    let t52;
-    if ($[10] !== runtime) {
-      t52 = (attachment, idx) => withKey(attachment.id, ComposerAttachmentClientByIndex({
-        runtime,
-        index: idx
-      }), [runtime, idx]);
-      $[10] = runtime;
-      $[11] = t52;
-    } else t52 = $[11];
-    t4 = runtimeState.attachments.map(t52);
-    $[7] = runtime;
-    $[8] = runtimeState.attachments;
-    $[9] = t4;
-  } else t4 = $[9];
-  const attachments = useClientLookup(t4);
-  const queue = runtimeState.queue;
-  let t5;
-  if ($[12] !== queue || $[13] !== runtime) {
-    let t62;
-    if ($[15] !== runtime) {
-      t62 = (item) => withKey(item.id, QueueItemClient({
-        item,
-        onMove: (placement) => runtime.moveQueueItem(item.id, placement),
-        onRemove: () => runtime.removeQueueItem(item.id)
-      }));
-      $[15] = runtime;
-      $[16] = t62;
-    } else t62 = $[16];
-    t5 = queue.map(t62);
-    $[12] = queue;
-    $[13] = runtime;
-    $[14] = t5;
-  } else t5 = $[14];
-  const queueItems = useClientLookup(t5);
-  let t6;
-  if ($[17] !== attachments.state || $[18] !== queue || $[19] !== runtimeState) {
-    t6 = toComposerState(runtimeState, attachments.state, queue);
-    $[17] = attachments.state;
-    $[18] = queue;
-    $[19] = runtimeState;
-    $[20] = t6;
-  } else t6 = $[20];
-  const state = t6;
-  let t7;
-  if ($[21] !== runtime || $[22] !== runtimeState || $[23] !== state) {
-    t7 = createGetState(runtime, runtimeState, state);
-    $[21] = runtime;
-    $[22] = runtimeState;
-    $[23] = state;
-    $[24] = t7;
-  } else t7 = $[24];
-  const getState = t7;
-  let t8;
-  if ($[25] !== isSuggestion || $[26] !== runtime) {
-    t8 = (options) => {
-      const state_0 = runtime.getState();
-      pendingSuggestion.current = state_0.canSend && (isSuggestion?.(state_0.text) ?? false);
-      runtime.send(options);
-    };
-    $[25] = isSuggestion;
-    $[26] = runtime;
-    $[27] = t8;
-  } else t8 = $[27];
-  let t9;
-  if ($[28] !== emit || $[29] !== messageIdRef || $[30] !== runtime || $[31] !== threadIdRef) {
-    t9 = () => {
-      if (!messageIdRef && runtime.getState().canCancel) emit("composer.cancel", { threadId: threadIdRef.current });
-      runtime.cancel();
-    };
-    $[28] = emit;
-    $[29] = messageIdRef;
-    $[30] = runtime;
-    $[31] = threadIdRef;
-    $[32] = t9;
-  } else t9 = $[32];
-  const t10 = runtime.beginEdit ?? _temp8;
-  let t11;
-  if ($[33] !== attachments) {
-    t11 = (selector) => {
-      if ("id" in selector) return attachments.get({ key: selector.id });
-      else return attachments.get(selector);
-    };
-    $[33] = attachments;
-    $[34] = t11;
-  } else t11 = $[34];
-  let t12;
-  if ($[35] !== queueItems) {
-    t12 = (selector_0) => {
-      if ("id" in selector_0) return queueItems.get({ key: selector_0.id });
-      else return queueItems.get(selector_0);
-    };
-    $[35] = queueItems;
-    $[36] = t12;
-  } else t12 = $[36];
-  let t13;
-  if ($[37] !== runtime) {
-    t13 = () => runtime;
-    $[37] = runtime;
-    $[38] = t13;
-  } else t13 = $[38];
-  let t14;
-  if ($[39] !== getState || $[40] !== runtime.addAttachment || $[41] !== runtime.clearAttachments || $[42] !== runtime.reset || $[43] !== runtime.setQuote || $[44] !== runtime.setRole || $[45] !== runtime.setRunConfig || $[46] !== runtime.setText || $[47] !== runtime.startDictation || $[48] !== runtime.stopDictation || $[49] !== t10 || $[50] !== t11 || $[51] !== t12 || $[52] !== t13 || $[53] !== t8 || $[54] !== t9) {
-    t14 = {
-      getState,
-      setText: runtime.setText,
-      setRole: runtime.setRole,
-      setRunConfig: runtime.setRunConfig,
-      addAttachment: runtime.addAttachment,
-      reset: runtime.reset,
-      clearAttachments: runtime.clearAttachments,
-      send: t8,
-      cancel: t9,
-      beginEdit: t10,
-      startDictation: runtime.startDictation,
-      stopDictation: runtime.stopDictation,
-      setQuote: runtime.setQuote,
-      attachment: t11,
-      queueItem: t12,
-      __internal_getRuntime: t13
-    };
-    $[39] = getState;
-    $[40] = runtime.addAttachment;
-    $[41] = runtime.clearAttachments;
-    $[42] = runtime.reset;
-    $[43] = runtime.setQuote;
-    $[44] = runtime.setRole;
-    $[45] = runtime.setRunConfig;
-    $[46] = runtime.setText;
-    $[47] = runtime.startDictation;
-    $[48] = runtime.stopDictation;
-    $[49] = t10;
-    $[50] = t11;
-    $[51] = t12;
-    $[52] = t13;
-    $[53] = t8;
-    $[54] = t9;
-    $[55] = t14;
-  } else t14 = $[55];
-  return t14;
-};
-var ComposerClient = resource(useComposerClient);
-function _temp8() {
-  throw new Error("beginEdit is not supported in this runtime");
-}
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/liveRef.js
-var liveRef = (get) => ({ get current() {
-  return get();
-} });
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/message-part-runtime-client.js
-var useMessagePartClient = (t0) => {
-  const $ = c(17);
-  const { runtime } = t0;
-  const state = useSubscribable(runtime);
-  let t1;
-  if ($[0] !== state) {
-    t1 = () => state;
-    $[0] = state;
-    $[1] = t1;
-  } else t1 = $[1];
-  let t2;
-  let t3;
-  let t4;
-  if ($[2] !== runtime) {
-    t2 = (result) => runtime.addToolResult(result);
-    t3 = (payload) => runtime.resumeToolCall(payload);
-    t4 = (response) => runtime.respondToToolApproval(response);
-    $[2] = runtime;
-    $[3] = t2;
-    $[4] = t3;
-    $[5] = t4;
-  } else {
-    t2 = $[3];
-    t3 = $[4];
-    t4 = $[5];
+  /** @deprecated Experimental since 2026-09-01. Not scheduled for removal; the API may change in any release. */
+  unstable_subscribeThreadEvents(callback) {
+    return this._core.unstable_subscribeThreadEvents?.(callback) ?? NOOP_UNSUBSCRIBE;
   }
-  let t5;
-  if ($[6] !== runtime.unstable_recordInteraction) {
-    t5 = runtime.unstable_recordInteraction && { unstable_recordInteraction: (input) => runtime.unstable_recordInteraction(input) };
-    $[6] = runtime.unstable_recordInteraction;
-    $[7] = t5;
-  } else t5 = $[7];
-  let t6;
-  if ($[8] !== runtime) {
-    t6 = () => runtime;
-    $[8] = runtime;
-    $[9] = t6;
-  } else t6 = $[9];
-  let t7;
-  if ($[10] !== t1 || $[11] !== t2 || $[12] !== t3 || $[13] !== t4 || $[14] !== t5 || $[15] !== t6) {
-    t7 = {
-      getState: t1,
-      addToolResult: t2,
-      resumeToolCall: t3,
-      respondToToolApproval: t4,
-      ...t5,
-      __internal_getRuntime: t6
-    };
-    $[10] = t1;
-    $[11] = t2;
-    $[12] = t3;
-    $[13] = t4;
-    $[14] = t5;
-    $[15] = t6;
-    $[16] = t7;
-  } else t7 = $[16];
-  return t7;
-};
-var MessagePartClient = resource(useMessagePartClient);
-
-// node_modules/@assistant-ui/core/dist/store/message-run-state.js
-var RUN_STATES = {
-  run_stale: "stale",
-  run_in_progress: "in-progress"
-};
-var isEmptyReply = (message) => message.content.every((part) => (part.type === "text" || part.type === "reasoning") && part.text.trim() === "");
-var getMessageRunState = (message) => {
-  if (message.role !== "assistant") return void 0;
-  const status = message.status;
-  if (status?.type !== "incomplete" || status.reason !== "error") return;
-  const error = status.error;
-  if (typeof error !== "object" || error === null || Array.isArray(error)) return;
-  const code4 = error.code;
-  const state = typeof code4 === "string" ? RUN_STATES[code4] : void 0;
-  return state === "stale" && !isEmptyReply(message) ? void 0 : state;
-};
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/message-runtime-client.js
-var useMessageAttachmentClientByIndex = (t0) => {
-  const $ = c(5);
-  const { runtime, index: index3 } = t0;
-  let t1;
-  if ($[0] !== index3 || $[1] !== runtime) {
-    t1 = runtime.getAttachmentByIndex(index3);
-    $[0] = index3;
-    $[1] = runtime;
-    $[2] = t1;
-  } else t1 = $[2];
-  const attachmentRuntime = t1;
-  let t2;
-  if ($[3] !== attachmentRuntime) {
-    t2 = AttachmentRuntimeClient({ runtime: attachmentRuntime });
-    $[3] = attachmentRuntime;
-    $[4] = t2;
-  } else t2 = $[4];
-  return useResource(t2);
-};
-var MessageAttachmentClientByIndex = resource(useMessageAttachmentClientByIndex);
-var useMessagePartByIndex = (t0) => {
-  const $ = c(5);
-  const { runtime, index: index3 } = t0;
-  let t1;
-  if ($[0] !== index3 || $[1] !== runtime) {
-    t1 = runtime.getMessagePartByIndex(index3);
-    $[0] = index3;
-    $[1] = runtime;
-    $[2] = t1;
-  } else t1 = $[2];
-  const partRuntime = t1;
-  let t2;
-  if ($[3] !== partRuntime) {
-    t2 = MessagePartClient({ runtime: partRuntime });
-    $[3] = partRuntime;
-    $[4] = t2;
-  } else t2 = $[4];
-  return useResource(t2);
-};
-var MessagePartByIndex = resource(useMessagePartByIndex);
-var useMessageClient = (t0) => {
-  const $ = c(81);
-  const { runtime, threadIdRef, threadId, isLast } = t0;
-  const runtimeState = useSubscribable(runtime);
-  const emit = useAssistantEmit();
-  const [isCopiedState, setIsCopied] = useState2(false);
-  const [isHoveringState, setIsHovering] = useState2(false);
-  let t1;
-  if ($[0] !== runtime) {
-    t1 = liveRef(() => runtime.getState().id);
-    $[0] = runtime;
-    $[1] = t1;
-  } else t1 = $[1];
-  const messageIdRef = t1;
-  const previousStatus = useRef3(runtimeState.status);
-  let t2;
-  if ($[2] !== emit || $[3] !== runtime || $[4] !== threadId) {
-    t2 = (event) => {
-      emit(event, {
-        threadId,
-        messageId: runtime.getState().id
-      });
-    };
-    $[2] = emit;
-    $[3] = runtime;
-    $[4] = threadId;
-    $[5] = t2;
-  } else t2 = $[5];
-  const emitMessageEvent = t2;
-  let t3;
-  let t4;
-  if ($[6] !== emit || $[7] !== runtimeState.id || $[8] !== runtimeState.status || $[9] !== threadId) {
-    t3 = () => {
-      const status = runtimeState.status;
-      const previous3 = previousStatus.current;
-      previousStatus.current = status;
-      if (status?.type === "incomplete" && status.reason === "error" && (previous3?.type !== "incomplete" || previous3.reason !== "error")) emit("message.error", {
-        threadId,
-        messageId: runtimeState.id,
-        reason: "error"
-      });
-    };
-    t4 = [
-      runtimeState.status,
-      runtimeState.id,
-      emit,
-      threadId
-    ];
-    $[6] = emit;
-    $[7] = runtimeState.id;
-    $[8] = runtimeState.status;
-    $[9] = threadId;
-    $[10] = t3;
-    $[11] = t4;
-  } else {
-    t3 = $[10];
-    t4 = $[11];
+  getLoadThreadsPromise() {
+    return this._core.getLoadThreadsPromise();
   }
-  useEffect2(t3, t4);
-  let t5;
-  if ($[12] !== messageIdRef || $[13] !== runtime.composer || $[14] !== threadIdRef) {
-    t5 = ComposerClient({
-      runtime: runtime.composer,
-      threadIdRef,
-      messageIdRef
-    });
-    $[12] = messageIdRef;
-    $[13] = runtime.composer;
-    $[14] = threadIdRef;
-    $[15] = t5;
-  } else t5 = $[15];
-  const composer = useClientResource(t5);
-  let t6;
-  if ($[16] !== runtime || $[17] !== runtimeState.content) {
-    let t72;
-    if ($[19] !== runtime) {
-      t72 = (key, idx) => withKey(key, MessagePartByIndex({
-        runtime,
-        index: idx
-      }), [runtime, idx]);
-      $[19] = runtime;
-      $[20] = t72;
-    } else t72 = $[20];
-    t6 = getMessagePartKeys(runtimeState.content).map(t72);
-    $[16] = runtime;
-    $[17] = runtimeState.content;
-    $[18] = t6;
-  } else t6 = $[18];
-  const parts = useClientLookup(t6);
-  let t7;
-  if ($[21] !== runtimeState.attachments) {
-    t7 = runtimeState.attachments ?? [];
-    $[21] = runtimeState.attachments;
-    $[22] = t7;
-  } else t7 = $[22];
-  let t8;
-  if ($[23] !== runtime || $[24] !== t7) {
-    let t92;
-    if ($[26] !== runtime) {
-      t92 = (attachment, idx_0) => withKey(attachment.id, MessageAttachmentClientByIndex({
-        runtime,
-        index: idx_0
-      }), [runtime, idx_0]);
-      $[26] = runtime;
-      $[27] = t92;
-    } else t92 = $[27];
-    t8 = t7.map(t92);
-    $[23] = runtime;
-    $[24] = t7;
-    $[25] = t8;
-  } else t8 = $[25];
-  const attachments = useClientLookup(t8);
-  const t9 = runtimeState;
-  let t10;
-  if ($[28] !== isLast) {
-    t10 = isLast === false ? { isLast } : {};
-    $[28] = isLast;
-    $[29] = t10;
-  } else t10 = $[29];
-  const t11 = runtimeState;
-  let t12;
-  if ($[30] !== t11) {
-    t12 = getMessageRunState(t11);
-    $[30] = t11;
-    $[31] = t12;
-  } else t12 = $[31];
-  let t13;
-  if ($[32] !== composer.state || $[33] !== isCopiedState || $[34] !== isHoveringState || $[35] !== parts.state || $[36] !== t10 || $[37] !== t12 || $[38] !== t9) {
-    t13 = {
-      ...t9,
-      ...t10,
-      runState: t12,
-      parts: parts.state,
-      composer: composer.state,
-      isCopied: isCopiedState,
-      isHovering: isHoveringState
-    };
-    $[32] = composer.state;
-    $[33] = isCopiedState;
-    $[34] = isHoveringState;
-    $[35] = parts.state;
-    $[36] = t10;
-    $[37] = t12;
-    $[38] = t9;
-    $[39] = t13;
-  } else t13 = $[39];
-  const state = t13;
-  let t14;
-  if ($[40] !== state) {
-    t14 = () => state;
-    $[40] = state;
-    $[41] = t14;
-  } else t14 = $[41];
-  let t15;
-  if ($[42] !== composer.methods) {
-    t15 = () => composer.methods;
-    $[42] = composer.methods;
-    $[43] = t15;
-  } else t15 = $[43];
-  let t16;
-  if ($[44] !== runtime) {
-    t16 = () => runtime.delete();
-    $[44] = runtime;
-    $[45] = t16;
-  } else t16 = $[45];
-  let t17;
-  let t18;
-  if ($[46] !== emitMessageEvent || $[47] !== runtime) {
-    t17 = (config) => {
-      emitMessageEvent("message.reload");
-      return runtime.reload(config);
-    };
-    t18 = () => {
-      emitMessageEvent("message.speak");
-      return runtime.speak();
-    };
-    $[46] = emitMessageEvent;
-    $[47] = runtime;
-    $[48] = t17;
-    $[49] = t18;
-  } else {
-    t17 = $[48];
-    t18 = $[49];
+  reload() {
+    return this._core.reload?.() ?? RESOLVED_PROMISE2;
   }
-  let t19;
-  let t20;
-  if ($[50] !== runtime) {
-    t19 = () => runtime.stopSpeaking();
-    t20 = (feedback) => runtime.submitFeedback(feedback);
-    $[50] = runtime;
-    $[51] = t19;
-    $[52] = t20;
-  } else {
-    t19 = $[51];
-    t20 = $[52];
+  reloadMainThread() {
+    return this._core.reloadMainThread?.() ?? RESOLVED_PROMISE2;
   }
-  let t21;
-  if ($[53] !== emitMessageEvent || $[54] !== runtime) {
-    t21 = (options) => {
-      emitMessageEvent("message.branchSwitched");
-      return runtime.switchToBranch(options);
-    };
-    $[53] = emitMessageEvent;
-    $[54] = runtime;
-    $[55] = t21;
-  } else t21 = $[55];
-  let t22;
-  if ($[56] !== runtime) {
-    t22 = () => runtime.unstable_getCopyText();
-    $[56] = runtime;
-    $[57] = t22;
-  } else t22 = $[57];
-  let t23;
-  if ($[58] !== parts || $[59] !== runtimeState.content) {
-    t23 = (selector) => {
-      if ("index" in selector) return parts.get({ index: selector.index });
-      else {
-        const index3 = runtimeState.content.findIndex((part) => part.type === "tool-call" && part.toolCallId === selector.toolCallId);
-        return parts.get({ index: index3 });
-      }
-    };
-    $[58] = parts;
-    $[59] = runtimeState.content;
-    $[60] = t23;
-  } else t23 = $[60];
-  let t24;
-  if ($[61] !== attachments) {
-    t24 = (selector_0) => {
-      if ("id" in selector_0) return attachments.get({ key: selector_0.id });
-      else return attachments.get(selector_0);
-    };
-    $[61] = attachments;
-    $[62] = t24;
-  } else t24 = $[62];
-  let t25;
-  if ($[63] !== emitMessageEvent) {
-    t25 = (value) => {
-      if (value) emitMessageEvent("message.copied");
-      setIsCopied(value);
-    };
-    $[63] = emitMessageEvent;
-    $[64] = t25;
-  } else t25 = $[64];
-  let t26;
-  if ($[65] !== runtime) {
-    t26 = () => runtime;
-    $[65] = runtime;
-    $[66] = t26;
-  } else t26 = $[66];
-  let t27;
-  if ($[67] !== t14 || $[68] !== t15 || $[69] !== t16 || $[70] !== t17 || $[71] !== t18 || $[72] !== t19 || $[73] !== t20 || $[74] !== t21 || $[75] !== t22 || $[76] !== t23 || $[77] !== t24 || $[78] !== t25 || $[79] !== t26) {
-    t27 = {
-      getState: t14,
-      composer: t15,
-      delete: t16,
-      reload: t17,
-      speak: t18,
-      stopSpeaking: t19,
-      submitFeedback: t20,
-      switchToBranch: t21,
-      getCopyText: t22,
-      part: t23,
-      attachment: t24,
-      setIsCopied: t25,
-      setIsHovering,
-      __internal_getRuntime: t26
-    };
-    $[67] = t14;
-    $[68] = t15;
-    $[69] = t16;
-    $[70] = t17;
-    $[71] = t18;
-    $[72] = t19;
-    $[73] = t20;
-    $[74] = t21;
-    $[75] = t22;
-    $[76] = t23;
-    $[77] = t24;
-    $[78] = t25;
-    $[79] = t26;
-    $[80] = t27;
-  } else t27 = $[80];
-  return t27;
-};
-var MessageClient = resource(useMessageClient);
-
-// node_modules/@assistant-ui/core/dist/store/clients/no-op-composer-client.js
-var useNoOpComposerClient = (t0) => {
-  const $ = c(7);
-  const { type } = t0;
-  let t1;
-  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
-    t1 = [];
-    $[0] = t1;
-  } else t1 = $[0];
-  let t2;
-  if ($[1] === Symbol.for("react.memo_cache_sentinel")) {
-    t2 = {};
-    $[1] = t2;
-  } else t2 = $[1];
-  let t3;
-  if ($[2] === Symbol.for("react.memo_cache_sentinel")) {
-    t3 = [];
-    $[2] = t3;
-  } else t3 = $[2];
-  let t4;
-  if ($[3] !== type) {
-    t4 = {
-      isEditing: false,
-      isEmpty: true,
-      text: "",
-      attachmentAccept: "*",
-      attachments: t1,
-      role: "user",
-      runConfig: t2,
-      canCancel: false,
-      canSend: false,
-      type,
-      dictation: void 0,
-      quote: void 0,
-      queue: t3,
-      submission: void 0,
-      inTransit: void 0
-    };
-    $[3] = type;
-    $[4] = t4;
-  } else t4 = $[4];
-  const state = t4;
-  let t5;
-  if ($[5] !== state) {
-    t5 = {
-      getState: () => state,
-      setText: _temp9,
-      setRole: _temp25,
-      setRunConfig: _temp32,
-      addAttachment: _temp42,
-      clearAttachments: _temp52,
-      attachment: _temp62,
-      reset: _temp72,
-      send: _temp82,
-      cancel: _temp92,
-      startDictation: _temp0,
-      stopDictation: _temp1,
-      beginEdit: _temp10,
-      setQuote: _temp11,
-      queueItem: _temp12
-    };
-    $[5] = state;
-    $[6] = t5;
-  } else t5 = $[6];
-  return t5;
-};
-var NoOpComposerClient = resource(useNoOpComposerClient);
-function _temp9() {
-  throw new Error("Not supported");
-}
-function _temp25() {
-  throw new Error("Not supported");
-}
-function _temp32() {
-  throw new Error("Not supported");
-}
-function _temp42() {
-  throw new Error("Not supported");
-}
-function _temp52() {
-  throw new Error("Not supported");
-}
-function _temp62() {
-  throw new Error("Not supported");
-}
-function _temp72() {
-  throw new Error("Not supported");
-}
-function _temp82() {
-  throw new Error("Not supported");
-}
-function _temp92() {
-  throw new Error("Not supported");
-}
-function _temp0() {
-  throw new Error("Not supported");
-}
-function _temp1() {
-  throw new Error("Not supported");
-}
-function _temp10() {
-  throw new Error("Not supported");
-}
-function _temp11() {
-  throw new Error("Not supported");
-}
-function _temp12() {
-  throw new Error("Not supported");
-}
-
-// node_modules/@assistant-ui/core/dist/store/clients/thread-message-client.js
-var useThreadMessagePartClient = (t0) => {
-  const $ = c(8);
-  const { part, isMessageRunning } = t0;
-  let t1;
-  if ($[0] !== isMessageRunning || $[1] !== part) {
-    t1 = isMessageRunning ? normalizePartStatus(part) ?? COMPLETE_STATUS : COMPLETE_STATUS;
-    $[0] = isMessageRunning;
-    $[1] = part;
-    $[2] = t1;
-  } else t1 = $[2];
-  let t2;
-  if ($[3] !== part || $[4] !== t1) {
-    t2 = {
-      ...part,
-      status: t1
-    };
-    $[3] = part;
-    $[4] = t1;
-    $[5] = t2;
-  } else t2 = $[5];
-  const state = t2;
-  let t3;
-  if ($[6] !== state) {
-    t3 = {
-      getState: () => state,
-      addToolResult: _temp13,
-      resumeToolCall: _temp26,
-      respondToToolApproval: _temp33,
-      unstable_recordInteraction: _temp43
-    };
-    $[6] = state;
-    $[7] = t3;
-  } else t3 = $[7];
-  return t3;
-};
-var ThreadMessagePartClient = resource(useThreadMessagePartClient);
-var useThreadMessageAttachmentClient = ({ attachment }) => {
-  return {
-    getState: () => attachment,
-    remove: () => {
-      throw new Error("Not supported");
-    }
-  };
-};
-var ThreadMessageAttachmentClient = resource(useThreadMessageAttachmentClient);
-var useThreadMessageClient = (t0) => {
-  const $ = c(41);
-  const { message, index: index3, isLast: t1, branchNumber: t2, branchCount: t3, submission } = t0;
-  const isLast = t1 === void 0 ? true : t1;
-  const branchNumber = t2 === void 0 ? 1 : t2;
-  const branchCount = t3 === void 0 ? 1 : t3;
-  const [isCopiedState, setIsCopied] = useState2(false);
-  const [isHoveringState, setIsHovering] = useState2(false);
-  const isMessageRunning = message.role === "assistant" && message.status.type === "running";
-  let t4;
-  let t5;
-  if ($[0] !== isMessageRunning || $[1] !== message.content) {
-    const partKeys = getMessagePartKeys(message.content);
-    t4 = useClientLookup;
-    t5 = message.content.map((part, idx) => withKey(partKeys[idx], ThreadMessagePartClient({
-      part,
-      isMessageRunning
-    }), [part, isMessageRunning]));
-    $[0] = isMessageRunning;
-    $[1] = message.content;
-    $[2] = t4;
-    $[3] = t5;
-  } else {
-    t4 = $[2];
-    t5 = $[3];
+  loadMore() {
+    return this._core.loadMore?.() ?? RESOLVED_PROMISE2;
   }
-  const parts = t4(t5);
-  let t6;
-  if ($[4] !== message.attachments || $[5] !== submission?.attachments) {
-    t6 = submission?.attachments ?? message.attachments ?? [];
-    $[4] = message.attachments;
-    $[5] = submission?.attachments;
-    $[6] = t6;
-  } else t6 = $[6];
-  let t7;
-  if ($[7] !== t6) {
-    t7 = t6.map(_temp53);
-    $[7] = t6;
-    $[8] = t7;
-  } else t7 = $[8];
-  const attachments = useClientLookup(t7);
-  let t8;
-  if ($[9] === Symbol.for("react.memo_cache_sentinel")) {
-    t8 = NoOpComposerClient({ type: "edit" });
-    $[9] = t8;
-  } else t8 = $[9];
-  const composer = useClientResource(t8);
-  const composerState = composer.state;
-  const t9 = parts.state;
-  let t10;
-  if ($[10] !== message) {
-    t10 = getMessageRunState(message);
-    $[10] = message;
-    $[11] = t10;
-  } else t10 = $[11];
-  let t11;
-  if ($[12] !== branchCount || $[13] !== branchNumber || $[14] !== composerState || $[15] !== index3 || $[16] !== isCopiedState || $[17] !== isHoveringState || $[18] !== isLast || $[19] !== message || $[20] !== parts.state || $[21] !== submission || $[22] !== t10) {
-    t11 = {
-      ...message,
-      parts: t9,
-      composer: composerState,
-      parentId: null,
-      index: index3,
-      isLast,
-      branchNumber,
-      branchCount,
-      speech: void 0,
-      isCopied: isCopiedState,
-      isHovering: isHoveringState,
-      submission,
-      runState: t10
-    };
-    $[12] = branchCount;
-    $[13] = branchNumber;
-    $[14] = composerState;
-    $[15] = index3;
-    $[16] = isCopiedState;
-    $[17] = isHoveringState;
-    $[18] = isLast;
-    $[19] = message;
-    $[20] = parts.state;
-    $[21] = submission;
-    $[22] = t10;
-    $[23] = t11;
-  } else t11 = $[23];
-  const state = t11;
-  let t12;
-  if ($[24] !== state) {
-    t12 = () => state;
-    $[24] = state;
-    $[25] = t12;
-  } else t12 = $[25];
-  let t13;
-  if ($[26] !== composer.methods) {
-    t13 = () => composer.methods;
-    $[26] = composer.methods;
-    $[27] = t13;
-  } else t13 = $[27];
-  let t14;
-  if ($[28] !== message.content || $[29] !== parts) {
-    t14 = (selector) => {
-      if ("index" in selector) return parts.get({ index: selector.index });
-      else return parts.get({ index: message.content.findIndex((part_0) => part_0.type === "tool-call" && part_0.toolCallId === selector.toolCallId) });
-    };
-    $[28] = message.content;
-    $[29] = parts;
-    $[30] = t14;
-  } else t14 = $[30];
-  let t15;
-  if ($[31] !== attachments) {
-    t15 = (selector_0) => {
-      if ("id" in selector_0) return attachments.get({ key: selector_0.id });
-      else return attachments.get(selector_0);
-    };
-    $[31] = attachments;
-    $[32] = t15;
-  } else t15 = $[32];
-  let t16;
-  if ($[33] !== message) {
-    t16 = () => getThreadMessageText(message);
-    $[33] = message;
-    $[34] = t16;
-  } else t16 = $[34];
-  let t17;
-  if ($[35] !== t12 || $[36] !== t13 || $[37] !== t14 || $[38] !== t15 || $[39] !== t16) {
-    t17 = {
-      getState: t12,
-      composer: t13,
-      part: t14,
-      attachment: t15,
-      delete: _temp63,
-      reload: _temp73,
-      speak: _temp83,
-      stopSpeaking: _temp93,
-      submitFeedback: _temp02,
-      switchToBranch: _temp14,
-      getCopyText: t16,
-      setIsCopied,
-      setIsHovering
-    };
-    $[35] = t12;
-    $[36] = t13;
-    $[37] = t14;
-    $[38] = t15;
-    $[39] = t16;
-    $[40] = t17;
-  } else t17 = $[40];
-  return t17;
-};
-var ThreadMessageClient = resource(useThreadMessageClient);
-function _temp13() {
-  throw new Error("Not supported");
-}
-function _temp26() {
-  throw new Error("Not supported");
-}
-function _temp33() {
-  throw new Error("Not supported");
-}
-async function _temp43() {
-}
-function _temp53(attachment) {
-  return withKey(attachment.id, ThreadMessageAttachmentClient({ attachment }), [attachment]);
-}
-function _temp63() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-function _temp73() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-function _temp83() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-function _temp93() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-function _temp02() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-function _temp14() {
-  throw new Error("Not supported in ThreadMessageProvider");
-}
-
-// node_modules/@assistant-ui/core/dist/store/clients/submission-message.js
-var submissionThreadMessage = (submission) => fromThreadMessageLike({
-  role: submission.role,
-  content: submission.role === "system" || submission.text ? [{
-    type: "text",
-    text: submission.text
-  }] : [],
-  attachments: [],
-  metadata: { custom: { ...submission.quote ? { quote: submission.quote } : {} } }
-}, submission.id, {
-  type: "complete",
-  reason: "unknown"
-});
-
-// node_modules/@assistant-ui/core/dist/store/clients/suggestions.js
-var useStableSuggestionsState = (next) => {
-  const cell = useMemo2(() => ({}), []);
-  const previous3 = cell.state;
-  const suggestions = [];
-  next.suggestions.forEach((suggestion) => {
-    const previousSuggestion = previous3?.suggestions[suggestions.length];
-    suggestions.push(previousSuggestion && shallowEqual(previousSuggestion, suggestion) ? previousSuggestion : suggestion);
-  });
-  const state = previous3 && shallowEqual(suggestions, previous3.suggestions) ? previous3 : { suggestions };
-  cell.state = state;
-  return state;
-};
-var useSuggestionClient = (state) => {
-  return { getState: () => state };
-};
-var SuggestionClient = resource(useSuggestionClient);
-var useSuggestionsClient = (nextState) => {
-  const $ = c(9);
-  const state = useStableSuggestionsState(nextState);
-  let t0;
-  if ($[0] !== state.suggestions) {
-    t0 = state.suggestions.map(_temp15);
-    $[0] = state.suggestions;
-    $[1] = t0;
-  } else t0 = $[1];
-  const suggestionClients = useClientLookup(t0);
-  let t1;
-  if ($[2] !== state) {
-    t1 = () => state;
-    $[2] = state;
-    $[3] = t1;
-  } else t1 = $[3];
-  let t2;
-  if ($[4] !== suggestionClients) {
-    t2 = (t32) => {
-      const { index: index_0 } = t32;
-      return suggestionClients.get({ index: index_0 });
-    };
-    $[4] = suggestionClients;
-    $[5] = t2;
-  } else t2 = $[5];
-  let t3;
-  if ($[6] !== t1 || $[7] !== t2) {
-    t3 = {
-      getState: t1,
-      suggestion: t2
-    };
-    $[6] = t1;
-    $[7] = t2;
-    $[8] = t3;
-  } else t3 = $[8];
-  return t3;
-};
-var useStaticSuggestions = (suggestions) => {
-  const $ = c(6);
-  let t0;
-  if ($[0] !== suggestions) {
-    t0 = suggestions ?? [];
-    $[0] = suggestions;
-    $[1] = t0;
-  } else t0 = $[1];
-  let t1;
-  if ($[2] !== t0) {
-    t1 = t0.map(_temp27);
-    $[2] = t0;
-    $[3] = t1;
-  } else t1 = $[3];
-  let t2;
-  if ($[4] !== t1) {
-    t2 = { suggestions: t1 };
-    $[4] = t1;
-    $[5] = t2;
-  } else t2 = $[5];
-  return useSuggestionsClient(t2);
-};
-var Suggestions = resource(useStaticSuggestions);
-var useThreadSuggestions = (suggestions) => {
-  const $ = c(4);
-  let t0;
-  if ($[0] !== suggestions) {
-    t0 = suggestions.map(_temp34);
-    $[0] = suggestions;
-    $[1] = t0;
-  } else t0 = $[1];
-  let t1;
-  if ($[2] !== t0) {
-    t1 = { suggestions: t0 };
-    $[2] = t0;
-    $[3] = t1;
-  } else t1 = $[3];
-  return useSuggestionsClient(t1);
-};
-var ThreadSuggestions = resource(useThreadSuggestions);
-function _temp15(suggestion, index3) {
-  return withKey(index3, SuggestionClient(suggestion), [suggestion]);
-}
-function _temp27(s) {
-  return typeof s === "string" ? {
-    title: s,
-    label: "",
-    prompt: s
-  } : {
-    title: s.title,
-    label: s.label,
-    prompt: s.prompt
-  };
-}
-function _temp34(s) {
-  return {
-    title: s.title ?? s.prompt,
-    label: s.label ?? "",
-    prompt: s.prompt
-  };
-}
-
-// node_modules/@assistant-ui/core/dist/store/clients/thread-tasks.js
-var getStatusReason = (status) => "reason" in status ? status.reason : void 0;
-var getStatusError = (status) => "error" in status ? status.error : void 0;
-var MAX_TASK_DEPTH = 32;
-var taskKeys = /* @__PURE__ */ new WeakMap();
-var getTaskKey = (task) => taskKeys.get(task) ?? task.id;
-var resolveStatus = (message, partIndex, part) => "status" in message && message.status ? toMessagePartStatus(message, partIndex, part) : COMPLETE_STATUS;
-var createTaskDeriver = () => {
-  let previous3 = [];
-  let previousEntries = /* @__PURE__ */ new Map();
-  return (messages) => {
-    const tasks = [];
-    const entries = /* @__PURE__ */ new Map();
-    let allEntriesReused = true;
-    const visit2 = (threadMessages, parentTaskId, depth2, path2) => {
-      if (depth2 > MAX_TASK_DEPTH) return;
-      for (const [messageIndex, message] of threadMessages.entries()) for (const [partIndex, part] of message.content.entries()) {
-        if (part.type !== "tool-call" || part.messages === void 0) continue;
-        const nestedMessages = part.messages;
-        const status = resolveStatus(message, partIndex, part);
-        const statusReason = getStatusReason(status);
-        const statusError = getStatusError(status);
-        const entryKey = `${path2}${messageIndex}.${partIndex}`;
-        const previousEntry = previousEntries.get(entryKey);
-        const task = previousEntry?.part === part && previousEntry.statusType === status.type && previousEntry.statusReason === statusReason && Object.is(previousEntry.statusError, statusError) && previousEntry.messages === nestedMessages && previousEntry.task.messageId === message.id && previousEntry.task.parentTaskId === parentTaskId && previousEntry.task.depth === depth2 ? previousEntry.task : {
-          id: part.toolCallId,
-          toolName: part.toolName,
-          args: part.args,
-          result: part.result,
-          ...part.isError === void 0 ? void 0 : { isError: part.isError },
-          status,
-          timing: part.timing,
-          messageId: message.id,
-          parentTaskId,
-          depth: depth2,
-          messages: nestedMessages
-        };
-        if (task !== previousEntry?.task) {
-          allEntriesReused = false;
-          taskKeys.set(task, entryKey);
+  getState() {
+    return this._getState();
+  }
+  subscribe(callback) {
+    return this._stateBinding.subscribe(callback);
+  }
+  _mainThreadListItemRuntime;
+  main;
+  get mainItem() {
+    return this._mainThreadListItemRuntime;
+  }
+  _createItemStateBinding(threadId) {
+    if (!this._core.getItemById(threadId)) throw new Error(`Thread "${threadId}" not found.`);
+    return new ShallowMemoizeSubject({
+      path: {
+        ref: `threadItems[threadId=${threadId}]`,
+        threadSelector: {
+          type: "threadId",
+          threadId
         }
-        tasks.push(task);
-        entries.set(entryKey, {
-          task,
-          part,
-          statusType: status.type,
-          statusReason,
-          statusError,
-          messages: nestedMessages
-        });
-        visit2(nestedMessages, task.id, depth2 + 1, `${entryKey}.`);
-      }
-    };
-    visit2(messages, null, 0, "");
-    const result = allEntriesReused && tasks.length === previous3.length && tasks.every((task, index3) => task === previous3[index3]) ? previous3 : tasks;
-    previous3 = result;
-    previousEntries = entries;
-    return result;
-  };
-};
-var useTaskClient = ({ task }) => ({ getState: () => task });
-var TaskClient = resource(useTaskClient);
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-runtime-client.js
-var useMessageClientById = (t0) => {
-  const $ = c(8);
-  const { runtime, id, threadIdRef, threadId, isLast } = t0;
-  let t1;
-  if ($[0] !== id || $[1] !== runtime) {
-    t1 = runtime.getMessageById(id);
-    $[0] = id;
-    $[1] = runtime;
-    $[2] = t1;
-  } else t1 = $[2];
-  const messageRuntime = t1;
-  let t2;
-  if ($[3] !== isLast || $[4] !== messageRuntime || $[5] !== threadId || $[6] !== threadIdRef) {
-    t2 = MessageClient({
-      runtime: messageRuntime,
-      threadIdRef,
-      threadId,
-      isLast
-    });
-    $[3] = isLast;
-    $[4] = messageRuntime;
-    $[5] = threadId;
-    $[6] = threadIdRef;
-    $[7] = t2;
-  } else t2 = $[7];
-  return useResource(t2);
-};
-var MessageClientById = resource(useMessageClientById);
-var useThreadRuntimeBinding = (runtime, isRunning) => {
-  const $ = c(31);
-  const emit = useAssistantEmit();
-  let t0;
-  let t1;
-  if ($[0] !== emit || $[1] !== runtime) {
-    t0 = () => {
-      const unsubscribers = [];
-      for (const event of [
-        "runStart",
-        "runEnd",
-        "initialize",
-        "modelContextUpdate"
-      ]) {
-        const unsubscribe = runtime.unstable_on(event, () => {
-          const threadId = runtime.getState()?.threadId || "unknown";
-          emit(`thread.${event}`, { threadId });
-        });
-        unsubscribers.push(unsubscribe);
-      }
-      unsubscribers.push(runtime.unstable_on("historyWriteError", (payload) => {
-        const threadId_0 = runtime.getState()?.threadId || "unknown";
-        emit("thread.historyWriteError", {
-          threadId: threadId_0,
-          operation: payload.operation,
-          messageIds: payload.messageIds,
-          message: payload.message
-        });
-      }), runtime.unstable_on("toolApprovalAnswered", (payload_0) => {
-        const threadId_1 = runtime.getState()?.threadId || "unknown";
-        emit("thread.toolApprovalAnswered", {
-          threadId: threadId_1,
-          ...payload_0
-        });
-      }));
-      return () => runCleanups(unsubscribers);
-    };
-    t1 = [runtime, emit];
-    $[0] = emit;
-    $[1] = runtime;
-    $[2] = t0;
-    $[3] = t1;
-  } else {
-    t0 = $[2];
-    t1 = $[3];
-  }
-  useEffect2(t0, t1);
-  let t2;
-  if ($[4] !== runtime) {
-    t2 = liveRef(() => runtime.getState().threadId);
-    $[4] = runtime;
-    $[5] = t2;
-  } else t2 = $[5];
-  const threadIdRef = t2;
-  let t3;
-  if ($[6] !== emit || $[7] !== runtime) {
-    t3 = (event_0) => {
-      emit(event_0, { threadId: runtime.getState().threadId });
-    };
-    $[6] = emit;
-    $[7] = runtime;
-    $[8] = t3;
-  } else t3 = $[8];
-  const emitThreadEvent = t3;
-  let t4;
-  if ($[9] !== runtime) {
-    t4 = (text7) => runtime.getState().suggestions.some((suggestion) => suggestion.prompt === text7);
-    $[9] = runtime;
-    $[10] = t4;
-  } else t4 = $[10];
-  const isSuggestion = t4;
-  let t5;
-  if ($[11] !== emit || $[12] !== isSuggestion || $[13] !== runtime) {
-    t5 = (message) => {
-      const appended = typeof message === "string" ? { content: [{
-        type: "text",
-        text: message
-      }] } : message;
-      if ((appended.role ?? "user") === "user") {
-        const text_0 = appended.content.map(_temp16).join("");
-        emit("composer.send", {
-          threadId: runtime.getState().threadId,
-          chars: text_0.length,
-          attachments: appended.attachments?.length ?? 0,
-          ...isSuggestion(text_0) ? { suggestion: true } : void 0
-        });
-      }
-      runtime.append(message);
-    };
-    $[11] = emit;
-    $[12] = isSuggestion;
-    $[13] = runtime;
-    $[14] = t5;
-  } else t5 = $[14];
-  let t6;
-  if ($[15] !== emitThreadEvent || $[16] !== isRunning || $[17] !== runtime) {
-    t6 = () => {
-      if (isRunning) emitThreadEvent("thread.cancelRun");
-      runtime.cancelRun();
-    };
-    $[15] = emitThreadEvent;
-    $[16] = isRunning;
-    $[17] = runtime;
-    $[18] = t6;
-  } else t6 = $[18];
-  let t7;
-  if ($[19] !== runtime) {
-    t7 = () => runtime.loadEarlier();
-    $[19] = runtime;
-    $[20] = t7;
-  } else t7 = $[20];
-  let t8;
-  if ($[21] !== emitThreadEvent || $[22] !== runtime) {
-    t8 = () => {
-      runtime.connectVoice();
-      emitThreadEvent("thread.voiceStarted");
-    };
-    $[21] = emitThreadEvent;
-    $[22] = runtime;
-    $[23] = t8;
-  } else t8 = $[23];
-  let t9;
-  if ($[24] !== isSuggestion || $[25] !== t5 || $[26] !== t6 || $[27] !== t7 || $[28] !== t8 || $[29] !== threadIdRef) {
-    t9 = {
-      threadIdRef,
-      isSuggestion,
-      append: t5,
-      cancelRun: t6,
-      loadEarlier: t7,
-      connectVoice: t8
-    };
-    $[24] = isSuggestion;
-    $[25] = t5;
-    $[26] = t6;
-    $[27] = t7;
-    $[28] = t8;
-    $[29] = threadIdRef;
-    $[30] = t9;
-  } else t9 = $[30];
-  return t9;
-};
-function createValueAccessor(value) {
-  return () => value;
-}
-var createTaskAccessor = (tasks, taskClients) => (selector) => {
-  if ("id" in selector) {
-    const task = tasks.find((candidate) => candidate.id === selector.id);
-    return taskClients.get({ key: task ? getTaskKey(task) : selector.id });
-  }
-  return taskClients.get(selector);
-};
-var createMessageAccessor = (messages) => (selector) => {
-  if ("id" in selector) return messages.get({ key: selector.id });
-  else return messages.get(selector);
-};
-var useThreadClient = (t0) => {
-  const $ = c(94);
-  const { runtime } = t0;
-  const runtimeState = useSubscribable(runtime);
-  const { threadIdRef, isSuggestion, append, cancelRun, loadEarlier, connectVoice } = useThreadRuntimeBinding(runtime, runtimeState.isRunning);
-  let t1;
-  if ($[0] !== isSuggestion || $[1] !== runtime.composer || $[2] !== threadIdRef) {
-    t1 = ComposerClient({
-      runtime: runtime.composer,
-      threadIdRef,
-      isSuggestion
-    });
-    $[0] = isSuggestion;
-    $[1] = runtime.composer;
-    $[2] = threadIdRef;
-    $[3] = t1;
-  } else t1 = $[3];
-  const composer = useClientResource(t1);
-  let t2;
-  if ($[4] !== runtimeState.suggestions) {
-    t2 = ThreadSuggestions(runtimeState.suggestions);
-    $[4] = runtimeState.suggestions;
-    $[5] = t2;
-  } else t2 = $[5];
-  const suggestions = useClientResource(t2);
-  let t3;
-  if ($[6] === Symbol.for("react.memo_cache_sentinel")) {
-    t3 = createTaskDeriver();
-    $[6] = t3;
-  } else t3 = $[6];
-  const taskDeriver = t3;
-  let t4;
-  if ($[7] !== runtimeState.messages) {
-    t4 = taskDeriver(runtimeState.messages);
-    $[7] = runtimeState.messages;
-    $[8] = t4;
-  } else t4 = $[8];
-  const tasks = t4;
-  let t5;
-  if ($[9] !== tasks) {
-    t5 = tasks.map(_temp28);
-    $[9] = tasks;
-    $[10] = t5;
-  } else t5 = $[10];
-  const taskClients = useClientLookup(t5);
-  const submission = composer.state.submission;
-  const inTransit = composer.state.inTransit;
-  let t6;
-  if ($[11] !== inTransit) {
-    t6 = inTransit ?? [];
-    $[11] = inTransit;
-    $[12] = t6;
-  } else t6 = $[12];
-  let t7;
-  if ($[13] !== submission) {
-    t7 = submission ? [submission] : [];
-    $[13] = submission;
-    $[14] = t7;
-  } else t7 = $[14];
-  let t8;
-  if ($[15] !== t6 || $[16] !== t7) {
-    t8 = [...t6, ...t7];
-    $[15] = t6;
-    $[16] = t7;
-    $[17] = t8;
-  } else t8 = $[17];
-  const pending = t8;
-  let t9;
-  if ($[18] !== pending) {
-    t9 = pending.map(submissionThreadMessage);
-    $[18] = pending;
-    $[19] = t9;
-  } else t9 = $[19];
-  const pendingMessages = t9;
-  const lastIndex = runtimeState.messages.length - 1;
-  let t10;
-  if ($[20] !== lastIndex || $[21] !== pending || $[22] !== pendingMessages || $[23] !== runtime || $[24] !== runtimeState.messages || $[25] !== runtimeState.threadId || $[26] !== threadIdRef) {
-    let t112;
-    if ($[28] !== lastIndex || $[29] !== pending.length || $[30] !== runtime || $[31] !== runtimeState.threadId || $[32] !== threadIdRef) {
-      t112 = (m, index3) => {
-        const isLast = index3 === lastIndex && pending.length > 0 ? false : void 0;
-        return withKey(m.id, MessageClientById({
-          runtime,
-          id: m.id,
-          threadIdRef,
-          threadId: runtimeState.threadId,
-          isLast
-        }), [
-          runtime,
-          m.id,
-          threadIdRef,
-          runtimeState.threadId,
-          isLast
-        ]);
-      };
-      $[28] = lastIndex;
-      $[29] = pending.length;
-      $[30] = runtime;
-      $[31] = runtimeState.threadId;
-      $[32] = threadIdRef;
-      $[33] = t112;
-    } else t112 = $[33];
-    const t122 = runtimeState.messages.map(t112);
-    let t132;
-    if ($[34] !== pending || $[35] !== pendingMessages || $[36] !== runtimeState.messages.length) {
-      t132 = pending.map((row, index_0) => withKey(row.id, ThreadMessageClient({
-        message: pendingMessages[index_0],
-        submission: row,
-        index: runtimeState.messages.length + index_0,
-        isLast: index_0 === pending.length - 1
-      }), [
-        pendingMessages[index_0],
-        row,
-        runtimeState.messages.length,
-        index_0,
-        pending.length
-      ]));
-      $[34] = pending;
-      $[35] = pendingMessages;
-      $[36] = runtimeState.messages.length;
-      $[37] = t132;
-    } else t132 = $[37];
-    t10 = [...t122, ...t132];
-    $[20] = lastIndex;
-    $[21] = pending;
-    $[22] = pendingMessages;
-    $[23] = runtime;
-    $[24] = runtimeState.messages;
-    $[25] = runtimeState.threadId;
-    $[26] = threadIdRef;
-    $[27] = t10;
-  } else t10 = $[27];
-  const messages = useClientLookup(t10);
-  const t11 = messages.state.length === 0 && !runtimeState.isLoading;
-  const t12 = runtimeState.canResume ?? false;
-  let t13;
-  if ($[38] !== composer.state || $[39] !== messages.state || $[40] !== runtimeState.capabilities || $[41] !== runtimeState.extras || $[42] !== runtimeState.hasEarlier || $[43] !== runtimeState.isDisabled || $[44] !== runtimeState.isLoading || $[45] !== runtimeState.isLoadingEarlier || $[46] !== runtimeState.isRunning || $[47] !== runtimeState.isSendDisabled || $[48] !== runtimeState.speech || $[49] !== runtimeState.state || $[50] !== runtimeState.suggestions || $[51] !== runtimeState.voice || $[52] !== t11 || $[53] !== t12 || $[54] !== tasks) {
-    t13 = {
-      isEmpty: t11,
-      isDisabled: runtimeState.isDisabled,
-      isSendDisabled: runtimeState.isSendDisabled,
-      isLoading: runtimeState.isLoading,
-      hasEarlier: runtimeState.hasEarlier,
-      isLoadingEarlier: runtimeState.isLoadingEarlier,
-      isRunning: runtimeState.isRunning,
-      canResume: t12,
-      capabilities: runtimeState.capabilities,
-      state: runtimeState.state,
-      suggestions: runtimeState.suggestions,
-      extras: runtimeState.extras,
-      speech: runtimeState.speech,
-      voice: runtimeState.voice,
-      composer: composer.state,
-      messages: messages.state,
-      tasks
-    };
-    $[38] = composer.state;
-    $[39] = messages.state;
-    $[40] = runtimeState.capabilities;
-    $[41] = runtimeState.extras;
-    $[42] = runtimeState.hasEarlier;
-    $[43] = runtimeState.isDisabled;
-    $[44] = runtimeState.isLoading;
-    $[45] = runtimeState.isLoadingEarlier;
-    $[46] = runtimeState.isRunning;
-    $[47] = runtimeState.isSendDisabled;
-    $[48] = runtimeState.speech;
-    $[49] = runtimeState.state;
-    $[50] = runtimeState.suggestions;
-    $[51] = runtimeState.voice;
-    $[52] = t11;
-    $[53] = t12;
-    $[54] = tasks;
-    $[55] = t13;
-  } else t13 = $[55];
-  const state = t13;
-  let t14;
-  if ($[56] !== state) {
-    t14 = () => state;
-    $[56] = state;
-    $[57] = t14;
-  } else t14 = $[57];
-  let t15;
-  if ($[58] !== composer.methods) {
-    t15 = createValueAccessor(composer.methods);
-    $[58] = composer.methods;
-    $[59] = t15;
-  } else t15 = $[59];
-  let t16;
-  if ($[60] !== suggestions.methods) {
-    t16 = createValueAccessor(suggestions.methods);
-    $[60] = suggestions.methods;
-    $[61] = t16;
-  } else t16 = $[61];
-  let t17;
-  if ($[62] !== taskClients || $[63] !== tasks) {
-    t17 = createTaskAccessor(tasks, taskClients);
-    $[62] = taskClients;
-    $[63] = tasks;
-    $[64] = t17;
-  } else t17 = $[64];
-  const t18 = runtime.deleteMessage;
-  const t19 = runtime.startRun;
-  const t20 = runtime.resumeRun;
-  const t21 = runtime.importExternalState;
-  const t22 = runtime.getModelContext;
-  const t23 = runtime.export;
-  const t24 = runtime.import;
-  const t25 = runtime.reset;
-  const t26 = runtime.stopSpeaking;
-  const t27 = runtime.disconnectVoice;
-  const t28 = runtime.getVoiceVolume;
-  const t29 = runtime.subscribeVoiceVolume;
-  const t30 = runtime.muteVoice;
-  const t31 = runtime.unmuteVoice;
-  let t32;
-  if ($[65] !== messages) {
-    t32 = createMessageAccessor(messages);
-    $[65] = messages;
-    $[66] = t32;
-  } else t32 = $[66];
-  let t33;
-  if ($[67] !== runtime) {
-    t33 = createValueAccessor(runtime);
-    $[67] = runtime;
-    $[68] = t33;
-  } else t33 = $[68];
-  let t34;
-  if ($[69] !== append || $[70] !== cancelRun || $[71] !== connectVoice || $[72] !== loadEarlier || $[73] !== runtime.deleteMessage || $[74] !== runtime.disconnectVoice || $[75] !== runtime.export || $[76] !== runtime.getModelContext || $[77] !== runtime.getVoiceVolume || $[78] !== runtime.import || $[79] !== runtime.importExternalState || $[80] !== runtime.muteVoice || $[81] !== runtime.reset || $[82] !== runtime.resumeRun || $[83] !== runtime.startRun || $[84] !== runtime.stopSpeaking || $[85] !== runtime.subscribeVoiceVolume || $[86] !== runtime.unmuteVoice || $[87] !== t14 || $[88] !== t15 || $[89] !== t16 || $[90] !== t17 || $[91] !== t32 || $[92] !== t33) {
-    t34 = {
-      getState: t14,
-      composer: t15,
-      suggestions: t16,
-      task: t17,
-      append,
-      deleteMessage: t18,
-      startRun: t19,
-      resumeRun: t20,
-      importExternalState: t21,
-      cancelRun,
-      loadEarlier,
-      getModelContext: t22,
-      export: t23,
-      import: t24,
-      reset: t25,
-      stopSpeaking: t26,
-      connectVoice,
-      disconnectVoice: t27,
-      getVoiceVolume: t28,
-      subscribeVoiceVolume: t29,
-      muteVoice: t30,
-      unmuteVoice: t31,
-      message: t32,
-      __internal_getRuntime: t33
-    };
-    $[69] = append;
-    $[70] = cancelRun;
-    $[71] = connectVoice;
-    $[72] = loadEarlier;
-    $[73] = runtime.deleteMessage;
-    $[74] = runtime.disconnectVoice;
-    $[75] = runtime.export;
-    $[76] = runtime.getModelContext;
-    $[77] = runtime.getVoiceVolume;
-    $[78] = runtime.import;
-    $[79] = runtime.importExternalState;
-    $[80] = runtime.muteVoice;
-    $[81] = runtime.reset;
-    $[82] = runtime.resumeRun;
-    $[83] = runtime.startRun;
-    $[84] = runtime.stopSpeaking;
-    $[85] = runtime.subscribeVoiceVolume;
-    $[86] = runtime.unmuteVoice;
-    $[87] = t14;
-    $[88] = t15;
-    $[89] = t16;
-    $[90] = t17;
-    $[91] = t32;
-    $[92] = t33;
-    $[93] = t34;
-  } else t34 = $[93];
-  return t34;
-};
-var ThreadClient = resource(useThreadClient);
-function _temp16(part) {
-  return part.type === "text" ? part.text : "";
-}
-function _temp28(task) {
-  return withKey(getTaskKey(task), TaskClient({ task }), [task]);
-}
-
-// node_modules/@assistant-ui/core/dist/store/clients/thread-selection-events.js
-var useThreadSelectionEvents = (mainThreadId) => {
-  const $ = c(4);
-  const emit = useAssistantEmit();
-  const previousMainThreadIdRef = useRef3(mainThreadId);
-  let t0;
-  let t1;
-  if ($[0] !== emit || $[1] !== mainThreadId) {
-    t0 = () => {
-      const previousThreadId = previousMainThreadIdRef.current;
-      if (previousThreadId === mainThreadId) return;
-      previousMainThreadIdRef.current = mainThreadId;
-      emit("threads.selectionChanged", {
-        threadId: mainThreadId,
-        previousThreadId
-      });
-    };
-    t1 = [mainThreadId, emit];
-    $[0] = emit;
-    $[1] = mainThreadId;
-    $[2] = t0;
-    $[3] = t1;
-  } else {
-    t0 = $[2];
-    t1 = $[3];
-  }
-  useEffect2(t0, t1);
-};
-var useThreadListItemSelectionEvents = (threadId, isMain, t0) => {
-  const $ = c(8);
-  const wasMain = t0 === void 0 ? isMain : t0;
-  const emit = useAssistantEmit();
-  const t1 = isMain && wasMain;
-  let t2;
-  if ($[0] !== t1 || $[1] !== threadId) {
-    t2 = {
-      isMain: t1,
-      threadId
-    };
-    $[0] = t1;
-    $[1] = threadId;
-    $[2] = t2;
-  } else t2 = $[2];
-  const selectionRef = useRef3(t2);
-  let t3;
-  let t4;
-  if ($[3] !== emit || $[4] !== isMain || $[5] !== threadId) {
-    t3 = () => {
-      const previous3 = selectionRef.current;
-      if (previous3.isMain === isMain && previous3.threadId === threadId) return;
-      selectionRef.current = {
-        isMain,
-        threadId
-      };
-      emit(isMain ? "threadListItem.switchedTo" : "threadListItem.switchedAway", { threadId });
-    };
-    t4 = [
-      isMain,
-      threadId,
-      emit
-    ];
-    $[3] = emit;
-    $[4] = isMain;
-    $[5] = threadId;
-    $[6] = t3;
-    $[7] = t4;
-  } else {
-    t3 = $[6];
-    t4 = $[7];
-  }
-  useEffect2(t3, t4);
-};
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/handle-thread-list-action.js
-var handleThreadListAction = (action, execute) => handleRuntimeAction(`thread list ${action}`, execute);
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-list-item-runtime-client.js
-var useThreadListItemClient = (t0) => {
-  const $ = c(27);
-  const { runtime, mainThreadIsRunning: t1 } = t0;
-  const mainThreadIsRunning = t1 === void 0 ? false : t1;
-  const runtimeState = useSubscribable(runtime);
-  let t2;
-  bb0: {
-    const isRunning = runtimeState.isRunning || runtimeState.isMain && mainThreadIsRunning;
-    if (isRunning === runtimeState.isRunning) {
-      t2 = runtimeState;
-      break bb0;
-    }
-    let t32;
-    if ($[0] !== isRunning || $[1] !== runtimeState) {
-      t32 = {
-        ...runtimeState,
-        isRunning
-      };
-      $[0] = isRunning;
-      $[1] = runtimeState;
-      $[2] = t32;
-    } else t32 = $[2];
-    t2 = t32;
-  }
-  const state = t2;
-  useThreadListItemSelectionEvents(runtimeState.id, runtimeState.isMain);
-  let t3;
-  if ($[3] !== state) {
-    t3 = () => state;
-    $[3] = state;
-    $[4] = t3;
-  } else t3 = $[4];
-  let t10;
-  let t4;
-  let t5;
-  let t6;
-  let t7;
-  let t8;
-  let t9;
-  if ($[5] !== runtime) {
-    t4 = (options) => handleThreadListAction("switch", () => runtime.switchTo(options));
-    t5 = (newTitle) => handleThreadListAction("rename", () => runtime.rename(newTitle));
-    t6 = (custom) => handleThreadListAction("update custom metadata", () => runtime.updateCustom(custom));
-    t7 = () => handleThreadListAction("archive", () => runtime.archive());
-    t8 = () => handleThreadListAction("unarchive", () => runtime.unarchive());
-    t9 = () => handleThreadListAction("delete", () => runtime.delete());
-    t10 = (options_0) => handleThreadListAction("generate title", () => runtime.generateTitle(options_0));
-    $[5] = runtime;
-    $[6] = t10;
-    $[7] = t4;
-    $[8] = t5;
-    $[9] = t6;
-    $[10] = t7;
-    $[11] = t8;
-    $[12] = t9;
-  } else {
-    t10 = $[6];
-    t4 = $[7];
-    t5 = $[8];
-    t6 = $[9];
-    t7 = $[10];
-    t8 = $[11];
-    t9 = $[12];
-  }
-  let t11;
-  if ($[13] !== runtime) {
-    t11 = () => runtime;
-    $[13] = runtime;
-    $[14] = t11;
-  } else t11 = $[14];
-  let t12;
-  if ($[15] !== runtime.detach || $[16] !== runtime.initialize || $[17] !== t10 || $[18] !== t11 || $[19] !== t3 || $[20] !== t4 || $[21] !== t5 || $[22] !== t6 || $[23] !== t7 || $[24] !== t8 || $[25] !== t9) {
-    t12 = {
-      getState: t3,
-      switchTo: t4,
-      rename: t5,
-      updateCustom: t6,
-      archive: t7,
-      unarchive: t8,
-      delete: t9,
-      generateTitle: t10,
-      initialize: runtime.initialize,
-      detach: runtime.detach,
-      __internal_getRuntime: t11
-    };
-    $[15] = runtime.detach;
-    $[16] = runtime.initialize;
-    $[17] = t10;
-    $[18] = t11;
-    $[19] = t3;
-    $[20] = t4;
-    $[21] = t5;
-    $[22] = t6;
-    $[23] = t7;
-    $[24] = t8;
-    $[25] = t9;
-    $[26] = t12;
-  } else t12 = $[26];
-  return t12;
-};
-var ThreadListItemClient = resource(useThreadListItemClient);
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/useAfterStateCommit.js
-var useAfterStateCommit = (renderedState, getLatestState) => {
-  const [session] = useState2(() => ({
-    committed: void 0,
-    unmounted: false,
-    waiters: /* @__PURE__ */ new Set(),
-    delayed: /* @__PURE__ */ new WeakMap()
-  }));
-  useEffect2(() => {
-    session.committed = { state: renderedState };
-    if (!Object.is(renderedState, getLatestState())) return;
-    const waiters = [...session.waiters];
-    session.waiters.clear();
-    for (const resolve of waiters) resolve();
-  });
-  useEffect2(() => {
-    session.unmounted = false;
-    return () => {
-      session.unmounted = true;
-      session.committed = void 0;
-      const waiters_0 = [...session.waiters];
-      session.waiters.clear();
-      for (const resolve_0 of waiters_0) resolve_0();
-    };
-  }, [session]);
-  return useCallback3((promise) => {
-    const cached = session.delayed.get(promise);
-    if (cached) return cached;
-    const delayed = promise.then((value) => new Promise((resolve_1) => {
-      const committed = session.committed;
-      if (session.unmounted || committed !== void 0 && Object.is(committed.state, getLatestState())) {
-        resolve_1(value);
-        return;
-      }
-      const release2 = () => {
-        clearTimeout(timeout);
-        session.waiters.delete(release2);
-        resolve_1(value);
-      };
-      const timeout = setTimeout(release2, 100);
-      session.waiters.add(release2);
-    }));
-    session.delayed.set(promise, delayed);
-    return delayed;
-  }, [session, getLatestState]);
-};
-
-// node_modules/@assistant-ui/core/dist/store/runtime-clients/thread-list-runtime-client.js
-var useThreadListItemClientById = (t0) => {
-  const $ = c(6);
-  const { runtime, id, mainThreadIsRunning } = t0;
-  let t1;
-  if ($[0] !== id || $[1] !== runtime) {
-    t1 = runtime.getItemById(id);
-    $[0] = id;
-    $[1] = runtime;
-    $[2] = t1;
-  } else t1 = $[2];
-  const threadListItemRuntime = t1;
-  let t2;
-  if ($[3] !== mainThreadIsRunning || $[4] !== threadListItemRuntime) {
-    t2 = ThreadListItemClient({
-      runtime: threadListItemRuntime,
-      mainThreadIsRunning
-    });
-    $[3] = mainThreadIsRunning;
-    $[4] = threadListItemRuntime;
-    $[5] = t2;
-  } else t2 = $[5];
-  return useResource(t2);
-};
-var ThreadListItemClientById = resource(useThreadListItemClientById);
-var useThreadListRuntimeBinding = (runtime, afterStateCommit) => {
-  const $ = c(23);
-  const emit = useAssistantEmit();
-  let t0;
-  let t1;
-  if ($[0] !== emit || $[1] !== runtime) {
-    t0 = () => runtime.unstable_subscribeThreadEvents((t22) => {
-      const { threadId, type } = t22;
-      if (threadId === runtime.getState().mainThreadId) return;
-      emit(`thread.${type}`, { threadId });
-    });
-    t1 = [runtime, emit];
-    $[0] = emit;
-    $[1] = runtime;
-    $[2] = t0;
-    $[3] = t1;
-  } else {
-    t0 = $[2];
-    t1 = $[3];
-  }
-  useEffect2(t0, t1);
-  let t2;
-  let t3;
-  if ($[4] !== runtime) {
-    t2 = (threadId_0, options) => handleThreadListAction("switch", () => runtime.switchToThread(threadId_0, options));
-    t3 = () => handleThreadListAction("create", () => runtime.switchToNewThread());
-    $[4] = runtime;
-    $[5] = t2;
-    $[6] = t3;
-  } else {
-    t2 = $[5];
-    t3 = $[6];
-  }
-  let t4;
-  let t5;
-  if ($[7] !== afterStateCommit || $[8] !== runtime) {
-    t4 = () => afterStateCommit(runtime.getLoadThreadsPromise());
-    t5 = () => afterStateCommit(runtime.reload());
-    $[7] = afterStateCommit;
-    $[8] = runtime;
-    $[9] = t4;
-    $[10] = t5;
-  } else {
-    t4 = $[9];
-    t5 = $[10];
-  }
-  let t6;
-  if ($[11] !== runtime) {
-    t6 = () => runtime.reloadMainThread();
-    $[11] = runtime;
-    $[12] = t6;
-  } else t6 = $[12];
-  let t7;
-  if ($[13] !== afterStateCommit || $[14] !== runtime) {
-    t7 = () => afterStateCommit(runtime.loadMore());
-    $[13] = afterStateCommit;
-    $[14] = runtime;
-    $[15] = t7;
-  } else t7 = $[15];
-  let t8;
-  if ($[16] !== t2 || $[17] !== t3 || $[18] !== t4 || $[19] !== t5 || $[20] !== t6 || $[21] !== t7) {
-    t8 = {
-      switchToThread: t2,
-      switchToNewThread: t3,
-      getLoadThreadsPromise: t4,
-      reload: t5,
-      reloadMainThread: t6,
-      loadMore: t7
-    };
-    $[16] = t2;
-    $[17] = t3;
-    $[18] = t4;
-    $[19] = t5;
-    $[20] = t6;
-    $[21] = t7;
-    $[22] = t8;
-  } else t8 = $[22];
-  return t8;
-};
-function createValueAccessor2(value) {
-  return () => value;
-}
-var useThreadListClient = (t0) => {
-  const $ = c(39);
-  const { runtime, __internal_assistantRuntime } = t0;
-  const runtimeState = useSubscribable(runtime);
-  const afterStateCommit = useAfterStateCommit(runtimeState, runtime.getState);
-  useThreadSelectionEvents(runtimeState.mainThreadId);
-  const binding = useThreadListRuntimeBinding(runtime, afterStateCommit);
-  let t1;
-  if ($[0] !== runtime.main) {
-    t1 = ThreadClient({ runtime: runtime.main });
-    $[0] = runtime.main;
-    $[1] = t1;
-  } else t1 = $[1];
-  const main = useClientResource(t1);
-  let t2;
-  if ($[2] !== main.state || $[3] !== runtime || $[4] !== runtimeState.threadItems) {
-    t2 = Object.keys(runtimeState.threadItems).map((id) => withKey(id, ThreadListItemClientById({
-      runtime,
-      id,
-      mainThreadIsRunning: main.state.isRunning
-    }), [
-      runtime,
-      id,
-      main.state.isRunning
-    ]));
-    $[2] = main.state;
-    $[3] = runtime;
-    $[4] = runtimeState.threadItems;
-    $[5] = t2;
-  } else t2 = $[5];
-  const threadItems = useClientLookup(t2);
-  const t3 = runtimeState.newThreadId ?? null;
-  let t4;
-  if ($[6] !== main.state || $[7] !== runtimeState.archivedThreadIds || $[8] !== runtimeState.canUnarchive || $[9] !== runtimeState.hasMore || $[10] !== runtimeState.isLoading || $[11] !== runtimeState.isLoadingMore || $[12] !== runtimeState.loadError || $[13] !== runtimeState.mainThreadId || $[14] !== runtimeState.switchError || $[15] !== runtimeState.threadIds || $[16] !== t3 || $[17] !== threadItems.state) {
-    t4 = {
-      canUnarchive: runtimeState.canUnarchive,
-      mainThreadId: runtimeState.mainThreadId,
-      newThreadId: t3,
-      isLoading: runtimeState.isLoading,
-      loadError: runtimeState.loadError,
-      switchError: runtimeState.switchError,
-      isLoadingMore: runtimeState.isLoadingMore,
-      hasMore: runtimeState.hasMore,
-      threadIds: runtimeState.threadIds,
-      archivedThreadIds: runtimeState.archivedThreadIds,
-      threadItems: threadItems.state,
-      main: main.state
-    };
-    $[6] = main.state;
-    $[7] = runtimeState.archivedThreadIds;
-    $[8] = runtimeState.canUnarchive;
-    $[9] = runtimeState.hasMore;
-    $[10] = runtimeState.isLoading;
-    $[11] = runtimeState.isLoadingMore;
-    $[12] = runtimeState.loadError;
-    $[13] = runtimeState.mainThreadId;
-    $[14] = runtimeState.switchError;
-    $[15] = runtimeState.threadIds;
-    $[16] = t3;
-    $[17] = threadItems.state;
-    $[18] = t4;
-  } else t4 = $[18];
-  const state = t4;
-  let t5;
-  if ($[19] !== state) {
-    t5 = () => state;
-    $[19] = state;
-    $[20] = t5;
-  } else t5 = $[20];
-  let t6;
-  if ($[21] !== main.methods) {
-    t6 = createValueAccessor2(main.methods);
-    $[21] = main.methods;
-    $[22] = t6;
-  } else t6 = $[22];
-  let t7;
-  if ($[23] !== state || $[24] !== threadItems) {
-    t7 = (threadIdOrOptions) => {
-      if (threadIdOrOptions === "main") return threadItems.get({ key: state.mainThreadId });
-      if ("id" in threadIdOrOptions) return threadItems.get({ key: threadIdOrOptions.id });
-      const { index: index3, archived: t82 } = threadIdOrOptions;
-      const id_0 = (t82 === void 0 ? false : t82) ? state.archivedThreadIds[index3] : state.threadIds[index3];
-      return threadItems.get({ key: id_0 });
-    };
-    $[23] = state;
-    $[24] = threadItems;
-    $[25] = t7;
-  } else t7 = $[25];
-  const t8 = binding.switchToThread;
-  const t9 = binding.switchToNewThread;
-  const t10 = binding.getLoadThreadsPromise;
-  const t11 = binding.reload;
-  const t12 = binding.reloadMainThread;
-  const t13 = binding.loadMore;
-  let t14;
-  if ($[26] !== __internal_assistantRuntime) {
-    t14 = createValueAccessor2(__internal_assistantRuntime);
-    $[26] = __internal_assistantRuntime;
-    $[27] = t14;
-  } else t14 = $[27];
-  let t15;
-  if ($[28] !== binding.getLoadThreadsPromise || $[29] !== binding.loadMore || $[30] !== binding.reload || $[31] !== binding.reloadMainThread || $[32] !== binding.switchToNewThread || $[33] !== binding.switchToThread || $[34] !== t14 || $[35] !== t5 || $[36] !== t6 || $[37] !== t7) {
-    t15 = {
-      getState: t5,
-      thread: t6,
-      item: t7,
-      switchToThread: t8,
-      switchToNewThread: t9,
-      getLoadThreadsPromise: t10,
-      reload: t11,
-      reloadMainThread: t12,
-      loadMore: t13,
-      __internal_getAssistantRuntime: t14
-    };
-    $[28] = binding.getLoadThreadsPromise;
-    $[29] = binding.loadMore;
-    $[30] = binding.reload;
-    $[31] = binding.reloadMainThread;
-    $[32] = binding.switchToNewThread;
-    $[33] = binding.switchToThread;
-    $[34] = t14;
-    $[35] = t5;
-    $[36] = t6;
-    $[37] = t7;
-    $[38] = t15;
-  } else t15 = $[38];
-  return t15;
-};
-var ThreadListClient = resource(useThreadListClient);
-
-// node_modules/@assistant-ui/core/dist/store/clients/runtime-adapter.js
-var baseRuntimeAdapterTransformScopes = (scopes, parent) => {
-  scopes.thread ??= Derived({
-    source: "threads",
-    query: { type: "main" },
-    get: (aui) => aui.threads.thread("main")
-  });
-  scopes.threadListItem ??= Derived({
-    source: "threads",
-    query: { type: "main" },
-    get: (aui) => aui.threads.item("main")
-  });
-  scopes.composer ??= Derived({
-    source: "thread",
-    query: {},
-    get: (aui) => aui.threads.thread("main").composer()
-  });
-  if (!scopes.modelContext && parent.modelContext.source === null) scopes.modelContext = ModelContext();
-  if (!scopes.suggestions && parent.suggestions.source === null) scopes.suggestions = Derived({
-    source: "thread",
-    query: {},
-    get: (aui) => aui.thread.suggestions()
-  });
-};
-
-// node_modules/@assistant-ui/core/dist/react/RuntimeAdapter.js
-var useRuntimeAdapter = (runtime) => {
-  const $ = c(7);
-  const clientRef = useAssistantClientRef();
-  let t0;
-  if ($[0] !== clientRef || $[1] !== runtime) {
-    t0 = () => runtime.registerModelContextProvider(clientRef.current.modelContext());
-    $[0] = clientRef;
-    $[1] = runtime;
-    $[2] = t0;
-  } else t0 = $[2];
-  let t1;
-  if ($[3] !== runtime) {
-    t1 = [runtime];
-    $[3] = runtime;
-    $[4] = t1;
-  } else t1 = $[4];
-  useAssistantScopeEffect("modelContext", t0, t1);
-  let t2;
-  if ($[5] !== runtime) {
-    t2 = ThreadListClient({
-      runtime: runtime.threads,
-      __internal_assistantRuntime: runtime
-    });
-    $[5] = runtime;
-    $[6] = t2;
-  } else t2 = $[6];
-  return useResource(t2);
-};
-var RuntimeAdapter = resource(useRuntimeAdapter);
-var runtimeAdapterTransformScopes = (scopes, parent) => {
-  baseRuntimeAdapterTransformScopes(scopes, parent);
-  if (!scopes.tools && parent.tools.source === null) scopes.tools = Tools({});
-  if (!scopes.dataRenderers && parent.dataRenderers.source === null) scopes.dataRenderers = DataRenderers();
-};
-attachTransformScopes(useRuntimeAdapter, runtimeAdapterTransformScopes);
-
-// node_modules/@assistant-ui/store/dist/AuiProvider.js
-var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
-var EMPTY_CONFIG = AuiConfig({});
-var MountTapEffects = ({ effects }) => {
-  "use no memo";
-  useIsomorphicLayoutEffect(effects);
-  return null;
-};
-var AuiProvider = forwardRef(function AuiProvider2(props, ref) {
-  "use no memo";
-  const { config, children } = props;
-  const hasExtends = "extends" in props;
-  const hasValue = "value" in props;
-  const contextParent = useAssistantContextValue();
-  if (isDevelopment2) {
-    if (hasExtends && hasValue) throw new Error("AuiProvider: pass either `extends` or `value`, not both.");
-    if (hasExtends && props.extends === void 0) throw new Error("AuiProvider: `extends` must be a client or null, not undefined.");
-    if (hasExtends && !config) throw new Error("AuiProvider: `extends` requires a `config`.");
-    if (hasValue && config) throw new Error("AuiProvider: pass either `value` or `config`, not both.");
-    if (!hasValue && !config) throw new Error("AuiProvider: a `config` is required.");
-    if (!hasExtends && !hasValue && contextParent !== DefaultAssistantClient) throw new Error("A parent AuiProvider exists \u2014 pass extends={aui} to inherit it or extends={null} to isolate.");
-  }
-  const parent = hasExtends ? props.extends ?? DefaultAssistantClient : hasValue ? props.value ?? DefaultAssistantClient : contextParent;
-  const destroySignal = useHostDestroySignal();
-  const { client, effects } = useConfiguredAui(parent, config ?? EMPTY_CONFIG, destroySignal);
-  useImperativeHandle2(ref, () => client, [client]);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DestroySignalContext.Provider, {
-    value: destroySignal,
-    children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AssistantContext.Provider, {
-      value: client,
-      children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MountTapEffects, { effects: getTapEffects(parent) }),
-        effects && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MountTapEffects, { effects }),
-        children
-      ]
-    })
-  });
-});
-
-// node_modules/@assistant-ui/store/dist/RenderChildrenWithAccessor.js
-var useGetItemAccessor = (getItemState) => {
-  const aui = useAui();
-  const accessedRef = useRef3(false);
-  const currentValue = accessedRef.current ? null : getItemState(aui);
-  useAuiState(() => {
-    if (!accessedRef.current) return currentValue;
-    return getItemState(aui);
-  });
-  return () => {
-    accessedRef.current = true;
-    return getItemState(aui);
-  };
-};
-var EMPTY_OBJECT2 = Object.freeze({});
-function RenderChildrenWithAccessor(t0) {
-  const $ = c(3);
-  const { getItemState, children } = t0;
-  const getItem = useGetItemAccessor(getItemState);
-  let t1;
-  if ($[0] !== children || $[1] !== getItem) {
-    t1 = children(getItem);
-    $[0] = children;
-    $[1] = getItem;
-    $[2] = t1;
-  } else t1 = $[2];
-  return useMemoizedProplessComponent(t1);
-}
-var useMemoizedProplessComponent = (node2) => {
-  const el = typeof node2 === "object" && node2 != null && "type" in node2 ? node2 : null;
-  const resultType = el?.type;
-  const resultKey = el?.key;
-  const resultProps = typeof el?.props === "object" && el.props != null && Object.entries(el.props).length === 0 ? EMPTY_OBJECT2 : el?.props;
-  return useMemo2(() => el, [
-    resultType,
-    resultKey,
-    resultProps
-  ]) ?? node2;
-};
-
-// node_modules/@assistant-ui/store/dist/useAuiEvent.js
-var useAuiEvent = (selector, callback) => {
-  const $ = c(11);
-  const aui = useAui();
-  const callbackRef = useEffectEvent2(callback);
-  let t0;
-  if ($[0] !== selector) {
-    t0 = normalizeEventSelector(selector);
-    $[0] = selector;
-    $[1] = t0;
-  } else t0 = $[1];
-  const { scope, event } = t0;
-  let t1;
-  if ($[2] !== aui || $[3] !== callbackRef || $[4] !== event || $[5] !== scope) {
-    t1 = () => aui.on({
-      scope,
-      event
-    }, callbackRef);
-    $[2] = aui;
-    $[3] = callbackRef;
-    $[4] = event;
-    $[5] = scope;
-    $[6] = t1;
-  } else t1 = $[6];
-  let t2;
-  if ($[7] !== aui || $[8] !== event || $[9] !== scope) {
-    t2 = [
-      aui,
-      scope,
-      event
-    ];
-    $[7] = aui;
-    $[8] = event;
-    $[9] = scope;
-    $[10] = t2;
-  } else t2 = $[10];
-  useEffect2(t1, t2);
-};
-
-// node_modules/@assistant-ui/core/dist/react/AssistantProvider.js
-var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
-var getRenderComponent = (runtime) => {
-  return runtime._core?.RenderComponent;
-};
-var AssistantProviderInner = ({ runtime, aui, config, children }) => {
-  "use no memo";
-  const RenderComponent = getRenderComponent(runtime);
-  const merged = AuiConfig({
-    ...config,
-    threads: RuntimeAdapter(runtime)
-  });
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(AuiProvider, {
-    extends: aui,
-    config: merged,
-    children: [RenderComponent && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(RenderComponent, {}), children]
-  });
-};
-var AssistantProviderBase = memo((t0) => {
-  const $ = c(5);
-  const { runtime, aui: t1, config, children } = t0;
-  const aui = t1 === void 0 ? null : t1;
-  let t2;
-  if ($[0] !== aui || $[1] !== children || $[2] !== config || $[3] !== runtime) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AssistantProviderInner, {
-      runtime,
-      aui,
-      config,
-      children
-    });
-    $[0] = aui;
-    $[1] = children;
-    $[2] = config;
-    $[3] = runtime;
-    $[4] = t2;
-  } else t2 = $[4];
-  return t2;
-});
-
-// node_modules/@assistant-ui/core/dist/react/runtimes/useRuntimeAdapters.js
-var RuntimeAdaptersContext = createContext(null);
-var useRuntimeAdapters = () => {
-  return useContext2(RuntimeAdaptersContext);
-};
-
-// node_modules/@assistant-ui/core/dist/react/providers/AttachmentByIndexProvider.js
-var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
-var MessageAttachmentByIndexProvider = (t0) => {
-  const $ = c(6);
-  const { index: index3, children } = t0;
-  const aui = useAui();
-  let t1;
-  if ($[0] !== index3) {
-    t1 = AuiConfig({ attachment: Derived({
-      source: "message",
-      query: {
-        type: "index",
-        index: index3
       },
-      get: (aui_0) => aui_0.message.attachment({ index: index3 })
-    }) });
-    $[0] = index3;
-    $[1] = t1;
-  } else t1 = $[1];
-  const config = t1;
-  let t2;
-  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AuiProvider, {
-      extends: aui,
-      config,
-      children
+      getState: () => {
+        return getThreadListItemState(this._core, threadId);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
     });
-    $[2] = aui;
-    $[3] = children;
-    $[4] = config;
-    $[5] = t2;
-  } else t2 = $[5];
-  return t2;
-};
-
-// node_modules/@assistant-ui/core/dist/react/providers/MessageByIndexProvider.js
-var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
-var MessageByIndexProvider = (t0) => {
-  const $ = c(6);
-  const { index: index3, children } = t0;
-  const aui = useAui();
-  let t1;
-  if ($[0] !== index3) {
-    t1 = AuiConfig({
-      message: Derived({
-        source: "thread",
-        query: {
+  }
+  getById(threadId) {
+    let resolved = false;
+    return new this._runtimeFactory(new NestedSubscriptionSubject({
+      path: {
+        ref: `threads[threadId=${JSON.stringify(threadId)}]`,
+        threadSelector: {
+          type: "threadId",
+          threadId
+        }
+      },
+      getState: () => {
+        const runtime = this._core.getThreadRuntimeCore(threadId);
+        if (runtime === void 0 && resolved) return SKIP_UPDATE;
+        resolved = true;
+        return runtime ?? EMPTY_THREAD_CORE;
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._createItemStateBinding(threadId));
+  }
+  getItemByIndex(idx) {
+    return new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
+      path: {
+        ref: `threadItems[${idx}]`,
+        threadSelector: {
           type: "index",
-          index: index3
-        },
-        get: (aui_0) => aui_0.thread.message({ index: index3 })
-      }),
-      composer: Derived({
-        source: "message",
-        query: {},
-        get: (aui_1) => aui_1.thread.message({ index: index3 }).composer()
-      })
-    });
-    $[0] = index3;
-    $[1] = t1;
-  } else t1 = $[1];
-  const config = t1;
-  let t2;
-  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AuiProvider, {
-      extends: aui,
-      config,
-      children
-    });
-    $[2] = aui;
-    $[3] = children;
-    $[4] = config;
-    $[5] = t2;
-  } else t2 = $[5];
-  return t2;
-};
-
-// node_modules/@assistant-ui/core/dist/react/providers/PartByIndexProvider.js
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
-var PartByIndexProvider = (t0) => {
-  const $ = c(6);
-  const { index: index3, children } = t0;
-  const aui = useAui();
-  let t1;
-  if ($[0] !== index3) {
-    t1 = AuiConfig({ part: Derived({
-      source: "message",
-      query: {
-        type: "index",
-        index: index3
+          index: idx
+        }
       },
-      get: (aui_0) => aui_0.message.part({ index: index3 })
-    }) });
-    $[0] = index3;
-    $[1] = t1;
-  } else t1 = $[1];
-  const config = t1;
-  let t2;
-  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AuiProvider, {
-      extends: aui,
-      config,
-      children
-    });
-    $[2] = aui;
-    $[3] = children;
-    $[4] = config;
-    $[5] = t2;
-  } else t2 = $[5];
-  return t2;
-};
-
-// node_modules/@assistant-ui/core/dist/react/providers/TextMessagePartProvider.js
-var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-var useTextMessagePartClient = (t0) => {
-  const $ = c(7);
-  const { text: text7, isRunning } = t0;
-  let t1;
-  if ($[0] !== isRunning) {
-    t1 = isRunning ? { type: "running" } : { type: "complete" };
-    $[0] = isRunning;
-    $[1] = t1;
-  } else t1 = $[1];
-  let t2;
-  if ($[2] !== t1 || $[3] !== text7) {
-    t2 = {
-      type: "text",
-      text: text7,
-      status: t1
-    };
-    $[2] = t1;
-    $[3] = text7;
-    $[4] = t2;
-  } else t2 = $[4];
-  const state = t2;
-  let t3;
-  if ($[5] !== state) {
-    t3 = {
-      getState: () => state,
-      addToolResult: _temp17,
-      resumeToolCall: _temp29,
-      respondToToolApproval: _temp35,
-      unstable_recordInteraction: _temp44
-    };
-    $[5] = state;
-    $[6] = t3;
-  } else t3 = $[6];
-  return t3;
-};
-var TextMessagePartClient = resource(useTextMessagePartClient);
-var TextMessagePartProvider = (t0) => {
-  const $ = c(7);
-  const { text: text7, isRunning: t1, children } = t0;
-  const isRunning = t1 === void 0 ? false : t1;
-  const aui = useAui();
-  let t2;
-  if ($[0] !== isRunning || $[1] !== text7) {
-    t2 = AuiConfig({ part: TextMessagePartClient({
-      text: text7,
-      isRunning
-    }) });
-    $[0] = isRunning;
-    $[1] = text7;
-    $[2] = t2;
-  } else t2 = $[2];
-  const config = t2;
-  let t3;
-  if ($[3] !== aui || $[4] !== children || $[5] !== config) {
-    t3 = /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AuiProvider, {
-      extends: aui,
-      config,
-      children
-    });
-    $[3] = aui;
-    $[4] = children;
-    $[5] = config;
-    $[6] = t3;
-  } else t3 = $[6];
-  return t3;
-};
-function _temp17() {
-  throw new Error("Not supported");
-}
-function _temp29() {
-  throw new Error("Not supported");
-}
-function _temp35() {
-  throw new Error("Not supported");
-}
-async function _temp44() {
-  throw new Error("Not supported");
-}
-
-// node_modules/@assistant-ui/core/dist/utils/getGroupStatus.js
-var getGroupStatus = (parts) => {
-  for (const part of parts) if (part?.status.type === "running") return RUNNING_STATUS;
-  return parts.at(-1)?.status ?? COMPLETE_STATUS;
-};
-var getGroupSummary = (parts, indices) => {
-  const counts = {
-    running: 0,
-    complete: 0,
-    incomplete: 0,
-    requiresAction: 0
-  };
-  let status = COMPLETE_STATUS;
-  let isRunning = false;
-  let startedAt;
-  let completedAt;
-  let isSettled = true;
-  for (const index3 of indices) {
-    const timing2 = parts[index3]?.timing;
-    if (timing2) {
-      startedAt = Math.min(startedAt ?? timing2.startedAt, timing2.startedAt);
-      if (timing2.completedAt === void 0) isSettled = false;
-      else completedAt = Math.max(completedAt ?? timing2.completedAt, timing2.completedAt);
-    }
-    status = parts[index3]?.status ?? COMPLETE_STATUS;
-    switch (status.type) {
-      case "running":
-        counts.running++;
-        isRunning = true;
-        break;
-      case "complete":
-        counts.complete++;
-        break;
-      case "incomplete":
-        counts.incomplete++;
-        break;
-      case "requires-action":
-        counts.requiresAction++;
-    }
+      getState: () => {
+        return getThreadListItemState(this._core, this._core.threadIds[idx]);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._core);
   }
-  const timing = startedAt === void 0 ? void 0 : !isRunning && isSettled && completedAt !== void 0 ? {
-    startedAt,
-    completedAt
-  } : { startedAt };
-  return {
-    status: isRunning ? RUNNING_STATUS : status,
-    counts,
-    ...timing && { timing }
-  };
+  getArchivedItemByIndex(idx) {
+    return new ThreadListItemRuntimeImpl(new ShallowMemoizeSubject({
+      path: {
+        ref: `archivedThreadItems[${idx}]`,
+        threadSelector: {
+          type: "archiveIndex",
+          index: idx
+        }
+      },
+      getState: () => {
+        return getThreadListItemState(this._core, this._core.archivedThreadIds[idx]);
+      },
+      subscribe: (callback) => this._core.subscribe(callback)
+    }), this._core);
+  }
+  getItemById(threadId) {
+    return new ThreadListItemRuntimeImpl(this._createItemStateBinding(threadId), this._core);
+  }
 };
 
-// node_modules/@assistant-ui/core/dist/store/clients/chain-of-thought-client.js
-var useChainOfThoughtClient = (t0) => {
-  const $ = c(11);
-  const { parts, getMessagePart } = t0;
-  const [collapsed, setCollapsed] = useState2(true);
-  let t1;
-  if ($[0] !== parts) {
-    t1 = getGroupStatus(parts);
-    $[0] = parts;
-    $[1] = t1;
-  } else t1 = $[1];
-  const status = t1;
-  let t2;
-  if ($[2] !== collapsed || $[3] !== parts || $[4] !== status) {
-    t2 = {
-      parts,
-      collapsed,
-      status
-    };
-    $[2] = collapsed;
-    $[3] = parts;
-    $[4] = status;
-    $[5] = t2;
-  } else t2 = $[5];
-  const state = t2;
-  let t3;
-  if ($[6] !== state) {
-    t3 = () => state;
-    $[6] = state;
-    $[7] = t3;
-  } else t3 = $[7];
-  let t4;
-  if ($[8] !== getMessagePart || $[9] !== t3) {
-    t4 = {
-      getState: t3,
-      setCollapsed,
-      part: getMessagePart
-    };
-    $[8] = getMessagePart;
-    $[9] = t3;
-    $[10] = t4;
-  } else t4 = $[10];
-  return t4;
-};
-var ChainOfThoughtClient = resource(useChainOfThoughtClient);
-
-// node_modules/@assistant-ui/core/dist/react/providers/ChainOfThoughtByIndicesProvider.js
-var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
-var ChainOfThoughtPartsContext = createContext(null);
-var ChainOfThoughtByIndicesProvider = (t0) => {
-  const $ = c(13);
-  const { startIndex, endIndex, children } = t0;
-  const parts = useAuiState(_temp18).slice(startIndex, endIndex + 1);
-  let t1;
-  if ($[0] !== endIndex || $[1] !== startIndex) {
-    t1 = (s_0) => getMessagePartKeys(s_0.message.parts).slice(startIndex, endIndex + 1);
-    $[0] = endIndex;
-    $[1] = startIndex;
-    $[2] = t1;
-  } else t1 = $[2];
-  const partKeys = useAuiState(useShallowSelector(t1));
-  let t2;
-  if ($[3] !== partKeys || $[4] !== startIndex) {
-    t2 = {
-      partKeys,
-      startIndex
-    };
-    $[3] = partKeys;
-    $[4] = startIndex;
-    $[5] = t2;
-  } else t2 = $[5];
-  const partsContext = t2;
-  const parentAui = useAui();
-  const config = AuiConfig({ chainOfThought: ChainOfThoughtClient({
-    parts,
-    getMessagePart: (t3) => {
-      const { index: index3 } = t3;
-      if (index3 < 0 || index3 >= parts.length) throw new Error(`ChainOfThought part index ${index3} is out of bounds (0..${parts.length - 1})`);
-      return parentAui.message.part({ index: startIndex + index3 });
-    }
-  }) });
-  let t4;
-  if ($[6] !== children || $[7] !== config || $[8] !== parentAui) {
-    t4 = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AuiProvider, {
-      extends: parentAui,
-      config,
-      children
-    });
-    $[6] = children;
-    $[7] = config;
-    $[8] = parentAui;
-    $[9] = t4;
-  } else t4 = $[9];
-  let t5;
-  if ($[10] !== partsContext || $[11] !== t4) {
-    t5 = /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ChainOfThoughtPartsContext.Provider, {
-      value: partsContext,
-      children: t4
-    });
-    $[10] = partsContext;
-    $[11] = t4;
-    $[12] = t5;
-  } else t5 = $[12];
-  return t5;
-};
-function _temp18(s) {
-  return s.message.parts;
-}
-
-// node_modules/@assistant-ui/core/dist/react/providers/SuggestionByIndexProvider.js
-var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
-var SuggestionByIndexProvider = (t0) => {
-  const $ = c(6);
-  const { index: index3, children } = t0;
-  const aui = useAui();
-  let t1;
-  if ($[0] !== index3) {
-    t1 = AuiConfig({ suggestion: Derived({
-      source: "suggestions",
-      query: { index: index3 },
-      get: (aui_0) => aui_0.suggestions.suggestion({ index: index3 })
-    }) });
-    $[0] = index3;
-    $[1] = t1;
-  } else t1 = $[1];
-  const config = t1;
-  let t2;
-  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AuiProvider, {
-      extends: aui,
-      config,
-      children
-    });
-    $[2] = aui;
-    $[3] = children;
-    $[4] = config;
-    $[5] = t2;
-  } else t2 = $[5];
-  return t2;
+// node_modules/@assistant-ui/core/dist/runtime/api/assistant-runtime.js
+var AssistantRuntimeImpl = class {
+  threads;
+  _thread;
+  _core;
+  constructor(_core) {
+    this._core = _core;
+    this.threads = new ThreadListRuntimeImpl(_core.threads);
+    this._thread = this.threads.main;
+    this.__internal_bindMethods();
+  }
+  __internal_bindMethods() {
+    this.registerModelContextProvider = this.registerModelContextProvider.bind(this);
+  }
+  get thread() {
+    return this._thread;
+  }
+  registerModelContextProvider(provider) {
+    return this._core.registerModelContextProvider(provider);
+  }
 };
 
 // node_modules/@assistant-ui/core/dist/react/runtimes/external-store-history-copy.js
@@ -16213,8 +17488,8 @@ var ExternalStoreHistoryCopy = class {
       return message;
     }
   }
-  branch() {
-    return (this.thread?.messages ?? []).filter((message) => !message.metadata.isOptimistic && !message.id.startsWith("__external_store_fallback_") && !isErrorMessageId(message.id) && !(message.role === "assistant" && message.status.type === "running")).map((message) => {
+  branch(messages = this.thread?.messages ?? []) {
+    return messages.filter((message) => !message.metadata.isOptimistic && !message.id.startsWith("__external_store_fallback_") && !isErrorMessageId(message.id) && !(message.role === "assistant" && message.status.type === "running")).map((message) => {
       const logs = this.interactions.get(message.id);
       if (!logs) return message;
       const cached = this.overlaid.get(message);
@@ -16237,8 +17512,8 @@ var ExternalStoreHistoryCopy = class {
       return copy;
     });
   }
-  seed() {
-    for (const message of this.branch()) if (!this.copied.has(message.id) && !this.failedIds.has(message.id)) this.copied.set(message.id, this.signature(message));
+  seed(messages) {
+    for (const message of this.branch(messages)) if (!this.copied.has(message.id) && !this.failedIds.has(message.id)) this.copied.set(message.id, this.signature(message));
   }
   attach(thread, history) {
     if (history !== this.lastHistory) {
@@ -16252,9 +17527,14 @@ var ExternalStoreHistoryCopy = class {
     this.thread = thread;
     this.history = history;
     this.seed();
-    const offStart = thread.unstable_on("runStart", () => this.seed());
+    let idleMessages = thread.messages;
+    const offState = thread.subscribe(() => {
+      if (!getThreadRuntimeCoreIsRunning(thread)) idleMessages = thread.messages;
+    });
+    const offStart = thread.unstable_on("runStart", () => this.seed(idleMessages));
     const offEnd = thread.unstable_on("runEnd", () => this.schedule());
     return () => {
+      offState();
       offStart();
       offEnd();
       if (this.timer !== void 0) clearTimeout(this.timer);
@@ -16335,7 +17615,7 @@ var useIsRemoteThreadRuntimeHosted = () => {
 
 // node_modules/@assistant-ui/core/dist/react/runtimes/useExternalStoreRuntime.js
 var useRuntimeLifetime = (isHosted, lifetime, runtime) => {
-  useInsertionEffect3(() => {
+  useInsertionEffect2(() => {
     if (isHosted) return;
     const generation = ++lifetime.generation;
     return () => queueMicrotask(() => {
@@ -16351,6 +17631,38 @@ var useRuntimeLifetime = (isHosted, lifetime, runtime) => {
       invalidateThreadRuntime(runtime.threads.getMainThreadRuntimeCore());
     };
   }, [runtime]);
+};
+var useHeldEventDelivery = (heldEvents) => {
+  const $ = c(2);
+  let t0;
+  if ($[0] !== heldEvents.current) {
+    t0 = () => {
+      for (const deliver of heldEvents.current.splice(0)) deliver();
+    };
+    $[0] = heldEvents.current;
+    $[1] = t0;
+  } else t0 = $[1];
+  useEffect2(t0);
+};
+var useAdapterSync = (runtime, adaptedStore) => {
+  const $ = c(4);
+  let t0;
+  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
+    t0 = [];
+    $[0] = t0;
+  } else t0 = $[0];
+  const heldEvents = useRef2(t0);
+  let t1;
+  if ($[1] !== adaptedStore || $[2] !== runtime) {
+    t1 = () => {
+      heldEvents.current.push(runtime.__internal_setAdapterHoldingEvents(adaptedStore));
+    };
+    $[1] = adaptedStore;
+    $[2] = runtime;
+    $[3] = t1;
+  } else t1 = $[3];
+  useIsomorphicLayoutEffect(t1);
+  useHeldEventDelivery(heldEvents);
 };
 var useHistoryCopy = (copiesHistory, history, historyCopy, runtime) => {
   const $ = c(6);
@@ -16401,9 +17713,9 @@ var useRuntimeModelContext = (modelContext, runtime) => {
 };
 var createAssistantRuntime = (runtime) => () => new AssistantRuntimeImpl(runtime);
 var useExternalStoreRuntime = (store) => {
-  const $ = c(13);
+  const $ = c(10);
   const { modelContext, feedback, history } = useRuntimeAdapters() ?? {};
-  const [historyCopy] = useState2(_temp19);
+  const [historyCopy] = useState2(_temp17);
   const copiesHistory = !!history?.unstable_copy && !store.unstable_persistsHistory && !store.adapters?.threadList;
   let t0;
   bb0: {
@@ -16448,74 +17760,153 @@ var useExternalStoreRuntime = (store) => {
   const isHosted = useIsRemoteThreadRuntimeHosted();
   const [lifetime] = useState2(_temp210);
   useRuntimeLifetime(isHosted, lifetime, runtime);
-  let t2;
-  if ($[8] !== adaptedStore || $[9] !== runtime) {
-    t2 = () => {
-      runtime.setAdapter(adaptedStore);
-    };
-    $[8] = adaptedStore;
-    $[9] = runtime;
-    $[10] = t2;
-  } else t2 = $[10];
-  useEffect2(t2);
+  useAdapterSync(runtime, adaptedStore);
   useHistoryCopy(copiesHistory, history, historyCopy, runtime);
   useRuntimeModelContext(modelContext, runtime);
-  let t3;
-  if ($[11] !== runtime) {
-    t3 = createAssistantRuntime(runtime);
-    $[11] = runtime;
-    $[12] = t3;
-  } else t3 = $[12];
-  const [assistantRuntime] = useState2(t3);
+  let t2;
+  if ($[8] !== runtime) {
+    t2 = createAssistantRuntime(runtime);
+    $[8] = runtime;
+    $[9] = t2;
+  } else t2 = $[9];
+  const [assistantRuntime] = useState2(t2);
   return assistantRuntime;
 };
-function _temp19() {
+function _temp17() {
   return new ExternalStoreHistoryCopy();
 }
 function _temp210() {
   return { generation: 0 };
 }
 
+// node_modules/@assistant-ui/core/dist/react/AssistantProvider.js
+var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+var getRenderComponent = (runtime) => {
+  return runtime._core?.RenderComponent;
+};
+var AssistantProviderInner = ({ runtime, aui, config, children }) => {
+  "use no memo";
+  const RenderComponent = getRenderComponent(runtime);
+  const merged = AuiConfig({
+    ...config,
+    threads: RuntimeAdapter(runtime)
+  });
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(AuiProvider, {
+    extends: aui,
+    config: merged,
+    children: [RenderComponent && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(RenderComponent, {}), children]
+  });
+};
+var AssistantProviderBase = memo((t0) => {
+  const $ = c(5);
+  const { runtime, aui: t1, config, children } = t0;
+  const aui = t1 === void 0 ? null : t1;
+  let t2;
+  if ($[0] !== aui || $[1] !== children || $[2] !== config || $[3] !== runtime) {
+    t2 = /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AssistantProviderInner, {
+      runtime,
+      aui,
+      config,
+      children
+    });
+    $[0] = aui;
+    $[1] = children;
+    $[2] = config;
+    $[3] = runtime;
+    $[4] = t2;
+  } else t2 = $[4];
+  return t2;
+});
+
+// node_modules/@assistant-ui/core/dist/utils/hasMessageId.js
+var idSets = /* @__PURE__ */ new WeakMap();
+var hasMessageId = (messages, id) => {
+  let set = idSets.get(messages);
+  if (!set) {
+    set = new Set(messages.map((message) => message.id));
+    idSets.set(messages, set);
+  }
+  return set.has(id);
+};
+
 // node_modules/@assistant-ui/core/dist/react/providers/MessageByIdProvider.js
 var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
 var MessageByIdProvider = (t0) => {
-  const $ = c(6);
+  const $ = c(22);
   const { id, children } = t0;
   const aui = useAui();
   let t1;
   if ($[0] !== id) {
-    t1 = AuiConfig({
+    t1 = (client) => hasMessageId(client.thread.getState().messages, id);
+    $[0] = id;
+    $[1] = t1;
+  } else t1 = $[1];
+  const isValid = t1;
+  let t2;
+  if ($[2] !== id || $[3] !== isValid) {
+    t2 = {
+      name: "MessageByIdProvider",
+      key: id,
+      isValid
+    };
+    $[2] = id;
+    $[3] = isValid;
+    $[4] = t2;
+  } else t2 = $[4];
+  const [messageCache, composerCache] = useLastValidCachePair(aui, t2);
+  let t3;
+  if ($[5] !== composerCache || $[6] !== id || $[7] !== isValid || $[8] !== messageCache) {
+    let t42;
+    if ($[10] !== id || $[11] !== isValid || $[12] !== messageCache) {
+      t42 = (aui_0) => messageCache.resolve(isValid(aui_0), () => aui_0.thread.message({ id }));
+      $[10] = id;
+      $[11] = isValid;
+      $[12] = messageCache;
+      $[13] = t42;
+    } else t42 = $[13];
+    let t5;
+    if ($[14] !== composerCache || $[15] !== id || $[16] !== isValid) {
+      t5 = (aui_1) => composerCache.resolve(isValid(aui_1), () => aui_1.thread.message({ id }).composer());
+      $[14] = composerCache;
+      $[15] = id;
+      $[16] = isValid;
+      $[17] = t5;
+    } else t5 = $[17];
+    t3 = AuiConfig({
       message: Derived({
         source: "thread",
         query: {
           type: "id",
           id
         },
-        get: (aui_0) => aui_0.thread.message({ id })
+        get: t42
       }),
       composer: Derived({
         source: "message",
         query: {},
-        get: (aui_1) => aui_1.thread.message({ id }).composer()
+        get: t5
       })
     });
-    $[0] = id;
-    $[1] = t1;
-  } else t1 = $[1];
-  const config = t1;
-  let t2;
-  if ($[2] !== aui || $[3] !== children || $[4] !== config) {
-    t2 = /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(AuiProvider, {
+    $[5] = composerCache;
+    $[6] = id;
+    $[7] = isValid;
+    $[8] = messageCache;
+    $[9] = t3;
+  } else t3 = $[9];
+  const config = t3;
+  let t4;
+  if ($[18] !== aui || $[19] !== children || $[20] !== config) {
+    t4 = /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(AuiProvider, {
       extends: aui,
       config,
       children
     });
-    $[2] = aui;
-    $[3] = children;
-    $[4] = config;
-    $[5] = t2;
-  } else t2 = $[5];
-  return t2;
+    $[18] = aui;
+    $[19] = children;
+    $[20] = config;
+    $[21] = t4;
+  } else t4 = $[21];
+  return t4;
 };
 
 // node_modules/@assistant-ui/core/dist/react/primitives/thread/ThreadMessages.js
@@ -16542,7 +17933,7 @@ var getComponent = (components, role, isEditing) => {
 var ThreadMessageComponent = (t0) => {
   const $ = c(6);
   const { components } = t0;
-  const role = useAuiState(_temp20);
+  const role = useAuiState(_temp18);
   const isEditing = useAuiState(_temp211);
   let t1;
   if ($[0] !== components || $[1] !== isEditing || $[2] !== role) {
@@ -16614,7 +18005,7 @@ var ThreadPrimitiveUnstable_MessageById = memo((t0) => {
 ThreadPrimitiveUnstable_MessageById.displayName = "ThreadPrimitive.Unstable_MessageById";
 var ThreadPrimitiveMessagesInner = ({ children }) => {
   const messageIds = useAuiState(useShallowSelector((s) => s.thread.messages.map((message) => message.id)));
-  return useMemo2(() => {
+  return useMemo3(() => {
     if (messageIds.length === 0) return null;
     return messageIds.map((messageId, index3) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MessageByIndexProvider, {
       index: index3,
@@ -16652,7 +18043,7 @@ var ThreadPrimitiveMessages = memo(ThreadPrimitiveMessagesImpl, (prev, next) => 
   if (prev.children || next.children) return prev.children === next.children;
   return isComponentsSame(prev.components, next.components);
 });
-function _temp20(s) {
+function _temp18(s) {
   return s.message.role;
 }
 function _temp211(s_0) {
@@ -16682,7 +18073,7 @@ var toNodeList = (value) => {
   return Array.isArray(value) ? value : [value];
 };
 var warn = (message, ...args) => {
-  if (typeof process !== "undefined" && false) console.warn(message, ...args);
+  if (false) console.warn(message, ...args);
 };
 var MAX_DEPTH2 = 64;
 var renderNode = (node2, components, Fallback, path2, depth2 = 0) => {
@@ -16697,19 +18088,22 @@ var renderNode = (node2, components, Fallback, path2, depth2 = 0) => {
     warn(`[generative-ui] Skipping malformed node at ${path2}:`, node2);
     return null;
   }
-  const { component, props, children, key } = node2;
+  const { component, props, children } = node2;
+  const key = typeof node2.key === "string" || typeof node2.key === "number" ? node2.key : path2;
   const Resolved = Object.hasOwn(components, component) ? components[component] : void 0;
   if (!Resolved) {
     if (Fallback) return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Fallback, {
       component,
       props
-    }, key ?? path2);
+    }, key);
     throw new GenerativeUIRenderError(component);
   }
+  const rendered = toNodeList(children).map((child, i) => renderNode(child, components, Fallback, `${path2}/${i}`, depth2 + 1));
   return createElement(Resolved, {
     ...props ?? {},
-    key: key ?? path2
-  }, ...toNodeList(children).map((child, i) => renderNode(child, components, Fallback, `${path2}/${i}`, depth2 + 1)));
+    key,
+    ...rendered.length > 0 && { children: rendered.length === 1 ? rendered[0] : rendered }
+  });
 };
 var GenerativeUIRender = (t0) => {
   const $ = c(11);
@@ -16749,7 +18143,7 @@ GenerativeUIRender.displayName = "GenerativeUIRender";
 var MessagePrimitiveGenerativeUI = (t0) => {
   const $ = c(4);
   const { components, spec, Fallback } = t0;
-  const storeSpec = useAuiState(_temp21);
+  const storeSpec = useAuiState(_temp19);
   const partSpec = spec ?? storeSpec;
   if (!partSpec) return null;
   let t1;
@@ -16767,13 +18161,24 @@ var MessagePrimitiveGenerativeUI = (t0) => {
   return t1;
 };
 MessagePrimitiveGenerativeUI.displayName = "MessagePrimitive.GenerativeUI";
-function _temp21(s) {
+function _temp19(s) {
   const part = s.part;
   return part?.type === "generative-ui" ? part.spec : void 0;
 }
 
-// node_modules/@assistant-ui/core/dist/react/primitives/message/MessageParts.js
-var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+// node_modules/@assistant-ui/core/dist/utils/resolveToolRender.js
+var resolveToolUI = (toolsState, part, byName) => {
+  const named = toolsState?.toolUIs[part.toolName]?.[0];
+  if (named?.render) return named;
+  if (byName) return { render: byName };
+  if (toolsState?.mcpApp && isMcpAppUri(part.mcp?.app?.resourceUri)) return { render: toolsState.mcpApp.render };
+  return null;
+};
+var resolveToolRender = (toolsState, part, byName) => {
+  return resolveToolUI(toolsState, part, byName)?.render ?? null;
+};
+
+// node_modules/@assistant-ui/core/dist/utils/groupMessageParts.js
 var createGroupState = (groupType) => {
   let start2 = -1;
   return {
@@ -16851,10 +18256,20 @@ var groupMessageParts = (messageTypes, useChainOfThought, partIds) => {
   }
   return ranges;
 };
+
+// node_modules/@assistant-ui/core/dist/utils/getDataRenderer.js
+var getDataRenderer = (registry, name2, inlineFallback) => {
+  const named = registry?.renderers[name2]?.[0];
+  if (named) return named;
+  return registry?.fallbacks[0] ?? inlineFallback;
+};
+
+// node_modules/@assistant-ui/core/dist/react/primitives/message/MessageParts.js
+var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
 var useMessagePartsGroups = (useChainOfThought) => {
   const $ = c(10);
   const messageTypes = useAuiState(useShallowSelector(_temp212));
-  const partIds = useAuiState(useShallowSelector(_temp36));
+  const partIds = useAuiState(useShallowSelector(_temp37));
   let t0;
   bb0: {
     if (messageTypes.length === 0) {
@@ -16931,11 +18346,6 @@ var ToolUIDisplay = (t0) => {
     $[10] = t2;
   } else t2 = $[10];
   return t2;
-};
-var getDataRenderer = (dataRenderers, name2, inlineFallback) => {
-  const named = dataRenderers.renderers[name2]?.[0];
-  if (named) return named;
-  return dataRenderers.fallbacks[0] ?? inlineFallback;
 };
 var DataUIDisplay = (t0) => {
   const $ = c(9);
@@ -17156,7 +18566,7 @@ var MessagePartComponent = (t0) => {
     }
     case "generative-ui": {
       if (!generativeUI?.components) {
-        if (typeof process !== "undefined" && false) console.warn("MessagePrimitive.Parts received a generative-ui part but no `components.generativeUI.components` allowlist was provided. Pass an allowlist or render with <MessagePrimitive.GenerativeUI />.");
+        if (false) console.warn("MessagePrimitive.Parts received a generative-ui part but no `components.generativeUI.components` allowlist was provided. Pass an allowlist or render with <MessagePrimitive.GenerativeUI />.");
         return null;
       }
       const t11 = part;
@@ -17433,7 +18843,7 @@ var MessagePrimitivePartsInner = (t0) => {
   const { children } = t0;
   const partKeys = useAuiState(useShallowSelector(_temp110));
   const contentLength = partKeys.length;
-  const isRunning = useAuiState(_temp102);
+  const isRunning = useAuiState(_temp103);
   const isEmptyRunning = contentLength === 0 && isRunning;
   if (contentLength === 0) {
     if (!isEmptyRunning) return null;
@@ -17612,13 +19022,13 @@ var MessagePrimitivePartsCompat = (t0) => {
   } else t4 = $[17];
   return t4;
 };
-function _temp30(c2) {
+function _temp20(c2) {
   return c2.type;
 }
 function _temp212(s) {
-  return s.message.parts.map(_temp30);
+  return s.message.parts.map(_temp20);
 }
-function _temp36(s_0) {
+function _temp37(s_0) {
   return getMessagePartKeys(s_0.message.parts);
 }
 function _temp45(s) {
@@ -17645,7 +19055,7 @@ function _temp03(s) {
 function _temp110(s) {
   return getMessagePartKeys(s.message.parts);
 }
-function _temp102(s_0) {
+function _temp103(s_0) {
   return (s_0.message.status?.type ?? "complete") === "running";
 }
 function _temp112(s) {
@@ -17658,21 +19068,75 @@ var makeChildNodeKey = (parent) => {
   const idx = parent.nextChildIdx++;
   return parent.nodeKey === "" ? String(idx) : `${parent.nodeKey}.${idx}`;
 };
-var claimIdKey = (frame, id) => {
-  if (id === void 0 || frame.claimed.has(id)) return void 0;
-  frame.claimed.add(id);
+var claimIdKey = (claimed, id) => {
+  if (id === void 0 || claimed.has(id)) return void 0;
+  claimed.add(id);
   return `id:${id}`;
 };
-var buildGroupTree = (paths, partIds) => {
+var memberSlot = (ancestorKeys, groupName, partId) => JSON.stringify([
+  ancestorKeys,
+  groupName,
+  partId
+]);
+var groupIdKeysByMember = (tree, partIds) => {
+  const keys2 = /* @__PURE__ */ new Map();
+  const visit2 = (nodes, ancestorKeys) => {
+    for (const node2 of nodes) {
+      if (node2.type !== "group") continue;
+      const groupKey = node2.idKey?.slice(3) ?? node2.nodeKey;
+      for (const index3 of node2.indices) {
+        const id = partIds[index3];
+        if (id?.includes(":")) keys2.set(memberSlot(ancestorKeys, node2.key, id), groupKey);
+      }
+      visit2(node2.children, [
+        ...ancestorKeys,
+        node2.key,
+        node2.idKey ?? node2.nodeKey
+      ]);
+    }
+  };
+  visit2(tree, []);
+  return keys2;
+};
+var buildGroupTree = (paths, partIds, previousIdKeys) => {
   const root4 = {
     key: "",
     nodeKey: "",
     indices: [],
     children: [],
     nextChildIdx: 0,
-    claimed: /* @__PURE__ */ new Set()
+    claimedPartIds: /* @__PURE__ */ new Set(),
+    claimedGroupIds: /* @__PURE__ */ new Set()
   };
   const stack = [root4];
+  const inheritIdKeys = (nodes, ancestorKeys) => {
+    if (!previousIdKeys) return nodes;
+    const claimed = new Set(nodes.flatMap((node2) => node2.type === "group" && node2.idKey ? [JSON.stringify([node2.key, node2.idKey.slice(3)])] : []));
+    return nodes.map((node2) => {
+      if (node2.type !== "group") return node2;
+      let previous3;
+      for (const index3 of node2.indices) {
+        const id = partIds?.[index3];
+        previous3 = id === void 0 ? void 0 : previousIdKeys.get(memberSlot(ancestorKeys, node2.key, id));
+        if (previous3 !== void 0) break;
+      }
+      let idKey = node2.idKey;
+      if (!partIds?.[node2.indices[0]]?.includes(":") && previous3?.includes(":")) {
+        const claim = JSON.stringify([node2.key, previous3]);
+        idKey = claimed.has(claim) ? void 0 : `id:${previous3}`;
+        claimed.add(claim);
+      }
+      return {
+        ...node2,
+        idKey,
+        children: inheritIdKeys(node2.children, [
+          ...ancestorKeys,
+          node2.key,
+          idKey ?? node2.nodeKey
+        ])
+      };
+    });
+  };
   const closeTop = () => {
     const closing = stack.pop();
     const parent = stack[stack.length - 1];
@@ -17681,7 +19145,7 @@ var buildGroupTree = (paths, partIds) => {
       type: "group",
       key: closing.key,
       nodeKey: closing.nodeKey,
-      idKey: claimIdKey(parent, id?.includes(":") ? id : void 0),
+      idKey: claimIdKey(parent.claimedGroupIds, id?.includes(":") ? id : void 0),
       indices: closing.indices,
       children: closing.children
     });
@@ -17699,7 +19163,8 @@ var buildGroupTree = (paths, partIds) => {
         indices: [],
         children: [],
         nextChildIdx: 0,
-        claimed: /* @__PURE__ */ new Set()
+        claimedPartIds: /* @__PURE__ */ new Set(),
+        claimedGroupIds: /* @__PURE__ */ new Set()
       });
     }
     const top = stack[stack.length - 1];
@@ -17707,12 +19172,12 @@ var buildGroupTree = (paths, partIds) => {
       type: "part",
       index: i,
       nodeKey: makeChildNodeKey(top),
-      idKey: claimIdKey(top, partIds?.[i])
+      idKey: claimIdKey(top.claimedPartIds, partIds?.[i])
     });
     for (let s = 1; s < stack.length; s++) stack[s].indices.push(i);
   }
   while (stack.length > 1) closeTop();
-  return root4.children;
+  return inheritIdKeys(root4.children, []);
 };
 
 // node_modules/@assistant-ui/core/dist/react/primitives/message/MessageGroupedParts.js
@@ -17756,23 +19221,113 @@ var renderGroupNode = (node2, parts, render2) => {
     children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_jsx_runtime13.Fragment, { children: node2.children.map((child) => renderGroupNode(child, parts, render2)) })
   }) }, JSON.stringify([node2.key, node2.idKey ?? node2.nodeKey]));
 };
-function MessagePrimitiveGroupedParts({ groupBy, indicator = "no-text", children }) {
-  const parts = useAuiState(useShallowSelector((s) => s.message.parts));
-  const toolUIs = useAuiState((s_0) => s_0.tools.toolUIs);
-  const isRunning = useAuiState((s_1) => indicator === "never" ? false : s_1.message.status?.type === "running");
-  const memoDep = groupBy[GROUPBY_MEMO_KEY] ?? groupBy;
-  const tree = useMemo2(() => {
+function MessagePrimitiveGroupedParts(t0) {
+  const $ = c(29);
+  const { groupBy, indicator: t1, children } = t0;
+  const indicator = t1 === void 0 ? "no-text" : t1;
+  const parts = useAuiState(useShallowSelector(_temp21));
+  const toolUIs = useAuiState(_temp213);
+  let t2;
+  if ($[0] !== indicator) {
+    t2 = (s_1) => indicator === "never" ? false : s_1.message.status?.type === "running";
+    $[0] = indicator;
+    $[1] = t2;
+  } else t2 = $[1];
+  const isRunning = useAuiState(t2);
+  const memoKey = groupBy[GROUPBY_MEMO_KEY];
+  let t3;
+  if ($[2] !== groupBy || $[3] !== memoKey) {
+    t3 = () => {
+      return {
+        idKeys: /* @__PURE__ */ new Map(),
+        memoKey,
+        groupBy
+      };
+    };
+    $[2] = groupBy;
+    $[3] = memoKey;
+    $[4] = t3;
+  } else t3 = $[4];
+  const [previous3, setPrevious] = useState2(t3);
+  const currentGroupBy = memoKey !== void 0 && previous3.memoKey === memoKey ? previous3.groupBy : groupBy;
+  let t4;
+  let t5;
+  if ($[5] !== currentGroupBy || $[6] !== parts || $[7] !== previous3.idKeys || $[8] !== toolUIs) {
+    const partKeys = getMessagePartKeys(parts);
     const context = { toolUIs };
-    return buildGroupTree(parts.map((part) => groupBy(part, context) ?? []), getMessagePartKeys(parts));
-  }, [
-    parts,
-    memoDep,
-    toolUIs
-  ]);
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [tree.map((node2) => renderGroupNode(node2, parts, children)), shouldShowIndicator(indicator, parts, isRunning) && children({
-    part: { type: "indicator" },
-    children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PartChildrenSentinel, {})
-  })] });
+    const tree = buildGroupTree(parts.map((part) => currentGroupBy(part, context) ?? []), partKeys, previous3.idKeys);
+    t4 = tree;
+    t5 = groupIdKeysByMember(tree, partKeys);
+    $[5] = currentGroupBy;
+    $[6] = parts;
+    $[7] = previous3.idKeys;
+    $[8] = toolUIs;
+    $[9] = t4;
+    $[10] = t5;
+  } else {
+    t4 = $[9];
+    t5 = $[10];
+  }
+  let t6;
+  if ($[11] !== t4 || $[12] !== t5) {
+    t6 = {
+      tree: t4,
+      idKeys: t5
+    };
+    $[11] = t4;
+    $[12] = t5;
+    $[13] = t6;
+  } else t6 = $[13];
+  const { tree: tree_0, idKeys: idKeys_0 } = t6;
+  if (previous3.memoKey !== memoKey || previous3.idKeys.size !== idKeys_0.size || Array.from(idKeys_0).some((t7) => {
+    const [member, idKey] = t7;
+    return previous3.idKeys.get(member) !== idKey;
+  })) setPrevious({
+    idKeys: idKeys_0,
+    memoKey,
+    groupBy: currentGroupBy
+  });
+  let t8;
+  if ($[14] !== children || $[15] !== parts || $[16] !== tree_0) {
+    let t92;
+    if ($[18] !== children || $[19] !== parts) {
+      t92 = (node2) => renderGroupNode(node2, parts, children);
+      $[18] = children;
+      $[19] = parts;
+      $[20] = t92;
+    } else t92 = $[20];
+    t8 = tree_0.map(t92);
+    $[14] = children;
+    $[15] = parts;
+    $[16] = tree_0;
+    $[17] = t8;
+  } else t8 = $[17];
+  let t9;
+  if ($[21] !== children || $[22] !== indicator || $[23] !== isRunning || $[24] !== parts) {
+    t9 = shouldShowIndicator(indicator, parts, isRunning) && children({
+      part: { type: "indicator" },
+      children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PartChildrenSentinel, {})
+    });
+    $[21] = children;
+    $[22] = indicator;
+    $[23] = isRunning;
+    $[24] = parts;
+    $[25] = t9;
+  } else t9 = $[25];
+  let t10;
+  if ($[26] !== t8 || $[27] !== t9) {
+    t10 = /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [t8, t9] });
+    $[26] = t8;
+    $[27] = t9;
+    $[28] = t10;
+  } else t10 = $[28];
+  return t10;
+}
+function _temp213(s_0) {
+  return s_0.tools.toolUIs;
+}
+function _temp21(s) {
+  return s.message.parts;
 }
 MessagePrimitiveGroupedParts.displayName = "MessagePrimitive.GroupedParts";
 
@@ -17804,7 +19359,7 @@ var fallbackNode = (indices) => indices.length === 1 ? {
 var PartRow = (t0) => {
   const $ = c(7);
   const { row, children } = t0;
-  const parts = useAuiState(useShallowSelector(_temp31));
+  const parts = useAuiState(useShallowSelector(_temp30));
   if (row.indices.some((index3) => index3 >= parts.length)) return null;
   let t1;
   if ($[0] !== children || $[1] !== parts || $[2] !== row) {
@@ -17889,7 +19444,7 @@ var ThreadPrimitiveRowImpl = (t0) => {
 };
 var ThreadPrimitiveRow = memo(ThreadPrimitiveRowImpl, (prev, next) => prev.row === next.row && prev.children === next.children);
 ThreadPrimitiveRow.displayName = "ThreadPrimitive.Row";
-function _temp31(s) {
+function _temp30(s) {
   return s.message.parts;
 }
 
@@ -17935,7 +19490,7 @@ var getComponent2 = (components, attachment) => {
 var AttachmentComponent = (t0) => {
   const $ = c(5);
   const { components } = t0;
-  const attachment = useAuiState(_temp37);
+  const attachment = useAuiState(_temp31);
   if (!attachment) return null;
   let t1;
   if ($[0] !== attachment || $[1] !== components) {
@@ -17977,11 +19532,12 @@ var MessagePrimitiveAttachmentByIndex = memo((t0) => {
 }, (prev, next) => prev.index === next.index && prev.components?.Image === next.components?.Image && prev.components?.Document === next.components?.Document && prev.components?.File === next.components?.File && prev.components?.Attachment === next.components?.Attachment);
 MessagePrimitiveAttachmentByIndex.displayName = "MessagePrimitive.AttachmentByIndex";
 var MessagePrimitiveAttachmentsInner = ({ children }) => {
-  const attachmentIds = useAuiState(useShallowSelector((s) => {
+  const attachmentKeys = useAuiState(useShallowSelector((s) => {
     if (s.message.role !== "user") return [];
-    return (s.message.submission?.attachments ?? s.message.attachments ?? []).map((attachment) => attachment.id);
+    const attachments = s.message.submission?.attachments ?? s.message.attachments;
+    return getAttachmentKeys(attachments ?? []);
   }));
-  return useMemo2(() => attachmentIds.map((attachmentId, index3) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MessageAttachmentByIndexProvider, {
+  return useMemo3(() => attachmentKeys.map((attachmentKey, index3) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MessageAttachmentByIndexProvider, {
     index: index3,
     children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RenderChildrenWithAccessor, {
       getItemState: (aui) => aui.message.attachment({ index: index3 }).getState(),
@@ -17989,7 +19545,7 @@ var MessagePrimitiveAttachmentsInner = ({ children }) => {
         return getItem();
       } })
     })
-  }, attachmentId)), [attachmentIds, children]);
+  }, attachmentKey)), [attachmentKeys, children]);
 };
 var MessagePrimitiveAttachments = (t0) => {
   const $ = c(4);
@@ -18017,7 +19573,7 @@ var MessagePrimitiveAttachments = (t0) => {
   return t1;
 };
 MessagePrimitiveAttachments.displayName = "MessagePrimitive.Attachments";
-function _temp37(s) {
+function _temp31(s) {
   return s.attachment;
 }
 
@@ -18030,6 +19586,21 @@ MessagePartPrimitiveInProgress.displayName = "MessagePartPrimitive.InProgress";
 function _temp38(s) {
   return s.part.status.type === "running";
 }
+
+// node_modules/@assistant-ui/core/dist/utils/getSuggestionKeys.js
+var getSuggestionKeys = (suggestions) => {
+  const seen = /* @__PURE__ */ new Map();
+  return suggestions.map((suggestion) => {
+    const content3 = JSON.stringify([
+      suggestion.title,
+      suggestion.label,
+      suggestion.prompt
+    ]);
+    const occurrence = seen.get(content3) ?? 0;
+    seen.set(content3, occurrence + 1);
+    return occurrence === 0 ? content3 : `${content3}:${occurrence}`;
+  });
+};
 
 // node_modules/@assistant-ui/core/dist/react/primitives/thread/ThreadSuggestions.js
 var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
@@ -18069,7 +19640,7 @@ var ThreadPrimitiveSuggestionByIndex = memo((t0) => {
 ThreadPrimitiveSuggestionByIndex.displayName = "ThreadPrimitive.SuggestionByIndex";
 var ThreadPrimitiveSuggestionsInner = ({ children }) => {
   const suggestionKeys = useAuiState(useShallowSelector((s) => getSuggestionKeys(s.suggestions.suggestions)));
-  return useMemo2(() => {
+  return useMemo3(() => {
     if (suggestionKeys.length === 0) return null;
     return suggestionKeys.map((suggestionKey, index3) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(SuggestionByIndexProvider, {
       index: index3,
@@ -18109,11 +19680,33 @@ var ThreadPrimitiveSuggestions = memo(ThreadPrimitiveSuggestionsImpl, (prev, nex
 });
 
 // node_modules/@assistant-ui/core/dist/store/primitive-predicates.js
+var threadResumeDisabled = (s) => s.thread.isDisabled || s.thread.voice !== void 0 || !s.thread.capabilities.reload || s.thread.messages.at(-1)?.role !== "user" || s.thread.runState !== "interrupted";
 var suggestionSendMode = (thread) => {
   if (thread.isSendDisabled) return "blocked";
   if (thread.voice !== void 0) return thread.voice.canSendText ? "now" : "blocked";
   if (!thread.isRunning) return "now";
   return thread.capabilities.queue ? "queued" : "blocked";
+};
+var triggerSuggestion = (aui, options) => {
+  const { prompt, custom, send = false, clearComposer = true } = options;
+  const composer = aui.thread.composer();
+  if (send) {
+    const mode = suggestionSendMode(aui.thread.getState());
+    if (mode === "blocked") return;
+    aui.thread.append({
+      content: [{
+        type: "text",
+        text: prompt
+      }],
+      runConfig: composer.getState().runConfig,
+      ...custom !== void 0 && { metadata: { custom } }
+    });
+    if (clearComposer && mode === "now") composer.setText("");
+  } else if (clearComposer) composer.setText(prompt);
+  else {
+    const currentText = composer.getState().text;
+    composer.setText([currentText, prompt].filter((part) => part.trim()).join(" "));
+  }
 };
 var suggestionTriggerDisabled = (s, send) => s.thread.isDisabled || send && suggestionSendMode(s.thread) === "blocked";
 var messageErrorText = (s) => {
@@ -18126,8 +19719,8 @@ var messageErrorText = (s) => {
 
 // node_modules/@assistant-ui/core/dist/react/primitive-hooks/useSuggestionTrigger.js
 var useSuggestionTrigger = (t0) => {
-  const $ = c(10);
-  const { prompt, send, clearComposer: t1 } = t0;
+  const $ = c(11);
+  const { prompt, custom, send, clearComposer: t1 } = t0;
   const clearComposer = t1 === void 0 ? true : t1;
   const aui = useAui();
   const resolvedSend = send ?? false;
@@ -18139,47 +19732,35 @@ var useSuggestionTrigger = (t0) => {
   } else t2 = $[1];
   const disabled = useAuiState(t2);
   let t3;
-  if ($[2] !== aui || $[3] !== clearComposer || $[4] !== prompt || $[5] !== resolvedSend) {
+  if ($[2] !== aui || $[3] !== clearComposer || $[4] !== custom || $[5] !== prompt || $[6] !== resolvedSend) {
     t3 = () => {
-      if (resolvedSend) {
-        const mode = suggestionSendMode(aui.thread.getState());
-        if (mode === "blocked") return;
-        aui.thread.append({
-          content: [{
-            type: "text",
-            text: prompt
-          }],
-          runConfig: aui.composer.getState().runConfig
-        });
-        if (clearComposer && mode === "now") aui.composer.setText("");
-      } else if (clearComposer) aui.composer.setText(prompt);
-      else {
-        const currentText = aui.composer.getState().text;
-        aui.composer.setText([currentText, prompt].filter(_temp39).join(" "));
-      }
+      triggerSuggestion(aui, {
+        prompt,
+        custom,
+        send: resolvedSend,
+        clearComposer
+      });
     };
     $[2] = aui;
     $[3] = clearComposer;
-    $[4] = prompt;
-    $[5] = resolvedSend;
-    $[6] = t3;
-  } else t3 = $[6];
+    $[4] = custom;
+    $[5] = prompt;
+    $[6] = resolvedSend;
+    $[7] = t3;
+  } else t3 = $[7];
   const trigger = t3;
   let t4;
-  if ($[7] !== disabled || $[8] !== trigger) {
+  if ($[8] !== disabled || $[9] !== trigger) {
     t4 = {
       trigger,
       disabled
     };
-    $[7] = disabled;
-    $[8] = trigger;
-    $[9] = t4;
-  } else t4 = $[9];
+    $[8] = disabled;
+    $[9] = trigger;
+    $[10] = t4;
+  } else t4 = $[10];
   return t4;
 };
-function _temp39(part) {
-  return part.trim();
-}
 
 // node_modules/@assistant-ui/core/dist/react/primitive-hooks/useMessageError.js
 var useMessageError = () => {
@@ -18205,6 +19786,53 @@ var splitLocalRuntimeOptions = (options) => {
   };
 };
 
+// node_modules/@assistant-ui/core/dist/utils/isCompositionKey.js
+var isCompositionKey = (event) => event.isComposing || event.keyCode === 229;
+
+// node_modules/@assistant-ui/core/dist/utils/threadEscape.js
+var escapeEventThreadRoots = /* @__PURE__ */ new WeakMap();
+var createThreadEscapeController = (aui, getRoot) => ({
+  handleRootKeyDown(event) {
+    if (event.key !== "Escape" || escapeEventThreadRoots.has(event)) return;
+    const root4 = getRoot();
+    if (root4) escapeEventThreadRoots.set(event, root4);
+  },
+  handleDocumentKeyDown(event) {
+    if (event.key !== "Escape" || isCompositionKey(event)) return;
+    if (event.defaultPrevented || aui.thread.source === null) return;
+    const eventRoot = escapeEventThreadRoots.get(event) ?? event.composedPath().find((target) => target instanceof Element && target.hasAttribute("data-aui-thread-root"));
+    if (eventRoot && eventRoot !== getRoot()) return;
+    if (aui.thread.getState().speech == null) return;
+    event.preventDefault();
+    try {
+      aui.thread.stopSpeaking();
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== "No message is being spoken") throw error;
+    }
+  }
+});
+
+// node_modules/@assistant-ui/core/dist/utils/bindMessageHover.js
+var bindMessageHover = (element3, setIsHovering) => {
+  let active2 = true;
+  const enter = () => setIsHovering(true);
+  const leave = () => setIsHovering(false);
+  element3.addEventListener("mouseenter", enter);
+  element3.addEventListener("mouseleave", leave);
+  if (element3.matches(":hover")) queueMicrotask(() => {
+    if (active2) enter();
+  });
+  return () => {
+    active2 = false;
+    element3.removeEventListener("mouseenter", enter);
+    element3.removeEventListener("mouseleave", leave);
+    leave();
+  };
+};
+
+// node_modules/@assistant-ui/core/dist/utils/measureContentInsetHeight.js
+var measureContentInsetHeight = (element3) => element3.offsetHeight + (Number.parseFloat(getComputedStyle(element3).marginTop) || 0);
+
 // node_modules/@assistant-ui/react/dist/context/react/utils/createContextHook.js
 function createContextHook(context, providerName) {
   function useContextHook(options) {
@@ -18223,14 +19851,14 @@ function createContextStoreHook(contextHook, contextKey) {
     return context[contextKey];
   }
   function useStoreHook(param) {
-    let optional = false;
+    let optional2 = false;
     let selector;
     if (typeof param === "function") selector = param;
     else if (param && typeof param === "object") {
-      optional = !!param.optional;
+      optional2 = !!param.optional;
       selector = param.selector;
     }
-    const useStore2 = useStoreStoreHook({ optional });
+    const useStore2 = useStoreStoreHook({ optional: optional2 });
     if (!useStore2) return null;
     return selector ? useStore2(selector) : useStore2();
   }
@@ -18244,70 +19872,6 @@ function createContextStoreHook(contextHook, contextKey) {
 var ThreadViewportContext = createContext(null);
 var useThreadViewportContext = createContextHook(ThreadViewportContext, "ThreadPrimitive.Viewport");
 var { useThreadViewport, useThreadViewportStore } = createContextStoreHook(useThreadViewportContext, "useThreadViewport");
-
-// node_modules/@assistant-ui/react/dist/devtools/DevToolsHooks.js
-var cachedHook;
-var getHook = () => {
-  if (cachedHook) return cachedHook;
-  const createHook = () => ({
-    apis: /* @__PURE__ */ new Map(),
-    nextId: 0,
-    listeners: /* @__PURE__ */ new Set()
-  });
-  if (typeof window === "undefined") {
-    cachedHook = createHook();
-    return cachedHook;
-  }
-  const existingHook = window.__ASSISTANT_UI_DEVTOOLS_HOOK__;
-  if (existingHook) {
-    cachedHook = existingHook;
-    return existingHook;
-  }
-  const newHook = createHook();
-  window.__ASSISTANT_UI_DEVTOOLS_HOOK__ = newHook;
-  cachedHook = newHook;
-  return newHook;
-};
-var notifyListeners = (apiId) => {
-  notifyEventListeners(getHook().listeners, apiId, "DevTools");
-};
-var DevToolsProviderApi = class DevToolsProviderApi2 {
-  static MAX_EVENT_LOGS_PER_API = 200;
-  static register(aui) {
-    const hook = getHook();
-    for (const entry2 of hook.apis.values()) if (entry2.api === aui) return () => {
-    };
-    const apiId = hook.nextId++;
-    const entry = {
-      api: aui,
-      logs: []
-    };
-    const eventUnsubscribe = aui.on?.("*", (e) => {
-      const entry2 = hook.apis.get(apiId);
-      if (!entry2) return;
-      entry2.logs.push({
-        time: /* @__PURE__ */ new Date(),
-        event: e.event,
-        data: e.payload
-      });
-      if (entry2.logs.length > DevToolsProviderApi2.MAX_EVENT_LOGS_PER_API) entry2.logs = entry2.logs.slice(-DevToolsProviderApi2.MAX_EVENT_LOGS_PER_API);
-      notifyListeners(apiId);
-    });
-    const stateUnsubscribe = aui.subscribe?.(() => {
-      notifyListeners(apiId);
-    });
-    hook.apis.set(apiId, entry);
-    notifyListeners(apiId);
-    return () => {
-      const hook2 = getHook();
-      if (!hook2.apis.get(apiId)) return;
-      eventUnsubscribe?.();
-      stateUnsubscribe?.();
-      hook2.apis.delete(apiId);
-      notifyListeners(apiId);
-    };
-  }
-};
 
 // node_modules/@assistant-ui/react/node_modules/zustand/esm/vanilla.mjs
 var createStoreImpl = (createState2) => {
@@ -18566,6 +20130,70 @@ var ThreadPrimitiveViewportProvider = (t0) => {
   return t4;
 };
 
+// node_modules/@assistant-ui/react/dist/devtools/DevToolsHooks.js
+var cachedHook;
+var getHook = () => {
+  if (cachedHook) return cachedHook;
+  const createHook = () => ({
+    apis: /* @__PURE__ */ new Map(),
+    nextId: 0,
+    listeners: /* @__PURE__ */ new Set()
+  });
+  if (typeof window === "undefined") {
+    cachedHook = createHook();
+    return cachedHook;
+  }
+  const existingHook = window.__ASSISTANT_UI_DEVTOOLS_HOOK__;
+  if (existingHook) {
+    cachedHook = existingHook;
+    return existingHook;
+  }
+  const newHook = createHook();
+  window.__ASSISTANT_UI_DEVTOOLS_HOOK__ = newHook;
+  cachedHook = newHook;
+  return newHook;
+};
+var notifyListeners = (apiId) => {
+  notifyEventListeners(getHook().listeners, apiId, "DevTools");
+};
+var DevToolsProviderApi = class DevToolsProviderApi2 {
+  static MAX_EVENT_LOGS_PER_API = 200;
+  static register(aui) {
+    const hook = getHook();
+    for (const entry2 of hook.apis.values()) if (entry2.api === aui) return () => {
+    };
+    const apiId = hook.nextId++;
+    const entry = {
+      api: aui,
+      logs: []
+    };
+    const eventUnsubscribe = aui.on?.("*", (e) => {
+      const entry2 = hook.apis.get(apiId);
+      if (!entry2) return;
+      entry2.logs.push({
+        time: /* @__PURE__ */ new Date(),
+        event: e.event,
+        data: e.payload
+      });
+      if (entry2.logs.length > DevToolsProviderApi2.MAX_EVENT_LOGS_PER_API) entry2.logs = entry2.logs.slice(-DevToolsProviderApi2.MAX_EVENT_LOGS_PER_API);
+      notifyListeners(apiId);
+    });
+    const stateUnsubscribe = aui.subscribe?.(() => {
+      notifyListeners(apiId);
+    });
+    hook.apis.set(apiId, entry);
+    notifyListeners(apiId);
+    return () => {
+      const hook2 = getHook();
+      if (!hook2.apis.get(apiId)) return;
+      eventUnsubscribe?.();
+      stateUnsubscribe?.();
+      hook2.apis.delete(apiId);
+      notifyListeners(apiId);
+    };
+  }
+};
+
 // node_modules/@assistant-ui/react/dist/legacy-runtime/AssistantRuntimeProvider.js
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
 var DevToolsRegistration = () => {
@@ -18575,7 +20203,11 @@ var DevToolsRegistration = () => {
   let t1;
   if ($[0] !== aui) {
     t0 = () => {
-      if (typeof process === "undefined" || true) return;
+      try {
+        if (true) return;
+      } catch {
+        return;
+      }
       return DevToolsProviderApi.register(aui);
     };
     t1 = [aui];
@@ -18622,47 +20254,13 @@ var AssistantRuntimeProviderImpl = (t0) => {
 };
 var AssistantRuntimeProvider = memo(AssistantRuntimeProviderImpl);
 
-// node_modules/@assistant-ui/react/dist/utils/useIsomorphicLayoutEffect.js
-var useIsomorphicLayoutEffect2 = typeof globalThis.window !== "undefined" ? useLayoutEffect : useEffect2;
-
 // node_modules/radix-ui/dist/internal.mjs
 var Primitive2 = Primitive;
 Primitive2.dispatchDiscreteCustomEvent = dispatchDiscreteCustomEvent;
 Primitive2.Root = Primitive;
 
-// node_modules/@assistant-ui/react/dist/_virtual/_rolldown/runtime.js
-var __defProp = Object.defineProperty;
-var __exportAll = (all2, no_symbols) => {
-  let target = {};
-  for (var name2 in all2) __defProp(target, name2, {
-    get: all2[name2],
-    enumerable: true
-  });
-  if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
-  return target;
-};
-
 // node_modules/@assistant-ui/react/dist/utils/Primitive.js
 var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
-var NODES = [
-  "a",
-  "button",
-  "div",
-  "form",
-  "h2",
-  "h3",
-  "img",
-  "input",
-  "label",
-  "li",
-  "nav",
-  "ol",
-  "p",
-  "select",
-  "span",
-  "svg",
-  "ul"
-];
 function composeRenderElement(render2, children) {
   return cloneElement(render2, void 0, children !== void 0 ? children : render2.props.children);
 }
@@ -18738,12 +20336,29 @@ function withRenderProp(Component2) {
   return Wrapped;
 }
 function createPrimitive(node2) {
-  const RadixComp = Primitive2[node2];
-  const Component2 = withRenderProp(RadixComp);
+  const Component2 = withRenderProp(Primitive2[node2]);
   Component2.displayName = `Primitive.${node2}`;
   return Component2;
 }
-var Primitive3 = NODES.reduce((acc, node2) => {
+var Primitive3 = [
+  "a",
+  "button",
+  "div",
+  "form",
+  "h2",
+  "h3",
+  "img",
+  "input",
+  "label",
+  "li",
+  "nav",
+  "ol",
+  "p",
+  "select",
+  "span",
+  "svg",
+  "ul"
+].reduce((acc, node2) => {
   acc[node2] = createPrimitive(node2);
   return acc;
 }, {});
@@ -18786,18 +20401,11 @@ var createActionButton = (displayName, useActionButton, forwardProps = []) => {
   return ActionButton;
 };
 
-// node_modules/@assistant-ui/react/dist/primitives/composer/ComposerInputPluginContext.js
-var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
-var ComposerInputPluginRegistryContext = createContext(null);
-var useComposerInputPluginRegistryOptional = () => {
-  return useContext2(ComposerInputPluginRegistryContext);
-};
-
 // node_modules/@assistant-ui/react/dist/utils/hooks/useOnScrollToBottom.js
 var useOnScrollToBottom = (callback) => {
   const $ = c(4);
   const callbackRef = useCallbackRef(callback);
-  const onScrollToBottom = useThreadViewport(_temp40);
+  const onScrollToBottom = useThreadViewport(_temp39);
   let t0;
   let t1;
   if ($[0] !== callbackRef || $[1] !== onScrollToBottom) {
@@ -18813,7 +20421,7 @@ var useOnScrollToBottom = (callback) => {
   }
   useEffect2(t0, t1);
 };
-function _temp40(vp) {
+function _temp39(vp) {
   return vp.onScrollToBottom;
 }
 
@@ -18847,6 +20455,13 @@ var useMediaQuery = (query) => {
   return useSyncExternalStore2(subscribe, t1, getServerSnapshot);
 };
 
+// node_modules/@assistant-ui/react/dist/primitives/composer/ComposerInputPluginContext.js
+var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
+var ComposerInputPluginRegistryContext = createContext(null);
+var useComposerInputPluginRegistryOptional = () => {
+  return useContext2(ComposerInputPluginRegistryContext);
+};
+
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadRootElementContext.js
 var ThreadRootElementContext = createContext(void 0);
 
@@ -18858,9 +20473,9 @@ var EMPTY_TEXT_PART = Object.freeze({
   status: COMPLETE_STATUS3
 });
 var useMessagePartText = () => {
-  return useAuiState(_temp41);
+  return useAuiState(_temp40);
 };
-function _temp41(s) {
+function _temp40(s) {
   if (s.part.type !== "text" && s.part.type !== "reasoning") return EMPTY_TEXT_PART;
   return s.part;
 }
@@ -18934,11 +20549,13 @@ var TextStreamAnimator = class {
   animationFrameId = null;
   lastUpdateTime = 0;
   lastCommitTime = -Infinity;
+  hasPendingCommit = false;
   targetText = "";
   drainMs = DEFAULT_DRAIN_MS;
   maxCharIntervalMs = DEFAULT_MAX_CHAR_INTERVAL_MS;
   maxCharsPerFrame = Infinity;
   minCommitMs = 0;
+  sourceSettled = false;
   currentText;
   setText;
   constructor(currentText, setText) {
@@ -18955,6 +20572,7 @@ var TextStreamAnimator = class {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+    this.hasPendingCommit = false;
   }
   animate = () => {
     const currentTime = performance.now();
@@ -18968,15 +20586,37 @@ var TextStreamAnimator = class {
       timeToConsume -= baseTimePerChar;
     }
     if (charsToAdd === frameLimit && frameLimit === this.maxCharsPerFrame) timeToConsume = 0;
-    if (charsToAdd !== remainingChars) this.animationFrameId = requestAnimationFrame(this.animate);
+    let holdingHighSurrogate = false;
+    if (charsToAdd > 0) {
+      const end = this.currentText.length + charsToAdd;
+      const last = this.targetText.charCodeAt(end - 1);
+      const next = this.targetText.charCodeAt(end);
+      if (last >= 55296 && last <= 56319) {
+        if (next >= 56320 && next <= 57343) charsToAdd++;
+        else if (end === this.targetText.length && !this.sourceSettled) {
+          charsToAdd--;
+          holdingHighSurrogate = true;
+        }
+      }
+    }
+    const isComplete = charsToAdd === remainingChars || holdingHighSurrogate;
+    if (!isComplete) this.animationFrameId = requestAnimationFrame(this.animate);
     else this.animationFrameId = null;
-    if (charsToAdd === 0) return;
+    if (charsToAdd === 0) {
+      if (holdingHighSurrogate && this.hasPendingCommit) {
+        this.hasPendingCommit = false;
+        this.lastCommitTime = currentTime;
+        this.setText(this.currentText);
+      }
+      return;
+    }
     this.currentText = this.targetText.slice(0, this.currentText.length + charsToAdd);
     this.lastUpdateTime = currentTime - timeToConsume;
-    if (charsToAdd === remainingChars || currentTime - this.lastCommitTime >= this.minCommitMs) {
+    if (isComplete || currentTime - this.lastCommitTime >= this.minCommitMs) {
+      this.hasPendingCommit = false;
       this.lastCommitTime = currentTime;
       this.setText(this.currentText);
-    }
+    } else this.hasPendingCommit = true;
   };
 };
 var SMOOTH_STATUS = Object.freeze({ type: "running" });
@@ -19036,10 +20676,11 @@ var useSmooth = (state, smooth = false) => {
     maxCharsPerFrame,
     minCommitMs
   ]);
-  const animatorPartRef = useRef3(part);
+  const animatorPartRef = useRef2(part);
   useEffect2(() => {
     const partChanged = animatorPartRef.current !== part;
     animatorPartRef.current = part;
+    animatorRef.sourceSettled = state.status.type !== "running";
     if (!enabled) {
       animatorRef.stop();
       animatorRef.currentText = text7;
@@ -19052,6 +20693,7 @@ var useSmooth = (state, smooth = false) => {
         animatorRef.currentText = "";
         animatorRef.targetText = text7;
         animatorRef.lastCommitTime = -Infinity;
+        animatorRef.hasPendingCommit = false;
         animatorRef.start();
       } else {
         animatorRef.currentText = text7;
@@ -19086,7 +20728,7 @@ var useSmooth = (state, smooth = false) => {
       animatorRef.stop();
     };
   }, [animatorRef]);
-  return useMemo2(() => enabled ? {
+  return useMemo3(() => enabled ? {
     ...state,
     text: displayedText,
     status: text7 === displayedText ? state.status : SMOOTH_STATUS
@@ -19097,21 +20739,6 @@ var useSmooth = (state, smooth = false) => {
     text7
   ]);
 };
-
-// node_modules/@assistant-ui/react/dist/primitives/messagePart/useMessagePartImage.js
-var COMPLETE_STATUS4 = Object.freeze({ type: "complete" });
-var EMPTY_IMAGE_PART = Object.freeze({
-  type: "image",
-  image: "",
-  status: COMPLETE_STATUS4
-});
-var useMessagePartImage = () => {
-  return useAuiState(_temp46);
-};
-function _temp46(s) {
-  if (s.part.type !== "image") return EMPTY_IMAGE_PART;
-  return s.part;
-}
 
 // node_modules/@assistant-ui/react/dist/primitives/messagePart/MessagePartText.js
 var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
@@ -19129,6 +20756,21 @@ var MessagePartPrimitiveText = forwardRef(({ smooth = true, component: Component
   });
 });
 MessagePartPrimitiveText.displayName = "MessagePartPrimitive.Text";
+
+// node_modules/@assistant-ui/react/dist/primitives/messagePart/useMessagePartImage.js
+var COMPLETE_STATUS4 = Object.freeze({ type: "complete" });
+var EMPTY_IMAGE_PART = Object.freeze({
+  type: "image",
+  image: "",
+  status: COMPLETE_STATUS4
+});
+var useMessagePartImage = () => {
+  return useAuiState(_temp41);
+};
+function _temp41(s) {
+  if (s.part.type !== "image") return EMPTY_IMAGE_PART;
+  return s.part;
+}
 
 // node_modules/@assistant-ui/react/dist/primitives/messagePart/MessagePartImage.js
 var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
@@ -19151,10 +20793,28 @@ var MessagePartPrimitiveImage = forwardRef((props, forwardedRef) => {
 });
 MessagePartPrimitiveImage.displayName = "MessagePartPrimitive.Image";
 
+// node_modules/@assistant-ui/react/dist/primitives/message.js
+var message_exports = {};
+__export(message_exports, {
+  AttachmentByIndex: () => MessagePrimitiveAttachmentByIndex,
+  Attachments: () => MessagePrimitiveAttachments,
+  Content: () => MessagePrimitiveParts2,
+  Error: () => MessagePrimitiveError,
+  GenerativeUI: () => MessagePrimitiveGenerativeUI,
+  GroupedParts: () => MessagePrimitiveGroupedParts,
+  If: () => MessagePrimitiveIf,
+  PartByIndex: () => MessagePrimitivePartByIndex,
+  Parts: () => MessagePrimitiveParts2,
+  Quote: () => MessagePrimitiveQuote,
+  Root: () => MessagePrimitiveRoot,
+  Unstable_PartsGrouped: () => MessagePrimitiveUnstable_PartsGrouped,
+  Unstable_PartsGroupedByParentId: () => MessagePrimitiveUnstable_PartsGroupedByParentId
+});
+
 // node_modules/@assistant-ui/react/dist/utils/hooks/useManagedRef.js
 var useManagedRef = (callback) => {
   const $ = c(2);
-  const cleanupRef = useRef3(void 0);
+  const cleanupRef = useRef2(void 0);
   let t0;
   if ($[0] !== callback) {
     t0 = (el) => {
@@ -19218,26 +20878,7 @@ var useIsHoveringRef = () => {
   const message = useAuiState(t0);
   let t1;
   if ($[2] !== message) {
-    t1 = (el) => {
-      let active2 = true;
-      const handleMouseEnter = () => {
-        message.setIsHovering(true);
-      };
-      const handleMouseLeave = () => {
-        message.setIsHovering(false);
-      };
-      el.addEventListener("mouseenter", handleMouseEnter);
-      el.addEventListener("mouseleave", handleMouseLeave);
-      if (el.matches(":hover")) queueMicrotask(() => {
-        if (active2) message.setIsHovering(true);
-      });
-      return () => {
-        active2 = false;
-        el.removeEventListener("mouseenter", handleMouseEnter);
-        el.removeEventListener("mouseleave", handleMouseLeave);
-        message.setIsHovering(false);
-      };
-    };
+    t1 = (el) => bindMessageHover(el, (value) => message.setIsHovering(value));
     $[2] = message;
     $[3] = t1;
   } else t1 = $[3];
@@ -19245,7 +20886,7 @@ var useIsHoveringRef = () => {
 };
 var useIsTopAnchorUser = () => {
   const $ = c(2);
-  const activeAnchorId = useThreadViewport(_temp47);
+  const activeAnchorId = useThreadViewport(_temp46);
   let t0;
   if ($[0] !== activeAnchorId) {
     t0 = (s_0) => s_0.message.role === "user" && s_0.message.index > 0 && s_0.message.index === s_0.thread.messages.length - 2 && s_0.thread.messages.at(-1)?.role === "assistant" && (s_0.message.id === activeAnchorId || s_0.thread.isRunning);
@@ -19256,7 +20897,7 @@ var useIsTopAnchorUser = () => {
 };
 var useIsTopAnchorTarget = () => {
   const $ = c(2);
-  const activeTargetId = useThreadViewport(_temp213);
+  const activeTargetId = useThreadViewport(_temp214);
   let t0;
   if ($[0] !== activeTargetId) {
     t0 = (s_0) => s_0.message.isLast && s_0.message.role === "assistant" && s_0.message.index >= 1 && s_0.thread.messages.at(s_0.message.index - 1)?.role === "user" && (s_0.message.id === activeTargetId || s_0.thread.isRunning);
@@ -19361,7 +21002,7 @@ var MessagePrimitiveRootTopAnchor = (t0) => {
   } else t1 = $[6];
   const topAnchorTargetRef = useTopAnchorTargetRef(t1);
   const ref = useComposedRefs(forwardedRef, isHoveringRef, topAnchorUserRef, topAnchorTargetRef);
-  const messageId = useAuiState(_temp48);
+  const messageId = useAuiState(_temp47);
   const t2 = isTopAnchorUser ? "" : void 0;
   const t3 = isTopAnchorTarget ? "" : void 0;
   let t4;
@@ -19413,16 +21054,16 @@ var MessagePrimitiveRoot = forwardRef((props, forwardedRef) => {
   return t0;
 });
 MessagePrimitiveRoot.displayName = "MessagePrimitive.Root";
-function _temp47(s) {
+function _temp46(s) {
   return s.topAnchorTurn?.anchorId;
 }
-function _temp213(s) {
+function _temp214(s) {
   return s.topAnchorTurn?.targetId;
 }
 function _temp310(s) {
   return s.message.id;
 }
-function _temp48(s) {
+function _temp47(s) {
   return s.message.id;
 }
 
@@ -19574,7 +21215,7 @@ var groupMessagePartsByParentId = (parts) => {
 };
 var useMessagePartsGrouped = (groupingFunction) => {
   const $ = c(9);
-  const parts = useAuiState(_temp49);
+  const parts = useAuiState(_temp48);
   let t0;
   bb0: {
     if (parts.length === 0) {
@@ -19682,7 +21323,7 @@ var COMPLETE_STATUS5 = Object.freeze({ type: "complete" });
 var EmptyPartsImpl2 = (t0) => {
   const $ = c(6);
   const { components } = t0;
-  const status = useAuiState(_temp214);
+  const status = useAuiState(_temp215);
   if (components?.Empty) {
     let t12;
     if ($[0] !== components.Empty || $[1] !== status) {
@@ -19822,180 +21463,70 @@ var MessagePrimitiveUnstable_PartsGroupedByParentId = (t0) => {
   return t1;
 };
 MessagePrimitiveUnstable_PartsGroupedByParentId.displayName = "MessagePrimitive.Unstable_PartsGroupedByParentId";
-function _temp49(s) {
+function _temp48(s) {
   return s.message.parts;
 }
-function _temp214(s) {
+function _temp215(s) {
   return s.message.status ?? COMPLETE_STATUS5;
 }
 function _temp311(s) {
   return s.message.parts.length;
 }
 
-// node_modules/@assistant-ui/react/dist/primitives/message.js
-var message_exports = /* @__PURE__ */ __exportAll({
-  AttachmentByIndex: () => MessagePrimitiveAttachmentByIndex,
-  Attachments: () => MessagePrimitiveAttachments,
-  Content: () => MessagePrimitiveParts2,
-  Error: () => MessagePrimitiveError,
-  GenerativeUI: () => MessagePrimitiveGenerativeUI,
-  GroupedParts: () => MessagePrimitiveGroupedParts,
-  If: () => MessagePrimitiveIf,
-  PartByIndex: () => MessagePrimitivePartByIndex,
-  Parts: () => MessagePrimitiveParts2,
-  Quote: () => MessagePrimitiveQuote,
-  Root: () => MessagePrimitiveRoot,
-  Unstable_PartsGrouped: () => MessagePrimitiveUnstable_PartsGrouped,
-  Unstable_PartsGroupedByParentId: () => MessagePrimitiveUnstable_PartsGroupedByParentId
+// node_modules/@assistant-ui/react/dist/primitives/thread.js
+var thread_exports = {};
+__export(thread_exports, {
+  Empty: () => ThreadPrimitiveEmpty,
+  If: () => ThreadPrimitiveIf,
+  LoadEarlier: () => ThreadPrimitiveLoadEarlier,
+  MessageByIndex: () => ThreadPrimitiveMessageByIndex,
+  Messages: () => ThreadPrimitiveMessages,
+  Resume: () => ThreadPrimitiveResume,
+  Root: () => ThreadPrimitiveRoot,
+  Row: () => ThreadPrimitiveRow,
+  ScrollToBottom: () => ThreadPrimitiveScrollToBottom,
+  Suggestion: () => ThreadPrimitiveSuggestion,
+  SuggestionByIndex: () => ThreadPrimitiveSuggestionByIndex,
+  Suggestions: () => ThreadPrimitiveSuggestions,
+  Unstable_MessageById: () => ThreadPrimitiveUnstable_MessageById,
+  Viewport: () => ThreadPrimitiveViewport,
+  ViewportFooter: () => ThreadPrimitiveViewportFooter,
+  ViewportProvider: () => ThreadPrimitiveViewportProvider
 });
-
-// node_modules/@assistant-ui/react/dist/primitives/thread/useThreadViewportAutoScroll.js
-var useThreadViewportAutoScroll = ({ autoScroll, scrollToBottomOnRunStart = true, scrollToBottomOnInitialize = true, scrollToBottomOnThreadSwitch = true }) => {
-  const aui = useAui();
-  const divRef = useRef3(null);
-  const hasMessages = useAuiState((s) => s.thread.messages.length > 0);
-  const firstMessageId = useAuiState((s_0) => s_0.thread.messages[0]?.id);
-  const threadId = useAuiState((s_1) => s_1.optional.threadListItem?.id);
-  const isRunning = useAuiState((s_2) => s_2.thread.isRunning);
-  const threadViewportStore = useThreadViewportStore();
-  const binding = getThreadViewportAutoScroll(threadViewportStore);
-  const { controller } = binding;
-  useInsertionEffect3(() => {
-    binding.getOptions = () => {
-      const state = threadViewportStore.getState();
-      return {
-        autoScroll: autoScroll ?? state.turnAnchor !== "top",
-        holdFollow: isRunning && state.turnAnchor === "top" && state.element.viewport === divRef.current && state.element.anchor !== null,
-        scrollToBottomOnInitialize,
-        scrollToBottomOnRunStart: scrollToBottomOnRunStart && state.turnAnchor !== "top",
-        scrollToBottomOnThreadSwitch
-      };
-    };
-  });
-  const previousRef = useRef3({
-    threadId,
-    firstMessageId
-  });
-  useIsomorphicLayoutEffect2(() => {
-    const previous3 = previousRef.current;
-    previousRef.current = {
-      threadId,
-      firstMessageId
-    };
-    if (previous3.threadId !== threadId) return;
-    const previousFirstMessageId = previous3.firstMessageId;
-    if (previousFirstMessageId === void 0 || previousFirstMessageId === firstMessageId) return;
-    if (aui.thread.getState().messages.some((message, index3) => index3 > 0 && message.id === previousFirstMessageId)) controller.messagesPrepended(previousFirstMessageId);
-  }, [
-    aui,
-    controller,
-    firstMessageId,
-    threadId
-  ]);
-  useIsomorphicLayoutEffect2(() => {
-    controller.setHasMessages(hasMessages);
-  }, [
-    controller,
-    hasMessages,
-    scrollToBottomOnInitialize
-  ]);
-  useOnScrollToBottom(({ behavior }) => controller.scrollToBottom(behavior));
-  useAuiEvent("thread.runStart", () => controller.runStarted());
-  useEffect2(() => {
-    if (!aui.optional.threads) return;
-    return aui.on("threads.selectionChanged", () => controller.threadSwitched());
-  }, [aui, controller]);
-  return useManagedRef(useCallback3((element3) => {
-    divRef.current = element3;
-    const detach = controller.attach(element3);
-    return () => {
-      detach();
-      divRef.current = null;
-    };
-  }, [controller]));
-};
 
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadRoot.js
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var escapeEventThreadRoots = /* @__PURE__ */ new WeakMap();
 var ThreadPrimitiveRoot = forwardRef((props, ref) => {
-  const $ = c(9);
   const aui = useAui();
-  const rootRef = useRef3(null);
+  const rootRef = useRef2(null);
   const composedRef = useComposedRefs(ref, rootRef);
-  let t0;
-  if ($[0] !== props) {
-    t0 = (event) => {
-      if (event.key === "Escape" && rootRef.current) escapeEventThreadRoots.set(event.nativeEvent, rootRef.current);
-      props.onKeyDown?.(event);
-    };
-    $[0] = props;
-    $[1] = t0;
-  } else t0 = $[1];
-  const handleRootKeyDown = t0;
-  let t1;
-  let t2;
-  if ($[2] !== aui) {
-    t1 = () => {
-      const handleKeyDown = (event_0) => {
-        if (event_0.key !== "Escape") return;
-        if (isCompositionKey(event_0)) return;
-        if (event_0.defaultPrevented || aui.thread.source === null) return;
-        const eventThreadRoot = escapeEventThreadRoots.get(event_0) ?? event_0.composedPath().find(_temp50);
-        if (eventThreadRoot && eventThreadRoot !== rootRef.current) return;
-        if (aui.thread.getState().speech == null) return;
-        event_0.preventDefault();
-        try {
-          aui.thread.stopSpeaking();
-        } catch (t32) {
-          const error = t32;
-          if (!(error instanceof Error) || error.message !== "No message is being spoken") throw error;
-        }
-      };
-      document.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    };
-    t2 = [aui];
-    $[2] = aui;
-    $[3] = t1;
-    $[4] = t2;
-  } else {
-    t1 = $[3];
-    t2 = $[4];
-  }
-  useEffect2(t1, t2);
-  let t3;
-  if ($[5] !== composedRef || $[6] !== handleRootKeyDown || $[7] !== props) {
-    t3 = /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ThreadRootElementContext.Provider, {
-      value: rootRef,
-      children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Primitive3.div, {
-        ...props,
-        "data-aui-thread-root": "",
-        ref: composedRef,
-        onKeyDown: handleRootKeyDown
-      })
-    });
-    $[5] = composedRef;
-    $[6] = handleRootKeyDown;
-    $[7] = props;
-    $[8] = t3;
-  } else t3 = $[8];
-  return t3;
+  const { handleRootKeyDown, handleDocumentKeyDown } = useMemo3(() => createThreadEscapeController(aui, () => rootRef.current), [aui]);
+  useEffect2(() => {
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    return () => document.removeEventListener("keydown", handleDocumentKeyDown);
+  }, [handleDocumentKeyDown]);
+  return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ThreadRootElementContext.Provider, {
+    value: rootRef,
+    children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Primitive3.div, {
+      ...props,
+      "data-aui-thread-root": "",
+      ref: composedRef,
+      onKeyDown: (event) => {
+        handleRootKeyDown(event.nativeEvent);
+        props.onKeyDown?.(event);
+      }
+    })
+  });
 });
 ThreadPrimitiveRoot.displayName = "ThreadPrimitive.Root";
-function _temp50(target) {
-  return target instanceof Element && target.hasAttribute("data-aui-thread-root");
-}
 
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadEmpty.js
 var ThreadPrimitiveEmpty = (t0) => {
   const { children } = t0;
-  return useAuiState(_temp51) ? children : null;
+  return useAuiState(_temp49) ? children : null;
 };
 ThreadPrimitiveEmpty.displayName = "ThreadPrimitive.Empty";
-function _temp51(s) {
+function _temp49(s) {
   return s.thread.isEmpty;
 }
 
@@ -20036,6 +21567,75 @@ var ThreadPrimitiveIf = (t0) => {
   return useThreadIf(query) ? children : null;
 };
 ThreadPrimitiveIf.displayName = "ThreadPrimitive.If";
+
+// node_modules/@assistant-ui/react/dist/utils/useIsomorphicLayoutEffect.js
+var useIsomorphicLayoutEffect2 = typeof globalThis.window !== "undefined" ? useLayoutEffect : useEffect2;
+
+// node_modules/@assistant-ui/react/dist/primitives/thread/useThreadViewportAutoScroll.js
+var useThreadViewportAutoScroll = ({ autoScroll, scrollToBottomOnRunStart = true, scrollToBottomOnInitialize = true, scrollToBottomOnThreadSwitch = true }) => {
+  const aui = useAui();
+  const divRef = useRef2(null);
+  const hasMessages = useAuiState((s) => s.thread.messages.length > 0);
+  const firstMessageId = useAuiState((s_0) => s_0.thread.messages[0]?.id);
+  const threadId = useAuiState((s_1) => s_1.optional.threadListItem?.id);
+  const isRunning = useAuiState((s_2) => s_2.thread.isRunning);
+  const threadViewportStore = useThreadViewportStore();
+  const binding = getThreadViewportAutoScroll(threadViewportStore);
+  const { controller } = binding;
+  useInsertionEffect2(() => {
+    binding.getOptions = () => {
+      const state = threadViewportStore.getState();
+      return {
+        autoScroll: autoScroll ?? state.turnAnchor !== "top",
+        holdFollow: isRunning && state.turnAnchor === "top" && state.element.viewport === divRef.current && state.element.anchor !== null,
+        scrollToBottomOnInitialize,
+        scrollToBottomOnRunStart: scrollToBottomOnRunStart && state.turnAnchor !== "top",
+        scrollToBottomOnThreadSwitch
+      };
+    };
+  });
+  const previousRef = useRef2({
+    threadId,
+    firstMessageId
+  });
+  useIsomorphicLayoutEffect2(() => {
+    const previous3 = previousRef.current;
+    previousRef.current = {
+      threadId,
+      firstMessageId
+    };
+    if (previous3.threadId !== threadId) return;
+    const previousFirstMessageId = previous3.firstMessageId;
+    if (previousFirstMessageId === void 0 || previousFirstMessageId === firstMessageId) return;
+    if (aui.thread.getState().messages.some((message, index3) => index3 > 0 && message.id === previousFirstMessageId)) controller.messagesPrepended(previousFirstMessageId);
+  }, [
+    aui,
+    controller,
+    firstMessageId,
+    threadId
+  ]);
+  useIsomorphicLayoutEffect2(() => {
+    controller.setHasMessages(hasMessages);
+  }, [
+    controller,
+    hasMessages,
+    scrollToBottomOnInitialize
+  ]);
+  useOnScrollToBottom(({ behavior }) => controller.scrollToBottom(behavior));
+  useAuiEvent("thread.runStart", () => controller.runStarted());
+  useEffect2(() => {
+    if (!aui.optional.threads) return;
+    return aui.on("threads.selectionChanged", () => controller.threadSwitched());
+  }, [aui, controller]);
+  return useManagedRef(useCallback2((element3) => {
+    divRef.current = element3;
+    const detach = controller.attach(element3);
+    return () => {
+      detach();
+      divRef.current = null;
+    };
+  }, [controller]));
+};
 
 // node_modules/@assistant-ui/react/dist/utils/hooks/useSizeHandle.js
 var useSizeHandle = (register, getHeight) => {
@@ -20166,6 +21766,7 @@ var createFrameScheduler = (fn) => {
 };
 var mountTopAnchorReserve = (store) => {
   let reserve = null;
+  let reserveInset = null;
   let lastScrolledAnchorId;
   let listenedViewport = null;
   let lastScrollTop = 0;
@@ -20175,6 +21776,14 @@ var mountTopAnchorReserve = (store) => {
   const clearRestore = () => {
     restoreScrollTop = null;
     lastAppliedTarget = null;
+  };
+  const removeReserve = () => {
+    if (!reserve) return;
+    setReserveHeight(reserve, 0);
+    reserve.remove();
+    reserve = null;
+    reserveInset?.unregister();
+    reserveInset = null;
   };
   const wasPinnedAtLastScroll = () => lastAppliedTarget !== null && Math.abs(lastScrollTop - lastAppliedTarget) <= 1;
   const handleScroll = () => {
@@ -20207,10 +21816,7 @@ var mountTopAnchorReserve = (store) => {
     if (state.turnAnchor !== "top" || !viewport) {
       observers.disconnect();
       clearRestore();
-      if (reserve) {
-        setReserveHeight(reserve, 0);
-        reserve.remove();
-      }
+      removeReserve();
       return;
     }
     if (!anchor && !target && !clamp && state.topAnchorTurn) {
@@ -20222,21 +21828,21 @@ var mountTopAnchorReserve = (store) => {
     if (!anchor || !target || !clamp) {
       observers.disconnect();
       clearRestore();
-      if (reserve) {
-        setReserveHeight(reserve, 0);
-        reserve.remove();
-      }
+      removeReserve();
       return;
     }
     reserve ??= createReserveElement();
+    reserveInset ??= state.registerContentInset(() => reserve?.offsetHeight ?? 0);
     if (reserve.parentElement !== target.parentElement || reserve.previousElementSibling !== target) target.after(reserve);
     observers.target(viewport, anchor, target);
-    if (setReserveHeight(reserve, computeTopAnchorReserve({
+    const reserveChanged = setReserveHeight(reserve, computeTopAnchorReserve({
       viewport,
       anchor,
       reserve,
       ...clamp
-    }))) {
+    }));
+    reserveInset.setHeight(reserve.offsetHeight);
+    if (reserveChanged) {
       scheduler.schedule();
       return;
     }
@@ -20274,7 +21880,7 @@ var mountTopAnchorReserve = (store) => {
     unsubscribe();
     observers.disconnect();
     listenViewport(null);
-    reserve?.remove();
+    removeReserve();
   };
 };
 
@@ -20324,8 +21930,8 @@ var getActiveTopAnchorTargetId = (options) => getActiveTopAnchorTurn(options)?.t
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadViewport.js
 var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
 var useViewportSizeRef = () => {
-  const register = useThreadViewport(_temp55);
-  return useSizeHandle(register, _temp215);
+  const register = useThreadViewport(_temp50);
+  return useSizeHandle(register, _temp216);
 };
 var useViewportElementRef = () => {
   const registerViewportElement = useThreadViewport(_temp312);
@@ -20542,10 +22148,10 @@ var ThreadPrimitiveViewport = forwardRef((t0, ref) => {
   return t3;
 });
 ThreadPrimitiveViewport.displayName = "ThreadPrimitive.Viewport";
-function _temp55(s) {
+function _temp50(s) {
   return s.registerViewport;
 }
-function _temp215(el) {
+function _temp216(el) {
   return el.clientHeight;
 }
 function _temp312(s) {
@@ -20559,8 +22165,8 @@ function _temp410(s_1) {
 var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 var ThreadPrimitiveViewportFooter = forwardRef((props, forwardedRef) => {
   const $ = c(3);
-  const register = useThreadViewport(_temp56);
-  const resizeRef = useSizeHandle(register, _temp216);
+  const register = useThreadViewport(_temp51);
+  const resizeRef = useSizeHandle(register, measureContentInsetHeight);
   const ref = useComposedRefs(forwardedRef, resizeRef);
   let t0;
   if ($[0] !== props || $[1] !== ref) {
@@ -20575,12 +22181,8 @@ var ThreadPrimitiveViewportFooter = forwardRef((props, forwardedRef) => {
   return t0;
 });
 ThreadPrimitiveViewportFooter.displayName = "ThreadPrimitive.ViewportFooter";
-function _temp56(s) {
+function _temp51(s) {
   return s.registerContentInset;
-}
-function _temp216(el) {
-  const marginTop = parseFloat(getComputedStyle(el).marginTop) || 0;
-  return el.offsetHeight + marginTop;
 }
 
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadScrollToBottom.js
@@ -20593,7 +22195,7 @@ var useThreadScrollToBottom = (t0) => {
     $[1] = t1;
   } else t1 = $[1];
   const { behavior } = t1;
-  const isAtBottom = useThreadViewport(_temp57);
+  const isAtBottom = useThreadViewport(_temp55);
   const threadViewportStore = useThreadViewportStore();
   let t2;
   if ($[2] !== behavior || $[3] !== threadViewportStore) {
@@ -20609,7 +22211,7 @@ var useThreadScrollToBottom = (t0) => {
   return handleScrollToBottom;
 };
 var ThreadPrimitiveScrollToBottom = createActionButton("ThreadPrimitive.ScrollToBottom", useThreadScrollToBottom, ["behavior"]);
-function _temp57(s) {
+function _temp55(s) {
   return s.isAtBottom;
 }
 
@@ -20617,7 +22219,7 @@ function _temp57(s) {
 var useThreadLoadEarlier = () => {
   const $ = c(2);
   const aui = useAui();
-  const hasEarlier = useAuiState(_temp58);
+  const hasEarlier = useAuiState(_temp56);
   let t0;
   if ($[0] !== aui.thread) {
     t0 = () => {
@@ -20631,60 +22233,83 @@ var useThreadLoadEarlier = () => {
   return loadEarlier;
 };
 var ThreadPrimitiveLoadEarlier = createActionButton("ThreadPrimitive.LoadEarlier", useThreadLoadEarlier);
-function _temp58(s) {
+function _temp56(s) {
   return s.thread.hasEarlier;
 }
 
 // node_modules/@assistant-ui/react/dist/primitives/thread/ThreadSuggestion.js
 var useThreadSuggestion = (t0) => {
-  const $ = c(4);
-  const { prompt, send, clearComposer, autoSend } = t0;
+  const $ = c(5);
+  const { prompt, custom, send, clearComposer, autoSend } = t0;
   const resolvedSend = send ?? autoSend ?? false;
   let t1;
-  if ($[0] !== clearComposer || $[1] !== prompt || $[2] !== resolvedSend) {
+  if ($[0] !== clearComposer || $[1] !== custom || $[2] !== prompt || $[3] !== resolvedSend) {
     t1 = {
       prompt,
+      custom,
       send: resolvedSend,
       clearComposer
     };
     $[0] = clearComposer;
-    $[1] = prompt;
-    $[2] = resolvedSend;
-    $[3] = t1;
-  } else t1 = $[3];
+    $[1] = custom;
+    $[2] = prompt;
+    $[3] = resolvedSend;
+    $[4] = t1;
+  } else t1 = $[4];
   const { disabled, trigger } = useSuggestionTrigger(t1);
   if (disabled) return null;
   return trigger;
 };
 var ThreadPrimitiveSuggestion = createActionButton("ThreadPrimitive.Suggestion", useThreadSuggestion, [
   "prompt",
+  "custom",
   "send",
   "clearComposer",
   "autoSend",
   "method"
 ]);
 
-// node_modules/@assistant-ui/react/dist/primitives/thread.js
-var thread_exports = /* @__PURE__ */ __exportAll({
-  Empty: () => ThreadPrimitiveEmpty,
-  If: () => ThreadPrimitiveIf,
-  LoadEarlier: () => ThreadPrimitiveLoadEarlier,
-  MessageByIndex: () => ThreadPrimitiveMessageByIndex,
-  Messages: () => ThreadPrimitiveMessages,
-  Root: () => ThreadPrimitiveRoot,
-  Row: () => ThreadPrimitiveRow,
-  ScrollToBottom: () => ThreadPrimitiveScrollToBottom,
-  Suggestion: () => ThreadPrimitiveSuggestion,
-  SuggestionByIndex: () => ThreadPrimitiveSuggestionByIndex,
-  Suggestions: () => ThreadPrimitiveSuggestions,
-  Unstable_MessageById: () => ThreadPrimitiveUnstable_MessageById,
-  Viewport: () => ThreadPrimitiveViewport,
-  ViewportFooter: () => ThreadPrimitiveViewportFooter,
-  ViewportProvider: () => ThreadPrimitiveViewportProvider
-});
+// node_modules/@assistant-ui/core/dist/react/primitive-hooks/useThreadResume.js
+var useThreadResume = () => {
+  const $ = c(5);
+  const aui = useAui();
+  const disabled = useAuiState(threadResumeDisabled);
+  let t0;
+  if ($[0] !== aui) {
+    t0 = () => {
+      const thread = aui.thread();
+      const head = thread.getState().messages.at(-1);
+      if (head?.role !== "user") return;
+      reportRunFailure("Resume", thread.startRun({ parentId: head.id }));
+    };
+    $[0] = aui;
+    $[1] = t0;
+  } else t0 = $[1];
+  const resume = t0;
+  let t1;
+  if ($[2] !== disabled || $[3] !== resume) {
+    t1 = {
+      resume,
+      disabled
+    };
+    $[2] = disabled;
+    $[3] = resume;
+    $[4] = t1;
+  } else t1 = $[4];
+  return t1;
+};
+
+// node_modules/@assistant-ui/react/dist/primitives/thread/ThreadResume.js
+var useThreadResume2 = () => {
+  const { disabled, resume } = useThreadResume();
+  if (disabled) return null;
+  return resume;
+};
+var ThreadPrimitiveResume = createActionButton("ThreadPrimitive.Resume", useThreadResume2);
 
 // node_modules/@assistant-ui/react/dist/internal.js
-var internal_exports = /* @__PURE__ */ __exportAll({
+var internal_exports = {};
+__export(internal_exports, {
   AssistantRuntimeImpl: () => AssistantRuntimeImpl,
   BaseAssistantRuntimeCore: () => BaseAssistantRuntimeCore,
   CompositeContextProvider: () => CompositeContextProvider,
@@ -20765,202 +22390,6 @@ var ChatImage = (0, import_react19.memo)(function ChatImage2({ data }) {
 
 // src/ui/chat/ChatMessages.tsx
 var import_react30 = __toESM(require_react(), 1);
-
-// node_modules/@assistant-ui/react-markdown/dist/memoization.js
-var import_react20 = __toESM(require_react(), 1);
-var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
-var areValuesEqual = (prev, next, depth2 = 0, skipMetadata = false) => {
-  if (Object.is(prev, next)) return true;
-  if (depth2 >= 100) return false;
-  if (typeof prev !== "object" || prev === null) return false;
-  if (typeof next !== "object" || next === null) return false;
-  if (Array.isArray(prev)) {
-    if (!Array.isArray(next) || prev.length !== next.length) return false;
-    for (let i = 0; i < prev.length; i++) if (!areValuesEqual(prev[i], next[i], depth2 + 1)) return false;
-    return true;
-  }
-  if (Array.isArray(next)) return false;
-  const prevPrototype = Object.getPrototypeOf(prev);
-  const nextPrototype = Object.getPrototypeOf(next);
-  if (prevPrototype !== Object.prototype && prevPrototype !== null) return false;
-  if (nextPrototype !== Object.prototype && nextPrototype !== null) return false;
-  const prevRecord = prev;
-  const nextRecord = next;
-  let prevKeys = 0;
-  for (const key in prevRecord) {
-    if (!Object.hasOwn(prevRecord, key)) continue;
-    if (skipMetadata && (key === "position" || key === "data")) continue;
-    if (!Object.prototype.propertyIsEnumerable.call(nextRecord, key) || !areValuesEqual(prevRecord[key], nextRecord[key], depth2 + 1)) return false;
-    prevKeys++;
-  }
-  let nextKeys = 0;
-  for (const key in nextRecord) {
-    if (!Object.hasOwn(nextRecord, key)) continue;
-    if (skipMetadata && (key === "position" || key === "data")) continue;
-    nextKeys++;
-  }
-  return prevKeys === nextKeys;
-};
-var areNodesEqual = (prev, next) => {
-  if (!prev || !next) return false;
-  if (prev === next) return true;
-  return areValuesEqual(prev.properties, next.properties, 0, true) && areValuesEqual(prev.children, next.children);
-};
-var memoCompareNodes = (prev, next) => {
-  return areNodesEqual(prev.node, next.node);
-};
-
-// node_modules/@assistant-ui/react-markdown/dist/overrides/PreOverride.js
-var import_react21 = __toESM(require_react(), 1);
-var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
-var PreContext = (0, import_react21.createContext)(null);
-var useIsMarkdownCodeBlock = () => {
-  return (0, import_react21.useContext)(PreContext) !== null;
-};
-var PreOverrideImpl = ({ children, fallbackPre: FallbackPre, ...rest }) => {
-  if (!(rest.node?.children.some((child) => child.type === "element" && child.tagName === "code") ?? true)) return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(FallbackPre, {
-    ...rest,
-    children
-  });
-  return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(PreContext.Provider, {
-    value: rest,
-    children
-  });
-};
-var PreOverride = (0, import_react21.memo)(PreOverrideImpl, (prev, next) => prev.fallbackPre === next.fallbackPre && memoCompareNodes(prev, next));
-
-// node_modules/@assistant-ui/react-markdown/dist/overrides/defaultComponents.js
-var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
-var DefaultPre = ({ node: node2, ...rest }) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("pre", { ...rest });
-var DefaultCode = ({ node: node2, ...rest }) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("code", { ...rest });
-var DefaultCodeBlockContent = ({ node: node2, components: { Pre, Code }, code: code4 }) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Pre, { children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Code, {
-  node: node2,
-  children: code4
-}) });
-var DefaultCodeHeader = () => null;
-
-// node_modules/@assistant-ui/react-markdown/dist/code-fence.js
-var parseLanguageClass = (className) => /(?:^|\s)language-([^\s]+)/.exec(className ?? "")?.[1] ?? "";
-
-// node_modules/@assistant-ui/react-markdown/dist/overrides/CodeBlock.js
-var import_react22 = __toESM(require_react(), 1);
-var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
-var DefaultCodeBlock = ({ node: node2, components: { Pre, Code, SyntaxHighlighter, CodeHeader: CodeHeader2 }, language, code: code4 }) => {
-  const components = (0, import_react22.useMemo)(() => ({
-    Pre,
-    Code
-  }), [Pre, Code]);
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime36.jsx)(CodeHeader2, {
-    node: node2,
-    language,
-    code: code4
-  }), /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(SyntaxHighlighter, {
-    node: node2,
-    components,
-    language,
-    code: code4
-  })] });
-};
-
-// node_modules/@assistant-ui/react-markdown/dist/overrides/withDefaults.js
-var import_classnames = __toESM(require_classnames(), 1);
-var withDefaultProps = ({ className, ...defaultProps }) => ({ className: classNameProp, ...props }) => {
-  return {
-    className: (0, import_classnames.default)(className, classNameProp),
-    ...defaultProps,
-    ...props
-  };
-};
-
-// node_modules/@assistant-ui/react-markdown/dist/overrides/CodeOverride.js
-var import_react23 = __toESM(require_react(), 1);
-var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
-var CodeRenderContext = (0, import_react23.createContext)(null);
-function WrappedPre(props) {
-  const { Pre, preProps } = (0, import_react23.useContext)(CodeRenderContext);
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Pre, { ...withDefaultProps(preProps)(props) });
-}
-function WrappedCode(props) {
-  const { Code, codeProps } = (0, import_react23.useContext)(CodeRenderContext);
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Code, { ...withDefaultProps(codeProps)(props) });
-}
-function extractCode(children) {
-  if (typeof children === "string") return children;
-  if (Array.isArray(children)) {
-    let code4 = "";
-    for (const child of children) code4 += extractCode(child);
-    return code4;
-  }
-  if ((0, import_react23.isValidElement)(children)) return extractCode(children.props.children);
-  return "";
-}
-var CodeBlockOverride = ({ node: node2, components: { Pre, Code, SyntaxHighlighter: FallbackSyntaxHighlighter, CodeHeader: FallbackCodeHeader }, componentsByLanguage = {}, children, ...codeProps }) => {
-  const renderContext = {
-    Pre,
-    Code,
-    preProps: (0, import_react23.useContext)(PreContext),
-    codeProps
-  };
-  const language = parseLanguageClass(codeProps.className);
-  const SyntaxHighlighter = componentsByLanguage[language]?.SyntaxHighlighter ?? FallbackSyntaxHighlighter;
-  const CodeHeader2 = componentsByLanguage[language]?.CodeHeader ?? FallbackCodeHeader;
-  if (children != null && typeof children !== "string") return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(CodeRenderContext.Provider, {
-    value: renderContext,
-    children: [/* @__PURE__ */ (0, import_jsx_runtime37.jsx)(CodeHeader2, {
-      node: node2,
-      language,
-      code: extractCode(children)
-    }), /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(DefaultCodeBlockContent, {
-      node: node2,
-      components: {
-        Pre: WrappedPre,
-        Code: WrappedCode
-      },
-      code: children
-    })]
-  });
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(CodeRenderContext.Provider, {
-    value: renderContext,
-    children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(DefaultCodeBlock, {
-      node: node2,
-      components: {
-        Pre: WrappedPre,
-        Code: WrappedCode,
-        SyntaxHighlighter,
-        CodeHeader: CodeHeader2
-      },
-      language,
-      code: children ?? ""
-    })
-  });
-};
-var CodeOverrideImpl = ({ node: node2, components, componentsByLanguage, ...props }) => {
-  if (!useIsMarkdownCodeBlock()) return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(components.Code, { ...props });
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(CodeBlockOverride, {
-    node: node2,
-    components,
-    componentsByLanguage,
-    ...props
-  });
-};
-var compareComponentsByLanguage = (prev, next) => {
-  if (prev === next) return true;
-  if (!prev || !next) return false;
-  const prevKeys = Object.keys(prev);
-  if (prevKeys.length !== Object.keys(next).length) return false;
-  for (const key of prevKeys) {
-    if (!Object.hasOwn(next, key)) return false;
-    const prevEntry = prev[key];
-    const nextEntry = next[key];
-    if (prevEntry === nextEntry) continue;
-    if (!prevEntry || !nextEntry) return false;
-    if (prevEntry.SyntaxHighlighter !== nextEntry.SyntaxHighlighter || prevEntry.CodeHeader !== nextEntry.CodeHeader) return false;
-  }
-  return true;
-};
-var CodeOverride = (0, import_react23.memo)(CodeOverrideImpl, (prev, next) => {
-  return prev.components === next.components && compareComponentsByLanguage(prev.componentsByLanguage, next.componentsByLanguage) && memoCompareNodes(prev, next);
-});
 
 // node_modules/@assistant-ui/react-markdown/dist/primitives/MarkdownText.js
 var import_react26 = __toESM(require_react(), 1);
@@ -23031,8 +24460,8 @@ var urlAttributes = {
 };
 
 // node_modules/react-markdown/lib/index.js
-var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
-var import_react24 = __toESM(require_react(), 1);
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
+var import_react20 = __toESM(require_react(), 1);
 
 // node_modules/mdast-util-to-string/lib/index.js
 var emptyOptions2 = {};
@@ -28697,7 +30126,7 @@ var deserializer = ($, _) => {
 var deserialize = (serialized) => deserializer(/* @__PURE__ */ new Map(), serialized)(0);
 
 // node_modules/@ungap/structured-clone/esm/serialize.js
-var EMPTY = "";
+var EMPTY2 = "";
 var { toString: toString2 } = {};
 var { keys, is } = Object;
 var typeOf = (value) => {
@@ -28707,17 +30136,17 @@ var typeOf = (value) => {
   const asString = toString2.call(value).slice(8, -1);
   switch (asString) {
     case "Array":
-      return [ARRAY, EMPTY];
+      return [ARRAY, EMPTY2];
     case "Object":
-      return [OBJECT, EMPTY];
+      return [OBJECT, EMPTY2];
     case "Date":
-      return [DATE, EMPTY];
+      return [DATE, EMPTY2];
     case "RegExp":
-      return [REGEXP, EMPTY];
+      return [REGEXP, EMPTY2];
     case "Map":
-      return [MAP, EMPTY];
+      return [MAP, EMPTY2];
     case "Set":
-      return [SET, EMPTY];
+      return [SET, EMPTY2];
     case "DataView":
       return [ARRAY, asString];
   }
@@ -28799,7 +30228,7 @@ var serializer = (strict, json, $, _) => {
         return index3;
       }
       case DATE:
-        return as([TYPE, isNaN(value.getTime()) ? EMPTY : value.toISOString()], value);
+        return as([TYPE, isNaN(value.getTime()) ? EMPTY2 : value.toISOString()], value);
       case REGEXP: {
         const { source, flags } = value;
         return as([TYPE, { source, flags }], value);
@@ -30970,11 +32399,11 @@ function post(tree, options) {
   }
   visit(tree, transform);
   return toJsxRuntime(tree, {
-    Fragment: import_jsx_runtime38.Fragment,
+    Fragment: import_jsx_runtime33.Fragment,
     components,
     ignoreInvalidStyle: true,
-    jsx: import_jsx_runtime38.jsx,
-    jsxs: import_jsx_runtime38.jsxs,
+    jsx: import_jsx_runtime33.jsx,
+    jsxs: import_jsx_runtime33.jsxs,
     passKeys: true,
     passNode: true
   });
@@ -31031,9 +32460,209 @@ function defaultUrlTransform(value) {
   return "";
 }
 
+// node_modules/@assistant-ui/react-markdown/dist/overrides/PreOverride.js
+var import_react22 = __toESM(require_react(), 1);
+
+// node_modules/@assistant-ui/react-markdown/dist/memoization.js
+var import_react21 = __toESM(require_react(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
+var areValuesEqual = (prev, next, depth2 = 0, skipMetadata = false) => {
+  if (Object.is(prev, next)) return true;
+  if (depth2 >= 100) return false;
+  if (typeof prev !== "object" || prev === null) return false;
+  if (typeof next !== "object" || next === null) return false;
+  if (Array.isArray(prev)) {
+    if (!Array.isArray(next) || prev.length !== next.length) return false;
+    for (let i = 0; i < prev.length; i++) if (!areValuesEqual(prev[i], next[i], depth2 + 1)) return false;
+    return true;
+  }
+  if (Array.isArray(next)) return false;
+  const prevPrototype = Object.getPrototypeOf(prev);
+  const nextPrototype = Object.getPrototypeOf(next);
+  if (prevPrototype !== Object.prototype && prevPrototype !== null) return false;
+  if (nextPrototype !== Object.prototype && nextPrototype !== null) return false;
+  const prevRecord = prev;
+  const nextRecord = next;
+  let prevKeys = 0;
+  for (const key in prevRecord) {
+    if (!Object.hasOwn(prevRecord, key)) continue;
+    if (skipMetadata && (key === "position" || key === "data")) continue;
+    if (!Object.prototype.propertyIsEnumerable.call(nextRecord, key) || !areValuesEqual(prevRecord[key], nextRecord[key], depth2 + 1)) return false;
+    prevKeys++;
+  }
+  let nextKeys = 0;
+  for (const key in nextRecord) {
+    if (!Object.hasOwn(nextRecord, key)) continue;
+    if (skipMetadata && (key === "position" || key === "data")) continue;
+    nextKeys++;
+  }
+  return prevKeys === nextKeys;
+};
+var areNodesEqual = (prev, next) => {
+  if (!prev || !next) return false;
+  if (prev === next) return true;
+  return areValuesEqual(prev.properties, next.properties, 0, true) && areValuesEqual(prev.children, next.children);
+};
+var memoCompareNodes = (prev, next) => {
+  return areNodesEqual(prev.node, next.node);
+};
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/PreOverride.js
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
+var PreContext = (0, import_react22.createContext)(null);
+var useIsMarkdownCodeBlock = () => {
+  return (0, import_react22.useContext)(PreContext) !== null;
+};
+var PreOverrideImpl = ({ children, fallbackPre: FallbackPre, ...rest }) => {
+  if (!(rest.node?.children.some((child) => child.type === "element" && child.tagName === "code") ?? true)) return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(FallbackPre, {
+    ...rest,
+    children
+  });
+  return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(PreContext.Provider, {
+    value: rest,
+    children
+  });
+};
+var PreOverride = (0, import_react22.memo)(PreOverrideImpl, (prev, next) => prev.fallbackPre === next.fallbackPre && memoCompareNodes(prev, next));
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/defaultComponents.js
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
+var DefaultPre = ({ node: node2, ...rest }) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("pre", { ...rest });
+var DefaultCode = ({ node: node2, ...rest }) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("code", { ...rest });
+var DefaultCodeBlockContent = ({ node: node2, components: { Pre, Code }, code: code4 }) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Pre, { children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Code, {
+  node: node2,
+  children: code4
+}) });
+var DefaultCodeHeader = () => null;
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/CodeOverride.js
+var import_react24 = __toESM(require_react(), 1);
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/CodeBlock.js
+var import_react23 = __toESM(require_react(), 1);
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var DefaultCodeBlock = ({ node: node2, components: { Pre, Code, SyntaxHighlighter, CodeHeader: CodeHeader2 }, language, code: code4 }) => {
+  const components = (0, import_react23.useMemo)(() => ({
+    Pre,
+    Code
+  }), [Pre, Code]);
+  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime37.jsx)(CodeHeader2, {
+    node: node2,
+    language,
+    code: code4
+  }), /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(SyntaxHighlighter, {
+    node: node2,
+    components,
+    language,
+    code: code4
+  })] });
+};
+
+// node_modules/@assistant-ui/react-markdown/dist/code-fence.js
+var parseLanguageClass = (className) => /(?:^|\s)language-([^\s]+)/.exec(className ?? "")?.[1] ?? "";
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/withDefaults.js
+var import_classnames = __toESM(require_classnames(), 1);
+var withDefaultProps = ({ className, ...defaultProps }) => ({ className: classNameProp, ...props }) => {
+  return {
+    className: (0, import_classnames.default)(className, classNameProp),
+    ...defaultProps,
+    ...props
+  };
+};
+
+// node_modules/@assistant-ui/react-markdown/dist/overrides/CodeOverride.js
+var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
+var CodeRenderContext = (0, import_react24.createContext)(null);
+function WrappedPre(props) {
+  const { Pre, preProps } = (0, import_react24.useContext)(CodeRenderContext);
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Pre, { ...withDefaultProps(preProps)(props) });
+}
+function WrappedCode(props) {
+  const { Code, codeProps } = (0, import_react24.useContext)(CodeRenderContext);
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Code, { ...withDefaultProps(codeProps)(props) });
+}
+function extractCode(children) {
+  if (typeof children === "string") return children;
+  if (Array.isArray(children)) {
+    let code4 = "";
+    for (const child of children) code4 += extractCode(child);
+    return code4;
+  }
+  if ((0, import_react24.isValidElement)(children)) return extractCode(children.props.children);
+  return "";
+}
+var CodeBlockOverride = ({ node: node2, components: { Pre, Code, SyntaxHighlighter: FallbackSyntaxHighlighter, CodeHeader: FallbackCodeHeader }, componentsByLanguage = {}, children, ...codeProps }) => {
+  const renderContext = {
+    Pre,
+    Code,
+    preProps: (0, import_react24.useContext)(PreContext),
+    codeProps
+  };
+  const language = parseLanguageClass(codeProps.className);
+  const SyntaxHighlighter = componentsByLanguage[language]?.SyntaxHighlighter ?? FallbackSyntaxHighlighter;
+  const CodeHeader2 = componentsByLanguage[language]?.CodeHeader ?? FallbackCodeHeader;
+  if (children != null && typeof children !== "string") return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)(CodeRenderContext.Provider, {
+    value: renderContext,
+    children: [/* @__PURE__ */ (0, import_jsx_runtime38.jsx)(CodeHeader2, {
+      node: node2,
+      language,
+      code: extractCode(children)
+    }), /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(DefaultCodeBlockContent, {
+      node: node2,
+      components: {
+        Pre: WrappedPre,
+        Code: WrappedCode
+      },
+      code: children
+    })]
+  });
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(CodeRenderContext.Provider, {
+    value: renderContext,
+    children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(DefaultCodeBlock, {
+      node: node2,
+      components: {
+        Pre: WrappedPre,
+        Code: WrappedCode,
+        SyntaxHighlighter,
+        CodeHeader: CodeHeader2
+      },
+      language,
+      code: children ?? ""
+    })
+  });
+};
+var CodeOverrideImpl = ({ node: node2, components, componentsByLanguage, ...props }) => {
+  if (!useIsMarkdownCodeBlock()) return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(components.Code, { ...props });
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(CodeBlockOverride, {
+    node: node2,
+    components,
+    componentsByLanguage,
+    ...props
+  });
+};
+var compareComponentsByLanguage = (prev, next) => {
+  if (prev === next) return true;
+  if (!prev || !next) return false;
+  const prevKeys = Object.keys(prev);
+  if (prevKeys.length !== Object.keys(next).length) return false;
+  for (const key of prevKeys) {
+    if (!Object.hasOwn(next, key)) return false;
+    const prevEntry = prev[key];
+    const nextEntry = next[key];
+    if (prevEntry === nextEntry) continue;
+    if (!prevEntry || !nextEntry) return false;
+    if (prevEntry.SyntaxHighlighter !== nextEntry.SyntaxHighlighter || prevEntry.CodeHeader !== nextEntry.CodeHeader) return false;
+  }
+  return true;
+};
+var CodeOverride = (0, import_react24.memo)(CodeOverrideImpl, (prev, next) => {
+  return prev.components === next.components && compareComponentsByLanguage(prev.componentsByLanguage, next.componentsByLanguage) && memoCompareNodes(prev, next);
+});
+
 // node_modules/@assistant-ui/react-markdown/dist/primitives/MarkdownText.js
-var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var import_classnames2 = __toESM(require_classnames(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var { useSmooth: useSmooth2, useSmoothStatus: useSmoothStatus2, withSmoothContextProvider: withSmoothContextProvider2 } = internal_exports;
 var CodeOverrideContext = (0, import_react26.createContext)(null);
 var MarkdownCodeOverride = (props) => {
@@ -31050,8 +32679,33 @@ var MarkdownPreOverride = (props) => {
     fallbackPre: components.Pre
   });
 };
-var MarkdownRenderer = (0, import_react26.memo)(({ text: text7, ...options }) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Markdown, {
+var MAX_NESTING_DEPTH = 100;
+var LIST_AND_TABLE_PARTS = /* @__PURE__ */ new Set([
+  "listItem",
+  "tableRow",
+  "tableCell"
+]);
+function remarkLimitDepth(source) {
+  const limitDepth = (tree) => {
+    const pending = [[tree, 0]];
+    for (let entry = pending.pop(); entry; entry = pending.pop()) {
+      const [node2, depth2] = entry;
+      if (!node2.children) continue;
+      if (depth2 > MAX_NESTING_DEPTH && !LIST_AND_TABLE_PARTS.has(node2.type)) {
+        delete node2.children;
+        node2.type = "text";
+        node2.value = source.slice(node2.position?.start.offset ?? 0, node2.position?.end.offset ?? 0);
+        continue;
+      }
+      for (const child of node2.children) pending.push([child, depth2 + 1]);
+    }
+  };
+  const data = this.data();
+  (data.fromMarkdownExtensions ??= []).push({ transforms: [limitDepth] });
+}
+var MarkdownRenderer = (0, import_react26.memo)(({ text: text7, remarkPlugins, ...options }) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Markdown, {
   ...options,
+  remarkPlugins: [[remarkLimitDepth, text7], ...remarkPlugins ?? []],
   children: text7
 }));
 MarkdownRenderer.displayName = "MarkdownRenderer";
@@ -34767,6 +36421,13 @@ var KIND = {
 function toolKind(name2) {
   return KIND[name2.toLowerCase().replace(/^mcp__\w+__/, "")] ?? "other";
 }
+var VERB = {
+  command: ["Ran", "Running", "Tried to run"],
+  read: ["Read", "Reading", "Tried to read"],
+  edit: ["Edited", "Editing", "Tried to edit"],
+  search: ["Searched", "Searching", "Tried to search"],
+  other: ["Used", "Using", "Tried to use"]
+};
 function parse2(argsText) {
   try {
     const value = JSON.parse(argsText);
@@ -34776,23 +36437,24 @@ function parse2(argsText) {
   }
 }
 var str = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
-function describeTool(name2, argsText, failed = false) {
+function describeTool(name2, argsText, state = "done") {
   const args = parse2(argsText);
   const kind = toolKind(name2);
+  const verb = VERB[kind][state === "done" ? 0 : state === "running" || state === "pending" ? 1 : 2];
   const path2 = str(args.file_path) ?? str(args.path) ?? str(args.notebook_path);
   const firstLine = (s) => s.split("\n")[0].slice(0, 200);
   switch (kind) {
     case "command":
-      return { kind, verb: failed ? "Tried to run" : "Ran", target: firstLine(str(args.command) ?? str(args.cmd) ?? str(args.description) ?? name2) };
+      return { kind, verb, target: firstLine(str(args.command) ?? str(args.cmd) ?? str(args.description) ?? name2) };
     case "read":
-      return { kind, verb: failed ? "Tried to read" : "Read", target: path2 ?? name2 };
+      return { kind, verb, target: path2 ?? name2 };
     case "edit":
-      return { kind, verb: failed ? "Tried to edit" : "Edited", target: path2 ?? name2 };
+      return { kind, verb, target: path2 ?? name2 };
     case "search":
-      return { kind, verb: "Searched", target: str(args.pattern) ?? str(args.query) ?? str(args.url) ?? name2 };
+      return { kind, verb, target: str(args.pattern) ?? str(args.query) ?? str(args.url) ?? name2 };
     default: {
       const detail = str(args.description) ?? str(args.prompt) ?? str(args.subject);
-      return { kind, verb: "Used", target: detail ? `${name2}: ${firstLine(detail)}` : name2 };
+      return { kind, verb, target: detail ? `${name2}: ${firstLine(detail)}` : name2 };
     }
   }
 }
@@ -34816,6 +36478,24 @@ function summarizeTools(names, live = false) {
   });
   return parts.join(", ");
 }
+
+// src/ui/chat/tool-state.ts
+var STOPPED = /^\[(Tool call (interrupted|not completed)|Request interrupted by user)/;
+var FAILED = /^(Exit code:? [1-9]\d*\b|<tool_use_error>)/;
+function resultState(output, isError) {
+  if (STOPPED.test(output)) return "stopped";
+  return isError || FAILED.test(output) ? "failed" : "done";
+}
+function openState(activity, movedOn) {
+  if (activity === "ended") return "no-result";
+  return activity === "working" && !movedOn ? "running" : "pending";
+}
+var TOOL_STATE_LABEL = {
+  failed: "failed",
+  stopped: "stopped",
+  pending: "no result yet",
+  "no-result": "no result"
+};
 
 // src/ui/chat/ChatParts.tsx
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
@@ -34859,31 +36539,37 @@ function Thinking({ text: text7 }) {
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-reasoning-body", children: text7 }) : null
   ] });
 }
-function ToolLine({ toolName, argsText, result, isError }) {
+var stateOf = (part) => part.artifact?.state ?? "pending";
+function ToolLine({ toolName, argsText, result, isError, artifact }) {
   const [open, setOpen] = (0, import_react28.useState)(false);
   const output = typeof result === "string" ? result : result === void 0 ? "" : JSON.stringify(result, null, 2);
-  const running = result === void 0;
-  const { kind, verb, target } = describeTool(toolName, argsText ?? "", isError);
+  const state = stateOf({ artifact });
+  const running = state === "running";
+  const label = TOOL_STATE_LABEL[state];
+  const { kind, verb, target } = describeTool(toolName, argsText ?? "", state);
   return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: `af-chat-tool-line ${isError ? "error" : ""}`, children: [
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("button", { type: "button", className: "af-chat-tool-row", "aria-expanded": open, onClick: () => setOpen(!open), children: [
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-spin" : "", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: running ? "loader" : isError ? "alert" : TOOL_ICON[kind], size: 15 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-verb", children: verb }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-target", title: target, children: target }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-end", children: [
-        isError ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-failed", children: "failed" }) : null,
+        label ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: isError ? "af-chat-tool-failed" : "af-chat-tool-note", children: label }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: `af-chat-chevron ${open ? "open" : ""}`, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "chevron", size: 14 }) })
       ] })
     ] }),
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-chat-tool-detail", children: [
       argsText ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: "af-chat-pre", children: pretty(argsText) }) : null,
-      output ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: `af-chat-pre ${isError ? "error" : ""}`, children: output }) : running ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-faint", children: "Still running\u2026" }) : null
+      output ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("pre", { className: `af-chat-pre ${isError ? "error" : ""}`, children: output }) : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-faint", children: running ? "Still running\u2026" : state === "pending" ? "No result yet." : state === "no-result" ? "The agent stopped before a result was recorded." : "No output." })
     ] }) : null
   ] });
 }
 function ToolGroup({ startIndex, endIndex, children }) {
   const names = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => p.type === "tool-call" ? p.toolName : "").join("|"));
-  const running = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === "tool-call" && p.result === void 0));
-  const failed = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).some((p) => p.type === "tool-call" && p.isError === true));
+  const states = useAuiState((s) => s.message.parts.slice(startIndex, endIndex + 1).map((p) => p.type === "tool-call" ? stateOf(p) : "").join("|")).split("|");
+  const running = states.includes("running");
+  const failed = states.filter((s) => s === "failed").length;
+  const stopped = states.filter((s) => s === "stopped").length;
+  const unresolved = states.filter((s) => s === "pending" || s === "no-result").length;
   const [open, setOpen] = (0, import_react28.useState)(false);
   const list4 = names.split("|").filter(Boolean);
   if (list4.length < 2) return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(import_jsx_runtime40.Fragment, { children });
@@ -34891,8 +36577,19 @@ function ToolGroup({ startIndex, endIndex, children }) {
     /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("button", { type: "button", className: "af-chat-disclosure", "aria-expanded": open, onClick: () => setOpen(!open), children: [
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-spin" : "", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: running ? "loader" : "terminal", size: 15 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: running ? "af-chat-live" : "", children: summarizeTools(list4, running) }),
-      !running && !failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "check", size: 12 }) : null,
-      failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "af-chat-tool-failed", children: "some failed" }) : null,
+      !running && !failed && !stopped && !unresolved ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "check", size: 12 }) : null,
+      failed ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-failed", children: [
+        failed,
+        " failed"
+      ] }) : null,
+      stopped ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-failed", children: [
+        stopped,
+        " stopped"
+      ] }) : null,
+      unresolved ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("span", { className: "af-chat-tool-note", children: [
+        unresolved,
+        " without a result"
+      ] }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: `af-chat-chevron ${open ? "open" : ""}`, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Icon, { name: "chevron", size: 14 }) })
     ] }),
     open ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-chat-tool-list", children }) : null
@@ -34962,40 +36659,51 @@ var AssistantMessage = (0, import_react30.memo)(function AssistantMessage2() {
 });
 
 // src/ui/chat/conversation-to-thread.ts
-function toThread(messages) {
+function toThread(messages, activity = "ended") {
   const out = [];
-  let pending = [];
+  const calls = [];
+  const byId = /* @__PURE__ */ new Map();
   let current = null;
+  const addCall = (call) => {
+    calls.push(call);
+    if (call.callId) byId.set(call.callId, call);
+  };
+  const settle = (block) => {
+    const call = block.callId ? byId.get(block.callId) : calls.find((c2) => !c2.callId && c2.part.result === void 0);
+    if (!call) return false;
+    const next = resultFields(block);
+    if (call.part.result !== void 0 && next.artifact.state === "stopped") return true;
+    Object.assign(call.part, next);
+    for (const image3 of block.images ?? []) call.owner.content.push({ type: "data-image", data: image3 });
+    return true;
+  };
   for (const message of messages) {
-    const onlyResults = message.blocks.every((b) => b.type === "tool-result");
-    if (message.role === "user" && onlyResults && current?.role === "assistant") {
-      for (const block of message.blocks) {
-        if (block.type !== "tool-result") continue;
-        const call = pending.shift();
-        if (call) {
-          call.result = block.output;
-          call.isError = block.isError;
-        } else {
-          current.content.push({ type: "tool-call", toolCallId: `${message.id}-r`, toolName: "result", argsText: "", result: block.output, isError: block.isError });
-        }
-        for (const image3 of block.images ?? []) current.content.push({ type: "data-image", data: image3 });
-      }
+    const blocks = message.blocks.filter((block) => block.type !== "tool-result" || !settle(block));
+    if (!blocks.length) continue;
+    const onlyResults = blocks.every((b) => b.type === "tool-result");
+    const role = message.role === "user" ? "user" : "assistant";
+    if (role === "user" && onlyResults && current?.role === "assistant") {
+      appendParts(current, { ...message, blocks }, addCall);
       continue;
     }
-    const role = message.role === "user" ? "user" : "assistant";
+    if (role === "assistant" && blocks.some((b) => b.type === "text")) for (const call of calls) call.movedOn = true;
     if (role === "assistant" && current?.role === "assistant") {
-      appendParts(current, message, pending);
+      appendParts(current, { ...message, blocks }, addCall);
       if (message.model) current.metadata.custom = { model: message.model, effort: message.effort ?? null };
       continue;
     }
     current = { id: message.id, role, content: [], createdAt: message.ts ? new Date(message.ts) : void 0, metadata: { custom: { model: message.model ?? null, effort: message.effort ?? null } } };
-    pending = [];
-    appendParts(current, message, pending);
+    appendParts(current, { ...message, blocks }, addCall);
     if (current.content.length) out.push(current);
   }
+  for (const call of calls) if (call.part.result === void 0) call.part.artifact = { state: openState(activity, call.movedOn) };
   return out.filter((m) => m.content.length > 0);
 }
-function appendParts(target, message, pending) {
+function resultFields(block) {
+  const state = resultState(block.output, block.isError);
+  return { result: block.output, isError: state === "failed" || state === "stopped", artifact: { state } };
+}
+function appendParts(target, message, addCall) {
   message.blocks.forEach((block, i) => {
     switch (block.type) {
       case "text":
@@ -35009,13 +36717,13 @@ function appendParts(target, message, pending) {
           target.content.push({ type: "text", text: `\u25B8 ${block.name}` });
           break;
         }
-        const part = { type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: block.name, argsText: block.input };
+        const part = { type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: block.name, argsText: block.input, artifact: { state: "pending" } };
         target.content.push(part);
-        pending.push(part);
+        addCall({ part, owner: target, callId: block.callId, movedOn: false });
         break;
       }
       case "tool-result":
-        if (target.role === "assistant") target.content.push({ type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: "result", argsText: "", result: block.output, isError: block.isError });
+        if (target.role === "assistant") target.content.push({ type: "tool-call", toolCallId: `${message.id}-${i}`, toolName: "result", argsText: "", ...resultFields(block) });
         else if (block.output.trim()) target.content.push({ type: "text", text: "```\n" + block.output + "\n```" });
         for (const image3 of block.images ?? []) target.content.push({ type: "data-image", data: image3 });
         break;
@@ -35029,32 +36737,24 @@ function appendParts(target, message, pending) {
 // src/ui/chat/AgentChat.tsx
 var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 var MESSAGE_COMPONENTS = { UserMessage, AssistantMessage };
-function AgentChat({ agent, messages, truncated, send, sendNote, working, onLoadEarlier, loadingEarlier }) {
-  const thread = (0, import_react32.useMemo)(() => toThread(messages), [messages]);
-  const onNew = (0, import_react32.useCallback)(
-    async (message) => {
-      const text7 = message.content.map((part) => part.type === "text" ? part.text : "").join("\n").trim();
-      if (text7 && send) await send(text7, []);
-    },
-    [send]
-  );
+function AgentChat({ agent, messages, truncated, working, onLoadEarlier, loadingEarlier }) {
+  const activity = working ? "working" : agent.live ? "paused" : "ended";
+  const thread = (0, import_react32.useMemo)(() => toThread(messages, activity), [messages, activity]);
   const runtime = useExternalStoreRuntime({
     messages: thread,
     convertMessage: (m) => m,
     isRunning: working,
-    // The transcript is read-only here; sending goes through our composer.
+    // The transcript is read-only here; the message box next to it sends.
     isDisabled: true,
-    onNew
+    onNew: async () => {
+    }
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatAgentContext.Provider, { value: agent.id, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(thread_exports.Root, { className: "af-chat", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ScrollArea, { asChild: true, className: "af-chat-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Viewport, { className: "af-chat-viewport", autoScroll: true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-chat-column", children: [
-      onLoadEarlier ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "af-chat-earlier", onClick: onLoadEarlier, disabled: loadingEarlier, children: loadingEarlier ? "Loading\u2026" : "Load earlier messages" }) : truncated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "Showing the newest messages." }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Empty, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "No messages yet." }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Messages, { components: MESSAGE_COMPONENTS }),
-      working ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(WorkingIndicator, {}) : null
-    ] }) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatComposer, { agent, send, note: sendNote })
-  ] }) }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ChatAgentContext.Provider, { value: agent.id, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Root, { className: "af-chat", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ScrollArea, { asChild: true, className: "af-chat-scroll", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Viewport, { className: "af-chat-viewport", autoScroll: true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "af-chat-column", children: [
+    onLoadEarlier ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "af-chat-earlier", onClick: onLoadEarlier, disabled: loadingEarlier, children: loadingEarlier ? "Loading\u2026" : "Load earlier messages" }) : truncated ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "Showing the newest messages." }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Empty, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "af-chat-note", children: "No messages yet." }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(thread_exports.Messages, { components: MESSAGE_COMPONENTS }),
+    working ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(WorkingIndicator, {}) : null
+  ] }) }) }) }) }) });
 }
 export {
   AgentChat

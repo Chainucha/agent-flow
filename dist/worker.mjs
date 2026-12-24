@@ -329,9 +329,16 @@ function emptyState() {
   };
 }
 
+// src/shared/retention.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var SUBAGENT_RETENTION_DAYS = 3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
+var STANDALONE_RETENTION_DAYS = 7;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
+
 // src/worker/adapters/accounts-adapter.ts
 import { readdir, readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 
 // src/shared/mask-email.ts
 function maskEmail(value) {
@@ -505,7 +512,7 @@ var AccountsAdapter = class {
   accountForProfileDir(dir) {
     const target = resolve(dir);
     for (const [home, { accountId }] of this.homes) {
-      if (target === home || target === dirname(home) || target.startsWith(home + "/")) return accountId;
+      if (target === home || target === dirname(home) || target.startsWith(home + sep)) return accountId;
     }
     return null;
   }
@@ -547,6 +554,175 @@ async function processAlive(pid, procStart) {
     }
   }
   return true;
+}
+
+// src/shared/redact.ts
+var REDACTED = "[redacted]";
+var REDACTED_KEY = "[redacted-private-key]";
+var PATTERNS = [
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, REDACTED_KEY],
+  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
+  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
+  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
+  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
+  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
+  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
+  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
+  [/\bglpat-[A-Za-z0-9_.-]{20,}/g, "[redacted-token]"],
+  [/\bnpm_[A-Za-z0-9]{36,}/g, "[redacted-token]"],
+  [/\bhf_[A-Za-z0-9]{30,}/g, "[redacted-token]"],
+  [/\b((?:AKIA|ASIA)[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  // Printed as a table there is no `=` or `:` between the name and the value.
+  [/\b(aws_secret_access_key|aws_session_token|SecretAccessKey|SessionToken)([ \t|]+)[A-Za-z0-9/+=]{16,}/gi, `$1$2${REDACTED}`],
+  [/\b(Authorization\s*[:=]\s*Basic\s+)[A-Za-z0-9+/_-]+=*/gi, `$1${REDACTED}`],
+  // The whole header: a cookie's name does not say whether it is a login.
+  [/\b((?:Set-)?Cookie["']?\s*:\s*["']?)(?=[^\s=;,"']+=)(?:[^\r\n"'\\]|(?<==)"[^"\r\n]*")+/gi, `$1${REDACTED}`],
+  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
+  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
+  // URL credentials: keep the user name, hide the password.
+  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
+];
+var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
+var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session", "account"]);
+function segments(key) {
+  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
+}
+function isSensitiveKey(key) {
+  const segs = segments(key);
+  if (segs.length === 0) return false;
+  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
+  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
+  const last = segs[segs.length - 1];
+  if (last === "token") return true;
+  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
+  if (last === "pass") return upper;
+  if (last === "pwd") return segs.length > 1;
+  return false;
+}
+var PATH_START = /^(?:\.{0,2}[\\/]|~|[A-Za-z]:[\\/]|\$)/;
+function isSecret(key, value) {
+  return isSensitiveKey(key) || key.toLowerCase() === "pwd" && !PATH_START.test(value);
+}
+function alreadyRedacted(value) {
+  return value.startsWith("[redacted");
+}
+var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
+var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
+var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
+function replaceEach(text, pattern, handler) {
+  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+  let out = "";
+  let copied = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const replacement = handler(m.slice(1));
+    if (replacement === null) {
+      re.lastIndex = m.index + 1;
+      continue;
+    }
+    out += text.slice(copied, m.index) + replacement;
+    copied = m.index + m[0].length;
+    re.lastIndex = copied;
+  }
+  return out + text.slice(copied);
+}
+var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
+function redactQuotedKeys(text) {
+  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
+    const value = dq ?? sq ?? "";
+    if (!value || alreadyRedacted(value) || !isSecret(key, value)) return null;
+    const vq = dq !== void 0 ? '"' : "'";
+    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
+  });
+}
+var ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, "g");
+function redactEscapedKeys(text) {
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep4, value]) => value && !alreadyRedacted(value) && isSecret(key, value) ? `${q}${key}${q}${sep4}${q}${REDACTED}${q}` : null);
+}
+var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
+function redactCliFlags(text) {
+  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
+    const value = dq ?? sq ?? bare ?? "";
+    if (!value || alreadyRedacted(value) || !isSecret(name, value)) return null;
+    return `${flag2}${sep4}${REDACTED}`;
+  });
+}
+var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
+var MIN_BARE_VALUE = 6;
+function redactAssignments(text) {
+  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
+    if (!isSecret(key, dq ?? sq ?? bare ?? "")) return null;
+    if (bare !== void 0) {
+      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
+    } else {
+      const value = dq ?? sq ?? "";
+      if (!value || alreadyRedacted(value)) return null;
+    }
+    return `${key}${sep4}${REDACTED}`;
+  });
+}
+var ARG = String.raw`(?:\\*"[^"\r\n]*"|'[^'\r\n]*'|[^\s"']+)`;
+var REST = String.raw`(?:\\\r?\n|[^\r\n])*`;
+var CURL = new RegExp(String.raw`\bcurl\b${REST}`, "g");
+var CURL_LOGIN = /(\s(?:-[A-Za-z]{0,8}[uU]|--user|--proxy-user)\s*=?\s*)(?:\\*"[^":\r\n]*:[^"\r\n]*"|'[^':\r\n]*:[^'\r\n]*'|[^\s"':]+:[^\s"']*)/g;
+var MYSQL = new RegExp(String.raw`\b(?:mysql(?:dump|admin|import|check|show)?|mariadb(?:-dump|-admin)?)\b${REST}`, "g");
+var MYSQL_PASSWORD = new RegExp(String.raw`(\s-p)(?!\d+:\d+)${ARG}`, "g");
+var NET_USE_AFTER = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\/user:${ARG}[ \t]+(?:\/\S+[ \t]+)*)(?![\/&|;*])${ARG}`, "gi");
+var NET_USE_BEFORE = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\\\\\S+[ \t]+)(?![\/&|;*])${ARG}(?=[ \t][^\r\n]{0,300}?\/user:)`, "gi");
+function redactCommands(text) {
+  return text.replace(CURL, (command) => command.replace(CURL_LOGIN, `$1${REDACTED}`)).replace(MYSQL, (command) => command.replace(MYSQL_PASSWORD, `$1${REDACTED}`)).replace(NET_USE_AFTER, `$1${REDACTED}`).replace(NET_USE_BEFORE, `$1${REDACTED}`);
+}
+function redact(text) {
+  let out = text;
+  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
+  out = redactQuotedKeys(out);
+  out = redactEscapedKeys(out);
+  out = redactCliFlags(out);
+  out = redactAssignments(out);
+  out = redactCommands(out);
+  return out;
+}
+function redactJson(value) {
+  return redact(JSON.stringify(value, (_key, leaf) => typeof leaf === "string" ? redact(leaf) : leaf));
+}
+function redactNullable(text) {
+  return text == null ? null : redact(text);
+}
+function redactAndTruncate(text, max) {
+  return truncate(redact(text), max);
+}
+var KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+var KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/;
+function isKeyBody(line) {
+  const words = line.split(/[^A-Za-z0-9+/=]+/).filter(Boolean);
+  return words.length === 1 || words.length === 2 && /^\d+$/.test(words[0]);
+}
+function redactLines(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const begin = lines[i].search(KEY_BEGIN);
+    if (begin >= 0) {
+      let end = i;
+      while (end < lines.length && !KEY_END.test(lines[end]) && (end === i || !KEY_BEGIN.test(lines[end]))) end++;
+      if (end < lines.length && KEY_END.test(lines[end])) {
+        out.push(redact(lines.slice(i, end + 1).join("\n")));
+        i = end;
+      } else {
+        out.push(redact(lines[i].slice(0, begin)) + REDACTED_KEY);
+        while (i + 1 < lines.length && isKeyBody(lines[i + 1])) i++;
+      }
+    } else if (KEY_END.test(lines[i])) {
+      while (out.length && isKeyBody(out[out.length - 1])) out.pop();
+      out.push(REDACTED_KEY);
+    } else out.push(redact(lines[i]));
+  }
+  return out;
+}
+function stripAnsi(text) {
+  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
+}
+function truncate(text, max) {
+  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
 }
 
 // src/worker/state/identity-index.ts
@@ -723,18 +899,19 @@ var AgentsAdapter = class {
     if (!id) return;
     const previous = this.ctx.store.read().agents[id];
     const state = mapState(row.state);
+    const title = redactNullable(row.title);
     this.ctx.store.upsertAgent(
       id,
       row.stateStartedAt || now,
       {
         agent: row.agent ?? void 0,
-        title: row.title ?? void 0,
+        title: title ?? void 0,
         terminalId: row.terminalId ?? void 0,
         sessionId: row.sessionId ?? void 0,
         workspaceId: workspace?.id,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
-        description: row.task?.title ?? void 0,
+        description: redactNullable(row.task?.title) ?? void 0,
         state,
         stateSince: row.stateStartedAt || void 0,
         live: state !== "done",
@@ -745,7 +922,7 @@ var AgentsAdapter = class {
     );
     this.ctx.identity.link(id, { terminalId: row.terminalId, sessionId: row.sessionId ?? null });
     dedupeAgent(this.ctx.store, this.ctx.identity, id);
-    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${row.title ?? ""} found (${row.state})`.trim() });
+    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${title ?? ""} found (${row.state})`.trim() });
   }
   /** agent.status.changed: the most precise live signal Orca gives. */
   onStatus(event) {
@@ -763,7 +940,7 @@ var AgentsAdapter = class {
         paneKey: event.paneKey,
         terminalId: event.terminalId,
         sessionId: event.sessionId,
-        title: event.title,
+        title: redactNullable(event.title) ?? void 0,
         workspaceId: event.workspaceListId ?? event.workspaceId ?? void 0,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
@@ -802,154 +979,52 @@ import { open as open3, readdir as readdir3, stat as stat2 } from "node:fs/promi
 import { homedir as homedir2 } from "node:os";
 import { join as join3 } from "node:path";
 
-// src/shared/redact.ts
-var REDACTED = "[redacted]";
-var PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted-private-key]"],
-  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
-  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
-  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
-  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
-  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
-  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
-  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
-  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
-  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
-  // URL credentials: keep the user name, hide the password.
-  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
-];
-var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
-var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
-function segments(key) {
-  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
-}
-function isSensitiveKey(key) {
-  const segs = segments(key);
-  if (segs.length === 0) return false;
-  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
-  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
-  const last = segs[segs.length - 1];
-  if (last === "token") return true;
-  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
-  if (last === "pass") return upper;
-  return false;
-}
-function alreadyRedacted(value) {
-  return value.startsWith("[redacted");
-}
-var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
-var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
-var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
-function replaceEach(text, pattern, handler) {
-  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
-  let out = "";
-  let copied = 0;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const replacement = handler(m.slice(1));
-    if (replacement === null) {
-      re.lastIndex = m.index + 1;
-      continue;
-    }
-    out += text.slice(copied, m.index) + replacement;
-    copied = m.index + m[0].length;
-    re.lastIndex = copied;
-  }
-  return out + text.slice(copied);
-}
-var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
-function redactQuotedKeys(text) {
-  return replaceEach(text, QUOTED_KEY, ([q, key, sep3, dq, sq]) => {
-    const value = dq ?? sq ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
-    const vq = dq !== void 0 ? '"' : "'";
-    return `${q}${key}${q}${sep3}${vq}${REDACTED}${vq}`;
-  });
-}
-var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
-function redactCliFlags(text) {
-  return replaceEach(text, CLI_FLAG, ([flag2, name, sep3, dq, sq, bare]) => {
-    const value = dq ?? sq ?? bare ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
-    return `${flag2}${sep3}${REDACTED}`;
-  });
-}
-var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
-var MIN_BARE_VALUE = 6;
-function redactAssignments(text) {
-  return replaceEach(text, ASSIGNMENT, ([key, sep3, dq, sq, bare]) => {
-    if (!isSensitiveKey(key)) return null;
-    if (bare !== void 0) {
-      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
-    } else {
-      const value = dq ?? sq ?? "";
-      if (!value || alreadyRedacted(value)) return null;
-    }
-    return `${key}${sep3}${REDACTED}`;
-  });
-}
-function redact(text) {
-  let out = text;
-  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
-  out = redactQuotedKeys(out);
-  out = redactCliFlags(out);
-  out = redactAssignments(out);
-  return out;
-}
-function redactNullable(text) {
-  return text == null ? null : redact(text);
-}
-function redactAndTruncate(text, max) {
-  return truncate(redact(text), max);
-}
-function stripAnsi(text) {
-  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
-}
-function truncate(text, max) {
-  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
-}
-
 // src/worker/adapters/subagent-files-adapter.ts
 import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join as join2, sep } from "node:path";
+import { join as join2, sep as sep2 } from "node:path";
 
 // src/worker/pending/transcript-pending.ts
 import { open } from "node:fs/promises";
-var TAIL_BYTES = 64 * 1024;
-async function lastOpenToolUse(path) {
+var TAIL_BYTES = 256 * 1024;
+async function openToolUses(path) {
+  const uses = [];
+  const answered = /* @__PURE__ */ new Set();
+  let message;
+  for (const line of (await readTail(path)).reverse()) {
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (entry.type !== "assistant" && entry.type !== "user") continue;
+    const blocks = Array.isArray(entry.message?.content) ? entry.message.content : [];
+    if (entry.type === "user") {
+      const results = blocks.filter((block) => block?.type === "tool_result");
+      if (!results.length) break;
+      for (const result of results) answered.add(result.tool_use_id);
+      continue;
+    }
+    message ??= entry.message?.id;
+    if (entry.message?.id !== message) break;
+    const open6 = blocks.filter((block) => block?.type === "tool_use" && !answered.has(block.id));
+    uses.unshift(...open6.map(({ id, name, input }) => ({ id: String(id), name: typeof name === "string" ? name : "tool", input: input && typeof input === "object" ? input : {} })));
+  }
+  return uses;
+}
+async function readTail(path) {
   let handle;
   try {
     handle = await open(path, "r");
-  } catch {
-    return null;
-  }
-  try {
     const { size } = await handle.stat();
     const start = Math.max(0, size - TAIL_BYTES);
     const { buffer, bytesRead } = await handle.read(Buffer.alloc(size - start), 0, size - start, start);
-    const lines = buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
-    for (let i = lines.length - 1; i >= 0; i--) {
-      let entry;
-      try {
-        entry = JSON.parse(lines[i]);
-      } catch {
-        continue;
-      }
-      if (entry.type !== "assistant" && entry.type !== "user") continue;
-      const content = entry.message?.content;
-      if (entry.type !== "assistant" || !Array.isArray(content)) return null;
-      const uses = content.filter((block) => block?.type === "tool_use");
-      const last = uses[uses.length - 1];
-      if (!last) return null;
-      return { name: typeof last.name === "string" ? last.name : "tool", input: last.input && typeof last.input === "object" ? last.input : {} };
-    }
-    return null;
+    return buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
   } catch {
-    return null;
+    return [];
   } finally {
-    await handle.close();
+    await handle?.close();
   }
 }
 
@@ -978,7 +1053,7 @@ var SubagentFilesAdapter = class {
   }
   /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
   async transcriptPathFor(agent) {
-    if (agent.role === "subagent") return this.transcriptFor(agent.id);
+    if (agent.role === "subagent") return this.transcriptFor(agent.id) ?? this.findTranscript(agent);
     if (!agent.sessionId || agent.agent !== "claude" && agent.agent !== null) return null;
     const cached = this.sessionFiles.get(agent.sessionId);
     if (cached !== void 0) return cached;
@@ -1004,6 +1079,29 @@ var SubagentFilesAdapter = class {
     }
     if (found) this.sessionFiles.set(agent.sessionId, found);
     return found;
+  }
+  /**
+   * Scans only look at sessions of the last hours, so after a worker restart an older subagent has no
+   * known file. Then its parent's session folder is searched for it, once.
+   */
+  async findTranscript(agent) {
+    const agents = this.ctx.store.read().agents;
+    let parent = agent.parentId ? agents[agent.parentId] : void 0;
+    for (let depth = 0; parent?.role === "subagent" && depth < 20; depth++) parent = parent.parentId ? agents[parent.parentId] : void 0;
+    if (!parent?.sessionId || parent.role === "subagent" || parent.agent !== "claude" && parent.agent !== null) return null;
+    const dir = await this.subagentDir(await this.projectRoots(), parent.sessionId, this.ctx.now());
+    if (!dir) return null;
+    for (const folder of [dir, ...await workflowRunDirs(dir)]) {
+      for (const base of await metaBases(folder)) {
+        const metaPath = join2(folder, `${base}.meta.json`);
+        const meta = await stat(metaPath).then((s) => this.metaOf(metaPath, s.mtimeMs)).catch(() => null);
+        if (!meta || nodeId(meta, base) !== agent.id) continue;
+        const path = join2(folder, `${base}.jsonl`);
+        this.transcripts.set(agent.id, path);
+        return path;
+      }
+    }
+    return null;
   }
   async scan() {
     const now = this.ctx.now();
@@ -1051,21 +1149,28 @@ var SubagentFilesAdapter = class {
   async endsWithOpenToolCall(path, mtime) {
     const cached = this.openToolCache.get(path);
     if (cached && cached.mtime === mtime) return cached.open;
-    const isOpen = await lastOpenToolUse(path) !== null;
+    const isOpen = (await openToolUses(path)).length > 0;
     this.openToolCache.set(path, { mtime, open: isOpen });
     if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
     return isOpen;
   }
-  async scanDir(dir, parent, now) {
-    let names;
+  /** A meta file rarely changes (once at spawn, once at finish): parsed only when it does. Null: not readable yet. */
+  async metaOf(path, mtime) {
+    const cached = this.metaCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.meta;
+    let meta;
     try {
-      names = (await readdir2(dir)).filter((name) => name.endsWith(".meta.json"));
+      meta = withoutSecrets(JSON.parse(await readFile2(path, "utf8")));
     } catch {
-      return;
+      return null;
     }
-    for (const name of names) {
-      const base = name.slice(0, -".meta.json".length);
-      const metaPath = join2(dir, name);
+    this.metaCache.set(path, { mtime, meta });
+    if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
+    return meta;
+  }
+  async scanDir(dir, parent, now) {
+    for (const base of await metaBases(dir)) {
+      const metaPath = join2(dir, `${base}.meta.json`);
       const transcriptPath = join2(dir, `${base}.jsonl`);
       let metaMtime = 0;
       let mtime = 0;
@@ -1075,21 +1180,12 @@ var SubagentFilesAdapter = class {
       } catch {
         continue;
       }
-      let meta;
-      const cachedMeta = this.metaCache.get(metaPath);
-      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta;
-      else {
-        try {
-          meta = JSON.parse(await readFile2(metaPath, "utf8"));
-        } catch {
-          continue;
-        }
-        this.metaCache.set(metaPath, { mtime: metaMtime, meta });
-        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
-      }
-      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+      const meta = await this.metaOf(metaPath, metaMtime);
+      if (!meta) continue;
+      const id = nodeId(meta, base);
       this.transcripts.set(id, transcriptPath);
       const existing = this.ctx.store.read().agents[id];
+      if (!existing && now - mtime > SUBAGENT_RETENTION_MS) continue;
       const writing = now - mtime < ACTIVE_WRITE_MS;
       const finished = meta.finished === true;
       const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && await this.endsWithOpenToolCall(transcriptPath, mtime);
@@ -1106,8 +1202,8 @@ var SubagentFilesAdapter = class {
           parentId: existing?.parentId ?? parent.id,
           callId: meta.toolUseId ?? null,
           subagentType: meta.agentType ?? existing?.subagentType ?? "general-purpose",
-          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
-          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
+          description: meta.description ? truncate(meta.description, 300) : existing?.description ?? null,
+          title: meta.description ? truncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
           model: meta.model ?? existing?.model ?? null,
           workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
           workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
@@ -1136,6 +1232,17 @@ var SubagentFilesAdapter = class {
     }
   }
 };
+function withoutSecrets(meta) {
+  const clean3 = (text) => text ? redact(text) : text;
+  return { ...meta, description: clean3(meta.description), agentType: clean3(meta.agentType), workflowPhase: clean3(meta.workflowPhase) };
+}
+async function metaBases(dir) {
+  const names = await readdir2(dir).catch(() => []);
+  return names.filter((name) => name.endsWith(".meta.json")).map((name) => name.slice(0, -".meta.json".length));
+}
+function nodeId(meta, base) {
+  return meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+}
 async function findSessionFolder(roots, sessionId) {
   for (const root of roots) {
     let projects;
@@ -1158,7 +1265,7 @@ function titleOf(meta) {
   return phase && phase.toLowerCase() !== description.trim().toLowerCase() ? `${phase}: ${description}` : description;
 }
 function workflowIdOf(dir) {
-  const parts = dir.split(sep);
+  const parts = dir.split(sep2);
   return parts.length >= 2 && parts[parts.length - 2] === "workflows" ? parts[parts.length - 1] : null;
 }
 async function workflowRunDirs(subagentsDir) {
@@ -1257,13 +1364,14 @@ var CodexSubagentsAdapter = class {
     const id = `sub:codex:${meta.threadId}`;
     this.transcripts.set(id, path);
     const existing = this.ctx.store.read().agents[id];
+    if (!existing && now - mtime > SUBAGENT_RETENTION_MS) return null;
     const progress = await this.progressOf(path, mtime);
     const writing = now - mtime < ACTIVE_WRITE_MS2;
     const live = !progress.finished && (writing || progress.openTool && now - mtime < OPEN_TOOL_MS2);
     if (this.seenMtime.get(id) === mtime && existing && existing.live === live) return existing;
     this.seenMtime.set(id, mtime);
     const label = meta.taskName ?? meta.nickname ?? "Codex subagent";
-    const title = redactAndTruncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
+    const title = truncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
     const node = this.ctx.store.upsertAgent(
       id,
       mtime,
@@ -1273,7 +1381,7 @@ var CodexSubagentsAdapter = class {
         parentId: existing?.parentId ?? parent.id,
         sessionId: meta.threadId,
         subagentType: meta.role ?? existing?.subagentType ?? "codex",
-        description: redactAndTruncate(label, 300),
+        description: truncate(label, 300),
         title,
         spawnDepth: meta.depth ?? existing?.spawnDepth ?? null,
         runId: parent.runId,
@@ -1345,9 +1453,9 @@ async function readChildMeta(path) {
   return {
     threadId,
     parentThreadId,
-    taskName: agentPath ? agentPath.split("/").filter(Boolean).pop() ?? null : null,
-    nickname: str2(p.agent_nickname) ?? str2(spawn?.agent_nickname),
-    role: str2(spawn?.agent_role) ?? str2(sub?.other),
+    taskName: redactNullable(agentPath?.split("/").filter(Boolean).pop()),
+    nickname: redactNullable(str2(p.agent_nickname) ?? str2(spawn?.agent_nickname)),
+    role: redactNullable(str2(spawn?.agent_role) ?? str2(sub?.other)),
     depth: typeof spawn?.depth === "number" ? spawn.depth : null,
     startedAt: Number.isFinite(startedAt) ? startedAt : null
   };
@@ -1517,7 +1625,8 @@ var OrchestrationAdapter = class {
     const out = [];
     for (const raw of result.result.runs.filter((run) => !run.legacy).slice(0, MAX_RUNS)) {
       const previous = this.ctx.store.read().runs[raw.id];
-      const record = previous ? { ...previous, objective: raw.objective ?? previous.objective } : { id: raw.id, objective: raw.objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
+      const objective = redactNullable(raw.objective);
+      const record = previous ? { ...previous, objective: objective ?? previous.objective } : { id: raw.id, objective: objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
       this.ctx.store.put({ entity: "run", id: raw.id, value: record });
       this.ensureLead(record);
       if (!previous) this.ctx.store.emit({ id: `run:${raw.id}`, ts: this.ctx.now(), kind: "orchestration.started", source: "cli-poll", entityId: raw.id, runId: raw.id, summary: `Run: ${truncate(record.objective, 120)}` });
@@ -1599,7 +1708,7 @@ var OrchestrationAdapter = class {
       parentId: str(raw.parent_id),
       title: redact(title),
       displayName: redactNullable(str(raw.display_name)),
-      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redact(truncate(String(raw.spec), SPEC_LIMIT)), SPEC_PREVIEW) : null,
+      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redactAndTruncate(String(raw.spec), SPEC_LIMIT), SPEC_PREVIEW) : null,
       kind,
       orcaStatus: str(raw.status) ?? "pending",
       state: taskState,
@@ -1645,7 +1754,7 @@ var OrchestrationAdapter = class {
     const priority = (row) => isLiveWorker(row) ? 0 : mapWorkerState(row) === "failed" ? 1 : 2;
     for (const row of [...known].sort((a, b) => priority(a) - priority(b))) {
       if (detailBudget <= 0) break;
-      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.terminal ?? ""}`;
+      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.outcome ?? ""}|${row.terminal ?? ""}`;
       if (this.detailed.get(row.dispatchId) === fingerprint && !isLiveWorker(row)) continue;
       detailBudget--;
       await this.pollWorkerDetail(row.dispatchId);
@@ -1659,8 +1768,9 @@ var OrchestrationAdapter = class {
     const previous = this.ctx.store.read().agents[id];
     const [projectId, worktreePath] = splitWorkspace(row.workspace);
     const polled = mapWorkerState(row);
-    const hostDriven = previous?.evidence.includes("host-event") && polled !== "done" && polled !== "failed";
+    const hostDriven = previous?.evidence.includes("host-event") && previous.state !== "unknown" && !isSettled(mapWorkerState({ ...row, outcome: void 0 }));
     const state = hostDriven ? previous.state : polled;
+    const died = Boolean(previous?.live) && hasExited(row);
     const record = this.ctx.store.upsertAgent(
       id,
       now,
@@ -1677,7 +1787,10 @@ var OrchestrationAdapter = class {
         branch: Object.values(this.ctx.store.read().worktrees).find((w) => w.path === worktreePath)?.branch ?? void 0,
         title: previous?.title ?? task?.displayName ?? task?.title ?? "Worker",
         state,
-        live: hostDriven ? previous.live : isLiveWorker(row),
+        live: hostDriven ? previous.live && !died : isLiveWorker(row),
+        // The poll carries no time of its own, so the change happened when it was first seen.
+        stateSince: died || previous && previous.state !== state ? now : void 0,
+        attempt: polled === "failed" ? "failed" : polled === "done" || hasExited(row) ? "over" : "open",
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? "cancellation" : void 0,
         evidence: ["cli-poll"]
@@ -1768,7 +1881,7 @@ var OrchestrationAdapter = class {
         toAgentId,
         type: str(raw.type) ?? "message",
         subject: redactNullable(str(raw.subject)),
-        body: raw.body ? this.keepFull(`message:${raw.id}`, redact(truncate(String(raw.body), SPEC_LIMIT)), BODY_PREVIEW) : null,
+        body: raw.body ? this.keepFull(`message:${raw.id}`, redactAndTruncate(String(raw.body), SPEC_LIMIT), BODY_PREVIEW) : null,
         taskId: str(payload.taskId),
         createdAt: parseTime(raw.created_at) ?? this.ctx.now()
       };
@@ -1828,15 +1941,23 @@ function mapWorkerState(row) {
   const state = row.state.toLowerCase();
   if (state === "succeeded" || state === "completed" || state === "settled") return "done";
   if (state === "failed" || state === "outcome_unknown") return "failed";
-  if (state === "stopped" || state === "abandoned" || state === "fenced" || state === "cancelled") return "done";
+  if (STOPPED_STATES.has(state)) return "done";
+  const outcome = isLiveWorker(row) ? void 0 : row.outcome?.toLowerCase();
+  if (outcome === "succeeded") return "done";
+  if (outcome === "failed") return "failed";
   if (state === "blocked" || state === "permission") return "blocked";
   if (state === "ready") return isLiveWorker(row) ? "waiting" : "idle";
   if (state === "starting" || state === "running" || state === "working" || state === "dispatched") return "working";
   return "unknown";
 }
+var isSettled = (state) => state === "done" || state === "failed";
+function hasExited(row) {
+  const liveness = row.liveness?.toLowerCase();
+  return liveness === "exited" || liveness === "stopped";
+}
 function isLiveWorker(row) {
+  if (hasExited(row)) return false;
   const liveness = (row.liveness ?? "").toLowerCase();
-  if (liveness === "exited" || liveness === "stopped") return false;
   if (liveness === "alive" || liveness === "running" || liveness === "live") return true;
   const state = row.state.toLowerCase();
   return liveness !== "unverifiable" && (state === "starting" || state === "running" || state === "working");
@@ -1869,13 +1990,13 @@ function parseResult(value) {
   if (!Object.keys(parsed).length) {
     const text = String(value).trim();
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? "cancelled" : null;
-    return { outcome, message: redact(truncate(text, 4e3)), filesModified: [], raw: null };
+    return { outcome, message: redactAndTruncate(text, 4e3), filesModified: [], raw: null };
   }
-  const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
+  const files2 = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
   return {
     outcome: str(parsed.outcome),
-    message: parsed.message ? redact(truncate(String(parsed.message), 4e3)) : null,
-    filesModified: files,
+    message: parsed.message ? redactAndTruncate(String(parsed.message), 4e3) : null,
+    filesModified: files2,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null
   };
@@ -1937,7 +2058,7 @@ var SessionsAdapter = class {
             tokens: session.totalTokens,
             messageCount: session.messageCount,
             agent: agent.agent ?? session.agent,
-            title: agent.title ?? session.title,
+            title: agent.title ?? redactNullable(session.title),
             branch: agent.branch ?? session.branch ?? void 0,
             evidence: ["host-call"]
           },
@@ -1967,7 +2088,10 @@ var SubagentAdapter = class {
     const input = asRecord2(event.input);
     const id = `sub:${callKey}`;
     const parent = parentId ? this.ctx.store.read().agents[parentId] : void 0;
-    const description = str3(input.description) ?? str3(input.prompt)?.slice(0, 120) ?? null;
+    const named = redactNullable(str3(input.description));
+    const subagentType = redactNullable(str3(input.subagent_type));
+    const prompt = str3(input.prompt);
+    const description = named ?? (prompt && redactAndTruncate(prompt, 120));
     this.ctx.store.upsertAgent(
       id,
       now,
@@ -1976,9 +2100,9 @@ var SubagentAdapter = class {
         agent: event.agent,
         parentId,
         callId: event.callId ?? null,
-        subagentType: str3(input.subagent_type) ?? "general-purpose",
-        description: description ? redact(description) : null,
-        title: str3(input.description) ?? str3(input.subagent_type) ?? "Subagent",
+        subagentType: subagentType ?? "general-purpose",
+        description,
+        title: named ?? subagentType ?? "Subagent",
         model: str3(input.model),
         workspaceId: event.workspaceId ?? parent?.workspaceId ?? null,
         worktreePath: parent?.worktreePath ?? null,
@@ -2044,7 +2168,7 @@ var SubagentAdapter = class {
 function summarizeInput(tool, input) {
   const record = asRecord2(input);
   const pick = str3(record.description) ?? str3(record.command) ?? str3(record.file_path) ?? str3(record.pattern) ?? str3(record.url) ?? str3(record.prompt);
-  return redact(truncate(pick ?? tool, 160));
+  return redactAndTruncate(pick ?? tool, 160);
 }
 function looksFailed(output) {
   const record = asRecord2(output);
@@ -2176,10 +2300,10 @@ async function resolveCliPath(override) {
   const candidates = [];
   if (override) candidates.push(override);
   if (platform() === "linux") candidates.push(join5(home, ".config/orca/linux-orca-cli-shim/orca"));
-  const exe = platform() === "win32" ? ["orca.cmd", "orca.exe", "orca"] : ["orca"];
+  const exe = platform() === "win32" ? ["orca.exe", "orca"] : ["orca"];
   for (const dir of (process.env.PATH ?? "").split(delimiter)) for (const name of exe) if (dir) candidates.push(join5(dir, name));
   if (platform() === "darwin") candidates.push("/usr/local/bin/orca", "/opt/homebrew/bin/orca", "/Applications/Orca.app/Contents/Resources/bin/orca");
-  if (platform() === "win32") candidates.push(join5(process.env.LOCALAPPDATA ?? join5(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.cmd"));
+  if (platform() === "win32") candidates.push(join5(process.env.LOCALAPPDATA ?? join5(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.exe"));
   if (platform() === "linux") candidates.push("/usr/local/bin/orca");
   for (const candidate of [...new Set(candidates)]) {
     try {
@@ -2188,7 +2312,7 @@ async function resolveCliPath(override) {
       continue;
     }
     if (await looksLikeScreenReader(candidate)) continue;
-    if (await confirmsOrcaIde(candidate)) return candidate;
+    if (await confirmsOrcaIde(candidate).catch(() => false)) return candidate;
   }
   return null;
 }
@@ -2517,6 +2641,9 @@ function shellQuote(arg) {
   return /^[A-Za-z0-9_@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replace(/'/g, `'\\''`)}'`;
 }
 
+// src/worker/pending/pending-request.ts
+import { createHash } from "node:crypto";
+
 // src/shared/pending.ts
 var RISKY_CHOICE = /don.?t ask again|always|for (this|the) session|all edits|allow all|auto-accept|bypass|yolo/i;
 
@@ -2532,10 +2659,12 @@ function isChatOnly(agent) {
 }
 
 // src/worker/pending/screen-choices.ts
-import { createHash } from "node:crypto";
 var OPTION = /^(?:[❯›>▶●○◉◯]\s*)?(?:\[[ x✓]\]\s*)?([1-9])[.)]\s+(.+?)$/;
 var MAX_LINES_AFTER = 6;
 var MAX_QUESTION_LINES = 3;
+var MORE_PARAGRAPHS = 2;
+var BORDER = /^[╭┌├]?[─━═]{3,}/;
+var CLOCK = /\b\d+s\b.*\binterrupt\b/i;
 function clean(line) {
   return stripAnsi(line).replace(/[│┃║╭╮╰╯─━═┌┐└┘├┤]/g, " ").trim();
 }
@@ -2575,8 +2704,19 @@ function parseScreenMenu(rawLines) {
   }
   const question = questionLines.join(" ").trim() || null;
   const choices = found.map((option) => ({ key: String(option.key), label: option.label }));
-  const fingerprint = createHash("sha1").update(JSON.stringify([question, choices])).digest("hex").slice(0, 16);
-  return { question, choices, fingerprint };
+  const above = promptAbove(rawLines, lines, first);
+  return { question, context: above.join("\n"), subject: above.slice(0, -questionLines.length || void 0).join("\n"), choices };
+}
+function promptAbove(rawLines, lines, first) {
+  let top = first;
+  while (top > 0 && !BORDER.test(stripAnsi(rawLines[top - 1]).trim())) top--;
+  if (top === 0) {
+    top = first;
+    for (let paragraphs = 0; top > 0; top--) {
+      if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break;
+    }
+  }
+  return lines.slice(top, first).filter((line) => line && !CLOCK.test(line));
 }
 
 // src/worker/pending/pending-request.ts
@@ -2591,10 +2731,29 @@ async function readScreen(ctx, agent) {
     return { menu: null, error: error.message };
   }
 }
-function describeTool(tool) {
-  const input = tool.input;
-  const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => input[key]).find((v) => typeof v === "string" && v.trim());
-  return typeof pick === "string" ? redactAndTruncate(pick, 600) : null;
+function subjectOf(tool) {
+  const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => tool.input[key]).find((v) => typeof v === "string" && v.trim());
+  return typeof pick === "string" ? pick : null;
+}
+var COMPARED = 60;
+var squeeze = (text) => text.replace(/\s+/g, "");
+function mentioned(tool, prompt) {
+  const questions = tool.name === "AskUserQuestion" ? questionsOf(tool).map((q) => q.question) : [];
+  const subject = subjectOf(tool);
+  const path = tool.input.file_path ?? tool.input.path;
+  const names = [...questions, subject ?? tool.name.split("__").pop(), ...typeof path === "string" ? [path.split(/[\\/]/).pop()] : []].map(squeeze).filter(Boolean);
+  return Math.max(0, ...names.map((name) => prompt.includes(name.slice(0, COMPARED)) || prompt.includes(name.slice(-COMPARED)) ? name.length : 0));
+}
+async function readAsked(deps, agent) {
+  const path = await deps.transcriptPath(agent);
+  const tools = path ? await openToolUses(path) : [];
+  const { menu, error } = await readScreen(deps.ctx, agent);
+  if (!menu) return { tool: tools.at(-1) ?? null, menu, error, fingerprint: null };
+  const prompt = squeeze(menu.context);
+  const [best] = tools.map((tool2) => ({ tool: tool2, score: mentioned(tool2, prompt) })).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
+  const tool = best?.tool ?? null;
+  const fingerprint = createHash("sha1").update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.context])).digest("hex").slice(0, 16);
+  return { tool, menu, error, fingerprint };
 }
 function questionsOf(tool) {
   const list = Array.isArray(tool.input.questions) ? tool.input.questions : [];
@@ -2606,6 +2765,7 @@ function questionsOf(tool) {
     options: (Array.isArray(q.options) ? q.options : []).slice(0, 6).map((o) => ({ id: null, label: redactAndTruncate(String(o.label ?? ""), 120), description: typeof o.description === "string" ? redactAndTruncate(o.description, 300) : null }))
   }));
 }
+var redacted = (text) => text ? redactAndTruncate(text, 600) : null;
 async function readPending(deps, agent) {
   const { ctx } = deps;
   if (!agent.live || agent.state !== "blocked" && agent.state !== "waiting") return null;
@@ -2614,28 +2774,26 @@ async function readPending(deps, agent) {
     try {
       const fromChat = await deps.chat.read(chatSession);
       if (fromChat) return fromChat;
-    } catch (error) {
-      ctx.log(`agent.pending: chat session not readable: ${error.message}`);
+    } catch (error2) {
+      ctx.log(`agent.pending: chat session not readable: ${error2.message}`);
     }
   }
-  const path = await deps.transcriptPath(agent);
-  const tool = path ? await lastOpenToolUse(path) : null;
-  const screen = await readScreen(ctx, agent);
-  if (!tool && !screen.menu) return null;
+  const { tool, menu, error, fingerprint } = await readAsked(deps, agent);
+  if (!tool && !menu) return null;
   const kind = tool?.name === "AskUserQuestion" ? "question" : tool ? "permission" : "menu";
-  const choices = (screen.menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }));
-  const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(screen.menu?.question ?? "Waiting for your choice", 200);
+  const choices = (menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }));
+  const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(menu?.question ?? "Waiting for your choice", 200);
   let answer = { can: true };
   if (!choices.length) {
-    answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
+    answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
   } else if (!ctx.orca.host.has("terminal.sendText")) answer = { can: false, why: "This Orca does not let plugins type into terminals." };
   return {
     kind,
     title,
-    detail: tool && kind === "permission" ? describeTool(tool) : null,
+    detail: kind === "question" ? null : tool ? redacted(subjectOf(tool)) : redacted(menu?.subject ?? null),
     questions: tool && kind === "question" ? questionsOf(tool) : [],
     choices,
-    target: screen.menu ? { kind: "terminal", fingerprint: screen.menu.fingerprint } : null,
+    target: fingerprint ? { kind: "terminal", fingerprint } : null,
     answer
   };
 }
@@ -2653,16 +2811,16 @@ async function answerChat(deps, agent, itemId, revision, optionIds, confirmed) {
 async function answerPending(deps, agent, key, fingerprint, confirmed) {
   const { ctx } = deps;
   if (!agent.terminalId || !ctx.orca.host.has("terminal.sendText")) return { ok: false, code: "unsupported", message: "Agent Flow can answer only agents running in a terminal." };
-  const before = await readScreen(ctx, agent);
-  if (!before.menu || before.menu.fingerprint !== fingerprint) return { ok: false, code: "stale", message: "The agent\u2019s question changed or was already answered. Look again before choosing." };
+  const before = await readAsked(deps, agent);
+  if (!before.menu || before.fingerprint !== fingerprint) return { ok: false, code: "stale", message: "The agent\u2019s question changed or was already answered. Look again before choosing." };
   const choice = before.menu.choices.find((c) => c.key === key);
   if (!choice) return { ok: false, code: "invalid_params", message: "That choice is not on the agent\u2019s screen." };
   if (RISKY_CHOICE.test(choice.label) && !confirmed) return { ok: false, code: "confirmation_required", message: "Confirm this choice first: it keeps allowing similar actions." };
   const sent = await ctx.orca.host.call("terminal.sendText", { terminalId: agent.terminalId, text: key, enter: false });
   if (!sent.accepted) return { ok: false, code: "action_failed", message: "Orca did not accept the key for that terminal." };
   await (deps.sleep ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms))))(VERIFY_AFTER_MS);
-  const after = await readScreen(ctx, agent);
-  const gone = after.menu?.fingerprint !== fingerprint;
+  const after = await readAsked(deps, agent);
+  const gone = after.fingerprint !== fingerprint;
   return { ok: true, result: { answered: gone, message: gone ? `Answered: ${redactAndTruncate(choice.label, 80)}` : "Key sent, but the question is still on screen. Check the agent\u2019s terminal." } };
 }
 
@@ -2827,21 +2985,17 @@ async function readWorkerOutput(cli, dispatchId) {
     }
     first ??= result.result;
     const transcript = result.result.transcript;
-    if (!transcript?.messages) break;
+    if (!transcript?.messages?.length) break;
     for (const raw of transcript.messages) {
       const message = normalizeMessage(raw);
       if (message) messages.push(message);
     }
-    if (messages.length > KEEP_MESSAGES) {
-      messages.splice(0, messages.length - KEEP_MESSAGES);
-      truncated = true;
-    }
+    truncated = transcript.limited === true;
     cursor = transcript.nextCursor ?? null;
-    if (!cursor) break;
-    if (page === MAX_PAGES - 1) truncated = true;
+    if (!cursor || !result.result.archived || !result.result.clipping?.includes("message_limit")) break;
   }
   if (!first) return null;
-  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages, truncated };
+  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages: messages.slice(-KEEP_MESSAGES), truncated: truncated || messages.length > KEEP_MESSAGES };
   return { kind: "lines", source: first.source ?? "terminal", lines: flattenLines(first), truncated: false };
 }
 function normalizeMessage(raw) {
@@ -2853,11 +3007,22 @@ function normalizeMessage(raw) {
     const type = String(b?.type ?? "");
     if (type === "text" && typeof b.text === "string") blocks.push({ type: "text", text: clean2(b.text, TEXT_LIMIT) });
     else if ((type === "thinking" || type === "reasoning") && typeof b.text === "string") blocks.push({ type: "thinking", text: clean2(b.text, TEXT_LIMIT) });
-    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: clean2(typeof b.input === "string" ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT) });
-    else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true });
+    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: toolInput(b.input ?? {}), ...callId(b.callId) });
+    else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) });
   }
   if (!blocks.length) return null;
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? "assistant"), ts: typeof m.timestamp === "number" ? m.timestamp : null, blocks };
+}
+function toolInput(input) {
+  if (typeof input !== "string") return truncate(redactJson(input), TOOL_LIMIT);
+  try {
+    return truncate(redactJson(JSON.parse(input)), TOOL_LIMIT);
+  } catch {
+    return clean2(input, TOOL_LIMIT);
+  }
+}
+function callId(value) {
+  return typeof value === "string" && value ? { callId: value } : {};
 }
 function flattenLines(result) {
   const rows = Array.isArray(result.rows) ? result.rows : Array.isArray(result.lines) ? result.lines : [];
@@ -2871,26 +3036,38 @@ function flattenLines(result) {
     }
   }
   if (!lines.length && typeof result.text === "string") lines.push(...result.text.split("\n"));
-  return lines.slice(-1e3).map((line) => clean2(line, TEXT_LIMIT));
+  return redactLines(lines.slice(-1e3).map(stripAnsi)).map((line) => truncate(line, TEXT_LIMIT));
 }
 function clean2(text, max) {
-  return redact(stripAnsi(truncate(text, max)));
+  return redactAndTruncate(stripAnsi(text), max);
 }
 
 // src/worker/commands/claude-transcript.ts
 import { open as open5, stat as stat4 } from "node:fs/promises";
-var READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024];
-var IMAGE_SCAN_BYTES = 24 * 1024 * 1024;
+var READ_CHUNK = 1024 * 1024;
+var MAX_SCAN_BYTES = 48 * 1024 * 1024;
 var KEEP_MESSAGES2 = 160;
 var TEXT_LIMIT2 = 4e3;
 var TOOL_LIMIT2 = 1500;
-var tails = /* @__PURE__ */ new Map();
-var MAX_TAILS = 24;
-function remember(path, tail2) {
-  tails.delete(path);
-  tails.set(path, tail2);
-  if (tails.size > MAX_TAILS) tails.delete(tails.keys().next().value);
-  return tail2.output;
+var files = /* @__PURE__ */ new Map();
+var MAX_FILES = 24;
+var MAX_STARTS = 2e3;
+function stateOf(path) {
+  const state = files.get(path) ?? { tail: null, starts: /* @__PURE__ */ new Map() };
+  files.delete(path);
+  files.set(path, state);
+  if (files.size > MAX_FILES) files.delete(files.keys().next().value);
+  return state;
+}
+function rememberStarts(starts, batch) {
+  batch.messages.forEach((message, i) => {
+    starts.delete(message.id);
+    starts.set(message.id, batch.starts[i]);
+  });
+  for (const id of starts.keys()) {
+    if (starts.size <= MAX_STARTS) break;
+    starts.delete(id);
+  }
 }
 function conversation(messages, truncated) {
   return { kind: "conversation", source: "claude transcript", provider: "claude", messages, truncated };
@@ -2900,70 +3077,106 @@ async function readClaudeTranscript(path, options = {}) {
   try {
     info = await stat4(path);
   } catch {
-    tails.delete(path);
+    files.delete(path);
     return null;
   }
   const { size, mtimeMs } = info;
-  if (!options.beforeId) {
-    const tail2 = tails.get(path);
-    if (tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
-    if (tail2 && size > tail2.size && size >= tail2.end) {
-      const read2 = await readMessages(path, tail2.end, size, false);
-      if (!read2.messages.length) return remember(path, { ...tail2, size, mtimeMs, end: read2.end });
-      const all = [...tail2.messages, ...read2.messages];
-      const messages = all.slice(-KEEP_MESSAGES2);
-      const truncated = tail2.truncated || all.length > messages.length;
-      return remember(path, { size, mtimeMs, end: read2.end, messages, truncated, output: conversation(messages, truncated) });
-    }
-  }
-  for (const window of READ_WINDOWS) {
-    const start = Math.max(0, size - window);
-    const read2 = await readMessages(path, start, size, start > 0);
-    const messages = read2.messages;
-    let end = messages.length;
-    if (options.beforeId) {
-      end = messages.findIndex((m) => m.id === options.beforeId);
-      if (end < 0) {
-        if (start === 0) return conversation([], false);
-        continue;
-      }
-    }
-    const from = Math.max(0, end - KEEP_MESSAGES2);
-    if (from === 0 && start > 0 && end < KEEP_MESSAGES2 && window !== READ_WINDOWS[READ_WINDOWS.length - 1]) continue;
-    const kept = messages.slice(from, end);
-    const truncated = from > 0 || start > 0;
-    if (options.beforeId) return conversation(kept, truncated);
-    return remember(path, { size, mtimeMs, end: read2.end, messages: kept, truncated, output: conversation(kept, truncated) });
-  }
-  return null;
-}
-async function readMessages(path, start, size, firstLineCut) {
+  const state = stateOf(path);
+  const { tail: tail2 } = state;
+  if (!options.beforeId && tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
+  if (tail2 && size < tail2.size) state.starts.clear();
   const handle = await open5(path, "r");
-  const buffer = Buffer.alloc(size - start);
   try {
-    await handle.read(buffer, 0, buffer.length, start);
+    if (options.beforeId) {
+      const start = state.starts.get(options.beforeId);
+      const batch2 = start !== void 0 && start <= size && await isLineStart(handle, start) ? await readBack(handle, start) : await readBack(handle, size, { beforeId: options.beforeId });
+      if (!batch2) return null;
+      rememberStarts(state.starts, batch2);
+      return conversation(batch2.messages, batch2.more);
+    }
+    const appended = tail2 && size > tail2.size && size - tail2.end <= MAX_SCAN_BYTES ? tail2 : null;
+    const batch = await readBack(handle, size, { from: appended?.end });
+    if (!batch) return null;
+    rememberStarts(state.starts, batch);
+    if (appended && !batch.messages.length) {
+      state.tail = { ...appended, size, mtimeMs, end: batch.end };
+      return appended.output;
+    }
+    const all = appended && !batch.more ? [...appended.messages, ...batch.messages] : batch.messages;
+    const messages = all.slice(-KEEP_MESSAGES2);
+    const truncated = batch.more || all.length > messages.length || Boolean(appended?.truncated);
+    const output = conversation(messages, truncated);
+    state.tail = { size, mtimeMs, end: batch.end, messages, truncated, output };
+    return output;
   } finally {
     await handle.close();
   }
-  const lastNewline = buffer.lastIndexOf(10);
-  const lines = buffer.toString("utf8", 0, lastNewline + 1).split("\n");
-  if (firstLineCut) lines.shift();
-  const messages = [];
-  const take = (line) => {
-    if (!line.trim()) return true;
-    try {
-      const message = toMessage(JSON.parse(line));
-      if (message) messages.push(message);
-      return true;
-    } catch {
+}
+async function readBack(handle, end, options = {}) {
+  const floor = options.from ?? Math.max(0, end - MAX_SCAN_BYTES);
+  const batch = { messages: [], starts: [], more: options.from === void 0 && floor > 0, end };
+  let skipTo = options.beforeId;
+  await eachLineBack(handle, end, floor, options.from !== void 0 || floor === 0, (line, start) => {
+    if (start + line.length === end) {
+      const entry2 = parseLine(line);
+      if (!entry2) {
+        batch.end = start;
+        return false;
+      }
+    }
+    if (skipTo) {
+      if (line.includes(skipTo) && parseLine(line)?.uuid === skipTo) skipTo = void 0;
       return false;
     }
-  };
-  for (const line of lines) take(line);
-  let end = start + lastNewline + 1;
-  const rest = buffer.toString("utf8", lastNewline + 1);
-  if (rest.trim() && !(firstLineCut && lastNewline < 0) && take(rest)) end = size;
-  return { messages, end };
+    if (!line.includes('"user"') && !line.includes('"assistant"')) return false;
+    const entry = parseLine(line);
+    const message = entry ? toMessage(entry) : null;
+    if (!message) return false;
+    if (batch.messages.length === KEEP_MESSAGES2) {
+      batch.more = true;
+      return true;
+    }
+    batch.messages.push(message);
+    batch.starts.push(start);
+    return false;
+  });
+  if (skipTo) return floor === 0 ? { messages: [], starts: [], more: false, end } : null;
+  batch.messages.reverse();
+  batch.starts.reverse();
+  return batch;
+}
+function parseLine(line) {
+  try {
+    return JSON.parse(line.toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+async function eachLineBack(handle, end, floor, floorIsLineStart, visit) {
+  let pieces = [];
+  for (let at = end; at > floor; ) {
+    const start = Math.max(floor, at - READ_CHUNK);
+    const chunk = Buffer.alloc(at - start);
+    await handle.read(chunk, 0, chunk.length, start);
+    let lineEnd = chunk.length;
+    while (lineEnd > 0) {
+      const newline = chunk.lastIndexOf(10, lineEnd - 1);
+      if (newline < 0) break;
+      const piece = chunk.subarray(newline + 1, lineEnd);
+      const line = pieces.length ? Buffer.concat([piece, ...pieces]) : piece;
+      pieces = [];
+      if (line.length && visit(line, start + newline + 1)) return;
+      lineEnd = newline;
+    }
+    if (lineEnd > 0) pieces.unshift(chunk.subarray(0, lineEnd));
+    at = start;
+  }
+  if (pieces.length && floorIsLineStart) visit(Buffer.concat(pieces), floor);
+}
+async function isLineStart(handle, offset) {
+  if (offset === 0) return true;
+  const { buffer, bytesRead } = await handle.read(Buffer.alloc(1), 0, 1, offset - 1);
+  return bytesRead === 1 && buffer[0] === 10;
 }
 function toMessage(entry) {
   if (entry.type !== "user" && entry.type !== "assistant") return null;
@@ -2988,13 +3201,13 @@ function toMessage(entry) {
           if (typeof raw.thinking === "string" && raw.thinking.trim()) blocks.push({ type: "thinking", text: redactAndTruncate(raw.thinking, TEXT_LIMIT2) });
           break;
         case "tool_use":
-          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT2) });
+          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: truncate(redactJson(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
           break;
         case "tool_result": {
           const parts = Array.isArray(raw.content) ? raw.content : null;
           const out = typeof raw.content === "string" ? raw.content : parts ? parts.map((c) => typeof c?.text === "string" ? c.text : "").filter(Boolean).join("\n") : JSON.stringify(raw.content ?? "");
           const images2 = parts ? parts.map((c, j) => c?.type === "image" ? imageRef(c, `${entry.uuid}|${index}|${j}`) : null).filter((x) => Boolean(x)) : [];
-          blocks.push({ type: "tool-result", output: redactAndTruncate(out, TOOL_LIMIT2), isError: raw.is_error === true, ...images2.length ? { images: images2 } : {} });
+          blocks.push({ type: "tool-result", output: redactAndTruncate(out, TOOL_LIMIT2), isError: raw.is_error === true, ...callId(raw.tool_use_id), ...images2.length ? { images: images2 } : {} });
           break;
         }
       }
@@ -3032,36 +3245,43 @@ async function readClaudeImage(path, ref) {
   const cached = images.get(key);
   if (cached) return cached;
   const handle = await open5(path, "r");
-  let buffer;
+  let entry = null;
   try {
-    const size = (await handle.stat()).size;
-    const start = Math.max(0, size - IMAGE_SCAN_BYTES);
-    buffer = Buffer.alloc(size - start);
-    await handle.read(buffer, 0, buffer.length, start);
+    const start = files.get(path)?.starts.get(uuid);
+    if (start !== void 0) entry = parseLine(await lineAt(handle, start));
+    if (entry?.uuid !== uuid) {
+      entry = null;
+      const { size } = await handle.stat();
+      const floor = Math.max(0, size - MAX_SCAN_BYTES);
+      await eachLineBack(handle, size, floor, floor === 0, (line) => {
+        if (!line.includes(uuid)) return false;
+        const candidate = parseLine(line);
+        if (candidate?.uuid !== uuid) return false;
+        entry = candidate;
+        return true;
+      });
+    }
   } finally {
     await handle.close();
   }
-  const needle = Buffer.from(uuid);
-  for (let at = buffer.indexOf(needle); at >= 0; at = buffer.indexOf(needle, at + needle.length)) {
-    const lineStart = buffer.lastIndexOf(10, at) + 1;
-    const newline = buffer.indexOf(10, at);
-    const lineEnd = newline < 0 ? buffer.length : newline;
-    try {
-      const entry = JSON.parse(buffer.toString("utf8", lineStart, lineEnd));
-      if (entry.uuid !== uuid || !Array.isArray(entry.message?.content)) continue;
-      let block = entry.message.content[Number(blockText)];
-      if (partText !== void 0) block = (Array.isArray(block?.content) ? block.content : [])[Number(partText)];
-      const source = block?.source;
-      if (source?.type === "base64" && typeof source.data === "string" && IMAGE_TYPES.has(source.media_type ?? "")) {
-        const image = { mediaType: source.media_type, data: source.data };
-        cacheImage(key, image);
-        return image;
-      }
-    } catch {
-    }
-    at = Math.max(at, lineEnd - needle.length);
+  const content = entry?.message?.content;
+  let block = Array.isArray(content) ? content[Number(blockText)] : void 0;
+  if (partText !== void 0) block = Array.isArray(block?.content) ? block.content[Number(partText)] : void 0;
+  const source = block?.source;
+  if (source?.type !== "base64" || typeof source.data !== "string" || !IMAGE_TYPES.has(source.media_type ?? "")) return null;
+  const image = { mediaType: source.media_type, data: source.data };
+  cacheImage(key, image);
+  return image;
+}
+async function lineAt(handle, start) {
+  const pieces = [];
+  for (let at = start; ; ) {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(READ_CHUNK), 0, READ_CHUNK, at);
+    const newline = buffer.subarray(0, bytesRead).indexOf(10);
+    pieces.push(buffer.subarray(0, newline < 0 ? bytesRead : newline));
+    if (newline >= 0 || bytesRead === 0) return Buffer.concat(pieces);
+    at += bytesRead;
   }
-  return null;
 }
 
 // src/worker/commands/router.ts
@@ -3124,7 +3344,7 @@ var CommandRouter = class {
         return ok(await host.call("terminal.focus", { terminalId: p.terminalId }));
       case "terminal.read": {
         const result = await host.call("terminal.read", { terminalId: p.terminalId, maxLines: 400 });
-        return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated });
+        return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated });
       }
       case "agent.readOutput":
         return p.before ? this.readEarlier(p.agentId, p.before) : this.readOutputSince(p.agentId, p.since);
@@ -3289,8 +3509,9 @@ var CommandRouter = class {
     if (agent.terminalId && ctx.orca.host.has("terminal.read")) {
       const result = await ctx.orca.host.call("terminal.read", { terminalId: agent.terminalId, maxLines: 400 });
       this.deps.noteOutputInterest?.(agentId);
-      return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
+      return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
     }
+    if (agent.role === "subagent" && agent.agent === "claude" && !agent.live) return fail("unavailable", "This chat was not found on disk.");
     return fail("unavailable", "Orca exposes no output for this agent.");
   }
   /**
@@ -3468,12 +3689,26 @@ function hostAllowed(hostHeader, port) {
   return hostHeader === `127.0.0.1:${port}` || hostHeader === `localhost:${port}` || hostHeader === `[::1]:${port}`;
 }
 
+// src/worker/dashboard/open-in-browser.ts
+import { execFile as execFile3 } from "node:child_process";
+import { join as join9 } from "node:path";
+function browserCommand(url, os = process.platform, env = process.env) {
+  if (os === "win32") return { file: join9(env.SystemRoot ?? "C:\\Windows", "System32", "rundll32.exe"), args: ["url.dll,FileProtocolHandler", url] };
+  return { file: os === "darwin" ? "open" : "xdg-open", args: [url] };
+}
+function openInBrowser(url) {
+  const { file, args } = browserCommand(url);
+  return new Promise((resolve3, reject) => {
+    execFile3(file, args, { timeout: 1e4, windowsHide: true }, (error) => error ? reject(new Error(`${file} could not open the browser`)) : resolve3());
+  });
+}
+
 // src/worker/dashboard/server.ts
 import { createServer } from "node:http";
 import { readFile as readFile5, stat as stat5 } from "node:fs/promises";
 import { promisify } from "node:util";
 import { brotliCompress, constants as constants3 } from "node:zlib";
-import { extname, resolve as resolve2, sep as sep2 } from "node:path";
+import { extname, resolve as resolve2, sep as sep3 } from "node:path";
 var MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
 var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "layout-worker.js"]);
 var CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/;
@@ -3614,7 +3849,7 @@ data: ${JSON.stringify(data)}
     if (!STATIC_FILES.has(name) && !CHUNK_FILE.test(name)) return send(res, 404, "Not found");
     const root = resolve2(this.deps.uiDir);
     const file = resolve2(root, name);
-    if (!file.startsWith(root + sep2)) return send(res, 404, "Not found");
+    if (!file.startsWith(root + sep3)) return send(res, 404, "Not found");
     let data;
     let encoded = false;
     try {
@@ -3707,13 +3942,13 @@ var HistoryRecorder = class {
 
 // src/worker/git/repo-root.ts
 import { readFile as readFile6, stat as stat6 } from "node:fs/promises";
-import { join as join9 } from "node:path";
+import { join as join10 } from "node:path";
 var cache = /* @__PURE__ */ new Map();
 async function repoRootOf(worktreePath) {
   if (cache.has(worktreePath)) return cache.get(worktreePath);
   let root = null;
   try {
-    const dotGit = join9(worktreePath, ".git");
+    const dotGit = join10(worktreePath, ".git");
     const info = await stat6(dotGit);
     if (info.isDirectory()) root = worktreePath;
     else {
@@ -3733,21 +3968,21 @@ async function repoRootOf(worktreePath) {
 // src/worker/state/persistence.ts
 import { mkdir as mkdir3, readdir as readdir5, readFile as readFile7, rename, rm, stat as stat7, writeFile as writeFile3 } from "node:fs/promises";
 import { homedir as homedir6, platform as platform3 } from "node:os";
-import { join as join10 } from "node:path";
+import { join as join11 } from "node:path";
 var MAX_RUNS2 = 60;
 var MAX_RUN_EVENTS = 2e3;
 var SNAPSHOT_FILE = "snapshot.json";
 var PRUNE_EVERY = 10;
 function stateDir() {
   const home = homedir6();
-  if (platform3() === "darwin") return join10(home, "Library/Application Support/orca-agent-flow");
-  if (platform3() === "win32") return join10(process.env.APPDATA ?? join10(home, "AppData/Roaming"), "orca-agent-flow");
-  return join10(process.env.XDG_STATE_HOME ?? join10(home, ".local/state"), "orca-agent-flow");
+  if (platform3() === "darwin") return join11(home, "Library/Application Support/orca-agent-flow");
+  if (platform3() === "win32") return join11(process.env.APPDATA ?? join11(home, "AppData/Roaming"), "orca-agent-flow");
+  return join11(process.env.XDG_STATE_HOME ?? join11(home, ".local/state"), "orca-agent-flow");
 }
 var Persistence = class {
   constructor(dir = stateDir()) {
     this.dir = dir;
-    this.historyDir = join10(dir, "history");
+    this.historyDir = join11(dir, "history");
   }
   historyDir;
   savesSincePrune = 0;
@@ -3756,25 +3991,25 @@ var Persistence = class {
   }
   async loadSnapshot() {
     try {
-      const parsed = JSON.parse(await readFile7(join10(this.dir, SNAPSHOT_FILE), "utf8"));
+      const parsed = JSON.parse(await readFile7(join11(this.dir, SNAPSHOT_FILE), "utf8"));
       return parsed?.state && typeof parsed.state.seq === "number" ? parsed : null;
     } catch {
       return null;
     }
   }
   async saveSnapshot(snapshot) {
-    await atomicWrite(join10(this.dir, SNAPSHOT_FILE), JSON.stringify(snapshot));
+    await atomicWrite(join11(this.dir, SNAPSHOT_FILE), JSON.stringify(snapshot));
   }
   async saveRun(record) {
     const trimmed = { ...record, events: record.events.slice(-MAX_RUN_EVENTS) };
-    await atomicWrite(join10(this.historyDir, `${safeName(record.run.id)}.json`), JSON.stringify(trimmed));
+    await atomicWrite(join11(this.historyDir, `${safeName(record.run.id)}.json`), JSON.stringify(trimmed));
     if (this.savesSincePrune++ % PRUNE_EVERY === 0) await this.prune();
   }
   async listRuns() {
     const out = [];
     for (const name of await this.files()) {
       try {
-        const record = JSON.parse(await readFile7(join10(this.historyDir, name), "utf8"));
+        const record = JSON.parse(await readFile7(join11(this.historyDir, name), "utf8"));
         const { id, objective, state, startedAt, endedAt, taskCount } = record.run;
         out.push({ id, objective, state, startedAt, endedAt, taskCount, savedAt: record.savedAt });
       } catch {
@@ -3784,7 +4019,7 @@ var Persistence = class {
   }
   async loadRun(runId) {
     try {
-      return JSON.parse(await readFile7(join10(this.historyDir, `${safeName(runId)}.json`), "utf8"));
+      return JSON.parse(await readFile7(join11(this.historyDir, `${safeName(runId)}.json`), "utf8"));
     } catch {
       return null;
     }
@@ -3799,9 +4034,9 @@ var Persistence = class {
   async prune() {
     const names = await this.files();
     if (names.length <= MAX_RUNS2) return;
-    const withTimes = await Promise.all(names.map(async (name) => ({ name, mtime: (await stat7(join10(this.historyDir, name))).mtimeMs })));
+    const withTimes = await Promise.all(names.map(async (name) => ({ name, mtime: (await stat7(join11(this.historyDir, name))).mtimeMs })));
     withTimes.sort((a, b) => a.mtime - b.mtime);
-    for (const { name } of withTimes.slice(0, names.length - MAX_RUNS2)) await rm(join10(this.historyDir, name), { force: true });
+    for (const { name } of withTimes.slice(0, names.length - MAX_RUNS2)) await rm(join11(this.historyDir, name), { force: true });
   }
 };
 function safeName(id) {
@@ -3906,9 +4141,13 @@ var FlowStore = class {
   /** Restores a persisted snapshot; live adapters re-confirm everything afterwards. */
   restore(snapshot) {
     const restored = snapshot.state;
+    const now = Date.now();
     for (const agent of Object.values(restored.agents)) {
       agent.live = false;
-      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") agent.state = "unknown";
+      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") {
+        agent.state = "unknown";
+        agent.stateSince = now;
+      }
     }
     this.state = { ...restored, projects: restored.projects ?? {}, labels: { ...EMPTY_LABELS, ...restored.labels }, seq: Math.max(restored.seq, this.state.seq) + 1 };
     this.timeline = snapshot.events.slice(-MAX_TIMELINE);
@@ -4198,12 +4437,12 @@ var OutputWatcher = class {
 
 // src/worker/state/star-prompt.ts
 import { mkdir as mkdir4, readFile as readFile8, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 var STAR_REPO_URL = "https://github.com/SokpisethNhoeun/agent-flow";
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var MIN_DAYS_USED = 3;
-var MIN_AGE_MS = 3 * DAY_MS;
-var SNOOZE_MS = 30 * DAY_MS;
+var MIN_AGE_MS = 3 * DAY_MS2;
+var SNOOZE_MS = 30 * DAY_MS2;
 var freshStarState = (now) => ({ firstSeen: now, days: [], snoozeUntil: 0, done: false });
 function dayOf(now) {
   const d = new Date(now);
@@ -4223,7 +4462,7 @@ var StarPromptStore = class {
   constructor(dir, now = Date.now) {
     this.dir = dir;
     this.now = now;
-    this.file = join11(dir, "star-prompt.json");
+    this.file = join12(dir, "star-prompt.json");
   }
   state = null;
   file;
@@ -4263,7 +4502,7 @@ var StarPromptStore = class {
 
 // src/worker/update/update-check.ts
 import { readFile as readFile9 } from "node:fs/promises";
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 var CHECK_EVERY_MS = 6 * 60 * 60 * 1e3;
 var RECHECK_NO_UPDATE_MS = 10 * 60 * 1e3;
 var RETRY_FAILED_MS = 30 * 60 * 1e3;
@@ -4302,7 +4541,7 @@ var UpdateChecker = class {
   lastRelease = null;
   manifest = null;
   async readManifest() {
-    this.manifest ??= JSON.parse(await readFile9(join12(this.rootDir, "orca-plugin.json"), "utf8"));
+    this.manifest ??= JSON.parse(await readFile9(join13(this.rootDir, "orca-plugin.json"), "utf8"));
     return this.manifest;
   }
   async check(force = false) {
@@ -4466,8 +4705,7 @@ var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardC
 var DASHBOARD_RETRIES = 5;
 var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
-var SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1e3;
-var STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1e3;
+var DASHBOARD_OFF = "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings.";
 var HOST_METHODS = ["workspace.list", "agents.list", "agent.listSessions", "terminal.read", "terminal.focus", "terminal.close", "terminal.sendText", "agent.launch", "agent.resume", "workspace.create", "workspace.open", "statusBar.update"];
 var AgentFlowRuntime = class {
   constructor(orca) {
@@ -4599,11 +4837,12 @@ var AgentFlowRuntime = class {
       })
     );
     this.disposers.push(this.orca.settings.onDidChange(() => void this.onSettingsChanged()).dispose);
+    this.disposers.push(this.orca.commands.register("agent-flow.openBoard", () => this.openBoard()).dispose);
     this.disposers.push(this.orca.commands.register("agent-flow.showPanel", () => this.showPanel()).dispose);
     this.disposers.push(
       this.orca.commands.register(
         "agent-flow.dashboardLink",
-        () => this.dashboard?.url ? `Open in your browser (keep the link private): ${this.dashboard.url}` : "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings."
+        () => this.dashboard?.url ? `Open in your browser (keep the link private): ${this.dashboard.url}` : DASHBOARD_OFF
       ).dispose
     );
     this.publishCapabilities();
@@ -4774,6 +5013,17 @@ var AgentFlowRuntime = class {
       this.ctx.log(`persist failed: ${error.message}`);
     }
   }
+  /** The full board is the browser dashboard, opened in the person's default browser. */
+  async openBoard() {
+    await this.dashboardOp.catch(() => void 0);
+    if (!this.dashboard?.url) return DASHBOARD_OFF;
+    try {
+      await openInBrowser(this.dashboard.url);
+      return "Agent Flow board opened in your browser.";
+    } catch (error) {
+      return `Could not open the Agent Flow board: ${error.message}.`;
+    }
+  }
   /** Uses the documented `orca plugin open` to show this plugin's panel. */
   async showPanel() {
     const list = await this.ctx.cli.run(["plugin", "list"], { timeoutMs: 8e3 });
@@ -4796,7 +5046,7 @@ var AgentFlowRuntime = class {
       id: "agent-flow-status",
       text: running ? `Agent Flow \xB7 ${running} running${blocked ? ` \xB7 ${blocked} blocked` : ""}` : "Agent Flow \xB7 idle",
       tone: blocked ? "warning" : running ? "accent" : "neutral",
-      tooltip: "Live agents seen by Agent Flow"
+      tooltip: "Live agents seen by Agent Flow. Click to open the full board in your browser."
     }).catch(() => {
       this.statusKey = "";
     });
