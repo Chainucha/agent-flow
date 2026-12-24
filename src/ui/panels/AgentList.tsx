@@ -162,9 +162,9 @@ function LiveRow({ row, now, oneProject, open, onToggle, ...rest }: Row<AgentRow
       agentKind={row.agentKind}
       status={row.status}
       // With subagents to count there is no room for the model.
-      detail={(n ? [kind, place] : [kind, place, model, row.effort]).filter(Boolean).join(' · ')}
+      detail={(n ? [subagents, kind, place] : [kind, place, model, row.effort]).filter(Boolean).join(' · ')}
       detailTitle={[kind, place, model, row.effort].filter(Boolean).join(' · ')}
-      end={[subagents, time.text].filter(Boolean).join(' · ')}
+      end={time.text}
       endTitle={`${word} for ${time.spoken}, since ${new Date(row.since).toLocaleString()}`}
       spoken={[word, place, model, row.effort, subagents, time.spoken]}
       nested={n ? { label: `Subagents of ${row.name}`, open, onToggle } : undefined}

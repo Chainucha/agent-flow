@@ -50,6 +50,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'And back', act: () => { b.key('ArrowLeft'); b.key('ArrowLeft') }, expect: `T.css('.af-side.left').offsetWidth === window.__left` },
     // The agents by how they stand. "Needs you" is the toolbar's number.
     { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: SAME_COUNT },
+    { name: 'A row with subagents says how many where its line starts', act: () => {}, expect: `/^\\d+ subagents/.test(T.css('[data-row="w_live"] .af-list-detail').innerText) && T.css('[data-row="w_live"] .af-list-end').innerText === T.css('[data-row="w_live"] .af-list-end').innerText.match(/^\\d+m/)[0]` },
     { name: 'So does the browser tab', act: () => {}, expect: `document.title === '(' + parseInt(T.css('.af-attention-btn').innerText) + ') Agent Flow' && document.querySelector('link[rel=icon]').href.endsWith('icon-needs-you.svg')` },
     { name: 'A failed task and its worker are one item, which names the worker', act: () => {}, expect: ONE_FAILURE },
     { name: 'Open it: the task, with the worker’s card on the board', act: () => b.click('button', /^Write login tests, Worker: tests failed/), expect: `T.css('.af-side.right .af-panel-head .grow').innerText === 'Write login tests' && (() => { const c = T.node('Worker: tests').getBoundingClientRect(); const v = T.css('.af-canvas').getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.top >= v.top && c.bottom <= v.bottom })()` },

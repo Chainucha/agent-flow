@@ -29240,9 +29240,9 @@ function LiveRow({ row, now: now3, oneProject, open, onToggle, ...rest }) {
       name: row.name,
       agentKind: row.agentKind,
       status: row.status,
-      detail: (n ? [kind, place] : [kind, place, model, row.effort]).filter(Boolean).join(" \xB7 "),
+      detail: (n ? [subagents, kind, place] : [kind, place, model, row.effort]).filter(Boolean).join(" \xB7 "),
       detailTitle: [kind, place, model, row.effort].filter(Boolean).join(" \xB7 "),
-      end: [subagents, time.text].filter(Boolean).join(" \xB7 "),
+      end: time.text,
       endTitle: `${word} for ${time.spoken}, since ${new Date(row.since).toLocaleString()}`,
       spoken: [word, place, model, row.effort, subagents, time.spoken],
       nested: n ? { label: `Subagents of ${row.name}`, open, onToggle } : void 0
