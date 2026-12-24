@@ -71,6 +71,12 @@ describe('readWorkerOutput', () => {
     assert.deepEqual([ids.length, ids.at(-1), truncated], [50, 'm119', true])
   })
 
+  it('hides a private key in terminal output', async () => {
+    const rows = ['$ cat key', '-----BEGIN PRIVATE KEY-----', { text: 'MIIEvQIBADANBgkqhkiG' }, '-----END PRIVATE KEY-----', '$']
+    const out = await readWorkerOutput(new FakeCli({ 'orchestration worker-read': { source: 'terminal', rows } }), 'ctx_1')
+    assert.deepEqual(out?.kind === 'lines' && out.lines, ['$ cat key', '[redacted-private-key]', '$'])
+  })
+
   it('falls back to labelled terminal lines when Orca has no transcript', async () => {
     const cli = new FakeCli({ 'orchestration worker-read': { source: 'terminal', rows: [{ text: '\u001b[31mred\u001b[0m' }, 'plain'] } })
     const out = await readWorkerOutput(cli, 'ctx_1')

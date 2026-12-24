@@ -6,7 +6,7 @@ import { mentionFor, type AttachmentStore, type AttachmentType } from './attachm
 import { createHash } from 'node:crypto'
 import { DESTRUCTIVE_COMMANDS, READ_ONLY_COMMANDS, validateCommand, ValidationError, type CommandKind, type CommandRequest, type CommandResponse } from '../../shared/commands.ts'
 import type { AgentRecord, LabelConfig } from '../../shared/model.ts'
-import { redact, stripAnsi } from '../../shared/redact.ts'
+import { redact, redactLines, stripAnsi } from '../../shared/redact.ts'
 import type { WorkerContext } from '../context.ts'
 import { inspectWorktree } from '../git/git-inspect.ts'
 import type { Persistence } from '../state/persistence.ts'
@@ -118,7 +118,7 @@ export class CommandRouter {
         return ok(await host.call('terminal.focus', { terminalId: p.terminalId }))
       case 'terminal.read': {
         const result = await host.call('terminal.read', { terminalId: p.terminalId, maxLines: 400 })
-        return ok({ kind: 'lines', source: 'terminal', lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated })
+        return ok({ kind: 'lines', source: 'terminal', lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated })
       }
       case 'agent.readOutput':
         return p.before ? this.readEarlier(p.agentId, p.before) : this.readOutputSince(p.agentId, p.since)
@@ -294,7 +294,7 @@ export class CommandRouter {
       const result = await ctx.orca.host.call('terminal.read', { terminalId: agent.terminalId, maxLines: 400 })
       this.deps.noteOutputInterest?.(agentId)
       // `events`: status changes and tool calls announce new output; polling can be slower.
-      return ok({ kind: 'lines', source: 'terminal', lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) })
+      return ok({ kind: 'lines', source: 'terminal', lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) })
     }
     // A Claude subagent's chat is only ever a file, and Claude Code clears old ones.
     if (agent.role === 'subagent' && agent.agent === 'claude' && !agent.live) return fail('unavailable', 'This chat was not found on disk.')

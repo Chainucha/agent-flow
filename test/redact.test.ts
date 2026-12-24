@@ -198,6 +198,26 @@ describe('redactLines', () => {
     assert.deepEqual(out, ['before', '[redacted-private-key]', 'after'])
   })
 
+  const END = '-----END OPENSSH PRIVATE KEY-----'
+  const BEGIN = '-----BEGIN OPENSSH PRIVATE KEY-----'
+
+  it('hides a private key whose first or last lines are not on the page', () => {
+    assert.deepEqual(redactLines(['b3BlbnNzaC1rZXk', 'AAAAB3Nz+/a=', END, '$ ls']), ['[redacted-private-key]', '$ ls'])
+    assert.deepEqual(redactLines(['│ b3BlbnNzaC1rZXk │', '│ AAAAB3Nz │', `│ ${END} │`]), ['[redacted-private-key]'])
+    assert.deepEqual(redactLines([' 12  b3BlbnNzaC1rZXk', ` 13  ${END}`]), ['[redacted-private-key]'], 'with line numbers')
+    assert.deepEqual(redactLines(['$ cat key', BEGIN, 'b3BlbnNzaC1rZXk', 'AAAAB3Nz']), ['$ cat key', '[redacted-private-key]'])
+    assert.deepEqual(redactLines(['AAAAB3Nz', END, 'then', BEGIN, 'b3BlbnNzaC1rZXk', END, 'ok']), ['[redacted-private-key]', 'then', '[redacted-private-key]', 'ok'])
+  })
+
+  it('keeps the output around a key that is cut off', () => {
+    assert.deepEqual(redactLines(['npm test passed', 'cat id_rsa now', 'b3BlbnNzaC1rZXk', END]), ['npm test passed', 'cat id_rsa now', '[redacted-private-key]'])
+    assert.deepEqual(redactLines([BEGIN, 'b3BlbnNzaC1rZXk', '$ npm test', 'passed']), ['[redacted-private-key]', '$ npm test', 'passed'])
+  })
+
+  it('does not read a value from the next line', () => {
+    assert.deepEqual(redactLines(['Enter password:', 'Connected to db']), ['Enter password:', 'Connected to db'])
+  })
+
   it('redacts per-line secrets and keeps line structure', () => {
     assert.deepEqual(redactLines(['ok', 'GITHUB_TOKEN=abcdef123', '']), ['ok', 'GITHUB_TOKEN=[redacted]', ''])
     assert.deepEqual(redactLines([]), [])
