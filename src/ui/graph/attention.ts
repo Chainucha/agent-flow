@@ -10,7 +10,7 @@ export type AttentionItem = {
   kind: AttentionKind
   /** The node / entity to select. */
   selectId: string
-  /** The agent it is about, if any: its logo, what a search finds the item by, and its card where the item has none. */
+  /** The agent it is about, if any: its logo, and what a search finds the item by. */
   agentId: string | null
   /** Agents that need no row of their own because of this item. A worker that failed at a task is in the task's. */
   covers: string[]

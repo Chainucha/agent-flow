@@ -2321,7 +2321,7 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-node.highlighted {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-blocked) 45%, transparent);
 }
-.react-flow__node.selected .af-node {
+.react-flow__node:is(.selected, .stands-for-open) .af-node {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-fg) 55%, transparent);
 }
 .af-node-icon {

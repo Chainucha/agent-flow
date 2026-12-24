@@ -17,8 +17,7 @@ export function openAttention(viewStore: ViewStore, item: AttentionItem): void {
   // Failures are not "active": show everything so the card is on the canvas.
   if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }))
-  // The hierarchy has no cards for tasks and decisions: there it is the card of the agent they are about.
-  requestFocus((viewStore.get().mode === 'hierarchy' && item.agentId) || item.selectId)
+  requestFocus(item.selectId)
   showQuestion()
 }
 

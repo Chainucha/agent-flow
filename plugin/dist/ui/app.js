@@ -28246,6 +28246,16 @@ function firstBox(boxes) {
   return best?.id ?? null;
 }
 
+// src/ui/graph/card-of.ts
+function cardOf(id2, state, drawn) {
+  if (drawn(id2)) return id2;
+  const taskId = id2.startsWith("gate:") ? state.gates[id2.slice("gate:".length)]?.taskId : id2;
+  const task = taskId ? state.tasks[taskId] : void 0;
+  if (!task) return null;
+  const worked = Object.values(state.agents).filter((agent) => agent.taskId === task.id).sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+  return [task.assigneeAgentId, ...worked.map((agent) => agent.id)].find((agentId) => agentId && drawn(agentId)) ?? null;
+}
+
 // src/ui/canvas/FlowCanvas.tsx
 var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 var ARROWS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
@@ -28320,6 +28330,12 @@ function CanvasInner() {
     }
     return { nodes: raw.nodes.map((n) => sized({ ...n, position: flatPositions?.get(n.id) ?? n.position })), edges: raw.edges };
   }, [raw, assignment, boxLayout, flatPositions, flow.state]);
+  const openCard = (0, import_react19.useMemo)(() => {
+    const ids = new Set(graph.nodes.map((node) => node.id));
+    return view.selectedId ? cardOf(view.selectedId, flow.state, (id2) => ids.has(id2)) : null;
+  }, [graph.nodes, view.selectedId, flow.state]);
+  const openCardRef = (0, import_react19.useRef)(openCard);
+  openCardRef.current = openCard;
   const nodeCache = (0, import_react19.useRef)(emptyCache());
   const edgeCache = (0, import_react19.useRef)(emptyCache());
   const nodes = (0, import_react19.useMemo)(
@@ -28331,12 +28347,14 @@ function CanvasInner() {
         ...resizing[node.id] ? { width: resizing[node.id].width, height: resizing[node.id].height, style: { ...node.style, ...resizing[node.id] } } : {},
         // Several cards: the multi-selection. One or none: whatever is selected anywhere (explorer too).
         selected: selection2.size > 1 ? selection2.has(node.id) : node.id === view.selectedId,
+        // The agent of an open task: marked, but not selected, or the Inspector would go to the agent.
+        className: node.id === openCard && node.id !== view.selectedId ? "stands-for-open" : void 0,
         // The focusable card wrapper gets the same name screen readers hear inside the card.
         ...node.type === "project" ? {} : { ariaLabel: cardLabel(node.data) },
         data: { ...node.data, direction: "LR" }
       }))
     ),
-    [graph.nodes, drag2, resizing, view.mode, selection2, view.selectedId]
+    [graph.nodes, drag2, resizing, view.mode, selection2, view.selectedId, openCard]
   );
   const nodesReadyAt = (0, import_react19.useRef)(0);
   nodesReadyAt.current = (0, import_react19.useMemo)(() => now2(), [nodes]);
@@ -28396,7 +28414,7 @@ function CanvasInner() {
       const before = size;
       size = { width: el.clientWidth, height: el.clientHeight };
       if (!userMoved.current) return fit();
-      const selected2 = rf.getNode(viewStore.get().selectedId ?? "");
+      const selected2 = rf.getNode(openCardRef.current ?? "");
       const camera = selected2 ? keepInView(rf.getNodesBounds([selected2]), rf.getViewport(), before, size) : null;
       if (camera) void rf.setViewport(camera, { duration: 200 });
     };
@@ -28413,16 +28431,17 @@ function CanvasInner() {
   (0, import_react19.useEffect)(
     () => onFocusRequest((id2) => {
       const attempt = (left) => {
-        if (!rf.getNode(id2)) {
+        const card = cardOf(id2, client.getView().state, (each) => Boolean(rf.getNode(each)));
+        if (!card) {
           if (left > 0) setTimeout(() => attempt(left - 1), 120);
           return;
         }
         userMoved.current = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id: id2 }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })));
+        requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id: card }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })));
       };
       attempt(6);
     }),
-    [rf]
+    [rf, client]
   );
   const onNodesChange = (0, import_react19.useCallback)(
     (changes) => {
@@ -28719,7 +28738,7 @@ var ATTENTION_STATUS = { blocked: "blocked", gate: "review", "failed-task": "fai
 function openAttention(viewStore, item) {
   if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
-  requestFocus(viewStore.get().mode === "hierarchy" && item.agentId || item.selectId);
+  requestFocus(item.selectId);
   showQuestion();
 }
 var AttentionTrigger = (0, import_react21.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
