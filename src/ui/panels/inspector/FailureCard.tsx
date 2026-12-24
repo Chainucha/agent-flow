@@ -25,7 +25,7 @@ export function FailureCard({ title, reason, actions, onChat }: Props) {
         <Icon name="block" size={14} />
         <b id="af-failure-title">{title}</b>
       </header>
-      {reason ? <FullText preview={reason.text} detailKey={reason.detailKey} bare /> : <p className="af-pending-note">It gave no reason.{onChat ? ' The chat may show what happened.' : ''}</p>}
+      {reason ? <FullText key={reason.detailKey} preview={reason.text} detailKey={reason.detailKey} bare /> : <p className="af-pending-note">It gave no reason.{onChat ? ' The chat may show what happened.' : ''}</p>}
       <div className="af-pending-choices">
         {usable.map((action, i) => (
           <Button key={action.id} size="sm" variant={i ? undefined : 'primary'} icon={action.icon} onClick={() => runAction(action)}>

@@ -4,6 +4,8 @@ import type { CommandKind } from '../../shared/commands.ts'
 import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
 import type { IconName } from '../components/Icon.tsx'
 import type { EntityRef } from '../graph/types.ts'
+import type { ClientView } from '../state/flow-client.ts'
+import type { Transport } from '../transport/types.ts'
 
 export type EntityAction = {
   id: string
@@ -18,10 +20,19 @@ export type EntityAction = {
   viaCoordinator?: boolean
 }
 
-export function actionsFor(entity: EntityRef, state: FlowState, viewOnly = false): EntityAction[] {
+const VIEW_ONLY = 'View-only browser dashboard: use the Agent Flow panel in Orca, or turn on “Allow controls from the browser dashboard” in Agent Flow settings.'
+const REPLAY = 'This is a saved run, and things may have changed since. Go back to live to act on it.'
+
+/** Why nothing on screen can be acted on, or null when it can. */
+export function whyNoActions({ mode, state }: Pick<ClientView, 'mode' | 'state'>, host: Transport['kind']): string | null {
+  if (mode === 'replay') return REPLAY
+  return host === 'http' && state.capabilities.dashboardControls !== true ? VIEW_ONLY : null
+}
+
+/** `off`: the reason from `whyNoActions`, which every action then carries. */
+export function actionsFor(entity: EntityRef, state: FlowState, off: string | null = null): EntityAction[] {
   const all = actionsForEntity(entity, state)
-  if (!viewOnly) return all
-  return all.map((a) => ({ ...a, disabled: true, reason: 'View-only browser dashboard: use the Agent Flow panel in Orca, or turn on “Allow controls from the browser dashboard” in Agent Flow settings.' }))
+  return off ? all.map((a) => ({ ...a, disabled: true, reason: off })) : all
 }
 
 function actionsForEntity(entity: EntityRef, state: FlowState): EntityAction[] {

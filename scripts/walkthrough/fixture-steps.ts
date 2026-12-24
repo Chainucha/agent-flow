@@ -194,7 +194,8 @@ export function fixtureSteps(b: Browser, server: Server) {
       expect: `!!T.css('.af-bottom-body [data-row]:focus') && !T.all('.af-bottom-tools button').some((e) => / new$/.test(e.innerText))`
     },
     { name: 'Replay a past run: its cards show, though only active agents did', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active'); b.click('button', 'Replay') }, expect: `T.all('.react-flow__node').length > 1 && T.btn('All').getAttribute('data-state') === 'on' && T.btn('Active').disabled && JSON.parse(localStorage.getItem('agent-flow:dashboard-view')).filters.activeOnly === true && !T.css('.af-side-filter')`, settle: 3000 },
-    { name: 'Back to live, and to the active agents', act: () => b.click('button', 'Back to live'), expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1 && T.btn('Active').getAttribute('data-state') === 'on'` },
+    { name: 'A failure in the replay: its reason, and no Retry', act: () => b.clickCard('Worker: tests'), expect: `T.css('.af-failure').innerText.includes('2 of 14') && T.css('.af-failure').innerText.includes('Go back to live') && !T.css('.af-failure').innerText.includes('Retry')` },
+    { name: 'Back to live, and to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('button', 'Back to live') }, expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1 && T.btn('Active').getAttribute('data-state') === 'on'` },
     { name: 'All of them, for the next steps', act: () => b.click('radio', 'All'), expect: `T.btn('All').getAttribute('data-state') === 'on'` },
     { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
     { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },

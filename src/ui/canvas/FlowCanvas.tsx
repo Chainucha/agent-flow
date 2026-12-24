@@ -2,7 +2,7 @@
 // minimap, controls, context menu and keyboard shortcuts.
 import { Background, BackgroundVariant, ControlButton, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { actionsFor } from '../actions/entity-actions.ts'
+import { actionsFor, whyNoActions } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { useAutoLayout } from '../actions/use-auto-layout.ts'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
@@ -343,8 +343,8 @@ function CanvasInner() {
     (event: React.MouseEvent, node: FlowNode) => {
       event.preventDefault()
       viewStore.set({ selectedId: node.id })
-      const state = client.getView().state
-      const actions = actionsFor(node.data.entity, state, client.transport.kind === 'http' && state.capabilities.dashboardControls !== true)
+      const shown = client.getView()
+      const actions = actionsFor(node.data.entity, shown.state, whyNoActions(shown, client.transport.kind))
       const items: MenuItem[] = [
         { label: 'Inspect', icon: 'eye', onSelect: () => viewStore.set({ selectedId: node.id, panels: { ...viewStore.get().panels, right: true } }) },
         ...(node.data.collapsible ? [{ label: node.data.collapsed ? 'Expand group' : 'Collapse group', icon: 'down' as const, onSelect: () => viewStore.toggleCollapsed(node.id, node.data.collapsed) }] : []),
