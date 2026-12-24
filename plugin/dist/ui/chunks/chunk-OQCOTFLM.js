@@ -10536,14 +10536,14 @@ function Dialog2({ title, children, footer, onClose, wide }) {
     )
   ] }) });
 }
-function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }) {
+function ConfirmDialog({ title, message, confirmLabel, dismissLabel = "Cancel", danger, onConfirm, onCancel }) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(
     Dialog2,
     {
       title,
       onClose: onCancel,
       footer: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(import_jsx_runtime26.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { onClick: onCancel, children: "Cancel" }),
+        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { onClick: onCancel, children: dismissLabel }),
         /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { variant: danger ? "danger" : "primary", className: danger ? "" : "primary", onClick: onConfirm, children: confirmLabel })
       ] }),
       children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { children: message })
@@ -10552,12 +10552,6 @@ function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCanc
 }
 function ContextMenu(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(MenuAt, { ...props });
-}
-function Toasts({ toasts, onDismiss }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toasts", "aria-live": "polite", children: toasts.map((toast) => /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toast", "data-status": toast.tone === "running" ? "running" : toast.tone, role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "start" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { style: { flex: 1 }, children: toast.text }),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { className: "af-btn ghost icon sm", "aria-label": "Dismiss", onClick: () => onDismiss(toast.id), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "close", size: 12 }) })
-  ] }) }, toast.id)) });
 }
 var RESIZE_STEP = 16;
 function ResizeHandle({ label, direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
@@ -10630,6 +10624,9 @@ function newRequestId() {
 var import_react8 = __toESM(require_react(), 1);
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 var AppContext = (0, import_react8.createContext)(null);
+var ToastContext = (0, import_react8.createContext)({ toasts: [], dismiss: () => {
+} });
+var useToasts = () => (0, import_react8.useContext)(ToastContext);
 function AppProvider({ client, viewStore, surface, children }) {
   const [toasts, setToasts] = (0, import_react8.useState)([]);
   const [confirm, setConfirm] = (0, import_react8.useState)(null);
@@ -10637,10 +10634,10 @@ function AppProvider({ client, viewStore, surface, children }) {
   const [dialog, setDialog] = (0, import_react8.useState)(null);
   const counter = (0, import_react8.useRef)(0);
   const inFlight = (0, import_react8.useRef)(/* @__PURE__ */ new Set());
-  const toast = (0, import_react8.useCallback)((text, tone = "running") => {
+  const toast = (0, import_react8.useCallback)((text, tone = "running", action) => {
     const id = ++counter.current;
-    setToasts((list) => [...list.slice(-4), { id, tone, text }]);
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), tone === "failed" ? 9e3 : 5e3);
+    setToasts((list) => [...list.filter((t) => t.action || t.text !== text).slice(-4), { id, tone, text, action }]);
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), action ? 15e3 : tone === "failed" ? 9e3 : 5e3);
   }, []);
   const runCommand = (0, import_react8.useCallback)(
     async (kind, params, confirmSpec) => {
@@ -10675,13 +10672,13 @@ function AppProvider({ client, viewStore, surface, children }) {
     const close = () => setDialog(null);
     setDialog(render(close));
   }, []);
+  const shown = (0, import_react8.useMemo)(() => ({ toasts, dismiss: (id) => setToasts((list) => list.filter((t) => t.id !== id)) }), [toasts]);
   const value = (0, import_react8.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
   return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AppContext.Provider, { value, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(TooltipProvider2, { children: [
-    children,
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ToastContext.Provider, { value: shown, children }),
     dialog,
-    confirm ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ConfirmDialog, { title: confirm.title, message: confirm.message, confirmLabel: confirm.label, danger: confirm.danger, onConfirm: () => confirm.resolve(true), onCancel: () => confirm.resolve(false) }) : null,
-    manual ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ManualStepDialog, { step: manual, onClose: () => setManual(null), onCopied: () => toast("Command copied", "done") }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Toasts, { toasts, onDismiss: (id) => setToasts((list) => list.filter((t) => t.id !== id)) })
+    confirm ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ConfirmDialog, { title: confirm.title, message: confirm.message, confirmLabel: confirm.label, danger: confirm.danger, dismissLabel: confirm.dismiss, onConfirm: () => confirm.resolve(true), onCancel: () => confirm.resolve(false) }) : null,
+    manual ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ManualStepDialog, { step: manual, onClose: () => setManual(null), onCopied: () => toast("Command copied", "done") }) : null
   ] }) });
 }
 function ManualStepDialog({ step, onClose, onCopied }) {
@@ -10824,6 +10821,7 @@ export {
   TEAM_AGENTS,
   isLocalHost,
   newRequestId,
+  useToasts,
   AppProvider,
   useApp,
   useFlowView,

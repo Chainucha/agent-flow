@@ -1,4 +1,4 @@
-// Dialog, context menu, toasts and resize handle.
+// Dialog, context menu and resize handle.
 import * as RDialog from '@radix-ui/react-dialog'
 import { ScrollArea } from './ui/ScrollArea.tsx'
 import { useState, type ReactNode } from 'react'
@@ -45,14 +45,14 @@ export function Dialog({ title, children, footer, onClose, wide }: { title: stri
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
+export function ConfirmDialog({ title, message, confirmLabel, dismissLabel = 'Cancel', danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; dismissLabel?: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
   return (
     <Dialog
       title={title}
       onClose={onCancel}
       footer={
         <>
-          <Button onClick={onCancel}>Cancel</Button>
+          <Button onClick={onCancel}>{dismissLabel}</Button>
           <Button variant={danger ? 'danger' : 'primary'} className={danger ? '' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
           </Button>
@@ -69,25 +69,6 @@ export type MenuItem = MenuEntry
 /** Right-click menu at a pointer position (Radix DropdownMenu anchored to that point). */
 export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; onChoose: () => void; onClose: () => void }) {
   return <MenuAt {...props} />
-}
-
-export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string }
-
-export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
-  return (
-    <div className="af-toasts" aria-live="polite">
-      {toasts.map((toast) => (
-        <div key={toast.id} className="af-toast" data-status={toast.tone === 'running' ? 'running' : toast.tone} role="status">
-          <div style={{ display: 'flex', gap: 8, alignItems: 'start' }}>
-            <span style={{ flex: 1 }}>{toast.text}</span>
-            <button className="af-btn ghost icon sm" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
-              <Icon name="close" size={12} />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
 }
 
 const RESIZE_STEP = 16

@@ -137,9 +137,17 @@ export class ViewStore {
     this.set((s) => ({ boxSizes: { ...s.boxSizes, [projectKey]: size } }))
   }
 
-  /** Auto-layout: forget manual positions for the current view. */
-  resetLayout(): void {
-    this.set((s) => ({ positions: { ...s.positions, [layoutKey(s)]: {} }, boxSizes: s.groupByProject ? {} : s.boxSizes, layoutRevision: s.layoutRevision + 1 }))
+  /** Auto-layout: forget manual positions and box sizes for the current view. Returns what puts them back, or null when there were none. */
+  resetLayout(): (() => void) | null {
+    const key = layoutKey(this.state)
+    const before = this.state.positions[key] ?? {}
+    const sizes = this.state.groupByProject ? this.state.boxSizes : {}
+    const moved = Object.keys(before).length > 0
+    const sized = Object.keys(sizes).length > 0
+    const apply = (cards: typeof before, boxSizes: typeof sizes) =>
+      this.set((s) => ({ ...(moved ? { positions: { ...s.positions, [key]: cards } } : {}), ...(sized ? { boxSizes } : {}), layoutRevision: s.layoutRevision + 1 }))
+    apply({}, {})
+    return moved || sized ? () => apply(before, sizes) : null
   }
 
   private emit(): void {

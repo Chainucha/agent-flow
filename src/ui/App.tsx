@@ -10,6 +10,7 @@ import { Inspector } from './panels/Inspector.tsx'
 import { Toolbar } from './panels/Toolbar.tsx'
 import { LiveAnnouncer } from './components/LiveAnnouncer.tsx'
 import { StarPrompt } from './components/StarPrompt.tsx'
+import { Toasts } from './components/Toasts.tsx'
 import { UpdateNotice } from './components/UpdateNotice.tsx'
 import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
 import { useLayout } from './state/use-layout.ts'
@@ -43,7 +44,7 @@ export function App() {
           <div className="af-banner">The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings.</div>
         ) : null}
       </div>
-      <div className="af-main" style={{ gridTemplateColumns: compact ? '1fr' : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${rightWidth}px` : ''}`.trim() }}>
+      <div className="af-main" style={{ gridTemplateColumns: compact ? '[board-start] 1fr [board-end]' : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} [board-start] 1fr [board-end] ${showRight ? `auto ${rightWidth}px` : ''}`.trim() }}>
         {!compact && panels.left ? (
           <>
             <aside className="af-side left" aria-label="Explorer">
@@ -76,6 +77,7 @@ export function App() {
           </>
         ) : null}
         {compact && view.selectedId ? <CompactInspector /> : null}
+        <Toasts />
       </div>
     </div>
   )

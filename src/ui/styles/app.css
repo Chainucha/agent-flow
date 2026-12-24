@@ -365,7 +365,14 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-menu button:hover:not(:disabled) { background: var(--af-accent); color: var(--af-accent-fg); }
 .af-menu button:disabled { opacity: .45; cursor: not-allowed; }
 .af-menu hr { border: 0; border-top: 1px solid var(--af-border); margin: 4px 0; }
-.af-toasts { position: fixed; right: 12px; top: 56px; /* top right: never over the message box */ display: grid; gap: 8px; z-index: 120; max-width: min(420px, calc(100% - 24px)); }
+/* At the top of the board, which has no buttons there, and beside the Inspector, never over its Close or its tabs. */
+.af-toasts { position: absolute; grid-column: board; inset: 12px 12px auto auto; display: grid; gap: 8px; z-index: 120; max-width: min(420px, calc(100% - 24px)); }
+/* One column: under the Agents/Board switch while the board shows, over the messages while a chat is open (that one is in OutputPanel), else at the bottom. */
+.af-compact .af-main > .af-toasts { inset: auto 12px 12px auto; }
+.af-compact .af-main:has(.af-canvas):not(:has(> .af-compact-inspector)) > .af-toasts { inset: 48px 12px auto auto; }
+.af-main:has(.af-scroll-chat .af-toasts) > .af-toasts { display: none; }
+/* Why a dialog's command failed: in the corner, clear of the dialog's Close and of the buttons at its foot. */
+:root:has([role=dialog]) .af-app > .af-main > .af-toasts { display: grid; position: fixed; inset: 8px auto auto 8px; max-width: min(420px, calc(100% - 64px)); }
 .af-toast { background: var(--af-popover); border: 1px solid var(--af-border); border-left: 3px solid var(--st, var(--af-running)); border-radius: var(--af-radius); padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: var(--af-text-sm); }
 .af-replay-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: color-mix(in srgb, var(--af-review) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); font-size: var(--af-text-sm); }
 .af-replay-bar input[type='range'] { flex: 1; }

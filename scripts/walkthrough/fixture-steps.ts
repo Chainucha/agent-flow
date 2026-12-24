@@ -8,6 +8,9 @@ import { FIXTURE_PNG } from './fixture-data.ts'
 type Browser = ReturnType<typeof import('./browser.mjs').createBrowser>
 type Server = { commands: Recorded[]; refresh: () => Promise<void>; streamReply: (text: string) => void; setLive: (live: boolean) => Promise<void>; grow: (n: number) => Promise<void>; setAgentState: (id: string, state: string) => Promise<void>; starOn: () => Promise<void>; chatQuestion: () => Promise<void>; updateOn: () => Promise<void> }
 
+/** A notification shows, and it lies on no button, tab or field. */
+const TOAST_IS_CLEAR = `(() => { const box = (e) => e.getBoundingClientRect(); const toasts = T.all('.af-toast').map(box); const controls = T.all('button, input, textarea, [role=tab], [role=combobox]').filter((e) => !e.closest('.af-toast, .react-flow__node, [inert]')).map(box); return toasts.length > 0 && toasts.every((t) => controls.every((c) => c.right <= t.left || c.left >= t.right || c.bottom <= t.top || c.top >= t.bottom)) })()`
+
 export function fixtureSteps(b: Browser, server: Server) {
   const sent = async (kind: string, test: (c: Recorded) => boolean = () => true) => {
     await server.refresh()
@@ -58,8 +61,12 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Open “needs you”', act: () => b.click('button', /needs? you$/), expect: `T.open('menu') && T.all('[role=menuitem]').length >= 2` },
     { name: 'Pick the blocked worker', act: () => b.click('menuitem', /Worker: docs/), expect: `!T.open('menu') && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText === 'Worker: docs'` },
     { name: 'Its Chat tab: “Needs your answer”', act: () => b.click('tab', /^Chat/), expect: `!!T.css('.af-pending') && T.css('.af-pending').innerText.includes('npm run docs:build') && T.all('.af-pending-choices button').length === 3`, settle: 2500 },
-    { name: 'Press “Yes”', act: () => b.click('button', /^1\s*Yes$/), expect: `!!T.css('.af-pending')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '1' && c.params.fingerprint === '0123456789abcdef')).length === 1, settle: 1500 },
-    { name: '“Don’t ask again” asks first', act: () => b.click('button', /^2\s*Yes, and don/), expect: `T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
+    // The numbers on the choices: one goes to its choice and leaves the board alone, and only Enter answers.
+    { name: 'Press 3, then 2: the keyboard is on choice 2, nothing is answered', act: () => { b.key('3'); b.key('2') }, expect: `/^2\\s*Yes, and don/.test(document.activeElement.innerText) && T.btn('Hierarchy').getAttribute('data-state') === 'on' && !T.open('dialog') && !T.css('.af-pending').innerText.includes('(esc)')`, check: async () => (await sent('agent.answer')).length === 0 },
+    { name: 'A number in the message box is only text', act: () => { b.click('textbox', /^Message /); b.key('2') }, expect: `document.activeElement.matches('.af-chat-input') && document.activeElement.value === '2'` },
+    { name: 'Take it out again', act: () => b.key('Backspace'), expect: `T.css('.af-chat-input').value === ''` },
+    { name: 'Press “Yes”: the notification is clear of every button', act: () => b.click('button', /^1\s*Yes$/), expect: `!!T.css('.af-pending') && ${TOAST_IS_CLEAR}`, check: async () => (await sent('agent.answer', (c) => c.params.key === '1' && c.params.fingerprint === '0123456789abcdef')).length === 1, settle: 1500 },
+    { name: '“Don’t ask again” asks first, also with 2 and Enter', act: () => { b.evaluate('(document.activeElement.blur(), true)'); b.key('2'); b.key('Enter') }, expect: `T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
     { name: 'Cancel it', act: () => b.click('button', 'Cancel'), expect: `!T.text().includes('Allow from now on?')`, check: async () => (await sent('agent.answer', (c) => c.params.key === '2')).length === 0 },
     // A chat session's question: shown, but Orca's plugin API cannot answer it, so the card says where to.
     { name: 'Agent asks a chat question (read-only)', act: () => server.chatQuestion(), expect: `T.text().includes('Which database?') && T.text().includes('SQLite') && T.css('.af-pending-note').innerText.includes('Answer it in the chat in Orca') && !T.css('.af-pending-choices')`, settle: 4500 },
@@ -74,11 +81,14 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Hover the run totals (details)', act: async () => { b.hover('generic', /^Run progress/); await sleep(700) }, expect: `T.open('tooltip') && T.text().includes('tasks done') && T.text().includes('Tokens')` },
     { name: 'Show all agents', act: () => b.click('radio', 'All'), expect: `T.btn('All').getAttribute('data-state') === 'on'` },
     { name: 'Ctrl+A selects every card (batch bar)', act: () => b.key('Control+a'), expect: `!!T.css('.af-selection-bar') && /\\d+ selected/.test(T.css('.af-selection-bar').innerText)` },
-    { name: 'Click “Retry tasks”', act: () => b.click('button', /^Retry tasks \(\d+\)$/), expect: `T.open('dialog') && /Retry \\d+ tasks?\\?/.test(T.text())` },
-    { name: 'Confirm the retry', act: () => b.click('button', /^Retry \d+$/), expect: `!T.open('dialog')`, check: async () => (await sent('task.retry', (c) => c.confirmed)).length >= 2 },
-    { name: 'Click “Stop workers”', act: () => b.click('button', /^Stop workers \(\d+\)$/), expect: `T.open('dialog') && T.text().includes('Stop 2 workers?')` },
+    { name: 'Click “Retry tasks”', act: () => b.click('button', /^Retry tasks \(\d+\)$/), expect: `T.open('dialog') && T.text().includes('Retry 2 tasks?') && T.css('[role=dialog]').innerText.includes('Write login tests') && T.css('[role=dialog]').innerText.includes('Update docs')` },
+    { name: 'Confirm the retry', act: () => b.click('button', /^Retry \d+$/), expect: `!T.open('dialog')`, check: async () => (await sent('task.retry', (c) => c.confirmed)).map((c) => c.params.taskId).sort().join() === 't_docs,t_tests' },
+    { name: 'Click “Stop workers”', act: () => b.click('button', /^Stop workers \(\d+\)$/), expect: `T.open('dialog') && T.text().includes('Stop 2 workers?') && T.css('[role=dialog]').innerText.includes('“Worker: API”')` },
     { name: 'Confirm the stop', act: () => b.click('button', 'Stop 2'), expect: `!T.open('dialog')`, check: async () => (await sent('agent.stop', (c) => c.confirmed && ['w_live', 'w_block'].includes(String(c.params.agentId)))).length === 2 },
-    { name: 'Esc clears the selection', act: () => b.key('Escape'), expect: `!T.css('.af-selection-bar')` },
+    { name: 'Select every task: “Cancel tasks” says what it cancels', act: () => { b.key('Escape'); b.key('2'); b.key('Control+a') }, expect: `T.all('.af-selection-bar button').some((e) => /^Cancel tasks\\s*3$/.test(e.innerText))` },
+    { name: 'Click it: the other button is not “Cancel” too', act: () => b.click('button', 'Cancel tasks (3)'), expect: `T.open('dialog') && !!T.btn('Cancel 3 tasks') && !T.btn('Cancel') && T.css('[role=dialog]').innerText.includes('“Session API”')` },
+    { name: 'Go back: nothing is cancelled', act: () => b.click('button', 'Go back'), expect: `!T.open('dialog') && !!T.css('.af-selection-bar')`, check: async () => (await sent('task.cancel')).length === 0 },
+    { name: 'Esc clears the selection', act: () => { b.key('1'); b.key('Escape') }, expect: `!T.css('.af-selection-bar') && T.btn('Hierarchy').getAttribute('data-state') === 'on'` },
     { name: 'Click the live worker’s card', act: () => b.clickCard('Worker: API'), expect: `!!T.tab('Chat')` },
     { name: 'Open its Chat tab', act: () => b.click('tab', /^Chat/), expect: `T.text().includes('Adding POST /session next')`, settle: 3000 },
     { name: 'Images in the chat show (tool result)', act: () => {}, expect: `T.all('.af-chat-row.assistant .af-chat-image img').some((img) => img.complete && img.naturalWidth > 0)`, settle: 3000 },
@@ -140,6 +150,10 @@ export function fixtureSteps(b: Browser, server: Server) {
     // Screen readers: a worker becoming blocked is announced at once (assertive), a finish politely.
     { name: 'A worker gets blocked (announced)', act: () => server.setAgentState('w_live', 'blocked'), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Worker: API is blocked and needs you.'`, settle: 4000 },
     { name: 'It finishes (announced politely)', act: () => server.setAgentState('w_live', 'done'), expect: `(document.querySelector('.af-sr-only[role=status]') || {}).textContent === 'Worker: API finished.'`, settle: 4000 },
+    // Auto-layout drops the positions a person gave their cards, so it offers them back.
+    { name: 'Open the board with a card someone moved', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, positions: { 'hierarchy:projects': { w_live: { x: 40, y: 640 } } } })); return true })()`); await b.reload() }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)'`, settle: 6000 },
+    { name: 'Press l twice: auto-layout, and one Undo', act: () => { b.key('l'); b.key('l') }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform !== 'translate(40px, 640px)' && T.all('.af-toast').length === 1 && !!T.btn('Undo')` },
+    { name: 'Undo puts the card back', act: () => b.click('button', 'Undo'), expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)' && !T.css('.af-toast')` },
     // Layout off the main thread: a box jumps from 7 to 87 cards, then to 92. Long tasks are logged in the note.
     { name: 'Show the flat canvas', act: () => b.click('radio', 'Flat'), expect: `T.all('.react-flow__node-project').length === 0` },
     { name: 'Back to project boxes', act: () => b.click('radio', 'Boxes'), expect: `T.all('.react-flow__node-project').length > 0` },
@@ -209,6 +223,7 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
     { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },
     { name: 'Open the inspector from “needs you”', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.click('menuitem', /Worker: docs/) }, expect: `!T.open('menu') && !!T.tab('Chat')` },
+    { name: 'Answer it: the notification is clear of every button', act: () => b.click('button', /^1\s*Yes$/), expect: TOAST_IS_CLEAR, settle: 4000 },
     { name: 'Esc in a menu over it closes only the menu', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.key('Escape') }, expect: `!T.open('menu') && !!T.tab('Chat')` },
     { name: 'Esc closes the inspector from the toolbar too', act: () => b.key('Escape'), expect: `!T.tab('Chat') && !!T.css('.af-list-row')` },
     { name: 'Show the board', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },

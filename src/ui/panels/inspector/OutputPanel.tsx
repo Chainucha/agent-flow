@@ -5,7 +5,9 @@ import { newRequestId } from '../../../shared/commands.ts'
 import type { AgentRecord } from '../../../shared/model.ts'
 import { Button, EmptyState } from '../../components/primitives.tsx'
 import { Switch } from '../../components/ui/Controls.tsx'
+import { Toasts } from '../../components/Toasts.tsx'
 import { useApp } from '../../state/app-context.tsx'
+import { useLayout } from '../../state/use-layout.ts'
 import { usePromptSender } from './PromptComposer.tsx'
 import { ChatComposer } from '../../chat/ChatComposer.tsx'
 import { ChatBoundary } from '../../chat/ChatBoundary.tsx'
@@ -36,6 +38,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
   const [earlier, setEarlier] = useState<{ messages: ConversationMessage[]; hasMore: boolean; loading: boolean }>({ messages: [], hasMore: true, loading: false })
   const ref = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const toasts = useLayout() === 'compact' ? <Toasts /> : null
   const [find, setFind] = useState<string | null>(null)
   useTextHighlight(bodyRef, find ?? '')
 
@@ -117,25 +120,28 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
   // The same message box before and after loading, so a message typed meanwhile is kept.
   const frame = (content: ReactNode) => (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{content}</div>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>{content}</div>
       <ChatComposer agent={agent} send={chatSend} note={route.canSend ? route.how : route.why} />
     </div>
   )
   const tryAgain = <Button size="sm" icon="retry" onClick={() => void load()}>Try again</Button>
   if (!output)
     return frame(
-      !error ? (
-        <ChatLoading />
-      ) : error.code === 'unavailable' ? (
-        <EmptyState icon="terminal" title="No output">{error.message}</EmptyState>
-      ) : (
-        <div className="af-empty" role="alert">
-          <Icon name="alert" size={28} />
-          <h3>Couldn’t load this chat.</h3>
-          <div>{error.message}</div>
-          {tryAgain}
-        </div>
-      )
+      <>
+        {!error ? (
+          <ChatLoading />
+        ) : error.code === 'unavailable' ? (
+          <EmptyState icon="terminal" title="No output">{error.message}</EmptyState>
+        ) : (
+          <div className="af-empty" role="alert">
+            <Icon name="alert" size={28} />
+            <h3>Couldn’t load this chat.</h3>
+            <div>{error.message}</div>
+            {tryAgain}
+          </div>
+        )}
+        {toasts}
+      </>
     )
   const needle = (find ?? '').trim().toLowerCase()
   const allLines = output.kind === 'lines' ? output.lines.slice(-WINDOW) : []
@@ -209,7 +215,8 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
           {tryAgain}
         </div>
       ) : null}
-      <div ref={bodyRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div ref={bodyRef} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {toasts}
       {output.kind === 'conversation' ? (
         <ChatBoundary fallback={<EmptyState icon="alert" title="This conversation could not be shown">Refresh to try again; the agent itself is not affected.</EmptyState>}>
           <AgentChat

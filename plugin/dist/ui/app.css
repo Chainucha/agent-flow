@@ -1797,13 +1797,28 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   margin: 4px 0;
 }
 .af-toasts {
-  position: fixed;
-  right: 12px;
-  top: 56px;
+  position: absolute;
+  grid-column: board;
+  inset: 12px 12px auto auto;
   display: grid;
   gap: 8px;
   z-index: 120;
   max-width: min(420px, calc(100% - 24px));
+}
+.af-compact .af-main > .af-toasts {
+  inset: auto 12px 12px auto;
+}
+.af-compact .af-main:has(.af-canvas):not(:has(> .af-compact-inspector)) > .af-toasts {
+  inset: 48px 12px auto auto;
+}
+.af-main:has(.af-scroll-chat .af-toasts) > .af-toasts {
+  display: none;
+}
+:root:has([role=dialog]) .af-app > .af-main > .af-toasts {
+  display: grid;
+  position: fixed;
+  inset: 8px auto auto 8px;
+  max-width: min(420px, calc(100% - 64px));
 }
 .af-toast {
   background: var(--af-popover);

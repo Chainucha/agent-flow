@@ -4,6 +4,7 @@ import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
+import { useAutoLayout } from '../actions/use-auto-layout.ts'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
 import { isTypingTarget, useNow } from '../components/primitives.tsx'
 import { emptyCache, stabilize } from '../graph/stabilize.ts'
@@ -90,6 +91,7 @@ function CanvasInner() {
   const rf = useReactFlow()
   const far = useStore((s) => s.transform[2] < FAR_ZOOM)
   const runAction = useActionRunner()
+  const autoLayout = useAutoLayout()
   const [drag, setDrag] = useState<Record<string, { x: number; y: number }>>({})
   const [selection, setSelection] = useState<Set<string>>(new Set())
   const selectionRef = useRef(selection)
@@ -348,7 +350,7 @@ function CanvasInner() {
         userMoved.current = true
         void rf.fitView({ padding: 0.15, duration: 300 })
       }
-      else if (event.key === 'l') viewStore.resetLayout()
+      else if (event.key === 'l') autoLayout()
       else if (event.key === '1') viewStore.set({ mode: 'hierarchy' })
       else if (event.key === '2') viewStore.set({ mode: 'workflow' })
       else if (event.key === 'Escape') {
@@ -363,7 +365,7 @@ function CanvasInner() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [rf, viewStore]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rf, viewStore, autoLayout]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Select one card, keep it in view, and put keyboard focus on it. */
   const selectCard = (id: string | null) => {
