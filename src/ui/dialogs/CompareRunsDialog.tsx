@@ -40,7 +40,8 @@ export function CompareRunsDialog({ runs, onClose }: { runs: [ComparableRun, Com
         <div><Chip tone="accent">Earlier</Chip> <span className="af-muted">{when(a)}</span><b title={a.run.objective}>{a.run.objective}</b><div className="af-muted">{total(ta)}</div></div>
         <div><Chip tone="accent">Later</Chip> <span className="af-muted">{when(b)}</span><b title={b.run.objective}>{b.run.objective}</b><div className="af-muted">{total(tb)}</div></div>
       </div>
-      <div className="af-muted af-small">{rows.length} tasks matched by name · {changed} differ</div>
+      {a.run.startedAt === null || b.run.startedAt === null ? <div className="af-note warn">Orca did not report when both runs started, so which one came first is a guess.</div> : null}
+      <div className="af-muted af-small">{rows.length} tasks, matched by name · {changed} differ</div>
       <div className="af-compare-table" role="table" aria-label="Tasks in the earlier and the later run">
         <div role="row" className="head">
           <span role="columnheader">Task</span>
