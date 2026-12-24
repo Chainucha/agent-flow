@@ -1,13 +1,20 @@
 import {
   LoadingRows,
+  Messages,
   MoreButton,
   NothingMatches,
   PAGE,
-  agentName,
+  bucketOf,
+  entryMatches,
   formatElapsed,
+  groupTimeline,
+  isError,
+  messageRows,
   openSection,
+  singleRow,
+  timelineEntries,
   useRowKeys
-} from "./chunk-QNLNSGIG.js";
+} from "./chunk-H2GEFC2H.js";
 import "./chunk-DYVUPA27.js";
 import "./chunk-3EX4BZDP.js";
 import "./chunk-URTNDQFA.js";
@@ -27,7 +34,6 @@ import {
   require_jsx_runtime,
   require_react,
   require_react_dom,
-  timeAgo,
   useApp,
   useFlowView,
   useNow,
@@ -35,201 +41,8 @@ import {
 } from "./chunk-6BMMPU4M.js";
 
 // src/ui/panels/BottomPanel.tsx
-var import_react4 = __toESM(require_react(), 1);
+var import_react3 = __toESM(require_react(), 1);
 var import_react_dom = __toESM(require_react_dom(), 1);
-
-// src/ui/graph/event-text.ts
-var WORDING = {
-  "agent.created": { text: "Started", status: "running" },
-  "agent.started": { text: "Started", status: "running" },
-  "agent.status_changed": { text: "Changed state", status: "ready" },
-  "agent.completed": { text: "Finished", status: "done", result: true },
-  "agent.failed": { text: "Failed", status: "failed", result: true, error: true },
-  "subagent.spawned": { text: "Subagent started", status: "running" },
-  "subagent.completed": { text: "Subagent finished", status: "done", result: true },
-  "task.created": { text: "Task added", status: "ready" },
-  "task.assigned": { text: "Task assigned", status: "ready" },
-  "task.started": { text: "Task started", status: "running" },
-  "task.updated": { text: "Task changed", status: "ready" },
-  "task.completed": { text: "Finished", status: "done", result: true },
-  "task.failed": { text: "Failed", status: "failed", result: true, error: true },
-  "task.blocked": { text: "Task blocked", status: "blocked", result: true, error: true },
-  "task.retried": { text: "Trying again", status: "running" },
-  "review.started": { text: "Review started", status: "review" },
-  "review.completed": { text: "Review finished", status: "done", result: true },
-  "test.started": { text: "Tests started", status: "review" },
-  "test.completed": { text: "Tests finished", status: "done", result: true },
-  "worktree.created": { text: "Worktree added", status: "ready" },
-  "worktree.updated": { text: "Worktree changed", status: "ready" },
-  "worktree.removed": { text: "Worktree removed", status: "ready" },
-  "message.sent": { text: "Message sent", status: "ready" },
-  "tool.called": { text: "Used a tool", status: "ready" },
-  "orchestration.started": { text: "Run started", status: "running" },
-  "orchestration.completed": { text: "Run finished", status: "done", result: true },
-  "command.executed": { text: "Your action worked", status: "ready" },
-  "command.failed": { text: "Your action failed", status: "failed", result: true, error: true }
-};
-var STATE_WORDING = {
-  working: { text: "Working", status: "running" },
-  waiting: { text: "Waiting for input", status: "waiting" },
-  blocked: { text: "Blocked", status: "blocked", result: true },
-  idle: { text: "Idle", status: "idle" },
-  done: { text: "Finished", status: "done", result: true },
-  failed: { text: "Failed", status: "failed", result: true }
-};
-var NEW_STATE = /:\s*(?:[\w ]+→\s*)?(\w+)(?:\s*\([^)]*\))?\s*$/;
-function wordingOf(event) {
-  const words = WORDING[event.kind];
-  switch (event.kind) {
-    case "agent.status_changed":
-      return STATE_WORDING[NEW_STATE.exec(event.summary)?.[1].toLowerCase() ?? ""] ?? words;
-    // One kind covers both endings; the summary says which it was.
-    case "subagent.completed":
-      return / failed$/.test(event.summary) ? { text: "Subagent failed", status: "failed", result: true } : words;
-    case "orchestration.completed":
-      return event.summary.startsWith("Run failed") ? { text: "Run failed", status: "failed", result: true } : words;
-    case "tool.called":
-      return event.summary ? { ...words, text: `Used ${event.summary}` } : words;
-    default:
-      return words;
-  }
-}
-function eventText(event, state) {
-  const { text } = wordingOf(event);
-  const why = reason(event, state);
-  return why ? `${text}: ${why}` : text;
-}
-function isError(event) {
-  return wordingOf(event).error === true;
-}
-function reason(event, state) {
-  switch (event.kind) {
-    case "command.failed":
-      return after(event.summary, ": ");
-    case "task.blocked":
-      return after(event.summary, "Decision gate: ");
-    case "task.failed":
-    case "agent.failed": {
-      const task = state.tasks[state.agents[event.entityId]?.taskId ?? event.entityId];
-      return task?.state === "FAILED" && task.result?.message?.trim().split("\n")[0] || null;
-    }
-    default:
-      return null;
-  }
-}
-function after(text, mark) {
-  const at = text.indexOf(mark);
-  return at >= 0 && text.slice(at + mark.length).trim() || null;
-}
-function nameFromSummary({ summary }) {
-  return (summary.includes("\u2192") ? summary.replace(NEW_STATE, "") : summary).trim() || "Unknown agent";
-}
-var MESSAGE_TYPE = { worker_done: "Done", escalation: "Needs help", question: "Question", handoff: "Handoff" };
-function messageTypeText(type) {
-  const words = type.replaceAll("_", " ").trim();
-  return MESSAGE_TYPE[type] ?? (words ? words[0].toUpperCase() + words.slice(1) : "Message");
-}
-
-// src/ui/graph/timeline-groups.ts
-var BUCKETS = ["recent", "hour", "today", "yesterday", "older"];
-var MIN = 6e4;
-function timelineEntries(events, state) {
-  const names = /* @__PURE__ */ new Map();
-  const nameOf = (agent) => {
-    const name = names.get(agent.id) ?? agentName(agent, state);
-    names.set(agent.id, name);
-    return name;
-  };
-  return events.map((event) => {
-    const { status, result = false } = wordingOf(event);
-    const owner = ownerOf(event, state, nameOf);
-    const agent = state.agents[event.entityId];
-    const task = state.tasks[event.entityId];
-    const subagentId = agent?.role === "subagent" || event.kind.startsWith("subagent.") ? event.entityId : null;
-    const about = event.entityId === owner.id ? null : task ? { name: task.displayName ?? task.title, selectId: task.id } : agent ? { name: nameOf(agent), selectId: agent.id } : null;
-    return { event, text: eventText(event, state), status, result, owner, about, subagentId };
-  }).sort((a, b) => b.event.ts - a.event.ts || b.event.seq - a.event.seq);
-}
-function ownerOf(event, state, nameOf) {
-  const { entityId } = event;
-  const target = state.agents[event.targetId ?? ""];
-  const task = state.tasks[entityId];
-  const worker = task ? target ?? state.agents[task.assigneeAgentId ?? ""] : void 0;
-  const agent = state.agents[entityId] ?? worker ?? (event.kind.startsWith("subagent.") ? target : void 0);
-  if (agent) {
-    const top = topParent(agent, state);
-    return { id: top.id, name: nameOf(top), selectId: top.id };
-  }
-  if (task) return { id: task.id, name: task.displayName ?? task.title, selectId: task.id };
-  const worktree = state.worktrees[entityId];
-  if (worktree) return { id: worktree.id, name: worktree.name, selectId: worktree.id };
-  const run = state.runs[entityId];
-  if (run) return { id: run.id, name: run.objective, selectId: null };
-  if (event.kind.startsWith("command.")) return { id: "you", name: "You", selectId: null };
-  return { id: entityId, name: nameFromSummary(event), selectId: null };
-}
-function topParent(agent, state) {
-  const seen = /* @__PURE__ */ new Set();
-  let top = agent;
-  while (top.role === "subagent" && top.parentId && state.agents[top.parentId] && !seen.has(top.id)) {
-    seen.add(top.id);
-    top = state.agents[top.parentId];
-  }
-  return top;
-}
-function entryMatches(entry, query) {
-  const q = query.trim().toLowerCase();
-  return !q || [entry.owner.name, entry.text, entry.about?.name].some((value) => value?.toLowerCase().includes(q));
-}
-function bucketOf(ts, now) {
-  if (now - ts <= 5 * MIN) return "recent";
-  if (now - ts <= 60 * MIN) return "hour";
-  const day = new Date(now);
-  day.setHours(0, 0, 0, 0);
-  if (ts >= day.getTime()) return "today";
-  day.setDate(day.getDate() - 1);
-  return ts >= day.getTime() ? "yesterday" : "older";
-}
-function groupTimeline(entries, now) {
-  const groups = /* @__PURE__ */ new Map();
-  for (const entry of entries) {
-    const bucket = bucketOf(entry.event.ts, now);
-    const key = `${bucket}:${entry.owner.id}`;
-    const group = groups.get(key);
-    if (group) group.entries.push(entry);
-    else groups.set(key, { bucket, entries: [entry] });
-  }
-  return [...groups].map(([key, group]) => ({ key, ...group, owner: group.entries[0].owner, ...headline(group.entries) })).sort((a, b) => BUCKETS.indexOf(a.bucket) - BUCKETS.indexOf(b.bucket) || b.ts - a.ts);
-}
-function singleRow(entry, now) {
-  return { key: entry.event.id, bucket: bucketOf(entry.event.ts, now), owner: entry.owner, entries: [entry], ...headline([entry]) };
-}
-function headline(entries) {
-  const own = entries.filter((entry) => !entry.subagentId);
-  const subagents = subagentSummary(entries.filter((entry) => entry.subagentId));
-  const ending = own.find((entry, i) => entry.result && (entry.status !== "blocked" || i === 0));
-  const main = ending ?? own[0];
-  if (!main) return subagents;
-  if (!subagents) return { ts: main.event.ts, text: main.text, status: main.status };
-  return { ts: ending ? ending.event.ts : Math.max(main.event.ts, subagents.ts), text: `${main.text} \xB7 ${subagents.text}`, status: main.status };
-}
-function subagentSummary(entries) {
-  if (!entries.length) return null;
-  const last = /* @__PURE__ */ new Map();
-  for (const entry of entries) if (!last.has(entry.subagentId)) last.set(entry.subagentId, entry);
-  const { ts } = entries[0].event;
-  if (last.size === 1) {
-    const [only] = entries;
-    return { ts, text: only.about ? `${only.text}: ${only.about.name}` : only.text, status: only.status };
-  }
-  const statuses = [...last.values()].map((entry) => entry.status);
-  const failed = statuses.filter((status) => status === "failed").length;
-  const finished = statuses.filter((status) => status === "done").length;
-  const counts = [[failed, "failed"], [finished, "finished"], [statuses.length - failed - finished, "started"]];
-  const [first, ...rest] = counts.filter(([n]) => n > 0);
-  const text = [`${first[0]} ${first[0] === 1 ? "subagent" : "subagents"} ${first[1]}`, ...rest.map(([n, word]) => `${n} ${word}`)].join(", ");
-  return { ts, text, status: failed ? "failed" : finished ? "done" : "running" };
-}
 
 // src/ui/panels/bottom/History.tsx
 var import_react = __toESM(require_react(), 1);
@@ -464,99 +277,36 @@ function summarize(record) {
   return lines.join("\n") + "\n";
 }
 
-// src/ui/panels/bottom/Messages.tsx
+// src/ui/panels/bottom/Timeline.tsx
 var import_react2 = __toESM(require_react(), 1);
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
-function messageRows(messages, state, query) {
-  const name = (id, handle) => id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? "Unknown agent";
-  const q = query.trim().toLowerCase();
-  return messages.map((m) => ({ m, type: messageTypeText(m.type), who: `${name(m.fromAgentId, m.fromHandle)} to ${name(m.toAgentId, m.toHandle)}` })).filter(({ m, type, who }) => [type, who, m.subject, m.body].some((value) => value?.toLowerCase().includes(q))).reverse();
-}
-function Messages({ state, messages, query, onClearFilter, limit, onMore, opened, onOpen }) {
-  const { viewStore } = useApp();
-  const rows = messageRows(messages, state, query);
-  const shown = rows.slice(0, limit);
-  const keys = useRowKeys(shown.map(({ m }) => m.id));
-  if (!messages.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EmptyState, { icon: "message", title: "No agent messages", children: "Messages between the lead and its workers (handoffs, results, questions) appear here." });
-  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NothingMatches, { query, onClearFilter });
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "af-list", ...keys.list, children: shown.map(({ m, type, who }) => {
-      const open = Boolean(opened[m.id]);
-      const textId = `af-message-${m.id}`;
-      const agentId = [m.fromAgentId, m.toAgentId].find((id) => id && state.agents[id]);
-      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "af-event-row", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "af-list-main message", ...keys.control(m.id), "aria-expanded": open, "aria-controls": open ? textId : void 0, onClick: () => onOpen(m.id, open ? 0 : 1), title: `${who}
-${new Date(m.createdAt).toLocaleString()}
-${m.type}`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Chip, { title: m.type, tone: m.type === "worker_done" ? "success" : m.type === "escalation" || m.type === "question" ? "warning" : "accent", children: type }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "who", children: who }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "what", children: m.subject ?? m.body }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "when", children: timeAgo(m.createdAt) })
-        ] }) }),
-        open ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "af-list-text", id: textId, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MessageText, { message: m }),
-          agentId ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Button, { size: "sm", ...keys.control(m.id), onClick: () => viewStore.set({ selectedId: agentId }), children: "Go to agent" }) : null
-        ] }) : null
-      ] }, m.id);
-    }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].m.id) })
-  ] });
-}
-function MessageText({ message }) {
-  const { client } = useApp();
-  const [full, setFull] = (0, import_react2.useState)(null);
-  const [failed, setFailed] = (0, import_react2.useState)(false);
-  const cut = message.body?.endsWith("\u2026") ?? false;
-  (0, import_react2.useEffect)(() => {
-    if (!cut) return;
-    let gone = false;
-    void client.transport.command({ requestId: newRequestId(), kind: "entity.detail", params: { key: `message:${message.id}` } }).then((response) => {
-      if (gone) return;
-      const text = response.ok ? response.result.text : void 0;
-      if (text) setFull(text);
-      else setFailed(true);
-    });
-    return () => {
-      gone = true;
-    };
-  }, [client, cut, message.id]);
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-    message.subject ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: message.subject }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: full ?? message.body ?? "This message has no more text." }),
-    failed ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "af-muted", children: "Couldn\u2019t load the rest of this message." }) : null
-  ] });
-}
-
-// src/ui/panels/bottom/Timeline.tsx
-var import_react3 = __toESM(require_react(), 1);
-var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, limit, onMore, opened, onOpen }) {
   const { events, state } = flow;
-  const entries = (0, import_react3.useMemo)(() => timelineEntries(events, state), [events, state]);
-  const rows = (0, import_react3.useMemo)(() => groupTimeline(entries.filter((entry) => (!resultsOnly || entry.result) && entryMatches(entry, query)), now), [entries, resultsOnly, query, now]);
+  const entries = (0, import_react2.useMemo)(() => timelineEntries(events, state), [events, state]);
+  const rows = (0, import_react2.useMemo)(() => groupTimeline(entries.filter((entry) => (!resultsOnly || entry.result) && entryMatches(entry, query)), now), [entries, resultsOnly, query, now]);
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.flatMap((row) => [row.key, ...openChanges(row, opened).map((entry) => changeKey(row, entry)), ...hasMoreChanges(row, opened) ? [moreKey(row)] : []]));
-  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EmptyState, { icon: "history", title: "No events yet", children: "Status changes, task updates, handoffs and subagent spawns appear here as Orca reports them." });
-  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NothingMatches, { query, onClearFilter });
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { ...keys.list, children: [...new Set(shown.map((row) => row.bucket))].map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_react3.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "af-list-head", children: bucketLabel(bucket, held ? now : null) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "af-list", children: shown.filter((row) => row.bucket === bucket).map((row) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EventRow, { row, time: timeIn(bucket, row.ts), keys, changes: { opened, onOpen } }, row.key)) })
+  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EmptyState, { icon: "history", title: "No events yet", children: "Status changes, task updates, handoffs and subagent spawns appear here as Orca reports them." });
+  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NothingMatches, { query, onClearFilter });
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { ...keys.list, children: [...new Set(shown.map((row) => row.bucket))].map((bucket) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_react2.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h4", { className: "af-list-head", children: bucketLabel(bucket, held ? now : null) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "af-list", children: shown.filter((row) => row.bucket === bucket).map((row) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EventRow, { row, time: timeIn(bucket, row.ts), keys, changes: { opened, onOpen } }, row.key)) })
     ] }, bucket)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].key) })
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].key) })
   ] });
 }
 function Errors({ flow, now, query, onClearFilter, limit, onMore }) {
   const { events, state } = flow;
-  const entries = (0, import_react3.useMemo)(() => timelineEntries(events.filter(isError), state), [events, state]);
-  const rows = (0, import_react3.useMemo)(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now]);
+  const entries = (0, import_react2.useMemo)(() => timelineEntries(events.filter(isError), state), [events, state]);
+  const rows = (0, import_react2.useMemo)(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now]);
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.map((row) => row.key));
-  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EmptyState, { icon: "alert", title: "No failures or blockers" });
-  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(NothingMatches, { query, onClearFilter });
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "af-list dated", ...keys.list, children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EventRow, { row, time: dayAndTime(row.ts, now), keys }, row.key)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].key) })
+  if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EmptyState, { icon: "alert", title: "No failures or blockers" });
+  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(NothingMatches, { query, onClearFilter });
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "af-list dated", ...keys.list, children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EventRow, { row, time: dayAndTime(row.ts, now), keys }, row.key)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].key) })
   ] });
 }
 function EventRow({ row, time, keys, changes }) {
@@ -568,27 +318,27 @@ function EventRow({ row, time, keys, changes }) {
   const select = (id) => id ? () => viewStore.set({ selectedId: id }) : toggle;
   const current = owner.selectId !== null && owner.selectId === selectedId || void 0;
   const changesId = `af-changes-${key}`;
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-event-row", "data-current": current, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: "af-list-main", ...keys.control(key), "aria-current": current, onClick: select(owner.selectId), title: tooltip(owner.name, entries[0]), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "when", children: time }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "af-dot", "data-status": row.status }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "who", children: owner.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "what", children: row.text })
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "af-event-row", "data-current": current, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "af-list-main", ...keys.control(key), "aria-current": current, onClick: select(owner.selectId), title: tooltip(owner.name, entries[0]), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "when", children: time }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "af-dot", "data-status": row.status }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "who", children: owner.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "what", children: row.text })
       ] }),
-      toggle && entries.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: "af-list-toggle", ...keys.control(key), "aria-expanded": shown > 0, "aria-controls": shown ? changesId : void 0, "aria-label": `${entries.length} changes, ${owner.name}`, onClick: toggle, children: [
+      toggle && entries.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "af-list-toggle", ...keys.control(key), "aria-expanded": shown > 0, "aria-controls": shown ? changesId : void 0, "aria-label": `${entries.length} changes, ${owner.name}`, onClick: toggle, children: [
         entries.length,
         " changes ",
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: "chevron", size: 12 })
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Icon, { name: "chevron", size: 12 })
       ] }) : null
     ] }),
-    changes && shown ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("ul", { className: "af-list-changes", id: changesId, children: [
-      openChanges(row, changes.opened).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", ...keys.control(changeKey(row, entry)), onClick: select(entry.about?.selectId ?? owner.selectId), title: tooltip(owner.name, entry), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "when", children: timeIn(row.bucket, entry.event.ts) }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "what", children: entry.text }),
-        entry.about ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "about", children: entry.about.name }) : null
+    changes && shown ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("ul", { className: "af-list-changes", id: changesId, children: [
+      openChanges(row, changes.opened).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", ...keys.control(changeKey(row, entry)), onClick: select(entry.about?.selectId ?? owner.selectId), title: tooltip(owner.name, entry), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "when", children: timeIn(row.bucket, entry.event.ts) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "what", children: entry.text }),
+        entry.about ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "about", children: entry.about.name }) : null
       ] }) }, entry.event.id)),
-      hasMoreChanges(row, changes.opened) ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      hasMoreChanges(row, changes.opened) ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "button",
         {
           type: "button",
@@ -633,7 +383,7 @@ function dayAndTime(ts, now) {
 }
 
 // src/ui/panels/BottomPanel.tsx
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 var TAB_LABEL = { timeline: "Timeline", messages: "Messages", errors: "Errors", history: "History" };
 var PANEL_ID = "af-bottom-list";
 var startOf = (list, query = "") => ({ list, query, limit: PAGE, opened: {}, scrolled: false, keyboard: false });
@@ -645,15 +395,15 @@ function BottomPanel({ whole }) {
   const open = whole || panels.bottom;
   const now = useNow(true, 3e4);
   const list = !open ? "closed" : tab === "history" ? tab : `${tab} ${runId} ${live.replay?.runId ?? ""}`;
-  const [stored, setReading] = (0, import_react4.useState)(() => startOf(list));
+  const [stored, setReading] = (0, import_react3.useState)(() => startOf(list));
   const reading = stored.list === list ? stored : startOf(list);
   if (reading !== stored) setReading(reading);
   const update = (change) => setReading((r) => ({ ...r, ...change }));
-  const [resultsOnly, setResultsOnly] = (0, import_react4.useState)(false);
-  const body = (0, import_react4.useRef)(null);
-  const field = (0, import_react4.useRef)(null);
+  const [resultsOnly, setResultsOnly] = (0, import_react3.useState)(false);
+  const body = (0, import_react3.useRef)(null);
+  const field = (0, import_react3.useRef)(null);
   const inReading = open && tab !== "history" && live.mode === "live" && (reading.scrolled || reading.keyboard || reading.limit > PAGE || Object.values(reading.opened).some(Boolean));
-  const [kept, setKept] = (0, import_react4.useState)(null);
+  const [kept, setKept] = (0, import_react3.useState)(null);
   const held = inReading && kept?.list === list ? kept : null;
   if (inReading && !held) setKept({ list, flow: live, now });
   else if (!inReading && kept) setKept(null);
@@ -687,9 +437,9 @@ function BottomPanel({ whole }) {
   };
   const listProps = { query: reading.query, onClearFilter: clearFilter, limit: reading.limit, onMore: () => update({ limit: reading.limit + PAGE }) };
   const openProps = { opened: reading.opened, onOpen: (key, rows) => setReading((r) => ({ ...r, opened: { ...r.opened, [key]: rows } })) };
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-bottom-bar", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-bottom-bar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         Tabs,
         {
           label: "What happened",
@@ -704,12 +454,12 @@ function BottomPanel({ whole }) {
           ]
         }
       ),
-      open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-bottom-tools", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-search", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "search", size: 13 }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { ref: field, type: "search", className: "af-input", placeholder: `Filter ${TAB_LABEL[tab].toLowerCase()}`, "aria-label": `Filter ${TAB_LABEL[tab].toLowerCase()}`, value: reading.query, onChange: (e) => restart(e.target.value) })
+      open ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-bottom-tools", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-search", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: "search", size: 13 }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { ref: field, type: "search", className: "af-input", placeholder: `Filter ${TAB_LABEL[tab].toLowerCase()}`, "aria-label": `Filter ${TAB_LABEL[tab].toLowerCase()}`, value: reading.query, onChange: (e) => restart(e.target.value) })
         ] }),
-        tab === "timeline" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        tab === "timeline" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           Segmented,
           {
             ariaLabel: "Which changes",
@@ -724,14 +474,14 @@ function BottomPanel({ whole }) {
             ]
           }
         ) : null,
-        waiting ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Button, { size: "sm", variant: "primary", icon: "arrowUp", title: "Show what happened since you started reading", onClick: showNew, children: [
+        waiting ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(Button, { size: "sm", variant: "primary", icon: "arrowUp", title: "Show what happened since you started reading", onClick: showNew, children: [
           waiting,
           " new"
         ] }) : null
       ] }) : null,
-      whole ? null : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "down", className: "af-bottom-toggle", title: open ? "Close panel" : "Open panel", onClick: () => viewStore.setPanels({ bottom: !open }) })
+      whole ? null : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "down", className: "af-bottom-toggle", title: open ? "Close panel" : "Open panel", onClick: () => viewStore.setPanels({ bottom: !open }) })
     ] }),
-    open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    open ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "div",
       {
         id: PANEL_ID,
@@ -746,7 +496,7 @@ function BottomPanel({ whole }) {
         onBlur: (e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) update({ keyboard: false });
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ScrollArea, { ref: body, className: "af-scroll", children: tab === "history" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(History, { ...listProps }) : !live.loaded ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(LoadingRows, { label: "Connecting to Orca\u2026" }) : tab === "messages" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Messages, { ...listProps, ...openProps, state: shown.flow.state, messages: messagesIn(shown.flow) }) : tab === "errors" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Errors, { ...listProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Timeline, { ...listProps, ...openProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now, held: held !== null, resultsOnly }) })
+        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(ScrollArea, { ref: body, className: "af-scroll", children: tab === "history" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(History, { ...listProps }) : !live.loaded ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LoadingRows, { label: "Connecting to Orca\u2026" }) : tab === "messages" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Messages, { ...listProps, ...openProps, state: shown.flow.state, messages: messagesIn(shown.flow) }) : tab === "errors" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Errors, { ...listProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Timeline, { ...listProps, ...openProps, flow: { events: eventsIn(shown.flow), state: shown.flow.state }, now: shown.now, held: held !== null, resultsOnly }) })
       },
       list
     ) : null

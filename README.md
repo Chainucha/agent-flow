@@ -176,7 +176,7 @@ the account was identified and what Orca does not report are under "IDs and othe
 collapsible tool calls: from Orca's orchestration transcript for workers, from Claude Code's own
 session file for Claude sessions and subagents, otherwise terminal output) with a **prompt
 composer**, **Log**
-(events, tool calls, messages), **Git** (read-only: branch, changed files, diff stat, recent commits,
+(state changes, tool calls and messages in one list, newest first), **Git** (read-only: branch, changed files, diff stat, recent commits,
 conflicts) and **Actions**.
 
 The bottom panel starts closed, as a bar with its tabs: **Timeline**, **Messages**, **Errors** and

@@ -1632,6 +1632,36 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.af-agent-log {
+  padding: 6px 0;
+  font-size: var(--af-text-sm);
+}
+.af-agent-log li {
+  display: grid;
+  grid-template-columns: 76px 8px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 10px;
+  overflow-wrap: anywhere;
+}
+.af-agent-log .af-dot {
+  align-self: start;
+  margin-top: 6px;
+}
+.af-agent-log summary {
+  cursor: pointer;
+}
+.af-agent-log summary:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.af-agent-log-message {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 6px 12px;
+  white-space: pre-wrap;
+}
 .af-list-run {
   display: flex;
   align-items: center;

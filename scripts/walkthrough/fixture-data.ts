@@ -32,6 +32,11 @@ export function fixtureState(now: number): FlowState {
   state.tasks.t_tests = makeTask('t_tests', { runId: 'run_fx', title: 'Write login tests', state: 'FAILED', orcaStatus: 'failed', assigneeAgentId: 'w_fail', deps: ['t_ui'], createdAt: now - 19 * MIN, completedAt: now - 8 * MIN, result: { outcome: 'failed', message: '2 of 14 tests fail\nThe login form has no error message for a wrong password, so “shows an error” and “keeps the email” cannot pass.', filesModified: ['test/login.test.ts'], raw: null } })
   state.tasks.t_api = makeTask('t_api', { runId: 'run_fx', title: 'Session API', state: 'RUNNING', orcaStatus: 'dispatched', assigneeAgentId: 'w_live', createdAt: now - 30 * MIN })
   state.tasks.t_docs = makeTask('t_docs', { runId: 'run_fx', title: 'Update docs', state: 'BLOCKED', orcaStatus: 'blocked', assigneeAgentId: 'w_block', deps: ['t_api'], createdAt: now - 6 * MIN })
+  state.toolCalls.push(
+    { id: 'call_1', agentId: 'w_live', terminalId: 'term_fx', tool: 'Read', summary: 'src/login/session.ts', at: now - 4 * MIN, phase: 'finished' },
+    { id: 'call_2', agentId: 'w_live', terminalId: 'term_fx', tool: 'Bash', summary: 'npm test -- session', at: now - MIN, phase: 'started' }
+  )
+  state.messages.push(makeMessage('msg_fx', { runId: 'run_fx', fromAgentId: 'w_live', toAgentId: 'lead:run_fx', type: 'question', subject: 'Where do sessions live?', body: 'I can keep them in memory or in the database.\nMemory is simpler, but a restart signs everyone out.', taskId: 't_api', createdAt: now - 2 * MIN }))
   // A Claude Workflow run under the live worker: four Review subagents, then two Verify ones (one group card).
   for (const [i, phase] of ['Review', 'Review', 'Review', 'Review', 'Verify', 'Verify'].entries()) {
     const id = `sub_wf_${i + 1}`

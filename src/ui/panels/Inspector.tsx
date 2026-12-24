@@ -6,10 +6,10 @@ import { actionsFor, type EntityAction } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
-import { Icon } from '../components/Icon.tsx'
-import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
+import { Button, Chip, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
 import { isAbout, nextAttention } from '../graph/attention.ts'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
+import { agentLog } from '../graph/agent-log.ts'
 import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, asksYou, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
@@ -18,6 +18,7 @@ import { useKept } from '../state/kept.ts'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { openAttention, useAttention } from './AttentionButton.tsx'
+import { AgentLog } from './inspector/AgentLog.tsx'
 import { DecisionCard } from './inspector/DecisionCard.tsx'
 import { FailureCard } from './inspector/FailureCard.tsx'
 import { FullText } from './inspector/FullText.tsx'
@@ -98,6 +99,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision' : entity.id
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
   const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
+  const log = agentLog(relatedEvents, agent?.id ?? null, state)
 
   return (
     <>
@@ -114,7 +116,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
         tabs={[
           { id: 'overview', label: 'Info', icon: 'eye', title: 'Overview' },
           { id: 'output', label: 'Chat', icon: 'message', title: 'Conversation, output and prompt' },
-          { id: 'activity', label: 'Log', icon: 'history', title: `Activity: ${relatedEvents.length} events`, badge: relatedEvents.length || undefined },
+          { id: 'activity', label: 'Log', icon: 'history', title: 'State changes, tool calls and messages', badge: log.length || undefined },
           { id: 'git', label: 'Git', icon: 'branch' },
           { id: 'controls', label: 'Actions', icon: 'settings', title: 'Controls' }
         ]}
@@ -125,7 +127,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
       ) : (
       <ScrollArea className="af-scroll">
         {tab === 'overview' ? <Overview entity={entity} state={state} onChat={outputAgent ? () => setTab('output') : undefined} /> : null}
-        {tab === 'activity' ? <Activity events={relatedEvents} agent={agent} state={state} /> : null}
+        {tab === 'activity' ? <AgentLog key={entity.id} entries={log} isAgent={Boolean(agent)} /> : null}
         {tab === 'git' ? (worktreePath ? <GitPanel path={worktreePath} /> : <EmptyState icon="branch" title="No worktree">Orca did not report a worktree for this item.</EmptyState>) : null}
         {tab === 'controls' ? <Controls entity={entity} state={state} /> : null}
       </ScrollArea>
@@ -373,58 +375,6 @@ function TaskText({ task }: { task: TaskRecord }) {
         </div>
       ) : null}
       {task.spec ? <FullText title="Spec and acceptance criteria" preview={task.spec} detailKey={`task:${task.id}`} /> : null}
-    </>
-  )
-}
-
-function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowView>['events']; agent: AgentRecord | undefined; state: FlowState }) {
-  const tools = agent ? state.toolCalls.filter((call) => call.agentId === agent.id).slice(-60).reverse() : []
-  const messages = agent ? state.messages.filter((m) => m.fromAgentId === agent.id || m.toAgentId === agent.id).slice(-40).reverse() : []
-  return (
-    <>
-      <div className="af-section">
-        <h4>Events</h4>
-        {events.length ? (
-          [...events].reverse().slice(0, 150).map((event) => (
-            <div key={event.id} className="af-timeline-row" style={{ gridTemplateColumns: 'auto 1fr', padding: '2px 0' }}>
-              <span className="af-muted">{clock(event.ts)}</span>
-              <span className="sum" title={event.summary}>{event.summary}</span>
-            </div>
-          ))
-        ) : (
-          <div className="af-muted">No events recorded yet.</div>
-        )}
-      </div>
-      {agent ? (
-        <div className="af-section">
-          <h4>Tool calls <span className="af-muted">(Orca hooks)</span></h4>
-          {tools.length ? (
-            tools.map((call) => (
-              <div key={`${call.id}-${call.phase}`} style={{ display: 'flex', gap: 6, padding: '2px 0' }}>
-                <span className="af-muted af-small">{clock(call.at)}</span>
-                <Chip tone={call.phase === 'started' ? 'accent' : 'muted'}>{call.tool}</Chip>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={call.summary}>{call.summary}</span>
-              </div>
-            ))
-          ) : (
-            <div className="af-muted">None seen. Orca reports tool calls for agents in Orca terminals on this machine.</div>
-          )}
-        </div>
-      ) : null}
-      {messages.length ? (
-        <div className="af-section">
-          <h4>Messages</h4>
-          {messages.map((m) => (
-            <div key={m.id} style={{ marginBottom: 8 }}>
-              <div>
-                <Icon name="message" size={12} /> <b>{m.type}</b> <span className="af-muted af-small">{clock(m.createdAt)}</span>
-              </div>
-              <div>{m.subject}</div>
-              {m.body ? <div className="af-pre" style={{ maxHeight: 140 }}>{m.body}</div> : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
     </>
   )
 }
