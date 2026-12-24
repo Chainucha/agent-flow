@@ -46,6 +46,9 @@ export function taskStatus(task: TaskRecord): VisualStatus {
   }
 }
 
+/** A blocked agent waits for the person's answer. A blocked task waits for other tasks. */
+export const asksYou = (agent: Pick<AgentRecord, 'live' | 'state'>) => agent.live && agent.state === 'blocked'
+
 export const STATUS_LABEL: Record<VisualStatus, string> = {
   running: 'Running',
   waiting: 'Waiting',
@@ -158,8 +161,14 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
   project: 'Project'
 }
 
+/** The state a card prints. An agent that waits for an answer says so; other blocked cards wait for something else. */
+export function cardStatus(data: Pick<FlowNodeData, 'kind' | 'status'> & Partial<Pick<FlowNodeData, 'live'>>): string {
+  const agent = data.kind === 'agent' || data.kind === 'subagent' || data.kind === 'lead'
+  return agent && data.live && data.status === 'blocked' ? 'Needs you' : STATUS_LABEL[data.status]
+}
+
 /** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running, Claude". */
-export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle'>>): string {
+export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle' | 'live'>>): string {
   if (data.groupKind === 'finished') return `${data.title}: ${data.subtitle}`
-  return `${KIND_LABEL[data.kind]} ${data.title}, ${STATUS_LABEL[data.status]}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
+  return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
 }

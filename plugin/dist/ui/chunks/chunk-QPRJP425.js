@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-6HWO2VXX.js";
+} from "./chunk-5F6N5HDF.js";
 import {
   followRow
 } from "./chunk-3EX4BZDP.js";
@@ -17,10 +17,130 @@ import {
   require_react,
   shortModel,
   taskStatus,
+  useApp,
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-YADAGQJ5.js";
+} from "./chunk-X6DLXWGX.js";
+
+// src/ui/state/view-store.ts
+var CLOSED_AT_FIRST = /* @__PURE__ */ new Set(["finished", "projects", "runs", "tasks", "resources"]);
+function isSectionClosed(panels, id) {
+  return panels.closedSections?.[id] ?? CLOSED_AT_FIRST.has(id);
+}
+var COMPACT_VIEWS = ["agents", "board", "activity"];
+function layoutKey(view) {
+  return view.groupByProject ? `${view.mode}:projects` : view.mode;
+}
+function defaultView(compact) {
+  return {
+    mode: "hierarchy",
+    selectedId: null,
+    collapsed: {},
+    filters: { search: "", runId: "all", showFinished: true, showIdle: true, showToolCalls: false, activeOnly: true, projectKey: "all" },
+    panels: { left: !compact, right: !compact, bottom: false, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
+    bottomTab: "timeline",
+    positions: {},
+    layoutRevision: 0,
+    groupByProject: true,
+    boxSizes: {},
+    // One card fills Orca's side panel; a list answers "who needs me?" there.
+    compactView: compact ? "agents" : "board"
+  };
+}
+var ViewStore = class {
+  constructor(compact, persistence) {
+    this.persistence = persistence;
+    this.state = defaultView(compact);
+  }
+  state;
+  listeners = /* @__PURE__ */ new Set();
+  saveTimer = null;
+  async hydrate() {
+    const saved = await this.persistence?.load().catch(() => null);
+    if (!saved) return;
+    this.state = {
+      ...this.state,
+      ...saved.mode === "hierarchy" || saved.mode === "workflow" ? { mode: saved.mode } : {},
+      collapsed: saved.collapsed ?? this.state.collapsed,
+      // Not the search: a word forgotten since yesterday would make the board look empty.
+      filters: { ...this.state.filters, ...saved.filters ?? {}, search: "" },
+      panels: { ...this.state.panels, ...saved.panels ?? {} },
+      positions: saved.positions ?? {},
+      groupByProject: saved.groupByProject ?? this.state.groupByProject,
+      boxSizes: saved.boxSizes ?? {},
+      ...COMPACT_VIEWS.includes(saved.compactView) ? { compactView: saved.compactView } : {}
+    };
+    this.emit();
+  }
+  get = () => this.state;
+  subscribe = (listener) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+  set(partial) {
+    const next = typeof partial === "function" ? partial(this.state) : partial;
+    this.state = { ...this.state, ...next };
+    this.emit();
+    this.scheduleSave();
+  }
+  setFilters(partial) {
+    this.set((s) => ({ filters: { ...s.filters, ...partial } }));
+  }
+  setPanels(partial) {
+    this.set((s) => ({ panels: { ...s.panels, ...partial } }));
+  }
+  /** `current` is what the node shows now (it may come from a default, not an explicit choice). */
+  toggleCollapsed(id, current) {
+    this.set((s) => ({ collapsed: { ...s.collapsed, [id]: !(current ?? s.collapsed[id] ?? false) } }));
+  }
+  savePositions(key, positions) {
+    this.set((s) => ({ positions: { ...s.positions, [key]: { ...s.positions[key] ?? {}, ...positions } } }));
+  }
+  saveBoxSize(projectKey, size) {
+    this.set((s) => ({ boxSizes: { ...s.boxSizes, [projectKey]: size } }));
+  }
+  /** Auto-layout: forget manual positions and box sizes for the current view. Returns what puts them back, or null when there were none. */
+  resetLayout() {
+    const key = layoutKey(this.state);
+    const before = this.state.positions[key] ?? {};
+    const sizes = this.state.groupByProject ? this.state.boxSizes : {};
+    const moved = Object.keys(before).length > 0;
+    const sized = Object.keys(sizes).length > 0;
+    const apply = (cards, boxSizes) => this.set((s) => ({ ...moved ? { positions: { ...s.positions, [key]: cards } } : {}, ...sized ? { boxSizes } : {}, layoutRevision: s.layoutRevision + 1 }));
+    apply({}, {});
+    return moved || sized ? () => apply(before, sizes) : null;
+  }
+  emit() {
+    for (const listener of this.listeners) listener();
+  }
+  scheduleSave() {
+    if (!this.persistence) return;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => {
+      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView } = this.state;
+      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView });
+    }, 600);
+  }
+};
+function localStoragePersistence(key) {
+  return {
+    async load() {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    },
+    save(view) {
+      try {
+        localStorage.setItem(key, JSON.stringify(view));
+      } catch {
+      }
+    }
+  };
+}
 
 // src/ui/panels/bottom/ListParts.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
@@ -99,7 +219,8 @@ var import_react = __toESM(require_react(), 1);
 // src/ui/graph/agent-facts.ts
 function agentFacts(agent, state, resolver) {
   const name = agentName(agent, state);
-  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType]) };
+  const task = state.tasks[agent.taskId ?? ""];
+  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) };
 }
 function placeAndModel(agent, state, resolver) {
   const project = projectOf(agent, state, resolver);
@@ -686,16 +807,25 @@ function useBoardLists() {
   const { state } = useFlowView();
   const { filters } = useViewState();
   const projects = useProjectList();
-  return (0, import_react.useMemo)(
-    () => ({
-      projects,
-      runs: Object.values(state.runs).sort((a, b) => Number(b.state === "active") - Number(a.state === "active") || (b.startedAt ?? 0) - (a.startedAt ?? 0)),
-      tasks: visibleTasks(state, filters),
+  return (0, import_react.useMemo)(() => {
+    const found = (...names) => matchesWords(names.join("\n").toLowerCase(), filters.search.trim());
+    return {
+      projects: projects.filter((p) => found(p.name)),
+      runs: Object.values(state.runs).filter((run) => found(run.objective)).sort((a, b) => Number(b.state === "active") - Number(a.state === "active") || (b.startedAt ?? 0) - (a.startedAt ?? 0)),
+      tasks: visibleTasks(state, filters).filter((task) => found(task.displayName, task.title)),
       accounts: Object.values(state.accounts),
       models: modelsInUse(state, filters.runId)
-    }),
-    [projects, state, filters]
-  );
+    };
+  }, [projects, state, filters]);
+}
+function useSectionFolds() {
+  const { viewStore } = useApp();
+  const { panels, filters } = useViewState();
+  const search = filters.search.trim();
+  const [folded, setFolded] = (0, import_react.useState)({ search: "", ids: [] });
+  if (!search) return (id) => ({ open: !isSectionClosed(panels, id), onOpen: (open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } }) });
+  const ids = folded.search === search ? folded.ids : [];
+  return (id) => ({ open: !ids.includes(id), onOpen: (open) => setFolded({ search, ids: open ? ids.filter((x) => x !== id) : [...ids, id] }) });
 }
 function modelsInUse(state, runId) {
   const count = /* @__PURE__ */ new Map();
@@ -709,8 +839,11 @@ function setSidebarOpen(viewStore, open) {
   viewStore.setPanels({ left: open });
   requestAnimationFrame(() => document.querySelector(`.af-side.left [aria-label="${open ? "Collapse" : "Expand"} sidebar"]`)?.focus());
 }
+function showHistory(viewStore, compact) {
+  viewStore.set((s) => compact ? { bottomTab: "history", compactView: "activity", selectedId: null } : { bottomTab: "history", panels: { ...s.panels, bottom: true } });
+}
 function openSection(viewStore, id) {
-  viewStore.setPanels({ left: true, closedSections: { ...viewStore.get().panels.closedSections, [id]: false } });
+  viewStore.set((s) => ({ compactView: "agents", panels: { ...s.panels, left: true, closedSections: { ...s.panels.closedSections, [id]: false } } }));
   requestAnimationFrame(() => {
     const section = document.getElementById(`af-section-${id}`);
     section?.scrollIntoView({ block: "start" });
@@ -970,12 +1103,17 @@ export {
   visibleAgents,
   visibleTasks,
   matchesSearch,
+  layoutKey,
+  ViewStore,
+  localStoragePersistence,
   SECTIONS,
   sectionTitle,
   useAgentGroups,
   useBoardLists,
+  useSectionFolds,
   sectionCounts,
   setSidebarOpen,
+  showHistory,
   openSection,
   useRowKeys,
   PAGE,

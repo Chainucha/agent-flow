@@ -51,6 +51,8 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
     if (!record) return
     client.enterReplay(record)
     viewStore.setFilters({ runId })
+    // Where there is room for one thing, the replay is what to look at.
+    viewStore.set({ compactView: 'board' })
   }
 
   const exportRun = async (runId: string) => {
@@ -108,7 +110,7 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
         <button type="button" className="af-link" onClick={() => openSection(viewStore, 'finished')}>
           Finished
         </button>
-        , in the sidebar.
+        , in the list of agents.
       </p>
     </>
   )

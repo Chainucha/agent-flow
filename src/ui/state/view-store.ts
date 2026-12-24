@@ -39,9 +39,11 @@ export type ViewState = {
   groupByProject: boolean
   /** Sizes the person gave project boxes by resizing them. */
   boxSizes: Record<string, { width: number; height: number }>
-  /** What the compact layout shows: the agents as a list, or the canvas. */
-  compactView: 'agents' | 'board'
+  /** What the compact layout shows: the agents as a list, the canvas, or what happened (the bottom panel of a wide window). */
+  compactView: 'agents' | 'board' | 'activity'
 }
+
+const COMPACT_VIEWS: ViewState['compactView'][] = ['agents', 'board', 'activity']
 
 export type PersistedView = Pick<ViewState, 'mode' | 'collapsed' | 'filters' | 'panels' | 'positions' | 'groupByProject' | 'boxSizes' | 'compactView'>
 
@@ -97,7 +99,7 @@ export class ViewStore {
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
       boxSizes: saved.boxSizes ?? {},
-      ...(saved.compactView === 'agents' || saved.compactView === 'board' ? { compactView: saved.compactView } : {})
+      ...(COMPACT_VIEWS.includes(saved.compactView!) ? { compactView: saved.compactView } : {})
     }
     this.emit()
   }

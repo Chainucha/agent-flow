@@ -779,19 +779,6 @@ strong {
 .af-toolbar[data-fit="6"] > .af-brand {
   display: none;
 }
-.af-toolbar > .af-search {
-  flex: 0 1 200px;
-  min-width: 120px;
-}
-.af-toolbar > .af-search .af-input {
-  width: 100%;
-}
-.af-toolbar > .af-search.over {
-  position: absolute;
-  inset: 6px 8px;
-  z-index: 5;
-  background: var(--af-card);
-}
 .af-toolbar:not([data-fit="0"]) .af-attention-label {
   display: none;
 }
@@ -1353,6 +1340,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.af-unreported {
+  margin: 8px 0 0;
+  color: var(--af-muted-fg);
+  font-size: var(--af-text-xs);
+}
 .af-unavailable {
   color: var(--af-muted-fg);
   font-style: italic;
@@ -1684,8 +1676,15 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   .af-list-changes button {
     padding-left: 24px;
   }
+  .af-list-run {
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .af-list-run .what {
+    flex-basis: calc(100% - 80px);
+  }
   .af-list-run .when {
-    display: none;
+    flex: 1;
   }
 }
 .af-timeline-row {
@@ -1843,8 +1842,23 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   border-bottom: 1px solid var(--af-border);
   font-size: var(--af-text-sm);
 }
+.af-replay-bar .name {
+  flex: 0 1 auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .af-replay-bar input[type=range] {
-  flex: 1;
+  flex: 1 1 80px;
+  min-width: 60px;
+}
+.af-compact .af-replay-bar {
+  flex-wrap: wrap;
+}
+.af-compact .af-replay-bar .name {
+  flex: 1 1 calc(100% - 70px);
+  max-width: none;
 }
 .af-banner {
   padding: 6px 10px;

@@ -1,6 +1,6 @@
 // Finished agents (or tasks) to look things up in: newest first, by day, with filters. The Inspector
 // shows it for one Finished card, the sidebar for the whole board.
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { STANDALONE_RETENTION_DAYS, SUBAGENT_RETENTION_DAYS } from '../../shared/retention.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
@@ -10,7 +10,10 @@ import { Select } from '../components/ui/Select.tsx'
 import { bundleSubagents, filterFinished, groupByTime, isBundle, type FinishedBundle, type FinishedItem, type ResultFilter, type TimeFilter } from '../graph/finished-items.ts'
 import { OUTCOMES, outcomeSummary } from '../graph/finished.ts'
 import { roughDuration } from '../graph/status.ts'
+import { useApp } from '../state/app-context.tsx'
+import { useLayout } from '../state/use-layout.ts'
 import { useRowKeys } from '../state/use-row-keys.ts'
+import { showHistory } from './explorer-data.ts'
 
 const FIRST_ROWS = 10
 const MORE_ROWS = 20
@@ -29,11 +32,9 @@ type FinishedListProps = {
   searchable?: boolean
   /** Puts the subagents of one parent in one row. While something is filtered, each row names its parent instead. */
   bundle?: boolean
-  /** Opens the History tab. Without it, the footer names the full board instead. */
-  onHistory?: () => void
 }
 
-export function FinishedList({ items, noun = 'agents', onOpen, currentId, query, onQuery, searchable, bundle, onHistory }: FinishedListProps) {
+export function FinishedList({ items, noun = 'agents', onOpen, currentId, query, onQuery, searchable, bundle }: FinishedListProps) {
   const now = useNow(true, 60_000)
   const [time, setTime] = useState<TimeFilter>('any')
   const [result, setResult] = useState<ResultFilter>('any')
@@ -145,28 +146,23 @@ export function FinishedList({ items, noun = 'agents', onOpen, currentId, query,
           Show {Math.min(MORE_ROWS, left)} more
         </Button>
       ) : null}
-      {items.length ? <Kept oldest={items[items.length - 1].at} now={now} noun={noun} onHistory={onHistory} /> : null}
+      {items.length ? <Kept oldest={items[items.length - 1].at} now={now} noun={noun} /> : null}
     </div>
   )
 }
 
 /** How far back the list goes, so a missing agent is no mystery. */
-function Kept({ oldest, now, noun, onHistory }: { oldest: number; now: number; noun: 'agents' | 'tasks'; onHistory?: () => void }) {
-  const history: ReactNode = onHistory ? (
-    <>
-      Runs stay in{' '}
-      <button type="button" className="af-link" onClick={onHistory}>
-        History
-      </button>
-      .
-    </>
-  ) : (
-    'Runs stay in History on the full board.'
-  )
+function Kept({ oldest, now, noun }: { oldest: number; now: number; noun: 'agents' | 'tasks' }) {
+  const { viewStore } = useApp()
+  const compact = useLayout() === 'compact'
   return (
     <p className="af-finished-kept">
       Goes back to {dayAndTime(oldest, now)}. {noun === 'agents' ? `Subagents are kept ${days(SUBAGENT_RETENTION_DAYS)}, other agents ${days(STANDALONE_RETENTION_DAYS)}. ` : ''}
-      {history}
+      Runs stay in{' '}
+      <button type="button" className="af-link" onClick={() => showHistory(viewStore, compact)}>
+        History
+      </button>
+      .
     </p>
   )
 }

@@ -52,6 +52,7 @@ test('the side panel starts on the list, a narrow browser window on the board, a
   assert.equal((await open(null, true)).compactView, 'agents')
   assert.equal((await open(v03)).compactView, 'board')
   assert.equal((await open({ ...v03, compactView: 'board' }, true)).compactView, 'board')
+  assert.equal((await open({ ...v03, compactView: 'activity' }, true)).compactView, 'activity')
   assert.equal((await open({ ...v03, compactView: 'timeline' }, true)).compactView, 'agents', 'a value from a newer version')
 })
 

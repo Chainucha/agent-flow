@@ -1,6 +1,6 @@
 // Who needs the person, who is working, who waits, and who has finished, with one search over them.
 // The board's sidebar shows it above its other sections; Orca's side panel shows it by itself.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
 import { useNested } from '../components/NestedRows.tsx'
@@ -9,10 +9,9 @@ import type { AgentGroups, AgentRow, AttentionRow } from '../graph/agent-groups.
 import { roughDuration, STATUS_LABEL } from '../graph/status.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
-import { isSectionClosed } from '../state/view-store.ts'
 import { ATTENTION_ICON, ATTENTION_STATUS, openAttention } from './AttentionButton.tsx'
 import { LoadingRows } from './bottom/ListParts.tsx'
-import type { SectionId } from './explorer-data.ts'
+import { useSectionFolds } from './explorer-data.ts'
 import { FinishedList } from './FinishedList.tsx'
 import { useProjectList } from './ProjectPicker.tsx'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
@@ -20,10 +19,21 @@ import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 export function AgentSearch() {
   const { viewStore } = useApp()
   const { search } = useViewState().filters
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    // With text in it, Esc clears the field: the browser does that.
+    if (event.key === 'Escape' && !input.value) return input.blur()
+    if ((event.key !== 'Enter' && event.key !== 'ArrowDown') || event.nativeEvent.isComposing) return
+    const first = input.closest('.af-side')?.querySelector<HTMLElement>('.af-list-row, #af-section-tasks [data-row]')
+    if (!first) return
+    event.preventDefault()
+    if (event.key === 'ArrowDown') first.focus()
+    else if (input.value.trim()) first.click()
+  }
   return (
     <div className="af-search">
       <Icon name="search" size={13} />
-      <input className="af-input" type="search" placeholder="Find an agent" aria-label="Find an agent" value={search} onChange={(e) => viewStore.setFilters({ search: e.target.value })} />
+      <input className="af-input" type="search" placeholder="Find an agent (/)" aria-label="Find an agent" title="Enter opens the first match" value={search} onChange={(e) => viewStore.setFilters({ search: e.target.value })} onKeyDown={onKeyDown} />
     </div>
   )
 }
@@ -42,17 +52,14 @@ export function useTopOnSearch(): RefObject<HTMLDivElement | null> {
   return viewport
 }
 
-/** Without `onHistory` the Finished section names the full board instead of linking to History. */
-export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHistory?: () => void }) {
+export function AgentSections({ groups }: { groups: AgentGroups }) {
   const { viewStore } = useApp()
   const { loaded, state, mode } = useFlowView()
   const view = useViewState()
   const now = useNow(true, 30_000)
   const search = view.filters.search.trim()
   const { counts } = groups
-  // A section folded during a search is folded for that search only.
-  const [folded, setFolded] = useState<{ search: string; ids: SectionId[] }>({ search: '', ids: [] })
-  const foldedNow = folded.search === search ? folded.ids : []
+  const folds = useSectionFolds()
   const nested = useNested()
 
   if (!loaded) return <LoadingRows label="Loading agents…" rows={6} />
@@ -77,8 +84,7 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
     <Section
       id={id}
       count={counts[id]}
-      open={search ? !foldedNow.includes(id) : !isSectionClosed(view.panels, id)}
-      onOpen={(open) => (search ? setFolded({ search, ids: open ? foldedNow.filter((x) => x !== id) : [...foldedNow, id] }) : viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } }))}
+      {...folds(id)}
     >
       {list}
     </Section>
@@ -102,7 +108,7 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
       {groups.attention.length ? section('attention', <RowList first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
       {groups.working.length || !search ? section('working', groups.working.length ? <RowList nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
       {groups.waiting.length ? section('waiting', <RowList nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
-      {groups.finished.length || !search ? section('finished', <FinishedList items={groups.finished} query={search} onQuery={(next) => viewStore.setFilters({ search: next })} bundle onOpen={open} currentId={view.selectedId} onHistory={onHistory} />) : null}
+      {groups.finished.length || !search ? section('finished', <FinishedList items={groups.finished} query={search} onQuery={(next) => viewStore.setFilters({ search: next })} bundle onOpen={open} currentId={view.selectedId} />) : null}
     </>
   )
 }

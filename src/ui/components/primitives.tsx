@@ -31,10 +31,10 @@ export function StatusDot({ status, live }: { status: VisualStatus; live?: boole
   return <span className={`af-dot ${live && status === 'running' ? 'pulse' : ''}`} data-status={status} title={STATUS_LABEL[status]} />
 }
 
-export function StatusText({ status }: { status: VisualStatus }) {
+export function StatusText({ status, label = STATUS_LABEL[status] }: { status: VisualStatus; label?: string }) {
   return (
     <span data-status={status} style={{ color: 'var(--st-text)', fontWeight: 600 }}>
-      {STATUS_LABEL[status]}
+      {label}
     </span>
   )
 }

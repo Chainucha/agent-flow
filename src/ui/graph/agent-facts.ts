@@ -15,7 +15,8 @@ export type AgentFacts = {
 
 export function agentFacts(agent: AgentRecord, state: FlowState, resolver: ProjectResolver): AgentFacts {
   const name = agentName(agent, state)
-  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType]) }
+  const task = state.tasks[agent.taskId ?? '']
+  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) }
 }
 
 /** `agent` is undefined for a task that nobody has. */
@@ -27,7 +28,7 @@ export function placeAndModel(agent: AgentRecord | undefined, state: FlowState, 
   }
 }
 
-export function searchText(agent: AgentRecord | undefined, state: FlowState, resolver: ProjectResolver, names: (string | null)[]): string {
+export function searchText(agent: AgentRecord | undefined, state: FlowState, resolver: ProjectResolver, names: (string | null | undefined)[]): string {
   return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join('\n').toLowerCase()
 }
 

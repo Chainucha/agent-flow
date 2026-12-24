@@ -39,6 +39,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Esc gives the board its room back, unmoved', act: async () => { b.evaluate(`(window.__view = T.css('.react-flow__viewport').style.transform, true)`); b.key('Escape'); await sleep(600) }, expect: `!T.css('.af-side.right') && T.css('.react-flow__viewport').style.transform === window.__view` },
     // Left sidebar: collapse to an icon rail from its own header; a rail icon reopens on that section.
     { name: 'Collapse the sidebar («)', act: () => b.click('button', 'Collapse sidebar'), expect: `!!T.css('.af-rail') && !T.css('.af-side.left:not(.rail)') && T.css('.af-side.left.rail').getBoundingClientRect().width <= 48` },
+    { name: '“/” opens it with the keyboard in the search', act: () => b.key('/'), expect: `document.activeElement === T.label('Find an agent') && !T.css('.af-rail')` },
+    { name: 'Collapse it again', act: () => b.click('button', 'Collapse sidebar'), expect: `!!T.css('.af-rail')` },
     { name: 'Hover a rail icon (tooltip)', act: async () => { b.hover('button', /^Tasks, /); await sleep(700) }, expect: `T.open('tooltip') && /Tasks: \\d+/.test(T.text())` },
     { name: 'Click “Tasks” in the rail', act: () => b.click('button', /^Tasks, /), expect: `!T.css('.af-rail') && !!document.getElementById('af-section-tasks')` },
     { name: 'Open the “Projects” section (closed at first)', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
@@ -55,6 +57,10 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Try again: it closes when Orca has it', act: async () => { b.evaluate(`(T.css('.af-dialog input').select(), true)`); b.type('Fix it'); await sleep(200); b.click('button', 'Create task') }, expect: `!T.open('dialog')`, check: async () => (await sent('task.create', (c) => c.params.title === 'Fix it' && c.params.spec === 'All tests pass')).length === 1 },
     { name: 'Back to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active') }, expect: `!T.css('.af-side.right') && !T.node('Worker: tests')` },
     { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
+    { name: 'Enter opens the first match, and the search stays', act: () => b.key('Enter'), expect: `T.css('.af-side.right .af-panel-head').innerText === 'Worker: docs' && T.label('Find an agent').value === 'docs' && document.activeElement === T.label('Find an agent')` },
+    { name: 'Down goes to the list', act: () => b.key('ArrowDown'), expect: `document.activeElement.closest('[data-row]') !== null` },
+    { name: '“/” goes back to the search; a task is found by its title, other sections leave', act: async () => { b.key('/'); await sleep(300); b.type('session') }, expect: `document.activeElement === T.label('Find an agent') && T.all('.af-side.left .af-side-section').map((e) => e.id).join() === 'af-section-working,af-section-tasks' && T.css('#af-section-tasks [data-row]').innerText.includes('Session API')` },
+    { name: 'Search again for the next steps', act: async () => { b.click('button', 'Close inspector'); b.key('/'); await sleep(300); b.type('docs') }, expect: `T.label('Find an agent').value === 'docs' && !T.css('.af-side.right')` },
     { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
     { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
     { name: 'Tab to the first row, ↓ to the next, Enter opens it', act: () => { b.click('button', 'Collapse Working'); b.click('button', 'Expand Working'); b.key('Tab'); b.key('ArrowDown'); b.key('Enter') }, expect: `document.activeElement.getAttribute('aria-current') === 'true' && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText === document.activeElement.querySelector('.af-list-name').innerText` },
@@ -87,6 +93,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Inspector: Git tab', act: () => b.click('tab', /^Git/), expect: `T.tab('Git').getAttribute('data-state') === 'active'`, settle: 1500 },
     { name: 'Inspector: Actions tab', act: () => b.click('tab', /^Actions/), expect: `T.tab('Actions').getAttribute('data-state') === 'active' && T.text().includes('Stop worker')` },
     { name: 'Inspector: Info tab', act: () => b.click('tab', /^Info/), expect: `T.tab('Info').getAttribute('data-state') === 'active'` },
+    { name: 'What Orca does not report is one line, not a row each', act: () => {}, expect: `T.css('.af-unreported').innerText === 'Not available from Orca: effort, messages, worktree, session.' && !T.css('.af-side.right .af-kv').innerText.includes('Not available') && T.css('.af-side.right .af-kv').innerText.includes('Needs you')` },
     { name: 'Close the inspector', act: () => b.click('button', 'Close inspector'), expect: `!T.css('.af-side.right')` },
     // A decision, with the keyboard alone: it opens on its question, with the answer field ready.
     { name: 'A decision opens (announced, and counted)', act: () => openDecision(b), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Decision needed: Which date format?' && ${SAME_COUNT}`, settle: 4000 },
@@ -166,9 +173,9 @@ export function fixtureSteps(b: Browser, server: Server) {
       },
       expect: `!!T.css('.af-bottom-body [data-row]:focus') && !T.all('.af-bottom-tools button').some((e) => / new$/.test(e.innerText))`
     },
-    { name: 'Replay a past run: the board offers “Show all”', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active'); b.click('button', 'Replay') }, expect: `T.css('.af-canvas').innerText.includes('Nothing is running right now.') && !T.css('.af-side-filter')` },
-    { name: 'Press it: the run’s cards show', act: () => b.click('button', 'Show all'), expect: `T.all('.react-flow__node').length > 1 && T.btn('All').getAttribute('data-state') === 'on'` },
-    { name: 'Back to live', act: () => b.click('button', 'Back to live'), expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1` },
+    { name: 'Replay a past run: its cards show, though only active agents did', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active'); b.click('button', 'Replay') }, expect: `T.all('.react-flow__node').length > 1 && T.btn('All').getAttribute('data-state') === 'on' && !T.css('.af-side-filter')`, settle: 3000 },
+    { name: 'Back to live, and to the active agents', act: () => b.click('button', 'Back to live'), expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1 && T.btn('Active').getAttribute('data-state') === 'on'` },
+    { name: 'All of them, for the next steps', act: () => b.click('radio', 'All'), expect: `T.btn('All').getAttribute('data-state') === 'on'` },
     { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
     { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },
     { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && T.text().includes('Now failing') && T.text().includes('Fixed')`, settle: 3000 },
@@ -261,7 +268,12 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     { name: 'Show the board', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },
     { name: 'Tap a card: the inspector covers the board', act: () => b.clickCard('Worker: docs'), expect: `!!T.tab('Chat')` },
     { name: 'Esc closes it, and the keyboard is on the card', act: () => b.key('Escape'), expect: `!T.tab('Chat') && (document.activeElement.getAttribute('aria-label') || '').includes('Worker: docs')` },
+    { name: 'The board’s search button goes to the search in the list', act: () => b.click('button', 'Find an agent'), expect: `document.activeElement === T.label('Find an agent') && document.activeElement.value === 'docs' && !T.css('.react-flow')` },
+    { name: 'Show the board again', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },
     { name: 'Back to the list: the search is still there', act: () => b.click('radio', /^Agents/), expect: `T.label('Find an agent').value === 'docs' && T.all('.af-list-row').length === 1 && !T.css('.react-flow')` },
+    { name: 'Activity: the timeline, with nothing cut off', act: () => b.click('radio', 'Activity'), expect: `T.tab('Timeline').getAttribute('data-state') === 'active' && !!T.css('.af-bottom-body') && !T.css('.af-bottom-toggle') && document.documentElement.scrollWidth <= innerWidth` },
+    { name: 'Its History: replay a run, on the board', act: async () => { b.click('tab', 'History'); await sleep(800); b.click('button', 'Replay') }, expect: `T.all('.react-flow__node').length > 1 && !T.css('.af-bottom') && T.all('.af-replay-bar > *').every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth })`, settle: 3000 },
+    { name: 'Back to live, and to the list', act: async () => { b.click('button', 'Back to live'); await sleep(300); b.click('radio', /^Agents/) }, expect: `T.label('Find an agent').value === 'docs' && T.all('.af-list-row').length === 1 && !T.css('.af-replay-bar')` },
     { name: 'The focused agent is answered: focus goes with it', act: async () => { b.evaluate(`(T.css('.af-list-row').focus(), true)`); await server.setAgentState('w_block', 'working') }, expect: `!T.css('#af-section-attention') && document.activeElement.dataset.row === 'w_block' && !!document.activeElement.closest('#af-section-working')`, settle: 3000 }
   ]
 }

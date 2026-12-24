@@ -43,7 +43,7 @@ export function AttentionButton() {
   return (
     <Menu
       wide
-      label="Needs your attention"
+      label="Needs you"
       trigger={<AttentionTrigger count={items.length} urgent={urgent} />}
       items={items.slice(0, 30).map((item) => ({
         label: item.title,

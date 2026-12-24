@@ -7,9 +7,8 @@ import { shortModel, taskStatus } from '../graph/status.ts'
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
-import { isSectionClosed } from '../state/view-store.ts'
 import { AgentSearch, AgentSections, useTopOnSearch } from './AgentList.tsx'
-import { sectionCounts, setSidebarOpen, useAgentGroups, useBoardLists, type SectionId } from './explorer-data.ts'
+import { sectionCounts, setSidebarOpen, useAgentGroups, useBoardLists, useSectionFolds, type SectionId } from './explorer-data.ts'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
 export function Explorer() {
@@ -21,11 +20,15 @@ export function Explorer() {
   const lists = useBoardLists()
   const counts = sectionCounts(groups, lists)
 
-  const section = (id: SectionId, list: ReactNode) => (
-    <Section id={id} count={counts[id]} open={!isSectionClosed(view.panels, id)} onOpen={(open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } })}>
-      {list}
-    </Section>
-  )
+  const folds = useSectionFolds()
+  const searching = Boolean(view.filters.search.trim())
+  // A search leaves only the sections with something in them.
+  const section = (id: SectionId, list: ReactNode) =>
+    searching && !counts[id] ? null : (
+      <Section id={id} count={counts[id]} {...folds(id)}>
+        {list}
+      </Section>
+    )
   const filterRow = (kind: 'projectKey' | 'runId', id: string, props: Omit<LineProps, 'control' | 'onClick'>): SideRow => {
     const chosen = view.filters[kind] === id
     return { id, render: (control) => <Line {...props} control={control} pressed={chosen} onClick={() => viewStore.setFilters({ [kind]: chosen ? 'all' : id })} /> }
@@ -39,7 +42,7 @@ export function Explorer() {
         <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => setSidebarOpen(viewStore, false)} />
       </div>
       <ScrollArea className="af-scroll" ref={viewport}>
-        <AgentSections groups={groups} onHistory={() => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))} />
+        <AgentSections groups={groups} />
         {loaded ? (
           <>
             {section(
@@ -83,7 +86,7 @@ export function Explorer() {
                 <p className="af-side-note">{view.filters.activeOnly && Object.keys(state.tasks).length ? 'No tasks are active. Choose All to see the rest.' : 'No tasks yet.'}</p>
               )
             )}
-            {section(
+            {searching ? null : section(
               'resources',
               <div className="af-side-list">
                 <h4 className="af-list-head">Accounts</h4>

@@ -89,11 +89,11 @@ agents for 7.
 
 | Surface | How |
 | --- | --- |
-| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or the command **Agent Flow: Show panel**. It opens on the list of agents; **Board** shows the canvas. |
+| Sidebar panel | The **Agent Flow** icon in Orca's right sidebar, or the command **Agent Flow: Show panel**. It opens on the list of agents; **Board** shows the canvas, and **Activity** the timeline, messages, errors and history. |
 | Full board (browser) | Click **Agent Flow** in the status bar, the ↗ button in the sidebar panel, or run **Agent Flow: Open full board**. It opens `http://127.0.0.1:<port>/#token=…` in your default browser. **Agent Flow: Show browser dashboard link** shows the link instead. |
 | Canvas in an Orca tab | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
 
-Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout (with Undo), `/` search, `Enter` inspect,
+Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout (with Undo), `/` find an agent (`Enter` opens the first match), `Enter` inspect,
 `Esc` clear selection. Right-click a node for its actions; Shift-drag to select several.
 While an agent's question shows, a number goes to that choice and `Enter` answers.
 
