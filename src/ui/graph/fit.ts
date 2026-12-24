@@ -27,6 +27,23 @@ function union(a: Rect, b: Rect): Rect {
   return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y }
 }
 
+/**
+ * Where to move the camera so that a card stays in view after the board got smaller: the shortest way, or null
+ * when nothing needs to move. A card that was out of view before stays there: the person moved away from it.
+ */
+export function keepInView(card: Rect, camera: Viewport, before: { width: number; height: number }, after: { width: number; height: number }): Viewport | null {
+  const left = card.x * camera.zoom + camera.x
+  const top = card.y * camera.zoom + camera.y
+  const width = card.width * camera.zoom
+  const height = card.height * camera.zoom
+  if (left >= before.width || top >= before.height || left + width <= 0 || top + height <= 0) return null
+  // Past the right or bottom edge: back by that much, but never past the left or top one.
+  const shift = (start: number, length: number, room: number) => Math.max(Math.min(0, room - PAD - start - length), Math.min(0, PAD - start))
+  const dx = shift(left, width, after.width)
+  const dy = shift(top, height, after.height)
+  return dx || dy ? { x: camera.x + dx, y: camera.y + dy, zoom: camera.zoom } : null
+}
+
 export function planViewport(whole: Rect, focus: Rect | null, size: { width: number; height: number }): Viewport {
   const room = { width: Math.max(1, size.width - 2 * PAD), height: Math.max(1, size.height - 2 * PAD) }
   const fitZoom = (r: Rect) => Math.min(MAX_ZOOM, room.width / Math.max(1, r.width), room.height / Math.max(1, r.height))
