@@ -65,7 +65,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-5FKOUEF5.js";
+} from "./chunks/chunk-S3BHLDHR.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -75,12 +75,13 @@ import {
 } from "./chunks/chunk-PIMME3HV.js";
 import {
   closeInspector,
+  goOnInInspector,
   isGivingFocusBack,
   onFocusRequest,
   onShowQuestion,
   requestFocus,
   showQuestion
-} from "./chunks/chunk-J2NGHOWN.js";
+} from "./chunks/chunk-ME2I4Y7J.js";
 import {
   Select
 } from "./chunks/chunk-F5GQGS2Q.js";
@@ -26988,9 +26989,9 @@ var GateDialog = lazyNamed(dialogs, "GateDialog");
 var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-D5LJQKHN.js"), "LabelsDialog");
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-C7SBSGZU.js"), "ProjectsDialog");
 var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-EGFI43UX.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-XKRQTRVA.js"), "LaunchRunDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-E3ZATOMZ.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-NHYZOPKL.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-LG2ZXOK3.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-SKYSJLMW.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28181,10 +28182,14 @@ function Quiet({ children: children2 }) {
   const { viewStore } = useApp();
   const needing = useAttention();
   const [first] = needing;
+  const open = () => {
+    openAttention(viewStore, first);
+    goOnInInspector();
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: !first ? "Start a run, or look at what has finished." : needing.length > 1 ? `${needing.length} things still need you.` : "One thing still needs you." }),
     /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-empty-actions", children: [
-      first ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { variant: "primary", title: `${first.title}: ${first.detail}`, onClick: () => openAttention(viewStore, first), children: needing.length > 1 ? "Open the first one" : "Open it" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {}),
+      first ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { variant: "primary", title: `${first.title}: ${first.detail}`, onClick: open, children: needing.length > 1 ? "Open the first one" : "Open it" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {}),
       children2
     ] })
   ] });

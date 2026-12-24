@@ -20,6 +20,13 @@ function onShowQuestion(listener) {
   window.addEventListener(QUESTION, listener);
   return () => window.removeEventListener(QUESTION, listener);
 }
+function goOnInInspector() {
+  requestAnimationFrame(
+    () => requestAnimationFrame(() => {
+      if (document.activeElement === document.body) shown(".af-side.right [role=tab][data-state=active]")?.focus();
+    })
+  );
+}
 var givingBack = false;
 var isGivingFocusBack = () => givingBack;
 function closeInspector(viewStore) {
@@ -48,6 +55,7 @@ export {
   onFocusRequest,
   showQuestion,
   onShowQuestion,
+  goOnInInspector,
   isGivingFocusBack,
   closeInspector,
   followRow
