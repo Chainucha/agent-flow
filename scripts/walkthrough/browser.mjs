@@ -28,7 +28,7 @@ const HELPERS = `window.T = window.T || {
   css: (sel) => T.all(sel)[0],
   option: (i) => T.all('[role=option]')[i],
   menuitem: (i) => T.all('[role=menuitem],[role=menuitemcheckbox]')[i],
-  menuText: (text) => T.all('[role=menuitem]').find((m) => m.innerText.includes(text)),
+  menuText: (text) => T.all('[role=menuitem],[role=menuitemcheckbox]').find((m) => m.innerText.includes(text)),
   tab: (text) => T.all('[role=tab]').find((t) => t.innerText.trim().startsWith(text)),
   node: (text) => T.all('.react-flow__node').find((n) => n.innerText.includes(text) && !n.classList.contains('react-flow__node-project')),
   open: (role) => T.all('[role=' + role + ']').length > 0,
@@ -49,7 +49,7 @@ export function createBrowser(orca, page) {
     const matches = []
     for (const line of tree.split('\n')) {
       const m = line.match(/^\s*- (\S+)(?: "((?:[^"\\]|\\.)*)")?.*\bref=(e\d+)/)
-      if (!m || m[1] !== role) continue
+      if (!m || (m[1] !== role && !(role === 'menuitem' && m[1] === 'menuitemcheckbox'))) continue
       const label = m[2] ?? ''
       if (name instanceof RegExp ? name.test(label) : label === name) matches.push(m[3])
     }

@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-P5KBRI53.js";
+} from "./chunks/chunk-N6LC5ULR.js";
 import {
   AgentLogo
-} from "./chunks/chunk-2HCF6FXQ.js";
+} from "./chunks/chunk-L5L7KZCO.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -52,14 +52,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-GE5QSBLR.js";
+} from "./chunks/chunk-25M5A7MA.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-HCKWMJTP.js";
+} from "./chunks/chunk-DYVUPA27.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -70,8 +70,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-IF4GT2MY.js";
-import "./chunks/chunk-TU7DFUDN.js";
+} from "./chunks/chunk-URTNDQFA.js";
+import "./chunks/chunk-PYVYZ6WB.js";
 import {
   AppProvider,
   Button,
@@ -120,7 +120,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-ER6PFZGP.js";
+} from "./chunks/chunk-6BMMPU4M.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26957,17 +26957,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-F5LHAITU.js");
+var dialogs = () => import("./chunks/ActionDialogs-NV6CBOYU.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-6R4ZYJI5.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-2QSUDVAH.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-TVHI4FMU.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-NEKBRG4Y.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-RALQPRT3.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-JLUTDXTJ.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-425PGFBK.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-OPGDPEOT.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-3ZIPUICA.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-KKGFK4KA.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28408,6 +28408,13 @@ function CanvasInner() {
     setSelection((several) => several.size > 1 ? /* @__PURE__ */ new Set() : several);
   }, [view.selectedId]);
   (0, import_react19.useEffect)(() => {
+    const drawn = new Set(nodes.map((node) => node.id));
+    setSelection((several) => {
+      const left = new Set([...several].filter((id2) => drawn.has(id2)));
+      return left.size === several.size ? several : left.size > 1 ? left : /* @__PURE__ */ new Set();
+    });
+  }, [nodes]);
+  (0, import_react19.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
@@ -28452,7 +28459,7 @@ function CanvasInner() {
       const selects = changes.filter((change) => change.type === "select");
       if (selects.length) {
         const current = viewStore.get().selectedId;
-        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current ? [current] : []);
+        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current && rf.getNode(current) ? [current] : []);
         const next = new Set(shown);
         for (const change of selects) if (change.type === "select") change.selected ? next.add(change.id) : next.delete(change.id);
         if (!sameSet(next, selectionRef.current)) setSelection(next);
@@ -28484,7 +28491,7 @@ function CanvasInner() {
         });
       }
     },
-    [viewStore]
+    [rf, viewStore]
   );
   const onNodeDragStop = (0, import_react19.useCallback)(
     (_, _node, dragged) => {
@@ -28518,6 +28525,7 @@ function CanvasInner() {
       const card = event.target instanceof Element && event.target.matches(".react-flow__node:not(.react-flow__node-project)") ? event.target.getAttribute("data-id") : null;
       if (event.defaultPrevented && !(card && event.key === " ") || isTypingTarget(event.target)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
+        if (event.target instanceof Element && event.target.closest(".af-side.right")) return;
         event.preventDefault();
         setSelection(new Set(cardIds.current));
         viewStore.set({ selectedId: cardIds.current.length === 1 ? cardIds.current[0] : null });
@@ -28617,6 +28625,11 @@ function CanvasInner() {
             onNodeDragStop,
             onNodeContextMenu,
             onPaneClick: () => setMenu(null),
+            onNodeClick: (event, node) => {
+              if (event.shiftKey || event.metaKey || event.ctrlKey || selectionRef.current.size < 2 || node.type === "project") return;
+              setSelection(/* @__PURE__ */ new Set());
+              viewStore.set({ selectedId: node.id });
+            },
             onMoveStart: (event) => {
               if (event) userMoved.current = true;
             },
@@ -29805,12 +29818,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react35 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-JH73ZDZR.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-HYDZYG4M.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(import_react35.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-JH73ZDZR.js");
+  void import("./chunks/AgentChat-HYDZYG4M.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30829,7 +30842,7 @@ function MoreMenu({ level, actions }) {
   const view = useViewState();
   const replaying = useFlowView().mode === "replay";
   const projects = useProjectList();
-  const choice = (label, on, onSelect) => ({ label, icon: on ? "check" : void 0, onSelect });
+  const choice = (label, on, onSelect) => ({ label, checked: on, onSelect });
   const groups = [];
   if (level >= 4)
     groups.push([
@@ -30851,7 +30864,7 @@ function MoreMenu({ level, actions }) {
       choice("All projects", view.filters.projectKey === "all", () => viewStore.setFilters({ projectKey: "all" })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ]);
-  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? "check" : icon, disabled, onSelect: onClick })));
+  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon, checked: pressed, disabled, onSelect: onClick })));
   return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
 var MoreTrigger = (0, import_react42.forwardRef)(function MoreTrigger2(props, ref) {
@@ -30887,8 +30900,8 @@ function useToolbarActions() {
   const openDashboard = useOpenDashboard();
   const actions = [];
   if (layout !== "compact") {
-    actions.push({ title: "Show timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
-    actions.push({ title: selectedId ? "Show inspector" : "Show inspector (select something first)", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
+    actions.push({ title: "Timeline panel", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
+    actions.push({ title: selectedId ? "Inspector" : "Inspector (select something first)", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
   }
   actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ProjectsDialog, { onClose: close })) });
   actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(LabelsDialog, { onClose: close })) });
