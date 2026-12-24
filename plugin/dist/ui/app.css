@@ -914,19 +914,19 @@ strong {
 }
 .af-chip.accent {
   background: color-mix(in srgb, var(--af-running) 15%, transparent);
-  color: var(--af-running-text);
+  color: color-mix(in srgb, var(--af-running-text) 75%, var(--af-fg));
 }
 .af-chip.warning {
-  background: color-mix(in srgb, var(--af-blocked) 10%, transparent);
-  color: var(--af-blocked-text);
+  background: color-mix(in srgb, var(--af-blocked) 15%, transparent);
+  color: color-mix(in srgb, var(--af-blocked-text) 75%, var(--af-fg));
 }
 .af-chip.danger {
   background: color-mix(in srgb, var(--af-failed) 15%, transparent);
-  color: var(--af-failed-text);
+  color: color-mix(in srgb, var(--af-failed-text) 75%, var(--af-fg));
 }
 .af-chip.success {
   background: color-mix(in srgb, var(--af-done) 15%, transparent);
-  color: var(--af-done-text);
+  color: color-mix(in srgb, var(--af-done-text) 75%, var(--af-fg));
 }
 .af-dot {
   width: 8px;

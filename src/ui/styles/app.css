@@ -169,10 +169,10 @@ b, strong { font-weight: 600; }
   font-size: var(--af-text-xs); background: var(--af-muted); color: var(--af-muted-fg); white-space: nowrap;
   max-width: 140px; overflow: hidden; text-overflow: ellipsis;
 }
-.af-chip.accent { background: color-mix(in srgb, var(--af-running) 15%, transparent); color: var(--af-running-text); }
-.af-chip.warning { background: color-mix(in srgb, var(--af-blocked) 10%, transparent); color: var(--af-blocked-text); }
-.af-chip.danger { background: color-mix(in srgb, var(--af-failed) 15%, transparent); color: var(--af-failed-text); }
-.af-chip.success { background: color-mix(in srgb, var(--af-done) 15%, transparent); color: var(--af-done-text); }
+.af-chip.accent { background: color-mix(in srgb, var(--af-running) 15%, transparent); color: color-mix(in srgb, var(--af-running-text) 75%, var(--af-fg)); }
+.af-chip.warning { background: color-mix(in srgb, var(--af-blocked) 15%, transparent); color: color-mix(in srgb, var(--af-blocked-text) 75%, var(--af-fg)); }
+.af-chip.danger { background: color-mix(in srgb, var(--af-failed) 15%, transparent); color: color-mix(in srgb, var(--af-failed-text) 75%, var(--af-fg)); }
+.af-chip.success { background: color-mix(in srgb, var(--af-done) 15%, transparent); color: color-mix(in srgb, var(--af-done-text) 75%, var(--af-fg)); }
 .af-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--st, var(--af-ready)); }
 .af-dot.pulse { box-shadow: 0 0 0 0 color-mix(in srgb, var(--st) 60%, transparent); animation: af-pulse 1.6s infinite; }
 @keyframes af-pulse { 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
