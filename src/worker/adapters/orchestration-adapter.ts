@@ -255,6 +255,8 @@ export class OrchestrationAdapter {
     // outcome alone does not: an unsupervised terminal belongs to the person and goes on after its dispatch.
     const hostDriven = previous?.evidence.includes('host-event') && previous.state !== 'unknown' && !isSettled(mapWorkerState({ ...row, outcome: undefined }))
     const state = hostDriven ? previous.state : polled
+    // The last event can say "working" for good: nothing guarantees one when a process dies.
+    const died = Boolean(previous?.live) && hasExited(row)
     const record = this.ctx.store.upsertAgent(
       id,
       now,
@@ -271,9 +273,9 @@ export class OrchestrationAdapter {
         branch: Object.values(this.ctx.store.read().worktrees).find((w) => w.path === worktreePath)?.branch ?? undefined,
         title: previous?.title ?? task?.displayName ?? task?.title ?? 'Worker',
         state,
-        live: hostDriven ? previous.live : isLiveWorker(row),
+        live: hostDriven ? previous.live && !died : isLiveWorker(row),
         // The poll carries no time of its own, so the change happened when it was first seen.
-        stateSince: previous && previous.state !== state ? now : undefined,
+        stateSince: died || (previous && previous.state !== state) ? now : undefined,
         attempt: polled === 'failed' ? 'failed' : polled === 'done' || hasExited(row) ? 'over' : 'open',
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? 'cancellation' : undefined,

@@ -2,6 +2,7 @@
 import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
 import type { Filters } from '../state/view-store.ts'
 import { matchesWords } from './agent-facts.ts'
+import { currentAgents } from './attempts.ts'
 import type { Finished } from './finished.ts'
 import { agentStatus, isFinished, taskStatus } from './status.ts'
 
@@ -17,11 +18,8 @@ export function isActiveAgent(agent: AgentRecord): boolean {
 /** `finished` is null in a replay, where the age of a finished agent says nothing. `keepId`: see BoardOptions. */
 export function visibleAgents(state: FlowState, filters: Filters, now: number, finished: ReadonlyMap<string, Finished> | null = null, keepId: string | null = null): AgentRecord[] {
   if (filters.activeOnly) return activeAgentsWithAncestors(state, filters, keepId)
-  const agents = Object.values(state.agents)
-  const superseded = new Set(agents.map((agent) => agent.retryOfDispatchId).filter((id): id is string => Boolean(id)))
-  const shown = agents.filter((agent) => {
+  const shown = currentAgents(state).filter((agent) => {
     if (filters.runId !== 'all' && agent.runId !== filters.runId) return false
-    if (agent.dispatchId && superseded.has(agent.dispatchId)) return false
     const status = agentStatus(agent)
     if (!filters.showFinished && agent.role !== 'lead' && isFinished(status) && status !== 'failed') return false
     if (agent.role === 'agent' && !agent.runId && !agent.live) {

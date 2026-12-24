@@ -1,10 +1,11 @@
 // Removes secrets from any text before it reaches a UI, the dashboard or history.
 
 const REDACTED = '[redacted]'
+const REDACTED_KEY = '[redacted-private-key]'
 
 /** Well-known token shapes, replaced wherever they appear. Order matters. */
 const PATTERNS: [RegExp, string][] = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[redacted-private-key]'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, REDACTED_KEY],
   // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
   [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, '$1[redacted]'],
   [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, '[redacted-key]'],
@@ -94,6 +95,13 @@ function redactQuotedKeys(text: string): string {
   })
 }
 
+/** The same within a string, where the quotes are escaped: `\"password\": \"…\"`, with more backslashes when nested deeper. */
+const ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, 'g')
+
+function redactEscapedKeys(text: string): string {
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep, value]) => (value && !alreadyRedacted(value) && isSensitiveKey(key!) ? `${q}${key}${q}${sep}${q}${REDACTED}${q}` : null))
+}
+
 /** `--password x`, `--api-key=x`, `--token "a b"`. */
 const CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, 'g')
 
@@ -129,9 +137,15 @@ export function redact(text: string): string {
   let out = text
   for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement)
   out = redactQuotedKeys(out)
+  out = redactEscapedKeys(out)
   out = redactCliFlags(out)
   out = redactAssignments(out)
   return out
+}
+
+/** As JSON text. Each string is redacted before JSON escapes its quotes, which would hide `--password "x"` from the rules. */
+export function redactJson(value: unknown): string {
+  return redact(JSON.stringify(value, (_key, leaf: unknown) => (typeof leaf === 'string' ? redact(leaf) : leaf)))
 }
 
 export function redactNullable(text: string | null | undefined): string | null {
@@ -143,10 +157,39 @@ export function redactAndTruncate(text: string, max: number): string {
   return truncate(redact(text), max)
 }
 
-/** Redacts lines as one text, so secrets that span lines (private key blocks) are caught. */
+const KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/
+const KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/
+
+/** One word of base64, also with a line number or a frame around it. */
+function isKeyBody(line: string): boolean {
+  const words = line.split(/[^A-Za-z0-9+/=]+/).filter(Boolean)
+  return words.length === 1 || (words.length === 2 && /^\d+$/.test(words[0]))
+}
+
+/**
+ * For the lines of a terminal: a private key spans lines, and its first or last line can be outside the page that
+ * was read. Every other secret is looked for line by line, so "password:" never takes the next line for its value.
+ */
 export function redactLines(lines: string[]): string[] {
-  if (lines.length === 0) return []
-  return redact(lines.join('\n')).split('\n')
+  const out: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const begin = lines[i].search(KEY_BEGIN)
+    if (begin >= 0) {
+      let end = i
+      while (end < lines.length && !KEY_END.test(lines[end]) && (end === i || !KEY_BEGIN.test(lines[end]))) end++
+      if (end < lines.length && KEY_END.test(lines[end])) {
+        out.push(redact(lines.slice(i, end + 1).join('\n')))
+        i = end
+      } else {
+        out.push(redact(lines[i].slice(0, begin)) + REDACTED_KEY)
+        while (i + 1 < lines.length && isKeyBody(lines[i + 1])) i++
+      }
+    } else if (KEY_END.test(lines[i])) {
+      while (out.length && isKeyBody(out[out.length - 1])) out.pop()
+      out.push(REDACTED_KEY)
+    } else out.push(redact(lines[i]))
+  }
+  return out
 }
 
 /** Strips ANSI/OSC escape sequences from terminal output. */

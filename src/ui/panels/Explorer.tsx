@@ -8,7 +8,7 @@ import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
 import { isSectionClosed } from '../state/view-store.ts'
-import { AgentSearch, AgentSections } from './AgentList.tsx'
+import { AgentSearch, AgentSections, useTopOnSearch } from './AgentList.tsx'
 import { sectionCounts, setSidebarOpen, useAgentGroups, useBoardLists, type SectionId } from './explorer-data.ts'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
@@ -17,6 +17,7 @@ export function Explorer() {
   const { state, loaded } = useFlowView()
   const view = useViewState()
   const groups = useAgentGroups()
+  const viewport = useTopOnSearch()
   const lists = useBoardLists()
   const counts = sectionCounts(groups, lists)
 
@@ -37,14 +38,14 @@ export function Explorer() {
         <AgentSearch />
         <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => setSidebarOpen(viewStore, false)} />
       </div>
-      <ScrollArea className="af-scroll">
+      <ScrollArea className="af-scroll" ref={viewport}>
         <AgentSections groups={groups} onHistory={() => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))} />
         {loaded ? (
           <>
             {section(
               'projects',
               lists.projects.length ? (
-                <RowList section="projects" rows={lists.projects.map((p) => filterRow('projectKey', p.key, { status: p.live ? 'running' : 'idle', label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined }))} />
+                <RowList rows={lists.projects.map((p) => filterRow('projectKey', p.key, { status: p.live ? 'running' : 'idle', label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined }))} />
               ) : (
                 <p className="af-side-note">No projects yet.</p>
               )
@@ -52,7 +53,7 @@ export function Explorer() {
             {section(
               'runs',
               lists.runs.length ? (
-                <RowList section="runs" rows={lists.runs.map((run) => filterRow('runId', run.id, { status: run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state, label: run.objective, meta: `${run.taskCount}` }))} />
+                <RowList rows={lists.runs.map((run) => filterRow('runId', run.id, { status: run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state, label: run.objective, meta: `${run.taskCount}` }))} />
               ) : (
                 <p className="af-side-note">No orchestration runs.</p>
               )
@@ -61,7 +62,6 @@ export function Explorer() {
               'tasks',
               lists.tasks.length ? (
                 <RowList
-                  section="tasks"
                   rows={lists.tasks.map((task) => ({
                     id: task.id,
                     render: (control) => (

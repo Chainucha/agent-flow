@@ -321,8 +321,9 @@ function CanvasInner() {
   cardIds.current = nodes.filter((n) => n.type !== 'project').map((n) => n.id)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // A menu, dialog or list that used the key has already prevented its default.
-      if (event.defaultPrevented || isTypingTarget(event.target)) return
+      const card = event.target instanceof Element && event.target.matches('.react-flow__node:not(.react-flow__node-project)') ? event.target.getAttribute('data-id') : null
+      // A menu, dialog or list that used the key has already prevented its default. So has React Flow for every Space, its key for panning.
+      if ((event.defaultPrevented && !(card && event.key === ' ')) || isTypingTarget(event.target)) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'a') {
         // Every card the filters show (for batch actions); project boxes are not selectable work.
         event.preventDefault()
@@ -342,9 +343,8 @@ function CanvasInner() {
         viewStore.set({ selectedId: null })
       }
       else if (ARROWS[event.key] && canvasKeyTarget(event.target)) moveSelection(ARROWS[event.key])
-      else if (event.key === ' ' && event.target instanceof Element && event.target.matches('.react-flow__node')) {
-        selectCard(event.target.getAttribute('data-id'))
-      } else if (event.key === 'Enter' && viewStore.get().selectedId && canvasKeyTarget(event.target) && !pressable(event.target)) viewStore.setPanels({ right: true })
+      else if (card && (event.key === ' ' || (event.key === 'Enter' && !viewStore.get().selectedId && selectionRef.current.size < 2))) selectCard(card)
+      else if (event.key === 'Enter' && viewStore.get().selectedId && canvasKeyTarget(event.target) && !pressable(event.target)) viewStore.setPanels({ right: true })
       else return
       event.preventDefault()
     }

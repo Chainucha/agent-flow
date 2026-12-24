@@ -2,6 +2,7 @@
 // recent failures. Only real reported state counts; nothing is guessed.
 import type { AgentRecord, FlowState } from '../../shared/model.ts'
 import { agentName } from './agent-name.ts'
+import { currentAgents } from './attempts.ts'
 
 export type AttentionKind = 'blocked' | 'gate' | 'failed-task' | 'failed-agent'
 
@@ -26,7 +27,7 @@ const ORDER: Record<AttentionKind, number> = { blocked: 0, gate: 1, 'failed-task
 
 export function attentionItems(state: FlowState, now: number): AttentionItem[] {
   const items: AttentionItem[] = []
-  for (const agent of Object.values(state.agents)) {
+  for (const agent of currentAgents(state)) {
     const name = agentName(agent, state)
     if (agent.live && agent.state === 'blocked') {
       items.push({ kind: 'blocked', selectId: agent.id, title: name, detail: 'Needs your answer', since: agent.stateSince })

@@ -558,8 +558,9 @@ async function processAlive(pid, procStart) {
 
 // src/shared/redact.ts
 var REDACTED = "[redacted]";
+var REDACTED_KEY = "[redacted-private-key]";
 var PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted-private-key]"],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, REDACTED_KEY],
   // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
   [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
   [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
@@ -621,6 +622,10 @@ function redactQuotedKeys(text) {
     return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
   });
 }
+var ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, "g");
+function redactEscapedKeys(text) {
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep4, value]) => value && !alreadyRedacted(value) && isSensitiveKey(key) ? `${q}${key}${q}${sep4}${q}${REDACTED}${q}` : null);
+}
 var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
 function redactCliFlags(text) {
   return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
@@ -647,15 +652,46 @@ function redact(text) {
   let out = text;
   for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
   out = redactQuotedKeys(out);
+  out = redactEscapedKeys(out);
   out = redactCliFlags(out);
   out = redactAssignments(out);
   return out;
+}
+function redactJson(value) {
+  return redact(JSON.stringify(value, (_key, leaf) => typeof leaf === "string" ? redact(leaf) : leaf));
 }
 function redactNullable(text) {
   return text == null ? null : redact(text);
 }
 function redactAndTruncate(text, max) {
   return truncate(redact(text), max);
+}
+var KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+var KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/;
+function isKeyBody(line) {
+  const words = line.split(/[^A-Za-z0-9+/=]+/).filter(Boolean);
+  return words.length === 1 || words.length === 2 && /^\d+$/.test(words[0]);
+}
+function redactLines(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const begin = lines[i].search(KEY_BEGIN);
+    if (begin >= 0) {
+      let end = i;
+      while (end < lines.length && !KEY_END.test(lines[end]) && (end === i || !KEY_BEGIN.test(lines[end]))) end++;
+      if (end < lines.length && KEY_END.test(lines[end])) {
+        out.push(redact(lines.slice(i, end + 1).join("\n")));
+        i = end;
+      } else {
+        out.push(redact(lines[i].slice(0, begin)) + REDACTED_KEY);
+        while (i + 1 < lines.length && isKeyBody(lines[i + 1])) i++;
+      }
+    } else if (KEY_END.test(lines[i])) {
+      while (out.length && isKeyBody(out[out.length - 1])) out.pop();
+      out.push(REDACTED_KEY);
+    } else out.push(redact(lines[i]));
+  }
+  return out;
 }
 function stripAnsi(text) {
   return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
@@ -1703,6 +1739,7 @@ var OrchestrationAdapter = class {
     const polled = mapWorkerState(row);
     const hostDriven = previous?.evidence.includes("host-event") && previous.state !== "unknown" && !isSettled(mapWorkerState({ ...row, outcome: void 0 }));
     const state = hostDriven ? previous.state : polled;
+    const died = Boolean(previous?.live) && hasExited(row);
     const record = this.ctx.store.upsertAgent(
       id,
       now,
@@ -1719,9 +1756,9 @@ var OrchestrationAdapter = class {
         branch: Object.values(this.ctx.store.read().worktrees).find((w) => w.path === worktreePath)?.branch ?? void 0,
         title: previous?.title ?? task?.displayName ?? task?.title ?? "Worker",
         state,
-        live: hostDriven ? previous.live : isLiveWorker(row),
+        live: hostDriven ? previous.live && !died : isLiveWorker(row),
         // The poll carries no time of its own, so the change happened when it was first seen.
-        stateSince: previous && previous.state !== state ? now : void 0,
+        stateSince: died || previous && previous.state !== state ? now : void 0,
         attempt: polled === "failed" ? "failed" : polled === "done" || hasExited(row) ? "over" : "open",
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? "cancellation" : void 0,
@@ -2905,11 +2942,19 @@ function normalizeMessage(raw) {
     const type = String(b?.type ?? "");
     if (type === "text" && typeof b.text === "string") blocks.push({ type: "text", text: clean2(b.text, TEXT_LIMIT) });
     else if ((type === "thinking" || type === "reasoning") && typeof b.text === "string") blocks.push({ type: "thinking", text: clean2(b.text, TEXT_LIMIT) });
-    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: clean2(typeof b.input === "string" ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) });
+    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: toolInput(b.input ?? {}), ...callId(b.callId) });
     else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) });
   }
   if (!blocks.length) return null;
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? "assistant"), ts: typeof m.timestamp === "number" ? m.timestamp : null, blocks };
+}
+function toolInput(input) {
+  if (typeof input !== "string") return truncate(redactJson(input), TOOL_LIMIT);
+  try {
+    return truncate(redactJson(JSON.parse(input)), TOOL_LIMIT);
+  } catch {
+    return clean2(input, TOOL_LIMIT);
+  }
 }
 function callId(value) {
   return typeof value === "string" && value ? { callId: value } : {};
@@ -2926,7 +2971,7 @@ function flattenLines(result) {
     }
   }
   if (!lines.length && typeof result.text === "string") lines.push(...result.text.split("\n"));
-  return lines.slice(-1e3).map((line) => clean2(line, TEXT_LIMIT));
+  return redactLines(lines.slice(-1e3).map(stripAnsi)).map((line) => truncate(line, TEXT_LIMIT));
 }
 function clean2(text, max) {
   return redactAndTruncate(stripAnsi(text), max);
@@ -3091,7 +3136,7 @@ function toMessage(entry) {
           if (typeof raw.thinking === "string" && raw.thinking.trim()) blocks.push({ type: "thinking", text: redactAndTruncate(raw.thinking, TEXT_LIMIT2) });
           break;
         case "tool_use":
-          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
+          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: truncate(redactJson(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
           break;
         case "tool_result": {
           const parts = Array.isArray(raw.content) ? raw.content : null;
@@ -3234,7 +3279,7 @@ var CommandRouter = class {
         return ok(await host.call("terminal.focus", { terminalId: p.terminalId }));
       case "terminal.read": {
         const result = await host.call("terminal.read", { terminalId: p.terminalId, maxLines: 400 });
-        return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated });
+        return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated });
       }
       case "agent.readOutput":
         return p.before ? this.readEarlier(p.agentId, p.before) : this.readOutputSince(p.agentId, p.since);
@@ -3399,7 +3444,7 @@ var CommandRouter = class {
     if (agent.terminalId && ctx.orca.host.has("terminal.read")) {
       const result = await ctx.orca.host.call("terminal.read", { terminalId: agent.terminalId, maxLines: 400 });
       this.deps.noteOutputInterest?.(agentId);
-      return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
+      return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
     }
     if (agent.role === "subagent" && agent.agent === "claude" && !agent.live) return fail("unavailable", "This chat was not found on disk.");
     return fail("unavailable", "Orca exposes no output for this agent.");

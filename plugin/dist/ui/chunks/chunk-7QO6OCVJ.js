@@ -3,10 +3,14 @@ import {
   useProjectList
 } from "./chunk-J3YNQIU4.js";
 import {
+  followRow
+} from "./chunk-AVKX6X52.js";
+import {
   Button,
   __toESM,
   agentKindLabel,
   agentStatus,
+  isAnimatedStatus,
   isFinished,
   kindWorthPrinting,
   require_jsx_runtime,
@@ -115,6 +119,13 @@ function projectOf(agent, state, resolver) {
   return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
 }
 
+// src/ui/graph/attempts.ts
+function currentAgents(state) {
+  const agents = Object.values(state.agents);
+  const replaced = new Set(agents.map((agent) => agent.retryOfDispatchId));
+  return agents.filter((agent) => !agent.dispatchId || !replaced.has(agent.dispatchId));
+}
+
 // src/ui/graph/attention.ts
 var RECENT_FAILURE_MS = 2 * 60 * 60 * 1e3;
 function lastChangeAt(agent) {
@@ -123,7 +134,7 @@ function lastChangeAt(agent) {
 var ORDER = { blocked: 0, gate: 1, "failed-task": 2, "failed-agent": 3 };
 function attentionItems(state, now) {
   const items = [];
-  for (const agent of Object.values(state.agents)) {
+  for (const agent of currentAgents(state)) {
     const name = agentName(agent, state);
     if (agent.live && agent.state === "blocked") {
       items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Needs your answer", since: agent.stateSince });
@@ -156,6 +167,7 @@ var OUTCOMES = [
 ];
 var REPLY_PAUSE_MS = 5 * 60 * 1e3;
 var LOST_SUBAGENT_MS = 60 * 1e3;
+var ABANDONED_MS = 3 * 24 * 60 * 60 * 1e3;
 function finishedAgents(state, now, keepId = null) {
   const finished = /* @__PURE__ */ new Map();
   const open = [keepId];
@@ -178,12 +190,12 @@ function finishedAgents(state, now, keepId = null) {
 function ended(agent, state, now) {
   if (agent.role === "lead" || agent.live) return null;
   const at = workEndedAt(agent, state);
-  if (at === null) return null;
+  if (at === null) return abandoned(agent, state, now);
   const quiet = now - at;
   if (agent.role === "subagent") {
     if (agent.state === "unknown" && quiet < LOST_SUBAGENT_MS) return null;
   } else if (quiet < REPLY_PAUSE_MS || hasFailed(agent) && quiet <= RECENT_FAILURE_MS) return null;
-  if ((agent.state === "blocked" || agent.state === "waiting") && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null;
+  if (agent.attempt !== "over" && (agent.state === "blocked" || agent.state === "waiting") && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null;
   return { at, outcome: agentOutcome(agent) };
 }
 function workEndedAt(agent, state) {
@@ -193,6 +205,17 @@ function workEndedAt(agent, state) {
   const run = state.runs[task.runId];
   if (isFinished(taskStatus(task)) || run?.state === "completed" || run?.state === "failed") return Math.max(at, task.completedAt ?? 0);
   return null;
+}
+function abandoned(agent, state, now) {
+  if (!Number.isFinite(now)) return null;
+  const signs = [agent.stateSince, agent.endedAt, agent.startedAt, state.tasks[agent.taskId ?? ""]?.createdAt];
+  const latest = () => Math.max(...signs.map((at2) => at2 ?? 0));
+  if (now - latest() < ABANDONED_MS) return null;
+  for (const message of state.messages) if (message.fromAgentId === agent.id || message.toAgentId === agent.id) signs.push(message.createdAt);
+  for (const call of state.toolCalls) if (call.agentId === agent.id) signs.push(call.at);
+  for (const helper of Object.values(state.agents)) if (helper.parentId === agent.id) signs.push(lastChangeAt(helper));
+  const at = latest();
+  return at > 0 && now - at >= ABANDONED_MS ? { at, outcome: "ended" } : null;
 }
 var hasFailed = (agent) => agent.state === "failed" || agent.attempt === "failed";
 function agentOutcome(agent) {
@@ -278,6 +301,217 @@ function startOfDay(ts) {
   return new Date(ts).setHours(0, 0, 0, 0);
 }
 
+// src/ui/graph/activity.ts
+var ACTIVE_WINDOW_MS = 15e3;
+function buildActivity(events, now) {
+  const pairs = /* @__PURE__ */ new Map();
+  const touched = /* @__PURE__ */ new Map();
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i];
+    if (now - event.ts > ACTIVE_WINDOW_MS || event.ts > now + 5e3) continue;
+    touched.set(event.entityId, Math.max(touched.get(event.entityId) ?? 0, event.seq));
+    if (event.targetId) {
+      touched.set(event.targetId, Math.max(touched.get(event.targetId) ?? 0, event.seq));
+      pairs.set(`${event.entityId}\u2192${event.targetId}`, Math.max(pairs.get(`${event.entityId}\u2192${event.targetId}`) ?? 0, event.seq));
+      pairs.set(`${event.targetId}\u2192${event.entityId}`, Math.max(pairs.get(`${event.targetId}\u2192${event.entityId}`) ?? 0, event.seq));
+    }
+  }
+  return { pairs, touched };
+}
+function pairActivity(index, a, b) {
+  return index.pairs.get(`${a}\u2192${b}`) ?? 0;
+}
+
+// src/ui/graph/node-data.ts
+function agentNode(agent, state, extra = {}) {
+  const kind = agent.role === "lead" ? "lead" : agent.role === "subagent" ? "subagent" : "agent";
+  const chips = [];
+  const details = agentDetails(agent);
+  if (agent.failureCount > 0) chips.push({ label: `${agent.failureCount} failure${agent.failureCount > 1 ? "s" : ""}`, tone: "danger" });
+  const workingSubagents = agent.live || agent.role === "subagent" ? 0 : liveSubagentsOf(agent.id, state);
+  if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
+  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
+  const title = cardTitle(agent, state);
+  const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? distinct(title, subagentTypeWorthPrinting(agent)) : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state));
+  return {
+    id: agent.id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title,
+      subtitle: subtitle ?? null,
+      status: workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent),
+      entity: { type: "agent", id: agent.id },
+      live: agent.live,
+      chips,
+      details,
+      // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
+      since: agent.live ? agent.stateSince ?? agent.startedAt : agent.startedAt,
+      until: agent.live ? null : agent.endedAt,
+      tokens: agent.tokens,
+      progress: kind === "lead" ? runProgress(agent.runId, state) : null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      // Only a real reason; the status line already says "Failed".
+      error: agent.state === "failed" && agent.outcome && !/^fail(ed|ure)?$/i.test(agent.outcome) ? agent.outcome : null,
+      highlighted: false,
+      dimmed: false,
+      agentKind: agent.agent,
+      ...extra
+    }
+  };
+}
+function taskNode(task, state, extra = {}) {
+  const kind = task.kind === "review" ? "review" : task.kind === "test" ? "test" : "task";
+  const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
+  const chips = [];
+  const details = owner ? [{ icon: "agent", text: modelText(owner) ?? agentKindLabel(owner.agent), title: `Owner: ${agentName(owner, state)} (${[agentKindLabel(owner.agent), owner.model].filter(Boolean).join(", ")})` }] : [];
+  if (owner?.branch) details.push({ icon: "branch", text: owner.branch, title: `Branch: ${owner.branch}`, mono: true });
+  if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
+  if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
+  if (task.retryCount > 0) chips.push({ label: `retry \xD7${task.retryCount}`, tone: "warning" });
+  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? "s" : ""}`, tone: "muted" });
+  return {
+    id: task.id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title: task.displayName ?? task.title,
+      subtitle: task.displayName ? task.title : null,
+      status: taskStatus(task),
+      entity: { type: "task", id: task.id },
+      live: Boolean(owner?.live),
+      chips,
+      details,
+      since: owner?.startedAt ?? task.createdAt,
+      until: task.completedAt,
+      tokens: owner?.tokens ?? null,
+      progress: null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      error: task.state === "FAILED" ? task.result?.message ?? null : null,
+      highlighted: false,
+      dimmed: false,
+      taskState: task.state,
+      agentKind: owner?.agent ?? null,
+      ...extra
+    }
+  };
+}
+function worktreeNode(id, path, worktree, status) {
+  const name = worktree?.name ?? path.split("/").filter(Boolean).pop() ?? path;
+  return {
+    id,
+    type: "worktree",
+    position: { x: 0, y: 0 },
+    data: {
+      kind: "worktree",
+      title: name,
+      subtitle: worktree?.branch ?? null,
+      status,
+      entity: { type: "worktree", id: worktree?.id ?? path },
+      live: false,
+      chips: worktree?.project ? [{ label: worktree.project, tone: "muted" }] : [],
+      since: null,
+      until: null,
+      tokens: null,
+      progress: null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      error: null,
+      highlighted: false,
+      dimmed: false,
+      path
+    }
+  };
+}
+function groupNode(id, kind, title, subtitle, status, extra = {}) {
+  return {
+    id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title,
+      subtitle,
+      status,
+      entity: { type: "team", id },
+      live: false,
+      chips: [],
+      since: null,
+      until: null,
+      tokens: null,
+      progress: null,
+      childCount: 0,
+      collapsible: true,
+      collapsed: false,
+      error: null,
+      highlighted: false,
+      dimmed: false,
+      ...extra
+    }
+  };
+}
+function finishedNode(id, title, items, foldedIds, collapsed) {
+  const has = (outcome) => items.some((item2) => item2.outcome === outcome);
+  const status = has("failed") ? "failed" : OUTCOMES.find((o) => has(o.id))?.status ?? "done";
+  return groupNode(id, "team", title, outcomeSummary(items), status, { childCount: items.length, collapsed, groupKind: "finished", foldedIds });
+}
+function agentDetails(agent) {
+  const details = [];
+  const model = modelText(agent);
+  if (model) details.push({ icon: "model", text: model, title: [agentKindLabel(agent.agent), agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(", ") });
+  if (agent.branch) details.push({ icon: "branch", text: agent.branch, title: `Branch: ${agent.branch}`, mono: true });
+  if (agent.account?.label) details.push({ icon: "account", text: agent.account.label, title: `Account (${agent.account.source === "session-file" ? "from session file" : agent.account.source})` });
+  return details;
+}
+function modelText(agent) {
+  const model = shortModel(agent.model);
+  const effort = agent.effort && (model ? agent.effort : `${agent.effort} effort`);
+  return [kindWorthPrinting(agent.agent), model, effort].filter(Boolean).join(" \xB7 ") || null;
+}
+function edge(source, target, category, status, activity, liveTarget, label = null) {
+  const pulse = pairActivity(activity, source, target);
+  return {
+    id: `${category}:${source}->${target}`,
+    source,
+    target,
+    type: "flow",
+    data: { category, status, active: isAnimatedStatus(status) && liveTarget || pulse > 0, pulseKey: pulse, label }
+  };
+}
+function aggregateStatus(statuses) {
+  const order = ["failed", "blocked", "running", "review", "testing", "waiting", "ready", "unknown", "idle", "cancelled", "done"];
+  for (const status of order) if (statuses.includes(status)) return status;
+  return "unknown";
+}
+function distinct(title, ...values) {
+  for (const value of values) if (value && value.trim() && value.trim() !== title.trim()) return value;
+  return null;
+}
+function liveSubagentsOf(agentId, state) {
+  let count = 0;
+  for (const other of Object.values(state.agents)) if (other.role === "subagent" && other.parentId === agentId && other.live) count++;
+  return count;
+}
+function leadStatus(agent, state) {
+  const run = agent.runId ? state.runs[agent.runId] : void 0;
+  if (agent.live) return agentStatus(agent);
+  if (!run) return "unknown";
+  return run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle";
+}
+function runProgress(runId, state) {
+  if (!runId) return null;
+  const tasks = Object.values(state.tasks).filter((task) => task.runId === runId);
+  if (!tasks.length) return null;
+  return { done: tasks.filter((task) => ["DONE", "MERGED", "APPROVED", "CANCELLED"].includes(task.state)).length, total: tasks.length };
+}
+
 // src/ui/graph/agent-groups.ts
 function agentGroups(state, { search, runId, projectKey, now, replay = false }) {
   const resolver = new ProjectResolver(state);
@@ -285,7 +519,7 @@ function agentGroups(state, { search, runId, projectKey, now, replay = false }) 
   const attention = attentionRows(needed, state, resolver, search);
   const inAttention = new Set(needed.map((item2) => item2.selectId));
   const finished = finishedAgents(state, replay ? Infinity : now);
-  const shown = Object.values(state.agents).filter((agent) => !inAttention.has(agent.id) && (runId === "all" || (agent.runId ?? rootOf(agent, state).runId) === runId));
+  const shown = currentAgents(state).filter((agent) => !inAttention.has(agent.id) && (runId === "all" || (agent.runId ?? rootOf(agent, state).runId) === runId));
   const facts = new Map(shown.map((agent) => [agent.id, agentFacts(agent, state, resolver)]));
   const matching = shown.filter((agent) => {
     const { project, text } = facts.get(agent.id);
@@ -294,7 +528,7 @@ function agentGroups(state, { search, runId, projectKey, now, replay = false }) 
   const busy = busyAgents(state);
   const rowOf2 = (agent) => {
     const { name, print } = facts.get(agent.id);
-    return { id: agent.id, agentKind: agent.agent, status: busy.has(agent.id) ? "running" : agentStatus(agent), name, print, effort: agent.effort, since: agent.stateSince ?? agent.startedAt ?? agent.lastSeenAt, subagents: [] };
+    return { id: agent.id, agentKind: agent.agent, status: busy.has(agent.id) ? "running" : agent.role === "lead" ? leadStatus(agent, state) : agentStatus(agent), name, print, effort: agent.effort, since: agent.stateSince ?? agent.startedAt ?? agent.lastSeenAt, subagents: [] };
   };
   const active = matching.filter((agent) => !finished.has(agent.id) && (agent.role !== "lead" || state.runs[agent.runId ?? ""]?.state === "active")).sort(byRunThenStart(state));
   const rows = new Map(active.map((agent) => [agent.id, rowOf2(agent)]));
@@ -352,11 +586,8 @@ function isActiveAgent(agent) {
 }
 function visibleAgents(state, filters, now, finished = null, keepId = null) {
   if (filters.activeOnly) return activeAgentsWithAncestors(state, filters, keepId);
-  const agents = Object.values(state.agents);
-  const superseded = new Set(agents.map((agent) => agent.retryOfDispatchId).filter((id) => Boolean(id)));
-  const shown = agents.filter((agent) => {
+  const shown = currentAgents(state).filter((agent) => {
     if (filters.runId !== "all" && agent.runId !== filters.runId) return false;
-    if (agent.dispatchId && superseded.has(agent.dispatchId)) return false;
     const status = agentStatus(agent);
     if (!filters.showFinished && agent.role !== "lead" && isFinished(status) && status !== "failed") return false;
     if (agent.role === "agent" && !agent.runId && !agent.live) {
@@ -471,7 +702,7 @@ function openSection(viewStore, id) {
 
 // src/ui/state/use-row-keys.ts
 var import_react2 = __toESM(require_react(), 1);
-function useRowKeys(keys, onEmptied) {
+function useRowKeys(keys) {
   const element = (0, import_react2.useRef)(null);
   const [active, setActive] = (0, import_react2.useState)(null);
   const focused = (0, import_react2.useRef)(null);
@@ -497,9 +728,20 @@ function useRowKeys(keys, onEmptied) {
       return;
     }
     focused.current = null;
-    if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
-    else onEmptied?.();
+    const list = element.current;
+    if (last.section) followRow(last.key, last.section);
+    else if (list?.closest(".af-side")) {
+      list.tabIndex = -1;
+      list.focus({ preventScroll: true });
+    } else if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
   });
+  (0, import_react2.useLayoutEffect)(
+    () => () => {
+      const last = focused.current;
+      if (last?.section) queueMicrotask(() => followRow(last.key, last.section));
+    },
+    []
+  );
   return {
     list: {
       ref: (0, import_react2.useCallback)((el) => void (element.current = el), []),
@@ -515,7 +757,7 @@ function useRowKeys(keys, onEmptied) {
       onFocus: (event) => {
         const key = rowOf(event.target);
         if (key === null) return;
-        focused.current = { key, index: keys.indexOf(key) };
+        focused.current = { key, index: keys.indexOf(key), section: event.currentTarget.closest(".af-side-section") };
         setActive(key);
       },
       onBlur: (event) => {
@@ -679,9 +921,6 @@ function formatElapsed(ms) {
 
 export {
   agentName,
-  cardTitle,
-  ownName,
-  subagentTypeWorthPrinting,
   estimateCostUsd,
   formatCostUsd,
   summarizeRun,
@@ -700,6 +939,14 @@ export {
   isBundle,
   bundleSubagents,
   groupByTime,
+  buildActivity,
+  agentNode,
+  taskNode,
+  worktreeNode,
+  groupNode,
+  finishedNode,
+  edge,
+  aggregateStatus,
   isActiveAgent,
   visibleAgents,
   visibleTasks,

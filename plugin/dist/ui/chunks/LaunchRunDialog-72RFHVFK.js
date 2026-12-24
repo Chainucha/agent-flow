@@ -1,13 +1,15 @@
 import {
   MAX_PROMPT,
   buildTeamPrompt,
-  requestFocus,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-SUKOINEM.js";
+} from "./chunk-7S2MS4FX.js";
 import {
   AgentLogo
 } from "./chunk-5E7X6QFW.js";
+import {
+  requestFocus
+} from "./chunk-AVKX6X52.js";
 import {
   Select
 } from "./chunk-7UGZMZQZ.js";

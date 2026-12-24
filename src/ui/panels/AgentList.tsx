@@ -1,6 +1,6 @@
 // Who needs the person, who is working, who waits, and who has finished, with one search over them.
 // The board's sidebar shows it above its other sections; Orca's side panel shows it by itself.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { ListRow } from '../components/ListRow.tsx'
 import { useNested } from '../components/NestedRows.tsx'
@@ -14,6 +14,7 @@ import { ATTENTION_ICON, ATTENTION_STATUS, openAttention } from './AttentionButt
 import { LoadingRows } from './bottom/ListParts.tsx'
 import type { SectionId } from './explorer-data.ts'
 import { FinishedList } from './FinishedList.tsx'
+import { useProjectList } from './ProjectPicker.tsx'
 import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
 export function AgentSearch() {
@@ -27,10 +28,24 @@ export function AgentSearch() {
   )
 }
 
+/** For the scroll area around the list: a changed search starts at the top, where its best matches are. */
+export function useTopOnSearch(): RefObject<HTMLDivElement | null> {
+  const viewport = useRef<HTMLDivElement>(null)
+  const search = useViewState().filters.search.trim()
+  const shown = useRef(search)
+  useLayoutEffect(() => {
+    // A hidden list (the panel shows the board) cannot scroll; it does when it is back.
+    if (shown.current === search || !viewport.current?.clientHeight) return
+    shown.current = search
+    viewport.current.scrollTop = 0
+  })
+  return viewport
+}
+
 /** Without `onHistory` the Finished section names the full board instead of linking to History. */
 export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHistory?: () => void }) {
   const { viewStore } = useApp()
-  const { loaded, state } = useFlowView()
+  const { loaded, state, mode } = useFlowView()
   const view = useViewState()
   const now = useNow(true, 30_000)
   const search = view.filters.search.trim()
@@ -44,13 +59,18 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
   if (!Object.keys(state.agents).length) return <p className="af-side-note alone">No agents yet. Start one in Orca and it shows up here.</p>
 
   const total = counts.attention + counts.working + counts.waiting + counts.finished
+  // A replay holds one run, which the bar above the board names.
+  const filter = (view.filters.runId !== 'all' && mode === 'live') || view.filters.projectKey !== 'all' ? <ActiveFilter /> : null
   if (search && !total)
     return (
-      <div className="af-side-note alone">
-        <p>No agents match “{search}”.</p>
-        <Button size="sm" onClick={() => viewStore.setFilters({ search: '' })}>Clear search</Button>
-        <MatchCount search={search} total={0} />
-      </div>
+      <>
+        {filter}
+        <div className="af-side-note alone">
+          <p>No agents match “{search}”.</p>
+          <Button size="sm" onClick={() => viewStore.setFilters({ search: '' })}>Clear search</Button>
+          <MatchCount search={search} total={0} />
+        </div>
+      </>
     )
 
   const section = (id: keyof AgentGroups['counts'], list: ReactNode) => (
@@ -77,12 +97,44 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
 
   return (
     <>
+      {filter}
       <MatchCount search={search} total={total} />
-      {groups.attention.length ? section('attention', <RowList section="attention" first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
-      {groups.working.length || !search ? section('working', groups.working.length ? <RowList section="working" nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
-      {groups.waiting.length ? section('waiting', <RowList section="waiting" nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
+      {groups.attention.length ? section('attention', <RowList first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
+      {groups.working.length || !search ? section('working', groups.working.length ? <RowList nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
+      {groups.waiting.length ? section('waiting', <RowList nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
       {groups.finished.length || !search ? section('finished', <FinishedList items={groups.finished} query={search} onQuery={(next) => viewStore.setFilters({ search: next })} bundle onOpen={open} currentId={view.selectedId} onHistory={onHistory} />) : null}
     </>
+  )
+}
+
+/** Names the chosen project and run. The toolbar may have no room for them, and the groups below would look empty for no reason. */
+function ActiveFilter() {
+  const { viewStore } = useApp()
+  const { state } = useFlowView()
+  const { runId, projectKey } = useViewState().filters
+  const projects = useProjectList()
+  const names = [
+    projectKey === 'all' ? null : (projects.find((p) => p.key === projectKey)?.name ?? 'a project that is gone'),
+    runId === 'all' ? null : (state.runs[runId]?.objective ?? 'a run that is gone')
+  ]
+  const text = `Only ${names.filter(Boolean).join(' · ')}`
+  return (
+    <div className="af-side-line af-side-filter">
+      <span className="label" title={text}>
+        {text}
+      </span>
+      <Button
+        size="sm"
+        aria-label="Show all projects and runs"
+        onClick={() => {
+          viewStore.setFilters({ runId: 'all', projectKey: 'all' })
+          // This button leaves with the filter.
+          requestAnimationFrame(() => document.querySelector<HTMLElement>('.af-side-section > h3 button')?.focus())
+        }}
+      >
+        Show all
+      </Button>
+    </div>
   )
 }
 

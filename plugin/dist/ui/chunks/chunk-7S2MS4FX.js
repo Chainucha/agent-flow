@@ -87,40 +87,10 @@ function useLaunchBlocked() {
   return launch?.available ? null : launch?.reason ?? "Waiting for Orca\u2026";
 }
 
-// src/ui/state/focus.ts
-var EVENT = "agent-flow:focus-node";
-function requestFocus(nodeId) {
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVENT, { detail: nodeId }));
-}
-function onFocusRequest(listener) {
-  const handler = (event) => listener(event.detail);
-  window.addEventListener(EVENT, handler);
-  return () => window.removeEventListener(EVENT, handler);
-}
-var givingBack = false;
-var isGivingFocusBack = () => givingBack;
-function closeInspector(viewStore) {
-  const id = viewStore.get().selectedId;
-  viewStore.set({ selectedId: null });
-  if (!id) return;
-  requestAnimationFrame(() => {
-    if (document.activeElement !== document.body) return;
-    const name = CSS.escape(id);
-    const from = [`.af-side-section :is([data-row="${name}"], [data-row^="${name}#"])`, `.react-flow__node[data-id="${name}"]`];
-    givingBack = true;
-    from.flatMap((selector) => [...document.querySelectorAll(selector)]).find((el) => el.getClientRects().length)?.focus({ preventScroll: true });
-    givingBack = false;
-  });
-}
-
 export {
   MAX_PROMPT,
   buildParallelPrompt,
   teamWorkers,
   buildTeamPrompt,
-  requestFocus,
-  onFocusRequest,
-  isGivingFocusBack,
-  closeInspector,
   useLaunchBlocked
 };
