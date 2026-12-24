@@ -2269,10 +2269,10 @@ async function resolveCliPath(override) {
   const candidates = [];
   if (override) candidates.push(override);
   if (platform() === "linux") candidates.push(join5(home, ".config/orca/linux-orca-cli-shim/orca"));
-  const exe = platform() === "win32" ? ["orca.cmd", "orca.exe", "orca"] : ["orca"];
+  const exe = platform() === "win32" ? ["orca.exe", "orca"] : ["orca"];
   for (const dir of (process.env.PATH ?? "").split(delimiter)) for (const name of exe) if (dir) candidates.push(join5(dir, name));
   if (platform() === "darwin") candidates.push("/usr/local/bin/orca", "/opt/homebrew/bin/orca", "/Applications/Orca.app/Contents/Resources/bin/orca");
-  if (platform() === "win32") candidates.push(join5(process.env.LOCALAPPDATA ?? join5(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.cmd"));
+  if (platform() === "win32") candidates.push(join5(process.env.LOCALAPPDATA ?? join5(home, "AppData/Local"), "Programs/Orca/resources/bin/orca.exe"));
   if (platform() === "linux") candidates.push("/usr/local/bin/orca");
   for (const candidate of [...new Set(candidates)]) {
     try {
@@ -2281,7 +2281,7 @@ async function resolveCliPath(override) {
       continue;
     }
     if (await looksLikeScreenReader(candidate)) continue;
-    if (await confirmsOrcaIde(candidate)) return candidate;
+    if (await confirmsOrcaIde(candidate).catch(() => false)) return candidate;
   }
   return null;
 }
