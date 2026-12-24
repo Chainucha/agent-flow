@@ -144,7 +144,7 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
             </>
           ) : null}
           <Tip content={note}>
-            <span className="af-chat-pill" tabIndex={0} aria-label={`Delivery: ${routeLabel(agent)}. ${note}`}>
+            <span className="af-chat-pill" role="note" tabIndex={0} aria-label={`Delivery: ${routeLabel(agent)}. ${note}`}>
               <Icon name={agent.terminalId ? 'terminal' : 'message'} size={13} />
               <span className="af-chat-route">{routeLabel(agent)}</span>
             </span>

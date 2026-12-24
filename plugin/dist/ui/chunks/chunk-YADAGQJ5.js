@@ -7886,7 +7886,7 @@ function TabStrip({ tabs, value, onChange, fill, label, panelId }) {
   ] }, tab.id)) }) });
 }
 function Segmented({ value, onChange, options, ariaLabel }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, "aria-pressed": option.value === value, children: option.label }, option.value)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
 }
 function Switch3({ checked, onChange, label, title }) {
   return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("label", { className: "af-ui-switch-row", title, children: [
@@ -7913,7 +7913,7 @@ function StatusDot({ status, live }) {
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `af-dot ${live && status === "running" ? "pulse" : ""}`, "data-status": status, title: STATUS_LABEL[status] });
 }
 function StatusText({ status }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st)", fontWeight: 600 }, children: STATUS_LABEL[status] });
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st-text)", fontWeight: 600 }, children: STATUS_LABEL[status] });
 }
 function Value({ children, unavailable = "Not available from Orca" }) {
   if (children === null || children === void 0 || children === "") return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-unavailable", children: unavailable });
@@ -10048,10 +10048,22 @@ function Entries({ items, onChoose }) {
 function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wide }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenu, { open, onOpenChange, children: [
     /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuTrigger, { asChild: true, children: trigger }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenuContent, { className: `af-ui-popover af-ui-menu ${wide ? "wide" : ""}`, align, sideOffset: 6, collisionPadding: 8, children: [
-      label ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuLabel, { className: "af-ui-label", children: label }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items })
-    ] }) })
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
+      DropdownMenuContent,
+      {
+        className: `af-ui-popover af-ui-menu ${wide ? "wide" : ""}`,
+        align,
+        sideOffset: 6,
+        collisionPadding: 8,
+        onCloseAutoFocus: (event) => {
+          if (document.activeElement !== document.body) event.preventDefault();
+        },
+        children: [
+          label ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuLabel, { className: "af-ui-label", children: label }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items })
+        ]
+      }
+    ) })
   ] });
 }
 function MenuAt({ x, y, items, onChoose, onClose }) {
@@ -10536,14 +10548,14 @@ function Dialog2({ title, children, footer, onClose, wide }) {
     )
   ] }) });
 }
-function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }) {
+function ConfirmDialog({ title, message, confirmLabel, dismissLabel = "Cancel", danger, onConfirm, onCancel }) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(
     Dialog2,
     {
       title,
       onClose: onCancel,
       footer: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(import_jsx_runtime26.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { onClick: onCancel, children: "Cancel" }),
+        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { onClick: onCancel, children: dismissLabel }),
         /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { variant: danger ? "danger" : "primary", className: danger ? "" : "primary", onClick: onConfirm, children: confirmLabel })
       ] }),
       children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { children: message })
@@ -10553,14 +10565,18 @@ function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCanc
 function ContextMenu(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(MenuAt, { ...props });
 }
-function Toasts({ toasts, onDismiss }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toasts", "aria-live": "polite", children: toasts.map((toast) => /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-toast", "data-status": toast.tone === "running" ? "running" : toast.tone, role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "start" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("span", { style: { flex: 1 }, children: toast.text }),
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { className: "af-btn ghost icon sm", "aria-label": "Dismiss", onClick: () => onDismiss(toast.id), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "close", size: 12 }) })
-  ] }) }, toast.id)) });
-}
-function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
+var RESIZE_STEP = 16;
+function ResizeHandle({ label, direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
   const [dragging, setDragging] = (0, import_react7.useState)(false);
+  const resize = (size4) => onResize(Math.max(min2, Math.min(max2, size4)));
+  const onKeyDown = (event) => {
+    const step = { ArrowLeft: direction === "v" ? -1 : 0, ArrowRight: direction === "v" ? 1 : 0, ArrowUp: direction === "h" ? -1 : 0, ArrowDown: direction === "h" ? 1 : 0 }[event.key];
+    if (step) resize(getSize() + (invert ? -step : step) * RESIZE_STEP);
+    else if (event.key === "Home") resize(min2);
+    else if (event.key === "End") resize(max2);
+    else return;
+    event.preventDefault();
+  };
   const onPointerDown = (event) => {
     event.preventDefault();
     const start = direction === "v" ? event.clientX : event.clientY;
@@ -10568,7 +10584,7 @@ function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 
     setDragging(true);
     const move = (e) => {
       const delta = (direction === "v" ? e.clientX : e.clientY) - start;
-      onResize(Math.max(min2, Math.min(max2, startSize + (invert ? -delta : delta))));
+      resize(startSize + (invert ? -delta : delta));
     };
     const up = () => {
       setDragging(false);
@@ -10578,7 +10594,21 @@ function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: `af-resize ${direction} ${dragging ? "dragging" : ""}`, role: "separator", "aria-orientation": direction === "v" ? "vertical" : "horizontal", onPointerDown });
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(
+    "div",
+    {
+      className: `af-resize ${direction} ${dragging ? "dragging" : ""}`,
+      role: "separator",
+      tabIndex: 0,
+      "aria-label": label,
+      "aria-orientation": direction === "v" ? "vertical" : "horizontal",
+      "aria-valuemin": min2,
+      "aria-valuemax": max2,
+      "aria-valuenow": Math.round(getSize()),
+      onKeyDown,
+      onPointerDown
+    }
+  );
 }
 
 // src/shared/prompt-actions/agents.ts
@@ -10606,6 +10636,9 @@ function newRequestId() {
 var import_react8 = __toESM(require_react(), 1);
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 var AppContext = (0, import_react8.createContext)(null);
+var ToastContext = (0, import_react8.createContext)({ toasts: [], dismiss: () => {
+} });
+var useToasts = () => (0, import_react8.useContext)(ToastContext);
 function AppProvider({ client, viewStore, surface, children }) {
   const [toasts, setToasts] = (0, import_react8.useState)([]);
   const [confirm, setConfirm] = (0, import_react8.useState)(null);
@@ -10613,10 +10646,10 @@ function AppProvider({ client, viewStore, surface, children }) {
   const [dialog, setDialog] = (0, import_react8.useState)(null);
   const counter = (0, import_react8.useRef)(0);
   const inFlight = (0, import_react8.useRef)(/* @__PURE__ */ new Set());
-  const toast = (0, import_react8.useCallback)((text, tone = "running") => {
+  const toast = (0, import_react8.useCallback)((text, tone = "running", action) => {
     const id = ++counter.current;
-    setToasts((list) => [...list.slice(-4), { id, tone, text }]);
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), tone === "failed" ? 9e3 : 5e3);
+    setToasts((list) => [...list.filter((t) => t.action || t.text !== text).slice(-4), { id, tone, text, action }]);
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), action ? 15e3 : tone === "failed" ? 9e3 : 5e3);
   }, []);
   const runCommand = (0, import_react8.useCallback)(
     async (kind, params, confirmSpec) => {
@@ -10651,13 +10684,13 @@ function AppProvider({ client, viewStore, surface, children }) {
     const close = () => setDialog(null);
     setDialog(render(close));
   }, []);
+  const shown = (0, import_react8.useMemo)(() => ({ toasts, dismiss: (id) => setToasts((list) => list.filter((t) => t.id !== id)) }), [toasts]);
   const value = (0, import_react8.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
   return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AppContext.Provider, { value, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(TooltipProvider2, { children: [
-    children,
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ToastContext.Provider, { value: shown, children }),
     dialog,
-    confirm ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ConfirmDialog, { title: confirm.title, message: confirm.message, confirmLabel: confirm.label, danger: confirm.danger, onConfirm: () => confirm.resolve(true), onCancel: () => confirm.resolve(false) }) : null,
-    manual ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ManualStepDialog, { step: manual, onClose: () => setManual(null), onCopied: () => toast("Command copied", "done") }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Toasts, { toasts, onDismiss: (id) => setToasts((list) => list.filter((t) => t.id !== id)) })
+    confirm ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ConfirmDialog, { title: confirm.title, message: confirm.message, confirmLabel: confirm.label, danger: confirm.danger, dismissLabel: confirm.dismiss, onConfirm: () => confirm.resolve(true), onCancel: () => confirm.resolve(false) }) : null,
+    manual ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ManualStepDialog, { step: manual, onClose: () => setManual(null), onCopied: () => toast("Command copied", "done") }) : null
   ] }) });
 }
 function ManualStepDialog({ step, onClose, onCopied }) {
@@ -10709,7 +10742,7 @@ var LABELS = {
   "task.cancel": "Cancel task",
   "task.retry": "Retry task",
   "task.dispatch": "Dispatch task",
-  "gate.resolve": "Resolve gate",
+  "gate.resolve": "Send answer",
   "worktree.create": "Create worktree",
   "worktree.open": "Open worktree",
   "dashboard.info": "Open full board",
@@ -10800,6 +10833,7 @@ export {
   TEAM_AGENTS,
   isLocalHost,
   newRequestId,
+  useToasts,
   AppProvider,
   useApp,
   useFlowView,

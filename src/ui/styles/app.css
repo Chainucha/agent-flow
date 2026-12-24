@@ -8,7 +8,7 @@
   --af-card-fg: var(--orca-card-foreground, #18181b);
   --af-popover: var(--orca-popover, #ffffff);
   --af-muted: var(--orca-muted, #f4f4f5);
-  --af-muted-fg: var(--orca-muted-foreground, #71717a);
+  --af-muted-fg: var(--orca-muted-foreground, #63636c);
   --af-accent: var(--orca-accent, #f4f4f5);
   --af-accent-fg: var(--orca-accent-foreground, #18181b);
   --af-primary: var(--orca-primary, #18181b);
@@ -16,6 +16,8 @@
   --af-border: var(--orca-border, #e4e4e7);
   --af-input: var(--orca-input, #e4e4e7);
   --af-ring: var(--orca-ring, #a1a1aa);
+  /* Orca's ring alone is about 2.6:1 on white; half text colour keeps the focus outline above 3:1. */
+  --af-focus: color-mix(in srgb, var(--af-ring) 50%, var(--af-fg));
   --af-destructive: var(--orca-destructive, #dc2626);
   --af-radius: var(--orca-radius, 8px);
   /* Thai needs its own fallbacks: Orca's font and Segoe UI have no Thai letters. */
@@ -100,7 +102,7 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 b, strong { font-weight: 600; }
-:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 
 /* ── Shell layout ───────────────────────────────────────────── */
 .af-app { display: grid; grid-template-rows: auto 1fr; height: 100%; min-height: 0; }
@@ -117,7 +119,7 @@ b, strong { font-weight: 600; }
 .af-resize { position: relative; flex: none; background: transparent; z-index: 5; }
 .af-resize.v { width: 5px; margin: 0 -2px; cursor: col-resize; }
 .af-resize.h { height: 5px; margin: -2px 0; cursor: row-resize; }
-.af-resize:hover, .af-resize.dragging { background: color-mix(in srgb, var(--af-running) 40%, transparent); }
+.af-resize:hover, .af-resize.dragging, .af-resize:focus-visible { background: color-mix(in srgb, var(--af-running) 40%, transparent); }
 
 /* ── Toolbar ───────────────────────────────────────────────── */
 .af-toolbar {
@@ -141,7 +143,6 @@ b, strong { font-weight: 600; }
 .af-toolbar > .grow { flex: 1 1 0; }
 .af-seg { display: inline-flex; border: 1px solid var(--af-border); border-radius: var(--af-radius); overflow: hidden; }
 .af-seg button { border: 0; background: transparent; padding: 3px 10px; cursor: pointer; color: var(--af-muted-fg); white-space: nowrap; }
-.af-seg button[aria-pressed='true'] { background: var(--af-accent); color: var(--af-accent-fg); }
 .af-conn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--af-text-xs); color: var(--af-muted-fg); white-space: nowrap; }
 
 /* ── Primitives ────────────────────────────────────────────── */
@@ -154,7 +155,7 @@ b, strong { font-weight: 600; }
 .af-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .af-btn.primary { background: var(--af-primary); color: var(--af-primary-fg); border-color: transparent; }
 .af-btn.primary:hover:not(:disabled) { opacity: 0.9; background: var(--af-primary); color: var(--af-primary-fg); }
-.af-btn.danger { color: var(--af-destructive); border-color: color-mix(in srgb, var(--af-destructive) 40%, var(--af-border)); }
+.af-btn.danger { color: var(--af-failed-text); border-color: color-mix(in srgb, var(--af-destructive) 40%, var(--af-border)); }
 .af-btn.ghost { border-color: transparent; background: transparent; }
 .af-btn.icon { width: 28px; padding: 0; }
 .af-btn.sm { height: 24px; padding: 0 8px; font-size: var(--af-text-sm); }
@@ -355,7 +356,9 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-dialog { width: min(520px, 100%); max-height: calc(100% - 32px); overflow: auto; background: var(--af-popover); color: var(--af-fg); border: 1px solid var(--af-border); border-radius: calc(var(--af-radius) + 4px); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
 .af-dialog header { padding: 14px 16px 6px; font-weight: 600; font-size: var(--af-text-md); }
 .af-dialog .body { padding: 6px 16px 12px; display: grid; gap: 10px; }
-.af-dialog footer { padding: 10px 16px 14px; display: flex; justify-content: flex-end; gap: 8px; }
+.af-dialog footer { padding: 10px 16px 14px; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+.af-form-hint { margin-right: auto; font-size: var(--af-text-xs); color: var(--af-muted-fg); }
+.af-form-hint[data-refused] { flex: 1 1 100%; color: var(--af-failed-text); overflow-wrap: anywhere; }
 .af-field { display: grid; gap: 4px; font-size: var(--af-text-sm); }
 .af-field > span { color: var(--af-muted-fg); font-size: var(--af-text-xs); }
 .af-menu { position: fixed; z-index: 90; min-width: 200px; background: var(--af-popover); border: 1px solid var(--af-border); border-radius: var(--af-radius); box-shadow: 0 12px 30px rgba(0,0,0,.25); padding: 4px; }
@@ -363,7 +366,14 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-menu button:hover:not(:disabled) { background: var(--af-accent); color: var(--af-accent-fg); }
 .af-menu button:disabled { opacity: .45; cursor: not-allowed; }
 .af-menu hr { border: 0; border-top: 1px solid var(--af-border); margin: 4px 0; }
-.af-toasts { position: fixed; right: 12px; top: 56px; /* top right: never over the message box */ display: grid; gap: 8px; z-index: 120; max-width: min(420px, calc(100% - 24px)); }
+/* At the top of the board, which has no buttons there, and beside the Inspector, never over its Close or its tabs. */
+.af-toasts { position: absolute; grid-column: board; inset: 12px 12px auto auto; display: grid; gap: 8px; z-index: 120; max-width: min(420px, calc(100% - 24px)); }
+/* One column: under the Agents/Board switch while the board shows, over the messages while a chat is open (that one is in OutputPanel), else at the bottom. */
+.af-compact .af-main > .af-toasts { inset: auto 12px 12px auto; }
+.af-compact .af-main:has(.af-canvas):not(:has(> .af-compact-inspector)) > .af-toasts { inset: 48px 12px auto auto; }
+.af-main:has(.af-scroll-chat .af-toasts) > .af-toasts { display: none; }
+/* Why a dialog's command failed: in the corner, clear of the dialog's Close and of the buttons at its foot. */
+:root:has([role=dialog]) .af-app > .af-main > .af-toasts { display: grid; position: fixed; inset: 8px auto auto 8px; max-width: min(420px, calc(100% - 64px)); }
 .af-toast { background: var(--af-popover); border: 1px solid var(--af-border); border-left: 3px solid var(--st, var(--af-running)); border-radius: var(--af-radius); padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: var(--af-text-sm); }
 .af-replay-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: color-mix(in srgb, var(--af-review) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); font-size: var(--af-text-sm); }
 .af-replay-bar input[type='range'] { flex: 1; }
@@ -423,7 +433,7 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-attention-btn.urgent { border-color: color-mix(in srgb, var(--af-blocked) 60%, var(--af-border)); background: color-mix(in srgb, var(--af-blocked) 18%, var(--af-card)); }
 .af-attention-btn.urgent svg { color: var(--af-blocked); animation: af-attention-pulse 1.6s ease-in-out infinite; }
 .af-attention-btn:hover { filter: brightness(1.08); }
-.af-attention-label { font-weight: 500; color: var(--af-muted-fg); }
+.af-attention-label { font-weight: 500; }
 .af-attention-menu { position: absolute; top: calc(100% + 6px); left: 0; width: min(380px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; }
 .af-attention-menu button { align-items: flex-start; padding: 8px; }
 .af-attention-menu button:hover:not(:disabled) { background: color-mix(in srgb, var(--st, var(--af-accent)) 14%, var(--af-card)); color: var(--af-fg); }

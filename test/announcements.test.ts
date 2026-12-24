@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { emptyState } from '../src/shared/model.ts'
+import { emptyState, type FlowState } from '../src/shared/model.ts'
 import { announcements, summarize } from '../src/ui/graph/announcements.ts'
 import { makeAgent, makeTask } from './helpers/fixtures.ts'
 
@@ -25,6 +25,29 @@ test('announces blocked (urgent), failed, finished and open decisions; ignores r
     { text: 'Decision needed: Ship it?', urgent: true }
   ])
   assert.deepEqual(announcements(next, next), [], 'no change, nothing to say')
+})
+
+test('announces one failure once, whichever of the task and its worker is heard of first', () => {
+  const start = emptyState()
+  start.agents.w = makeAgent('w', { role: 'worker', title: 'Tester', live: true, state: 'working', taskId: 't', dispatchId: '1' })
+  start.tasks.t = makeTask('t', { title: 'Write tests', state: 'RUNNING', assigneeAgentId: 'w' })
+  const change = (from: FlowState, agent: boolean, task: boolean): FlowState => {
+    const next = structuredClone(from)
+    if (agent) Object.assign(next.agents.w, { state: 'failed', live: false })
+    if (task) next.tasks.t.state = 'FAILED'
+    return next
+  }
+  const said = (...states: FlowState[]) => states.slice(1).flatMap((next, i) => announcements(states[i], next).map((a) => a.text))
+  const both = change(start, true, true)
+  assert.deepEqual(said(start, both), ['Task Write tests failed.'])
+  assert.deepEqual(said(start, change(start, true, false), both), ['Tester failed.'])
+  assert.deepEqual(said(start, change(start, false, true), both), ['Task Write tests failed.'])
+
+  // The task fails again: the first worker's failure is an old one.
+  const again = structuredClone(both)
+  again.tasks.t = { ...again.tasks.t, state: 'RUNNING', assigneeAgentId: 'w2' }
+  again.agents.w2 = makeAgent('w2', { role: 'worker', title: 'Second', live: true, state: 'working', taskId: 't', dispatchId: '2', retryOfDispatchId: '1' })
+  assert.deepEqual(said(again, change(again, false, true)), ['Task Write tests failed.'])
 })
 
 test('summarizes bursts', () => {

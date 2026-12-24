@@ -1,4 +1,4 @@
-// Dialog, context menu, toasts and resize handle.
+// Dialog, context menu and resize handle.
 import * as RDialog from '@radix-ui/react-dialog'
 import { ScrollArea } from './ui/ScrollArea.tsx'
 import { useState, type ReactNode } from 'react'
@@ -45,14 +45,14 @@ export function Dialog({ title, children, footer, onClose, wide }: { title: stri
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
+export function ConfirmDialog({ title, message, confirmLabel, dismissLabel = 'Cancel', danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; dismissLabel?: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
   return (
     <Dialog
       title={title}
       onClose={onCancel}
       footer={
         <>
-          <Button onClick={onCancel}>Cancel</Button>
+          <Button onClick={onCancel}>{dismissLabel}</Button>
           <Button variant={danger ? 'danger' : 'primary'} className={danger ? '' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
           </Button>
@@ -71,28 +71,20 @@ export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; on
   return <MenuAt {...props} />
 }
 
-export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string }
+const RESIZE_STEP = 16
 
-export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
-  return (
-    <div className="af-toasts" aria-live="polite">
-      {toasts.map((toast) => (
-        <div key={toast.id} className="af-toast" data-status={toast.tone === 'running' ? 'running' : toast.tone} role="status">
-          <div style={{ display: 'flex', gap: 8, alignItems: 'start' }}>
-            <span style={{ flex: 1 }}>{toast.text}</span>
-            <button className="af-btn ghost icon sm" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
-              <Icon name="close" size={12} />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/** Drag handle that reports the new size; `edge` says which side of the panel it sits on. */
-export function ResizeHandle({ direction, onResize, getSize, invert = false, min = 160, max = 900 }: { direction: 'v' | 'h'; onResize: (size: number) => void; getSize: () => number; invert?: boolean; min?: number; max?: number }) {
+/** Resizes a panel by dragging or with the arrow keys. `invert`: the panel is right of or below the handle. */
+export function ResizeHandle({ label, direction, onResize, getSize, invert = false, min = 160, max = 900 }: { label: string; direction: 'v' | 'h'; onResize: (size: number) => void; getSize: () => number; invert?: boolean; min?: number; max?: number }) {
   const [dragging, setDragging] = useState(false)
+  const resize = (size: number) => onResize(Math.max(min, Math.min(max, size)))
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const step = { ArrowLeft: direction === 'v' ? -1 : 0, ArrowRight: direction === 'v' ? 1 : 0, ArrowUp: direction === 'h' ? -1 : 0, ArrowDown: direction === 'h' ? 1 : 0 }[event.key]
+    if (step) resize(getSize() + (invert ? -step : step) * RESIZE_STEP)
+    else if (event.key === 'Home') resize(min)
+    else if (event.key === 'End') resize(max)
+    else return
+    event.preventDefault()
+  }
   const onPointerDown = (event: React.PointerEvent) => {
     event.preventDefault()
     const start = direction === 'v' ? event.clientX : event.clientY
@@ -100,7 +92,7 @@ export function ResizeHandle({ direction, onResize, getSize, invert = false, min
     setDragging(true)
     const move = (e: PointerEvent) => {
       const delta = (direction === 'v' ? e.clientX : e.clientY) - start
-      onResize(Math.max(min, Math.min(max, startSize + (invert ? -delta : delta))))
+      resize(startSize + (invert ? -delta : delta))
     }
     const up = () => {
       setDragging(false)
@@ -110,5 +102,18 @@ export function ResizeHandle({ direction, onResize, getSize, invert = false, min
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
-  return <div className={`af-resize ${direction} ${dragging ? 'dragging' : ''}`} role="separator" aria-orientation={direction === 'v' ? 'vertical' : 'horizontal'} onPointerDown={onPointerDown} />
+  return (
+    <div
+      className={`af-resize ${direction} ${dragging ? 'dragging' : ''}`}
+      role="separator"
+      tabIndex={0}
+      aria-label={label}
+      aria-orientation={direction === 'v' ? 'vertical' : 'horizontal'}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={Math.round(getSize())}
+      onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
+    />
+  )
 }

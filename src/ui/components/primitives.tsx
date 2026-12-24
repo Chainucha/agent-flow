@@ -33,7 +33,7 @@ export function StatusDot({ status, live }: { status: VisualStatus; live?: boole
 
 export function StatusText({ status }: { status: VisualStatus }) {
   return (
-    <span data-status={status} style={{ color: 'var(--st)', fontWeight: 600 }}>
+    <span data-status={status} style={{ color: 'var(--st-text)', fontWeight: 600 }}>
       {STATUS_LABEL[status]}
     </span>
   )

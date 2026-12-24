@@ -98,6 +98,7 @@ export const NodeShell = memo(function NodeShell({ id, data }: { id: string; dat
         <button
           className="af-node-toggle nodrag"
           title={data.collapsed ? 'Expand' : 'Collapse'}
+          aria-label={`${data.collapsed ? 'Expand' : 'Collapse'} ${data.title}`}
           aria-expanded={!data.collapsed}
           onClick={(event) => {
             event.stopPropagation()

@@ -1,12 +1,13 @@
 // "Needs your answer": what the agent asks, answered right here. Terminal menus are answered by
 // pressing the choice's key; Orca chat sessions get Orca's own answer to the prompt in a local
 // build, and are read-only otherwise (the worker says why).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AgentRecord } from '../../../shared/model.ts'
 import type { PendingChoice, PendingRequest } from '../../../shared/pending.ts'
 import { Icon } from '../../components/Icon.tsx'
-import { Button } from '../../components/primitives.tsx'
+import { Button, isTypingTarget } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
+import { choiceForKey, choiceLabel } from './choice-keys.ts'
 import { QuestionPicker } from './QuestionPicker.tsx'
 
 type Props = { agent: AgentRecord; pending: PendingRequest; onAnswered: () => void }
@@ -17,6 +18,21 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
   const target = pending.target
   const targetKey = target ? (target.kind === 'chat' ? `${target.itemId}@${target.revision}` : target.fingerprint) : ''
   useEffect(() => setBusy(false), [targetKey])
+  const choices = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // On the document, so before the board, which listens on the window and has its own use for 1 and 2.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return
+      const index = choiceForKey(event.key, pending)
+      if (index < 0) return
+      event.preventDefault()
+      // An open dialog or menu keeps the keyboard.
+      if (event.target instanceof Element && event.target.closest('[role=dialog],[role=menu],[role=listbox]')) return
+      choices.current?.querySelectorAll('button')[index]?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [pending])
 
   const send = async (answer: { key?: string; optionIds?: string[] }, label: string, risky: boolean) => {
     if (!target) return
@@ -34,7 +50,8 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
       setBusy(false)
     }
   }
-  const choose = (choice: PendingChoice) => send(target?.kind === 'chat' ? { optionIds: [choice.key] } : { key: choice.key }, choice.label, choice.risky)
+  const labelOf = (choice: PendingChoice) => (target?.kind === 'terminal' ? choiceLabel(choice.label) : choice.label)
+  const choose = (choice: PendingChoice) => send(target?.kind === 'chat' ? { optionIds: [choice.key] } : { key: choice.key }, labelOf(choice), choice.risky)
   const canAnswer = pending.answer.can && Boolean(target)
   // Chat questions are answered by their option ids; a terminal shows its own numbered choices.
   const pickQuestions = target?.kind === 'chat' && pending.questions.length > 0
@@ -67,15 +84,17 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
         ))
       )}
       {pending.choices.length ? (
-        <div className="af-pending-choices" role="group" aria-label="Choices">
+        <div className="af-pending-choices" role="group" aria-label="Choices" ref={choices}>
           {pending.choices.map((choice, i) => (
-            <Button key={choice.key} size="sm" variant={i === 0 ? 'primary' : choice.risky ? 'ghost' : 'default'} disabled={!canAnswer || busy} title={target?.kind === 'terminal' ? `Presses ${choice.key} in the agent’s terminal` : undefined} onClick={() => void choose(choice)}>
+            // Another request is another button: Enter must not answer what came in after the focus.
+            <Button key={[targetKey, pending.title, pending.detail, choice.key].join('|')} size="sm" variant={i === 0 ? 'primary' : choice.risky ? 'ghost' : 'default'} disabled={!canAnswer || busy} title={target?.kind === 'terminal' ? `Presses ${choice.key} in the agent’s terminal` : undefined} onClick={() => void choose(choice)}>
               {target?.kind === 'terminal' ? <span className="af-pending-key">{choice.key}</span> : null}
-              {choice.label}
+              {labelOf(choice)}
             </Button>
           ))}
         </div>
       ) : null}
+      {canAnswer && target?.kind === 'terminal' ? <div className="af-pending-note">Press a number, then Enter to answer.</div> : null}
       {pending.answer.can ? null : (
         <div className="af-pending-note">
           <span>{pending.answer.why}</span>

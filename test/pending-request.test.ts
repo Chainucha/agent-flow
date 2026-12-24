@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { answerPending, readPending } from '../src/worker/pending/pending-request.ts'
 import { answerChatPending, readChatPending } from '../src/worker/local-chat/chat-pending.ts'
 import { parseScreenMenu } from '../src/worker/pending/screen-choices.ts'
-import { lastOpenToolUse } from '../src/worker/pending/transcript-pending.ts'
+import { openToolUses } from '../src/worker/pending/transcript-pending.ts'
 import { makeContext } from './helpers/fake-context.ts'
 import { makeAgent, tempDir } from './helpers/fixtures.ts'
 
@@ -26,7 +26,7 @@ test('reads the menu at the bottom of the screen', () => {
   const menu = parseScreenMenu(CLAUDE_SCREEN)!
   assert.equal(menu.question, 'Bash command npm test Do you want to proceed?')
   assert.deepEqual(menu.choices.map((c) => c.key + ' ' + c.label), ['1 Yes', "2 Yes, and don't ask again for npm", '3 No, and tell Claude what to do (esc)'])
-  assert.match(menu.fingerprint, /^[a-f0-9]{16}$/)
+  assert.equal(menu.context, 'Bash command\nnpm test\nDo you want to proceed?')
 })
 
 test('ignores an old list further up, plain numbered text, and single items', () => {
@@ -51,12 +51,16 @@ async function setup(lines: object[], screen: string[] | (() => string[]), agent
   return { tmp, path, sent, agent, deps }
 }
 
-const toolUse = (name: string, input: object) => ({ type: 'assistant', message: { content: [{ type: 'text', text: 'checking' }, { type: 'tool_use', name, input }] } })
+// Claude writes every call on a line of its own, and each result as soon as it has it.
+const toolUse = (name: string, input: object, id = 'tu_1', message = 'msg_1') => ({ type: 'assistant', message: { id: message, content: [{ type: 'text', text: 'checking' }, { type: 'tool_use', id, name, input }] } })
+const toolResult = (id = 'tu_1') => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content: 'ok' }] } })
+const asks = (...lines: string[]) => ['────────────────────', ' Bash command', '', ...lines.map((line) => `   ${line}`), '', ' Do you want to proceed?', ' ❯ 1. Yes', '   2. No', '', ' Esc to cancel']
+const fingerprintOf = async (s: Awaited<ReturnType<typeof setup>>) => ((await readPending(s.deps, s.agent))!.target as { fingerprint: string }).fingerprint
 
 test('a pending permission shows the command and the screen choices', async () => {
   const s = await setup([toolUse('Bash', { command: 'npm test' })], CLAUDE_SCREEN)
   try {
-    assert.deepEqual(await lastOpenToolUse(s.path), { name: 'Bash', input: { command: 'npm test' } })
+    assert.deepEqual(await openToolUses(s.path), [{ id: 'tu_1', name: 'Bash', input: { command: 'npm test' } }])
     const pending = (await readPending(s.deps, s.agent))!
     assert.equal(pending.kind, 'permission')
     assert.equal(pending.detail, 'npm test')
@@ -83,7 +87,7 @@ test('a question shows its options; a chat session cannot be answered from here'
 })
 
 test('nothing pending when the tool already has its result or the agent is working', async () => {
-  const s = await setup([toolUse('Bash', { command: 'ls' }), { type: 'user', message: { content: [{ type: 'tool_result', content: 'ok' }] } }], [])
+  const s = await setup([toolUse('Bash', { command: 'ls' }), toolResult()], [])
   try {
     assert.equal(await readPending(s.deps, s.agent), null)
     assert.equal(await readPending(s.deps, { ...s.agent, state: 'working' }), null)
@@ -96,7 +100,8 @@ test('answering presses the key only on the same prompt, and asks first for “d
   let screen = CLAUDE_SCREEN
   const s = await setup([toolUse('Bash', { command: 'npm test' })], () => screen)
   try {
-    const { fingerprint } = parseScreenMenu(CLAUDE_SCREEN)!
+    const fingerprint = await fingerprintOf(s)
+    assert.match(fingerprint, /^[a-f0-9]{16}$/)
     const stale = await answerPending(s.deps, s.agent, '1', 'ffffffffffffffff', false)
     assert.equal(!stale.ok && stale.code, 'stale')
     const risky = await answerPending(s.deps, s.agent, '2', fingerprint, false)
@@ -114,6 +119,58 @@ test('answering presses the key only on the same prompt, and asks first for “d
   } finally {
     await s.tmp.cleanup()
   }
+})
+
+test('several calls at once: the card shows the one the terminal asks about', async () => {
+  let screen = asks('git push origin main', 'Publish the branch')
+  const calls = [toolUse('Bash', { command: 'npm test' }, 'tu_1'), toolUse('Bash', { command: 'git push origin main' }, 'tu_2'), toolUse('Read', { file_path: '/repo/notes.md' }, 'tu_3')]
+  const s = await setup([...calls, toolResult('tu_1')], () => screen)
+  try {
+    assert.deepEqual((await openToolUses(s.path)).map((tool) => tool.id), ['tu_2', 'tu_3'])
+    assert.equal((await readPending(s.deps, s.agent))!.detail, 'git push origin main')
+    // A long command is wrapped by the terminal, inside a border.
+    screen = ['╭────────────╮', '│ Read file  │', '│  /repo/no  │', '│ tes.md     │', '│ Proceed?   │', '│ ❯ 1. Yes   │', '│   2. No    │', '╰────────────╯']
+    assert.equal((await readPending(s.deps, s.agent))!.title, 'Wants to use Read')
+  } finally {
+    await s.tmp.cleanup()
+  }
+})
+
+test('a prompt the transcript does not explain shows what the terminal says', async () => {
+  // A subagent asks in its parent's terminal; the parent only has its Agent call open.
+  const s = await setup([toolUse('Agent', { description: 'Clean the build', prompt: 'Remove old files' })], asks('rm -rf dist', 'Delete the build'))
+  try {
+    const pending = (await readPending(s.deps, s.agent))!
+    assert.equal(pending.kind, 'menu')
+    assert.equal(pending.title, 'Do you want to proceed?')
+    assert.equal(pending.detail, 'Bash command\nrm -rf dist\nDelete the build')
+    assert.doesNotMatch(JSON.stringify(pending), /Clean the build/)
+  } finally {
+    await s.tmp.cleanup()
+  }
+})
+
+test('an answer goes only to the command it was given for, though the next prompt has the same words', async () => {
+  for (const known of [true, false]) {
+    let screen = asks('npm test')
+    const s = await setup(known ? [toolUse('Bash', { command: 'npm test' }, 'tu_1'), toolUse('Bash', { command: 'rm -rf dist' }, 'tu_2')] : [], () => screen)
+    try {
+      const forTheTest = await fingerprintOf(s)
+      screen = asks('rm -rf dist')
+      const answer = await answerPending(s.deps, s.agent, '1', forTheTest, false)
+      assert.equal(!answer.ok && answer.code, 'stale')
+      assert.equal(s.sent.length, 0)
+      const next = await answerPending(s.deps, s.agent, '1', await fingerprintOf(s), false)
+      assert.equal(next.ok, true)
+    } finally {
+      await s.tmp.cleanup()
+    }
+  }
+})
+
+test('a clock on the screen does not make the question another one', () => {
+  const at = (seconds: number) => parseScreenMenu([`✻ Working… (${seconds}s · esc to interrupt)`, '', 'Run this?', '', '$ npm test', '', '❯ 1. Yes', '  2. No'])!
+  assert.equal(at(3).context, at(4).context)
 })
 
 function fakeChat(item: object | null) {

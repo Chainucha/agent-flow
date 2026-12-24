@@ -4,10 +4,11 @@ import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { actionsFor } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
+import { useAutoLayout } from '../actions/use-auto-layout.ts'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
 import { isTypingTarget, useNow } from '../components/primitives.tsx'
 import { emptyCache, stabilize } from '../graph/stabilize.ts'
-import { planViewport, READABLE_ZOOM, readableCluster } from '../graph/fit.ts'
+import { keepInView, planViewport, READABLE_ZOOM, readableCluster } from '../graph/fit.ts'
 import { edgeTypes } from '../edges/FlowEdge.tsx'
 import { useStatusColors } from '../state/use-status-colors.ts'
 import { buildRawGraph, layoutPositions, structureKey } from '../graph/build-graph.ts'
@@ -90,6 +91,7 @@ function CanvasInner() {
   const rf = useReactFlow()
   const far = useStore((s) => s.transform[2] < FAR_ZOOM)
   const runAction = useActionRunner()
+  const autoLayout = useAutoLayout()
   const [drag, setDrag] = useState<Record<string, { x: number; y: number }>>({})
   const [selection, setSelection] = useState<Set<string>>(new Set())
   const selectionRef = useRef(selection)
@@ -205,25 +207,38 @@ function CanvasInner() {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`
     if (fittedFor.current === key || !nodes.length) return
     fittedFor.current = key
-    userMoved.current = false
+    userMoved.current = Boolean(viewStore.get().selectedId)
     fit()
-  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit])
-  // Panels opening or closing change the canvas size: refit until the person pans or zooms.
+  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore])
+  // Whoever selects a card is reading that part of the board: the Inspector opening and closing must not move it.
+  useEffect(() => {
+    if (view.selectedId) userMoved.current = true
+  }, [view.selectedId])
+  // Panels opening or closing change the canvas size: refit until the person pans, zooms or selects. After that,
+  // only a selected card that the new size would hide moves the board.
   useEffect(() => {
     const el = containerRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
     let timer: ReturnType<typeof setTimeout> | null = null
+    let size = { width: el.clientWidth, height: el.clientHeight }
+    const settle = () => {
+      const before = size
+      size = { width: el.clientWidth, height: el.clientHeight }
+      if (!userMoved.current) return fit()
+      const selected = rf.getNode(viewStore.get().selectedId ?? '')
+      const camera = selected ? keepInView(rf.getNodesBounds([selected]), rf.getViewport(), before, size) : null
+      if (camera) void rf.setViewport(camera, { duration: 200 })
+    }
     const observer = new ResizeObserver(() => {
-      if (userMoved.current) return
       if (timer) clearTimeout(timer)
-      timer = setTimeout(fit, 120)
+      timer = setTimeout(settle, 120)
     })
     observer.observe(el)
     return () => {
       observer.disconnect()
       if (timer) clearTimeout(timer)
     }
-  }, [fit])
+  }, [fit, rf, viewStore])
 
   // Center a node another part of the UI asked for (e.g. the needs-attention list).
   useEffect(
@@ -335,7 +350,7 @@ function CanvasInner() {
         userMoved.current = true
         void rf.fitView({ padding: 0.15, duration: 300 })
       }
-      else if (event.key === 'l') viewStore.resetLayout()
+      else if (event.key === 'l') autoLayout()
       else if (event.key === '1') viewStore.set({ mode: 'hierarchy' })
       else if (event.key === '2') viewStore.set({ mode: 'workflow' })
       else if (event.key === 'Escape') {
@@ -350,7 +365,7 @@ function CanvasInner() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [rf, viewStore]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rf, viewStore, autoLayout]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Select one card, keep it in view, and put keyboard focus on it. */
   const selectCard = (id: string | null) => {

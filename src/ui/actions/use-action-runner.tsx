@@ -35,7 +35,7 @@ export function useActionRunner(): (action: EntityAction) => void {
             action.kind === 'agent.stop'
               ? { title: 'Stop this worker?', message: 'Orca stops the worker’s agent terminal and its helpers. The worktree and its files are kept.', label: 'Stop worker', danger: true }
               : action.kind === 'task.cancel'
-                ? { title: 'Cancel this task?', message: 'Agent Flow stops the task’s running worker, then marks the task cancelled. A later retry can reopen it.', label: 'Cancel task', danger: true }
+                ? { title: 'Cancel this task?', message: 'Agent Flow stops the task’s running worker, then marks the task cancelled. A later retry can reopen it.', label: 'Cancel task', danger: true, dismiss: 'Go back' }
                 : undefined
           void runCommand(action.kind as CommandKind, action.params, confirm)
         }

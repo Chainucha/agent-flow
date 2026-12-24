@@ -4,6 +4,7 @@ import { buildParallelPrompt, buildTeamPrompt } from '../src/shared/prompt-actio
 import { AGENT_TEAM_TEMPLATE, PARALLEL_SUBAGENTS_TEMPLATE } from '../src/shared/prompt-actions/templates.ts'
 import { terminalText } from '../src/worker/commands/terminal-paste.ts'
 import { initialTeam } from '../src/ui/dialogs/launch-run/last-team.ts'
+import { stillNeeded, suggestWorkspace } from '../src/ui/dialogs/launch-run/run-draft.ts'
 
 test('templates use each placeholder exactly once and no line starts like an agent command', () => {
   const marks = (t: string) => [...t.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort()
@@ -34,4 +35,21 @@ test('the remembered team drops agents that are no longer available', () => {
   assert.deepEqual(initialTeam(['claude', 'codex'], { agents: ['codex', 'cursor'], primary: 'cursor' }), { agents: ['codex'], primary: 'codex' })
   assert.deepEqual(initialTeam(['codex', 'claude'], null), { agents: ['claude'], primary: 'claude' })
   assert.deepEqual(initialTeam([], null), { agents: [], primary: '' })
+})
+
+test('a run starts where the person is, then where the last one started, then in the newest Git workspace', () => {
+  const newestFirst = [{ id: 'notes', kind: 'folder' as const }, { id: 'shop', kind: 'worktree' as const }, { id: 'api', kind: 'worktree' as const }]
+  assert.equal(suggestWorkspace(newestFirst, [null, 'api', 'shop']), 'api')
+  assert.equal(suggestWorkspace(newestFirst, [undefined, 'deleted', 'notes']), 'notes')
+  assert.equal(suggestWorkspace(newestFirst, [null, null]), 'shop')
+  assert.equal(suggestWorkspace([newestFirst[0]], []), 'notes')
+  assert.equal(suggestWorkspace([], ['api']), '')
+})
+
+test('the form names the first thing it still needs', () => {
+  const form = { prompt: 'Fix the login', primary: 'claude', workspaceId: 'shop' }
+  assert.equal(stillNeeded(form), null)
+  assert.match(stillNeeded({ ...form, prompt: ' \n' })!, /what the team should do/)
+  assert.match(stillNeeded({ ...form, primary: '' })!, /agent/)
+  assert.match(stillNeeded({ ...form, workspaceId: '' })!, /workspace/)
 })

@@ -4,7 +4,8 @@
 import { createServer, type ServerResponse } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, resolve, sep } from 'node:path'
-import type { FlowEvent } from '../../src/shared/events.ts'
+import { applyPatch, type FlowDelta, type FlowEvent } from '../../src/shared/events.ts'
+import type { GateRecord } from '../../src/shared/model.ts'
 import { TEAM_AGENTS } from '../../src/shared/prompt-actions/agents.ts'
 import { denseFixture, FIXTURE_PNG, fixtureConversation, fixtureHistory, fixtureState, fixtureSubagents, realFixture } from './fixture-data.ts'
 
@@ -34,8 +35,26 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
     for (const stream of streams) stream.write(`event: output\ndata: ${JSON.stringify({ agentId: 'w_live' })}\n\n`)
   }
 
+  /** One ordered live update. */
+  const push = (patches: FlowDelta['patches']) => {
+    for (const patch of patches) applyPatch(state, patch)
+    const delta: FlowDelta = { fromSeq: state.seq, toSeq: state.seq + 1, patches, events: [] }
+    state.seq += 1
+    for (const stream of streams) stream.write(`event: delta\ndata: ${JSON.stringify(delta)}\n\n`)
+  }
+  const putGate = (value: GateRecord) => {
+    const task = state.tasks[value.taskId ?? '']
+    push([{ entity: 'gate', id: value.id, value }, ...(task ? [{ entity: 'task' as const, id: task.id, value: { ...task, gateIds: [...new Set([...task.gateIds, value.id])] } }] : [])])
+  }
+
   const answer = (kind: string, params: Record<string, unknown>): unknown => {
     switch (kind) {
+      case 'gate.resolve': {
+        const gate = state.gates[String(params.gateId)]
+        // The real worker hears of it with its next look at Orca, not at once.
+        if (gate) setTimeout(() => putGate({ ...gate, status: 'resolved', resolution: String(params.resolution) }), 1200)
+        return { done: true }
+      }
       case 'history.list':
         return history.list
       case 'history.load':
@@ -96,6 +115,18 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
       starOn = true
       return json(res, { ok: true })
     }
+    // A decision opens (`task`: the task it belongs to, if Orca said so), or gets its `answer` in the coordinator.
+    if (url.pathname === '/__test/gate' && req.method === 'POST') {
+      const [id, taskId, question, resolution] = ['id', 'task', 'question', 'answer'].map((key) => url.searchParams.get(key))
+      const gate = state.gates[id!] ?? { id: id!, taskId, question, createdAt: Date.now() - 60_000 }
+      putGate({ ...gate, status: resolution === null ? 'pending' : 'resolved', resolution })
+      return json(res, { ok: true })
+    }
+    // The browser dashboard loses its controls, or gets them back with ?on=1.
+    if (url.pathname === '/__test/controls' && req.method === 'POST') {
+      push([{ entity: 'capabilities', id: 'capabilities', value: { ...state.capabilities, dashboardControls: url.searchParams.get('on') === '1' } }])
+      return json(res, { ok: true })
+    }
     // One agent changes state (e.g. becomes blocked), as a single live update.
     if (url.pathname === '/__test/agent-state' && req.method === 'POST') {
       const agent = state.agents[url.searchParams.get('id') ?? '']
@@ -154,6 +185,8 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
       if (Buffer.concat(chunks).length > 66_560) return json(res, { ok: false, error: { code: 'too_large', message: 'Request body too large.' } })
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { kind: string; params?: Record<string, unknown>; confirmed?: boolean }
       commands.push({ kind: body.kind, params: body.params ?? {}, confirmed: body.confirmed === true })
+      // Orca says no to whatever says so in its text.
+      if (JSON.stringify(body.params ?? {}).includes('[refuse this]')) return json(res, { ok: false, error: { code: 'action_failed', message: '[Test fixture] Orca is busy. Try again.' } })
       const result = answer(body.kind, body.params ?? {})
       return json(res, result === null ? { ok: false, error: { code: 'not_found', message: 'No such saved run.' } } : { ok: true, result })
     }

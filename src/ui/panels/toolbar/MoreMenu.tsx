@@ -32,7 +32,7 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
       choice('All projects', view.filters.projectKey === 'all', () => viewStore.setFilters({ projectKey: 'all' })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ])
-  groups.push(actions.map(({ title, icon, onClick, pressed }) => ({ label: title, icon: pressed ? ('check' as const) : icon, onSelect: onClick })))
+  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? ('check' as const) : icon, disabled, onSelect: onClick })))
   return <Menu wide align="end" trigger={<MoreTrigger />} items={groups.flatMap((group, i) => (i ? ['separator' as const, ...group] : group))} />
 }
 

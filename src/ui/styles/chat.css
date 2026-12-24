@@ -1,7 +1,7 @@
 /* Chat, styled after Orca's own chat tab (spacing, sizes and color mixes taken from Orca's
    renderer). Colors derive from the theme tokens, so light, dark and Orca's theme all work. */
 /* The message box also appears without a conversation (no output yet, plain terminals). */
-.af-chat, .af-chat-composer {
+.af-chat, .af-chat-composer, .af-pending {
   --chat-fg: color-mix(in srgb, var(--af-fg) 82%, var(--af-card));
   --chat-strong: color-mix(in srgb, var(--af-fg) 92%, var(--af-card));
   --chat-faint: var(--af-muted-fg);
@@ -44,7 +44,7 @@
 .af-chat-time { font-size: var(--af-text-xs); color: var(--chat-faint); white-space: nowrap; font-variant-numeric: tabular-nums; padding: 0 2px; }
 .af-chat-icon-btn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 0; background: transparent; color: var(--chat-faint); cursor: pointer; }
 .af-chat-icon-btn:hover { background: var(--af-accent); color: var(--af-accent-fg); }
-.af-chat-icon-btn:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+.af-chat-icon-btn:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 .af-chat-icon-btn.copied { color: var(--af-done-text); }
 
 /* Markdown */
@@ -74,7 +74,7 @@
 /* Tool calls and thinking: quiet one-line rows */
 .af-chat-disclosure, .af-chat-tool-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; padding: 2px 0; border: 0; background: transparent; text-align: left; font: inherit; font-size: var(--af-text-md); line-height: 1.625; color: var(--chat-faint); cursor: pointer; border-radius: 8px; min-width: 0; }
 .af-chat-disclosure:hover, .af-chat-tool-row:hover { color: var(--chat-fg); }
-.af-chat-disclosure:focus-visible, .af-chat-tool-row:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+.af-chat-disclosure:focus-visible, .af-chat-tool-row:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 .af-chat-tool-row { gap: 8px; }
 .af-chat-tool-verb { flex: none; }
 .af-chat-tool-target { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--chat-fg); }
@@ -120,17 +120,17 @@
 .af-chat-toolbar-end { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .af-chat-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; font-size: var(--af-text-xs); color: var(--chat-faint); white-space: nowrap; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; cursor: default; }
 .af-chat-pill:hover { background: var(--af-accent); }
-.af-chat-pill:focus-visible { outline: 2px solid var(--af-ring); }
+.af-chat-pill:focus-visible { outline: 2px solid var(--af-focus); }
 .af-chat-pill b { font-weight: 500; color: var(--chat-fg); }
 .af-chat-send { width: 32px; height: 32px; border-radius: 999px; border: 0; background: var(--af-primary); color: var(--af-primary-fg); display: grid; place-items: center; cursor: pointer; flex: none; transition: opacity .15s ease; }
 .af-chat-send:hover:not(:disabled) { background: color-mix(in srgb, var(--af-primary) 90%, transparent); }
 .af-chat-send:disabled { opacity: .5; cursor: not-allowed; }
-.af-chat-send:focus-visible { outline: 3px solid color-mix(in srgb, var(--af-ring) 50%, transparent); }
+.af-chat-send:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 2px; }
 .af-chat-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--af-primary-fg) 40%, transparent); border-top-color: var(--af-primary-fg); animation: af-spin .8s linear infinite; }
 .af-chat-composer-error { max-width: 46rem; margin: 6px auto 0; font-size: var(--af-text-xs); color: var(--af-failed-text); }
 
 /* Status pill in the output header */
-.af-chat-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--af-text-xs); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--st, var(--af-ready)) 14%, transparent); color: var(--st-text, var(--af-muted-fg)); }
+.af-chat-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--af-text-xs); padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--st, var(--af-ready)) 14%, transparent); color: color-mix(in srgb, var(--st-text, var(--af-muted-fg)) 80%, var(--af-fg)); }
 .af-chat-status .af-dot { background: var(--st); }
 .af-chat-status.working .af-dot { animation: af-pulse 1.6s infinite; box-shadow: 0 0 0 0 color-mix(in srgb, var(--st) 60%, transparent); }
 
@@ -161,6 +161,9 @@
 .af-pending-tag { margin-left: auto; flex: none; font-size: var(--af-text-xs); color: var(--af-blocked-text, var(--af-blocked)); }
 .af-pending-detail { max-height: 140px; margin: 0; }
 .af-pending-question p { margin: 0; }
+.af-decision p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.af-decision[data-settled] { border-color: var(--af-border); background: var(--af-card); }
+.af-decision[data-settled] header svg { color: var(--af-done); }
 .af-pending-question ul { margin: 4px 0 0; padding-left: 18px; color: var(--chat-faint); }
 .af-pending-question { border: 0; margin: 0; padding: 0; min-width: 0; }
 .af-pending-questions { display: grid; gap: 10px; }
@@ -168,8 +171,8 @@
 .af-pending-options { display: grid; gap: 6px; }
 .af-pending-option { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--af-border); background: var(--af-card); color: var(--chat-fg); font: inherit; text-align: left; cursor: pointer; }
 .af-pending-option:hover:not(:disabled) { background: var(--af-accent); }
-.af-pending-option:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
-.af-pending-option[aria-checked=true] { border-color: var(--af-ring); box-shadow: inset 0 0 0 1px var(--af-ring); }
+.af-pending-option:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
+.af-pending-option[aria-checked=true] { border-color: var(--af-focus); box-shadow: inset 0 0 0 1px var(--af-focus); }
 .af-pending-option:disabled { opacity: .55; cursor: not-allowed; }
 .af-pending-option b { display: block; font-weight: 500; }
 .af-pending-option small { display: block; margin-top: 2px; font-size: var(--af-text-xs); color: var(--chat-faint); }
@@ -191,7 +194,7 @@
 @container (max-width: 420px) { .af-chat-route { display: none; } }
 .af-prompt-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--af-border); background: transparent; color: var(--chat-fg); font: inherit; font-size: var(--af-text-xs); cursor: pointer; white-space: nowrap; }
 .af-prompt-chip:hover:not([aria-disabled=true]):not([aria-pressed=true]) { background: var(--af-accent); }
-.af-prompt-chip:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+.af-prompt-chip:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 /* aria-pressed: the tooltip around the chip replaces its data-state. */
 .af-prompt-chip[aria-pressed=true] { background: var(--af-primary); color: var(--af-primary-fg); border-color: transparent; }
 .af-prompt-chip[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
