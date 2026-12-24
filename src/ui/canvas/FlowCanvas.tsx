@@ -24,7 +24,7 @@ import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
 import { createMotion, MotionContext, prefersReducedMotion } from '../state/motion.ts'
 import { layoutKey } from '../state/view-store.ts'
-import { shortcutKey } from '../state/shortcuts.ts'
+import { shortcutKey, useKeyHint } from '../state/shortcuts.ts'
 import { isGivingFocusBack, onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { EmptyBoard } from './EmptyBoard.tsx'
@@ -91,6 +91,7 @@ function CanvasInner() {
   const view = useViewState()
   // Activity windows are 15 s; re-evaluate every 2 s (the canvas itself never re-renders per second).
   const nowBucket = useNow(true, 2000)
+  const keyHint = useKeyHint()
   const rf = useReactFlow()
   const far = useStore((s) => s.transform[2] < FAR_ZOOM)
   const runAction = useActionRunner()
@@ -375,7 +376,7 @@ function CanvasInner() {
         return
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      const single = shortcutKey(event, viewStore)
+      const single = shortcutKey(event)
       if (single === 'f') {
         userMoved.current = true
         void rf.fitView({ padding: 0.15, duration: 300 })
@@ -526,7 +527,7 @@ function CanvasInner() {
                 userMoved.current = true
               }}
             >
-              <ControlButton title="Auto-layout (l)" aria-label="Auto-layout" onClick={autoLayout}>
+              <ControlButton title={`Auto-layout${keyHint('l')}`} aria-label="Auto-layout" onClick={autoLayout}>
                 <Icon name="layout" size={12} />
               </ControlButton>
             </Controls>

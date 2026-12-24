@@ -1,11 +1,13 @@
 import {
+  setSingleKeys,
+  useSingleKeys
+} from "./chunk-F64BMGRS.js";
+import {
   Dialog,
   Switch,
   __toESM,
-  require_jsx_runtime,
-  useApp,
-  useViewState
-} from "./chunk-ALKCYMEZ.js";
+  require_jsx_runtime
+} from "./chunk-3CYDQWLH.js";
 
 // src/ui/dialogs/ShortcutsDialog.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
@@ -41,8 +43,7 @@ var GROUPS = [
   }
 ];
 function ShortcutsDialog({ onClose }) {
-  const { viewStore } = useApp();
-  const { singleKeys } = useViewState();
+  const singleKeys = useSingleKeys();
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: "Keyboard shortcuts", onClose, children: [
     GROUPS.map(({ title, shortcuts }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "af-keys", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: title }),
@@ -54,8 +55,8 @@ function ShortcutsDialog({ onClose }) {
         ] })
       ] }, does)) })
     ] }, title)),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Switch, { checked: singleKeys, onChange: (on) => viewStore.set({ singleKeys: on }), label: "Use shortcuts of a single key" }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted af-small", children: "Turn this off if you control the computer by voice, or press keys by accident. Everything here can also be clicked." })
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Switch, { checked: singleKeys, onChange: setSingleKeys, label: "Use shortcuts of a single key" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted af-small", children: "Turn this off if you control the computer by voice, or press keys by accident. Everything here can also be clicked. The browser dashboard and Orca each remember their own choice." })
   ] });
 }
 export {

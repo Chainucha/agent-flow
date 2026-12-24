@@ -2,7 +2,7 @@
 import { useCallback, useEffect } from 'react'
 import { ShortcutsDialog } from '../lazy.tsx'
 import { useApp } from './app-context.tsx'
-import { keyboardTaken, shortcutKey } from './shortcuts.ts'
+import { shortcutKey } from './shortcuts.ts'
 
 export function useOpenShortcutList(): () => void {
   const { openDialog } = useApp()
@@ -10,15 +10,14 @@ export function useOpenShortcutList(): () => void {
 }
 
 export function useShortcutListKey(): void {
-  const { viewStore } = useApp()
   const open = useOpenShortcutList()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (shortcutKey(event, viewStore) !== '?' || keyboardTaken()) return
+      if (shortcutKey(event) !== '?') return
       event.preventDefault()
       open()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [viewStore, open])
+  }, [open])
 }

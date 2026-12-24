@@ -1,11 +1,16 @@
 import {
+  shortcutKey,
+  useKeyHint,
+  useSingleKeys
+} from "./chunks/chunk-F64BMGRS.js";
+import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-W2JGEGGY.js";
+} from "./chunks/chunk-EMSNIFPC.js";
 import {
   AgentLogo
-} from "./chunks/chunk-MRDRIZ7S.js";
+} from "./chunks/chunk-ZG5U46BU.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -60,14 +65,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-7OZUPAQW.js";
+} from "./chunks/chunk-5FKOUEF5.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-I54VZM2Q.js";
+} from "./chunks/chunk-PIMME3HV.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -78,10 +83,17 @@ import {
 } from "./chunks/chunk-J2NGHOWN.js";
 import {
   Select
-} from "./chunks/chunk-VFY2J5ZA.js";
-import "./chunks/chunk-LHS6KCDW.js";
+} from "./chunks/chunk-F5GQGS2Q.js";
+import "./chunks/chunk-YZBCKOQA.js";
 import {
   AppProvider,
+  newRequestId,
+  useApp,
+  useFlowView,
+  useToasts,
+  useViewState
+} from "./chunks/chunk-2WQXLABT.js";
+import {
   Button,
   Chip,
   ContextMenu,
@@ -117,7 +129,6 @@ import {
   holdClock,
   isFinished,
   isTypingTarget,
-  newRequestId,
   require_jsx_runtime,
   require_react,
   require_react_dom,
@@ -125,12 +136,8 @@ import {
   shortModel,
   taskStatus,
   timeAgo,
-  useApp,
-  useFlowView,
-  useNow,
-  useToasts,
-  useViewState
-} from "./chunks/chunk-ALKCYMEZ.js";
+  useNow
+} from "./chunks/chunk-3CYDQWLH.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26972,18 +26979,18 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-DBYACCXD.js");
+var dialogs = () => import("./chunks/ActionDialogs-ORYOGFTL.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-CFYJNE4V.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-MHJ24QIV.js"), "ProjectsDialog");
-var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-TTTYTYEA.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-OSHQWHRI.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-CCPNBALS.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6CXDFH4D.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-D5LJQKHN.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-C7SBSGZU.js"), "ProjectsDialog");
+var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-EGFI43UX.js"), "ShortcutsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-XKRQTRVA.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-NHYZOPKL.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-LG2ZXOK3.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28076,13 +28083,6 @@ var nodeTypes = {
   project: ProjectNode
 };
 
-// src/ui/state/shortcuts.ts
-function shortcutKey(event, viewStore) {
-  const alone = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-  return alone && !event.defaultPrevented && viewStore.get().singleKeys && !isTypingTarget(event.target) ? event.key : null;
-}
-var keyboardTaken = () => Boolean(document.querySelector("[role=dialog]:not(.af-star), [role=menu], [role=listbox]"));
-
 // src/ui/panels/toolbar/StartRunButton.tsx
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
 function StartRunButton({ iconOnly }) {
@@ -28332,6 +28332,7 @@ function CanvasInner() {
   const flow = useFlowView();
   const view = useViewState();
   const nowBucket = useNow(true, 2e3);
+  const keyHint = useKeyHint();
   const rf = useReactFlow();
   const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
@@ -28570,7 +28571,7 @@ function CanvasInner() {
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const single = shortcutKey(event, viewStore);
+      const single = shortcutKey(event);
       if (single === "f") {
         userMoved.current = true;
         void rf.fitView({ padding: 0.15, duration: 300 });
@@ -28706,7 +28707,7 @@ function CanvasInner() {
                   onFitView: () => {
                     userMoved.current = true;
                   },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ControlButton, { title: "Auto-layout (l)", "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "layout", size: 12 }) })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ControlButton, { title: `Auto-layout${keyHint("l")}`, "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "layout", size: 12 }) })
                 }
               )
             ]
@@ -28800,7 +28801,7 @@ function useNextKey(viewStore) {
   const items = useAttention();
   (0, import_react21.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "n" || event.repeat || keyboardTaken()) return;
+      if (shortcutKey(event) !== "n" || event.repeat) return;
       const next = nextAttention(items, viewStore.get().selectedId);
       if (!next) return;
       event.preventDefault();
@@ -29097,6 +29098,7 @@ var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
 function AgentSearch() {
   const { viewStore } = useApp();
   const { search } = useViewState().filters;
+  const keyHint = useKeyHint();
   const onKeyDown = (event) => {
     const input = event.currentTarget;
     if (event.key === "Escape" && !input.value) return input.blur();
@@ -29109,7 +29111,7 @@ function AgentSearch() {
   };
   return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-search", children: [
     /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "search", size: 13 }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("input", { className: "af-input", type: "search", placeholder: "Find an agent (/)", "aria-label": "Find an agent", title: "Enter opens the first match", value: search, onChange: (e) => viewStore.setFilters({ search: e.target.value }), onKeyDown })
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("input", { className: "af-input", type: "search", placeholder: `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", title: "Enter opens the first match", value: search, onChange: (e) => viewStore.setFilters({ search: e.target.value }), onKeyDown })
   ] });
 }
 function useTopOnSearch() {
@@ -29612,7 +29614,8 @@ function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
 // src/ui/chat/pending/PendingRequestCard.tsx
 var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
-  const { runCommand, toast, viewStore } = useApp();
+  const { runCommand, toast } = useApp();
+  const singleKeys = useSingleKeys();
   const [busy, setBusy] = (0, import_react31.useState)(false);
   const target = pending2.target;
   const targetKey = target ? target.kind === "chat" ? `${target.itemId}@${target.revision}` : target.fingerprint : "";
@@ -29620,15 +29623,14 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
   const choices = (0, import_react31.useRef)(null);
   (0, import_react31.useEffect)(() => {
     const onKey = (event) => {
-      const index2 = choiceForKey(shortcutKey(event, viewStore) ?? "", pending2);
+      const index2 = choiceForKey(shortcutKey(event) ?? "", pending2);
       if (index2 < 0) return;
       event.preventDefault();
-      if (event.target instanceof Element && event.target.closest("[role=dialog],[role=menu],[role=listbox]")) return;
       choices.current?.querySelectorAll("button")[index2]?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [pending2, viewStore]);
+  }, [pending2]);
   const send = async (answer, label, risky) => {
     if (!target) return;
     setBusy(true);
@@ -29678,7 +29680,7 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
         labelOf(choice)
       ] }, [targetKey, pending2.title, pending2.detail, choice.key].join("|"))
     )) }) : null,
-    canAnswer && target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-pending-note", children: "Press a number, then Enter to answer." }) : null,
+    canAnswer && singleKeys && target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-pending-note", children: "Press a number, then Enter to answer." }) : null,
     pending2.answer.can ? null : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-pending-note", children: [
       /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { children: pending2.answer.why }),
       agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", icon: "terminal", onClick: () => void runCommand("terminal.focus", { terminalId: agent.terminalId }), children: "Open terminal" }) : null
@@ -30002,12 +30004,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react37 = __toESM(require_react(), 1);
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-5S32YT4B.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-QDH66CIF.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react37.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-5S32YT4B.js");
+  void import("./chunks/AgentChat-QDH66CIF.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30408,6 +30410,7 @@ function EntityInspector({ onBack }) {
   const { viewStore, client } = useApp();
   const { state, events, mode } = useFlowView();
   const view = useViewState();
+  const keyHint = useKeyHint();
   const [tab, setTab] = (0, import_react41.useState)("overview");
   const entity = (0, import_react41.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
   (0, import_react41.useEffect)(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === "output" || t === "git" ? t : "overview")), [view.selectedId]);
@@ -30436,7 +30439,7 @@ function EntityInspector({ onBack }) {
     /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-panel-head", children: [
       onBack ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "grow", title, children: title }),
-      next ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: needed ? void 0 : "primary", "aria-label": `Next that needs you: ${next.title}`, title: `${next.title}: ${next.detail} (n)`, onClick: () => openAttention(viewStore, next), children: "Next" }) : null,
+      next ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: needed ? void 0 : "primary", "aria-label": `Next that needs you: ${next.title}`, title: `${next.title}: ${next.detail}${keyHint("n")}`, onClick: () => openAttention(viewStore, next), children: "Next" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => closeInspector(viewStore) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
@@ -30868,7 +30871,7 @@ function openSearch(viewStore, compact) {
 function useSearchKey(viewStore, compact) {
   (0, import_react43.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "/" || keyboardTaken()) return;
+      if (shortcutKey(event) !== "/") return;
       event.preventDefault();
       openSearch(viewStore, compact);
     };
@@ -30883,10 +30886,11 @@ function ExplorerRail() {
   const { viewStore } = useApp();
   const { loaded } = useFlowView();
   const { search } = useViewState().filters;
+  const keyHint = useKeyHint();
   const counts = sectionCounts(useAgentGroups(), useBoardLists());
   return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
     /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => setSidebarOpen(viewStore, true) }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "search", title: search ? `Find an agent: \u201C${search}\u201D` : "Find an agent (/)", "aria-label": "Find an agent", "aria-pressed": Boolean(search), onClick: () => openSearch(viewStore, false) }),
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "search", title: search ? `Find an agent: \u201C${search}\u201D` : `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", "aria-pressed": Boolean(search), onClick: () => openSearch(viewStore, false) }),
     /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
     SECTIONS.map(({ id: id2, title, icon }) => {
       const count = counts[id2];
@@ -31018,17 +31022,16 @@ function useOpenShortcutList() {
   return (0, import_react45.useCallback)(() => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ShortcutsDialog, { onClose: close })), [openDialog]);
 }
 function useShortcutListKey() {
-  const { viewStore } = useApp();
   const open = useOpenShortcutList();
   (0, import_react45.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "?" || keyboardTaken()) return;
+      if (shortcutKey(event) !== "?") return;
       event.preventDefault();
       open();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [viewStore, open]);
+  }, [open]);
 }
 
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
@@ -31102,6 +31105,7 @@ function Toolbar() {
   const { viewStore, surface } = useApp();
   const flow = useFlowView();
   const view = useViewState();
+  const keyHint = useKeyHint();
   const openDashboard = useOpenDashboard();
   const actions = useToolbarActions();
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
@@ -31123,8 +31127,8 @@ function Toolbar() {
         value: view.mode,
         onChange: (mode) => viewStore.set({ mode }),
         options: [
-          { value: "hierarchy", label: "Hierarchy", title: "Agent hierarchy (1)" },
-          { value: "workflow", label: "Workflow", title: "Workflow execution (2)" }
+          { value: "hierarchy", label: "Hierarchy", title: `Agent hierarchy${keyHint("1")}` },
+          { value: "workflow", label: "Workflow", title: `Workflow execution${keyHint("2")}` }
         ]
       }
     ) : null,
@@ -31144,7 +31148,7 @@ function Toolbar() {
     showSummary && level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
     level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(ProjectSelect, {}) : null,
     level < 2 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(GroupingToggle, {}) : null,
-    searchAway ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: view.filters.search ? `Find an agent: \u201C${view.filters.search}\u201D` : "Find an agent (/)", "aria-label": "Find an agent", "aria-pressed": Boolean(view.filters.search), onClick: () => openSearch(viewStore, true) }) : null,
+    searchAway ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: view.filters.search ? `Find an agent: \u201C${view.filters.search}\u201D` : `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", "aria-pressed": Boolean(view.filters.search), onClick: () => openSearch(viewStore, true) }) : null,
     level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       Segmented,
       {
