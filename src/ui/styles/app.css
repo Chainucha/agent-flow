@@ -180,6 +180,8 @@ b, strong { font-weight: 600; }
 .af-small { font-size: var(--af-text-xs); }
 .af-mono { font-family: var(--af-mono); font-size: var(--af-text-xs); }
 .af-empty { display: grid; place-items: center; text-align: center; padding: 24px; color: var(--af-muted-fg); gap: 8px; }
+.af-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.af-empty-actions .af-btn { height: 28px; }
 .af-empty h3 { margin: 0; color: var(--af-fg); font-size: var(--af-text-md); font-weight: 600; }
 
 /* status → --st */

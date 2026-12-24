@@ -965,6 +965,16 @@ strong {
   color: var(--af-muted-fg);
   gap: 8px;
 }
+.af-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.af-empty-actions .af-btn {
+  height: 28px;
+}
 .af-empty h3 {
   margin: 0;
   color: var(--af-fg);

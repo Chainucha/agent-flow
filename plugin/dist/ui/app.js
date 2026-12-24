@@ -26873,7 +26873,7 @@ function NodeResizer({ nodeId, isVisible = true, handleClassName, handleStyle, l
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_react19 = __toESM(require_react(), 1);
+var import_react20 = __toESM(require_react(), 1);
 
 // src/ui/actions/entity-actions.ts
 var VIEW_ONLY = "View-only browser dashboard: use the Agent Flow panel in Orca, or turn on \u201CAllow controls from the browser dashboard\u201D in Agent Flow settings.";
@@ -28082,34 +28082,115 @@ function shortcutKey(event, viewStore) {
 }
 var keyboardTaken = () => Boolean(document.querySelector("[role=dialog]:not(.af-star), [role=menu], [role=listbox]"));
 
-// src/ui/panels/toolbar/StartRunButton.tsx
+// src/ui/panels/AttentionButton.tsx
+var import_react16 = __toESM(require_react(), 1);
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+var ATTENTION_ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
+var ATTENTION_STATUS = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
+function useAttention() {
+  const { state, mode } = useFlowView();
+  const now3 = useNow(true, 3e4);
+  return (0, import_react16.useMemo)(() => mode === "live" ? attentionItems(state, now3) : [], [state, mode, now3]);
+}
+function useNextKey(viewStore) {
+  const items = useAttention();
+  (0, import_react16.useEffect)(() => {
+    const onKey = (event) => {
+      if (shortcutKey(event, viewStore) !== "n" || event.repeat || keyboardTaken()) return;
+      const next = nextAttention(items, viewStore.get().selectedId);
+      if (!next) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openAttention(viewStore, next, { toAnswer: false });
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [items, viewStore]);
+}
+function openAttention(viewStore, item, { toAnswer = true } = {}) {
+  if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
+  viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
+  requestFocus(item.selectId);
+  showQuestion(toAnswer);
+}
+var AttentionTrigger = (0, import_react16.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
+  return (
+    // The visible "need you" text is hidden on narrow toolbars; the accessible name always says it.
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "alert", size: 13 }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: count }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "af-attention-label", children: [
+        "need",
+        count > 1 ? "" : "s",
+        " you"
+      ] })
+    ] })
+  );
+});
+function AttentionButton() {
+  const { viewStore } = useApp();
+  const items = useAttention();
+  const now3 = useNow(true, 3e4);
+  if (!items.length) return null;
+  const urgent = items.some((item) => item.kind === "blocked" || item.kind === "gate");
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    Menu,
+    {
+      wide: true,
+      label: "Needs you",
+      trigger: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AttentionTrigger, { count: items.length, urgent }),
+      items: items.slice(0, 30).map((item) => ({
+        label: item.title,
+        description: item.detail,
+        meta: item.since ? timeAgo(item.since, now3) : void 0,
+        icon: ATTENTION_ICON[item.kind],
+        status: ATTENTION_STATUS[item.kind],
+        onSelect: () => openAttention(viewStore, item)
+      }))
+    }
+  );
+}
+
+// src/ui/panels/toolbar/StartRunButton.tsx
+var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
 function StartRunButton({ iconOnly }) {
   const { openDialog } = useApp();
   const blocked = useLaunchBlocked();
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly, disabled: Boolean(blocked), title: blocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" });
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly, disabled: Boolean(blocked), title: blocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" });
 }
 
 // src/ui/canvas/EmptyBoard.tsx
-var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
 function EmptyBoard() {
   const { viewStore } = useApp();
   const { loaded, error, state, mode: source } = useFlowView();
   const view = useViewState();
   const { mode, filters } = view;
-  const show = (label, change) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { onClick: () => viewStore.setFilters(change), children: label });
-  const [title, below] = !loaded ? [error ? "Not connected" : "Connecting to Orca\u2026", error] : mode === "hierarchy" && !Object.keys(state.agents).length ? ["No agents yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: "Start one in Orca and it shows up here." }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartRunButton, {})
-  ] })] : mode === "workflow" && !Object.keys(state.tasks).length ? ["No tasks yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: "This view shows the tasks of a run. Start one and they appear here." }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartRunButton, {})
-  ] })] : hiddenByActive(state, view, Date.now(), { foldFinished: source === "live" }) ? ["Nothing is running right now.", show("Show all", { activeOnly: false })] : filters.runId !== "all" || filters.projectKey !== "all" ? ["Nothing here matches these filters", show("Clear filters", { runId: "all", projectKey: "all" })] : ["Nothing to show", "Everything here has been put away. It is still under Finished, or in History."];
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(EmptyState, { title, children: below }) });
+  const show = (label, change) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { onClick: () => viewStore.setFilters(change), children: label });
+  const [title, below] = !loaded ? [error ? "Not connected" : "Connecting to Orca\u2026", error] : mode === "hierarchy" && !Object.keys(state.agents).length ? ["No agents yet", /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: "Start one in Orca and it shows up here." }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {})
+  ] })] : mode === "workflow" && !Object.keys(state.tasks).length ? ["No tasks yet", /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: "This view shows the tasks of a run. Start one and they appear here." }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {})
+  ] })] : hiddenByActive(state, view, Date.now(), { foldFinished: source === "live" }) ? ["Nothing is running right now", /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Quiet, { children: show("Show all", { activeOnly: false }) })] : filters.runId !== "all" || filters.projectKey !== "all" ? ["Nothing here matches these filters", show("Clear filters", { runId: "all", projectKey: "all" })] : ["Nothing to show", "Everything here has been put away. It is still under Finished, or in History."];
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(EmptyState, { title, children: below }) });
+}
+function Quiet({ children: children2 }) {
+  const { viewStore } = useApp();
+  const needing = useAttention();
+  const [first] = needing;
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: !first ? "Start a run, or look at what has finished." : needing.length > 1 ? `${needing.length} things still need you.` : "One thing still needs you." }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-empty-actions", children: [
+      first ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { variant: "primary", title: `${first.title}: ${first.detail}`, onClick: () => openAttention(viewStore, first), children: needing.length > 1 ? "Open the first one" : "Open it" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {}),
+      children2
+    ] })
+  ] });
 }
 
 // src/ui/canvas/SelectionBar.tsx
-var import_react17 = __toESM(require_react(), 1);
+var import_react18 = __toESM(require_react(), 1);
 
 // src/shared/redact.ts
 var REDACTED = "[redacted]";
@@ -28196,11 +28277,11 @@ function nameList(names) {
 }
 
 // src/ui/actions/use-batch-runner.ts
-var import_react16 = __toESM(require_react(), 1);
+var import_react17 = __toESM(require_react(), 1);
 function useBatchRunner() {
   const { client, toast, confirmAction, showManual } = useApp();
-  const [busy, setBusy] = (0, import_react16.useState)(null);
-  const run = (0, import_react16.useCallback)(
+  const [busy, setBusy] = (0, import_react17.useState)(null);
+  const run = (0, import_react17.useCallback)(
     async (action) => {
       if (!action.commands.length || busy) return;
       if (!await confirmAction(batchConfirm(action))) return;
@@ -28231,30 +28312,30 @@ function useBatchRunner() {
 }
 
 // src/ui/canvas/SelectionBar.tsx
-var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 function SelectionBar({ entities, onClear }) {
   const { client } = useApp();
   const flow = useFlowView();
   const off = whyNoActions(flow, client.transport.kind);
-  const actions = (0, import_react17.useMemo)(() => batchActionsFor(entities, flow.state, off), [entities, flow.state, off]);
+  const actions = (0, import_react18.useMemo)(() => batchActionsFor(entities, flow.state, off), [entities, flow.state, off]);
   const { run, busy } = useBatchRunner();
   if (entities.length < 2) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("b", { children: [
       entities.length,
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-sel-label", children: " selected" })
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-sel-label", children: " selected" })
     ] }),
     actions.map((action) => {
       const n = action.commands.length;
       const whole = action.id === "cancel";
       const short = whole ? action.label : action.label.split(" ")[0];
-      const button = /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: whole ? void 0 : "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
-        n ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-count", children: n }) : null
+      const button = /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: whole ? void 0 : "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
+        n ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-count", children: n }) : null
       ] });
-      return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
+      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
     }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
   ] });
 }
 
@@ -28294,7 +28375,7 @@ function cardOf(id2, state, drawn) {
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
 var ARROWS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 function canvasKeyTarget(target) {
   if (target === document.body || target === document.documentElement || target === null) return true;
@@ -28324,7 +28405,7 @@ function drawnByItself(graph, id2, state) {
   return true;
 }
 function FlowCanvas() {
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CanvasInner, {}) });
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CanvasInner, {}) });
 }
 function CanvasInner() {
   const { viewStore, client } = useApp();
@@ -28335,31 +28416,31 @@ function CanvasInner() {
   const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
   const autoLayout = useAutoLayout();
-  const [drag2, setDrag] = (0, import_react19.useState)({});
-  const [selection2, setSelection] = (0, import_react19.useState)(/* @__PURE__ */ new Set());
-  const selectionRef = (0, import_react19.useRef)(selection2);
+  const [drag2, setDrag] = (0, import_react20.useState)({});
+  const [selection2, setSelection] = (0, import_react20.useState)(/* @__PURE__ */ new Set());
+  const selectionRef = (0, import_react20.useRef)(selection2);
   selectionRef.current = selection2;
-  const [resizing, setResizing] = (0, import_react19.useState)({});
-  const [menu, setMenu] = (0, import_react19.useState)(null);
-  const reduced = (0, import_react19.useMemo)(prefersReducedMotion, []);
+  const [resizing, setResizing] = (0, import_react20.useState)({});
+  const [menu, setMenu] = (0, import_react20.useState)(null);
+  const reduced = (0, import_react20.useMemo)(prefersReducedMotion, []);
   const statusColor = useStatusColors();
-  const graphView = (0, import_react19.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
-  const held = (0, import_react19.useRef)(null);
+  const graphView = (0, import_react20.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
+  const held = (0, import_react20.useRef)(null);
   if (held.current !== view.selectedId) held.current = null;
   const keepId = held.current && hasStopped(held.current, flow.state) ? held.current : null;
   const foldFinished = flow.mode === "live";
-  const allNodes = (0, import_react19.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId]);
+  const allNodes = (0, import_react20.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId]);
   if (view.selectedId && !held.current && drawnByItself(allNodes, view.selectedId, flow.state)) held.current = view.selectedId;
-  const assignment = (0, import_react19.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
-  const raw = (0, import_react19.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
+  const assignment = (0, import_react20.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
+  const raw = (0, import_react20.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
   const grouped = graphView.groupByProject;
   const shape = structureKey(raw) + (grouped ? "#" + assignmentKey(assignment) : "");
   const manual = graphView.positions[layoutKey(graphView)] ?? EMPTY_POSITIONS;
-  const [layoutTick, setLayoutTick] = (0, import_react19.useState)(0);
-  (0, import_react19.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
-  const flatPositions = (0, import_react19.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
-  const boxLayout = (0, import_react19.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
-  const graph = (0, import_react19.useMemo)(() => {
+  const [layoutTick, setLayoutTick] = (0, import_react20.useState)(0);
+  (0, import_react20.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
+  const flatPositions = (0, import_react20.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
+  const boxLayout = (0, import_react20.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
+  const graph = (0, import_react20.useMemo)(() => {
     const sized = (n) => n.type === "project" ? n : { ...n, width: NODE_SIZE[n.data.kind].width, height: NODE_SIZE[n.data.kind].height };
     if (boxLayout) {
       const assembled = assembleProjectGraph(raw, assignment, boxLayout, flow.state);
@@ -28367,15 +28448,15 @@ function CanvasInner() {
     }
     return { nodes: raw.nodes.map((n) => sized({ ...n, position: flatPositions?.get(n.id) ?? n.position })), edges: raw.edges };
   }, [raw, assignment, boxLayout, flatPositions, flow.state]);
-  const openCard = (0, import_react19.useMemo)(() => {
+  const openCard = (0, import_react20.useMemo)(() => {
     const ids = new Set(graph.nodes.map((node) => node.id));
     return view.selectedId ? cardOf(view.selectedId, flow.state, (id2) => ids.has(id2)) : null;
   }, [graph.nodes, view.selectedId, flow.state]);
-  const openCardRef = (0, import_react19.useRef)(openCard);
+  const openCardRef = (0, import_react20.useRef)(openCard);
   openCardRef.current = openCard;
-  const nodeCache = (0, import_react19.useRef)(emptyCache());
-  const edgeCache = (0, import_react19.useRef)(emptyCache());
-  const nodes = (0, import_react19.useMemo)(
+  const nodeCache = (0, import_react20.useRef)(emptyCache());
+  const edgeCache = (0, import_react20.useRef)(emptyCache());
+  const nodes = (0, import_react20.useMemo)(
     () => stabilize(
       nodeCache.current,
       graph.nodes.map((node) => ({
@@ -28393,14 +28474,14 @@ function CanvasInner() {
     ),
     [graph.nodes, drag2, resizing, view.mode, selection2, view.selectedId, openCard]
   );
-  const nodesReadyAt = (0, import_react19.useRef)(0);
-  nodesReadyAt.current = (0, import_react19.useMemo)(() => now2(), [nodes]);
-  (0, import_react19.useEffect)(() => {
+  const nodesReadyAt = (0, import_react20.useRef)(0);
+  nodesReadyAt.current = (0, import_react20.useMemo)(() => now2(), [nodes]);
+  (0, import_react20.useEffect)(() => {
     const started = nodesReadyAt.current;
     const frame2 = requestAnimationFrame(() => mark("paint", now2() - started));
     return () => cancelAnimationFrame(frame2);
   }, [nodes]);
-  const edges = (0, import_react19.useMemo)(
+  const edges = (0, import_react20.useMemo)(
     () => stabilize(
       edgeCache.current,
       graph.edges.map((e) => ({
@@ -28411,11 +28492,11 @@ function CanvasInner() {
     [graph.edges, statusColor]
   );
   const activeKey = edges.filter((e) => e.data?.active).map((e) => e.id).join("|");
-  const motion = (0, import_react19.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
-  const fittedFor = (0, import_react19.useRef)("");
-  const userMoved = (0, import_react19.useRef)(false);
-  const containerRef = (0, import_react19.useRef)(null);
-  const fit = (0, import_react19.useCallback)(() => {
+  const motion = (0, import_react20.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
+  const fittedFor = (0, import_react20.useRef)("");
+  const userMoved = (0, import_react20.useRef)(false);
+  const containerRef = (0, import_react20.useRef)(null);
+  const fit = (0, import_react20.useCallback)(() => {
     const first = boxLayout && boxLayout.boxes.length > 1 && view.filters.projectKey === "all" ? boxLayout.boxes[0] : null;
     requestAnimationFrame(() => {
       const rect = containerRef.current?.getBoundingClientRect();
@@ -28432,26 +28513,26 @@ function CanvasInner() {
       void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`;
     if (fittedFor.current === key || !nodes.length) return;
     fittedFor.current = key;
     userMoved.current = Boolean(viewStore.get().selectedId);
     fit();
   }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     if (!view.selectedId) return;
     userMoved.current = true;
     setSelection((several) => several.size > 1 ? /* @__PURE__ */ new Set() : several);
   }, [view.selectedId]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const drawn = new Set(nodes.map((node) => node.id));
     setSelection((several) => {
       const left = new Set([...several].filter((id2) => drawn.has(id2)));
       return left.size === several.size ? several : left.size > 1 ? left : /* @__PURE__ */ new Set();
     });
   }, [nodes]);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
@@ -28474,7 +28555,7 @@ function CanvasInner() {
       if (timer2) clearTimeout(timer2);
     };
   }, [fit, rf, viewStore]);
-  (0, import_react19.useEffect)(
+  (0, import_react20.useEffect)(
     () => onFocusRequest((id2) => {
       const attempt = (left) => {
         const card = cardOf(id2, client.getView().state, (each) => Boolean(rf.getNode(each)));
@@ -28489,7 +28570,7 @@ function CanvasInner() {
     }),
     [rf, client]
   );
-  const onNodesChange = (0, import_react19.useCallback)(
+  const onNodesChange = (0, import_react20.useCallback)(
     (changes) => {
       const moving = {};
       const done = {};
@@ -28530,7 +28611,7 @@ function CanvasInner() {
     },
     [rf, viewStore]
   );
-  const onNodeDragStop = (0, import_react19.useCallback)(
+  const onNodeDragStop = (0, import_react20.useCallback)(
     (_, _node, dragged) => {
       const positions = {};
       for (const node of dragged) positions[node.id] = node.position;
@@ -28539,7 +28620,7 @@ function CanvasInner() {
     },
     [viewStore]
   );
-  const onNodeContextMenu = (0, import_react19.useCallback)(
+  const onNodeContextMenu = (0, import_react20.useCallback)(
     (event, node) => {
       event.preventDefault();
       viewStore.set({ selectedId: node.id });
@@ -28555,9 +28636,9 @@ function CanvasInner() {
     },
     [client, viewStore, runAction]
   );
-  const cardIds = (0, import_react19.useRef)([]);
+  const cardIds = (0, import_react20.useRef)([]);
   cardIds.current = nodes.filter((n) => n.type !== "project").map((n) => n.id);
-  (0, import_react19.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const onKey = (event) => {
       const card = event.target instanceof Element && event.target.matches(".react-flow__node:not(.react-flow__node-project)") ? event.target.getAttribute("data-id") : null;
       if (event.defaultPrevented && !(card && event.key === " ") || isTypingTarget(event.target)) return;
@@ -28620,8 +28701,8 @@ function CanvasInner() {
     const from = boxes.find((b) => b.id === current) ?? boxes.find((b) => b.id === focused);
     selectCard(from ? nextInDirection(from, boxes, direction) : firstBox(boxes));
   };
-  const selectedEntities = (0, import_react19.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
-  const clearSelection = (0, import_react19.useCallback)(() => {
+  const selectedEntities = (0, import_react20.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
+  const clearSelection = (0, import_react20.useCallback)(() => {
     setSelection(/* @__PURE__ */ new Set());
     viewStore.set({ selectedId: null });
   }, [viewStore]);
@@ -28630,9 +28711,9 @@ function CanvasInner() {
     setMenu(null);
     if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest("[role=menu]")) focusCard(cardId);
   };
-  const canvasActions = (0, import_react19.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
-  if (!nodes.length) return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(EmptyBoard, {});
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+  const canvasActions = (0, import_react20.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
+  if (!nodes.length) return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(EmptyBoard, {});
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
     "div",
     {
       className: "af-canvas",
@@ -28652,7 +28733,7 @@ function CanvasInner() {
         }
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           index,
           {
             nodes,
@@ -28685,8 +28766,8 @@ function CanvasInner() {
             proOptions: { hideAttribution: true },
             onlyRenderVisibleElements: nodes.length > 120,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                 MiniMap,
                 {
                   pannable: true,
@@ -28698,21 +28779,21 @@ function CanvasInner() {
                   maskColor: "color-mix(in srgb, var(--af-bg) 60%, transparent)"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                 Controls,
                 {
                   showInteractive: false,
                   onFitView: () => {
                     userMoved.current = true;
                   },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ControlButton, { title: "Auto-layout (l)", "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: "layout", size: 12 }) })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ControlButton, { title: "Auto-layout (l)", "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "layout", size: 12 }) })
                 }
               )
             ]
           }
         ) }) }),
-        menu ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onChoose: () => focusCard(menu.cardId), onClose: () => closeMenu(menu.cardId) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
+        menu ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onChoose: () => focusCard(menu.cardId), onClose: () => closeMenu(menu.cardId) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
       ]
     }
   );
@@ -28725,30 +28806,30 @@ var import_react42 = __toESM(require_react(), 1);
 var import_react25 = __toESM(require_react(), 1);
 
 // src/ui/components/ListRow.tsx
-var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
 function ListRow({ control, name, detail, detailTitle, agentKind, status, end, endTitle: endTitle2, spoken, current, onOpen, nested }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "af-list-item", "data-nested": nested ? "" : void 0, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { type: "button", className: "af-list-row", ...control, "aria-label": [name, ...spoken, agentKind ? agentKindLabel(agentKind) : null].filter(Boolean).join(", "), "aria-current": current || void 0, onClick: onOpen, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "af-list-logo", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-dot", "data-status": status })
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "af-list-item", "data-nested": nested ? "" : void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", className: "af-list-row", ...control, "aria-label": [name, ...spoken, agentKind ? agentKindLabel(agentKind) : null].filter(Boolean).join(", "), "aria-current": current || void 0, onClick: onOpen, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { className: "af-list-logo", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "af-dot", "data-status": status })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-name", title: name, children: name }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-detail", title: detailTitle ?? (typeof detail === "string" ? detail : void 0), children: detail }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-end", title: endTitle2, children: end })
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "af-list-name", title: name, children: name }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "af-list-detail", title: detailTitle ?? (typeof detail === "string" ? detail : void 0), children: detail }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "af-list-end", title: endTitle2, children: end })
     ] }),
-    nested ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", className: "af-list-nest", ...control, "aria-expanded": nested.open, "aria-label": nested.label, onClick: nested.onToggle, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: nested.open ? "down" : "chevron", size: 14 }) }) : null
+    nested ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "af-list-nest", ...control, "aria-expanded": nested.open, "aria-label": nested.label, onClick: nested.onToggle, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: nested.open ? "down" : "chevron", size: 14 }) }) : null
   ] });
 }
 
 // src/ui/components/NestedRows.tsx
-var import_react20 = __toESM(require_react(), 1);
-var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+var import_react21 = __toESM(require_react(), 1);
+var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
 var FIRST_ROWS = 10;
 var MORE_ROWS = 20;
 var moreKey = (id2) => `more:${id2}`;
 function useNested() {
-  const [limits, setLimits] = (0, import_react20.useState)({});
+  const [limits, setLimits] = (0, import_react21.useState)({});
   const set3 = (id2, limit2) => setLimits((all) => ({ ...all, [id2]: limit2 }));
   const limit = (id2) => limits[id2] ?? 0;
   return {
@@ -28763,9 +28844,9 @@ function useNested() {
 function NestedRows({ id: id2, rows, nested, keys, children: children2 }) {
   const limit = nested.limit(id2);
   if (!limit) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("ul", { className: "af-list af-list-nested", children: [
-    rows.slice(0, limit).map((row) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("li", { children: children2(row) }, row.id)),
-    rows.length > limit ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("ul", { className: "af-list af-list-nested", children: [
+    rows.slice(0, limit).map((row) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("li", { children: children2(row) }, row.id)),
+    rows.length > limit ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
       "button",
       {
         type: "button",
@@ -28783,75 +28864,6 @@ function NestedRows({ id: id2, rows, nested, keys, children: children2 }) {
       }
     ) }) : null
   ] });
-}
-
-// src/ui/panels/AttentionButton.tsx
-var import_react21 = __toESM(require_react(), 1);
-var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
-var ATTENTION_ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
-var ATTENTION_STATUS = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
-function useAttention() {
-  const { state, mode } = useFlowView();
-  const now3 = useNow(true, 3e4);
-  return (0, import_react21.useMemo)(() => mode === "live" ? attentionItems(state, now3) : [], [state, mode, now3]);
-}
-function useNextKey(viewStore) {
-  const items = useAttention();
-  (0, import_react21.useEffect)(() => {
-    const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "n" || event.repeat || keyboardTaken()) return;
-      const next = nextAttention(items, viewStore.get().selectedId);
-      if (!next) return;
-      event.preventDefault();
-      event.stopPropagation();
-      openAttention(viewStore, next, { toAnswer: false });
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [items, viewStore]);
-}
-function openAttention(viewStore, item, { toAnswer = true } = {}) {
-  if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
-  viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
-  requestFocus(item.selectId);
-  showQuestion(toAnswer);
-}
-var AttentionTrigger = (0, import_react21.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
-  return (
-    // The visible "need you" text is hidden on narrow toolbars; the accessible name always says it.
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "alert", size: 13 }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: count }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: "af-attention-label", children: [
-        "need",
-        count > 1 ? "" : "s",
-        " you"
-      ] })
-    ] })
-  );
-});
-function AttentionButton() {
-  const { viewStore } = useApp();
-  const items = useAttention();
-  const now3 = useNow(true, 3e4);
-  if (!items.length) return null;
-  const urgent = items.some((item) => item.kind === "blocked" || item.kind === "gate");
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-    Menu,
-    {
-      wide: true,
-      label: "Needs you",
-      trigger: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AttentionTrigger, { count: items.length, urgent }),
-      items: items.slice(0, 30).map((item) => ({
-        label: item.title,
-        description: item.detail,
-        meta: item.since ? timeAgo(item.since, now3) : void 0,
-        icon: ATTENTION_ICON[item.kind],
-        status: ATTENTION_STATUS[item.kind],
-        onSelect: () => openAttention(viewStore, item)
-      }))
-    }
-  );
 }
 
 // src/ui/panels/FinishedList.tsx
