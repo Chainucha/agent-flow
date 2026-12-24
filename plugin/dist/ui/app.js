@@ -55,7 +55,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-H4ZAU4IV.js";
+} from "./chunks/chunk-JYJEXYDD.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -70,7 +70,7 @@ import {
   onShowQuestion,
   requestFocus,
   showQuestion
-} from "./chunks/chunk-3EX4BZDP.js";
+} from "./chunks/chunk-J2NGHOWN.js";
 import {
   Select
 } from "./chunks/chunk-UUBZECCC.js";
@@ -26975,9 +26975,9 @@ var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
 var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-GUPNJOZQ.js"), "LabelsDialog");
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-DH7WJ4E6.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-MHY45BEA.js"), "LaunchRunDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-5KM3CFPM.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-BZ4O62VT.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-KFE6XIO6.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6UJFPG5X.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28786,22 +28786,23 @@ function useNextKey(viewStore) {
   const items = useAttention();
   (0, import_react21.useEffect)(() => {
     const onKey = (event) => {
-      if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return;
+      if (event.key !== "n" || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return;
       if (document.querySelector("[role=dialog]:not(.af-star), [role=menu], [role=listbox]")) return;
       const next = nextAttention(items, viewStore.get().selectedId);
       if (!next) return;
       event.preventDefault();
-      openAttention(viewStore, next);
+      event.stopPropagation();
+      openAttention(viewStore, next, { toAnswer: false });
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [items, viewStore]);
 }
-function openAttention(viewStore, item) {
+function openAttention(viewStore, item, { toAnswer = true } = {}) {
   if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
   requestFocus(item.selectId);
-  showQuestion();
+  showQuestion(toAnswer);
 }
 var AttentionTrigger = (0, import_react21.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
   return (
