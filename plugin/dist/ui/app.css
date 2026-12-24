@@ -4220,12 +4220,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   font-size: var(--af-text-xs);
 }
 .af-compare-head b {
-  display: inline-block;
-  max-width: calc(100% - 30px);
+  display: block;
+  margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: bottom;
 }
 .af-compare-table {
   display: grid;

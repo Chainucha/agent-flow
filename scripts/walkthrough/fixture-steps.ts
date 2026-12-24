@@ -213,9 +213,9 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'A failure in the replay: its reason, and no Retry', act: () => b.clickCard('Worker: tests'), expect: `T.css('.af-failure').innerText.includes('2 of 14') && T.css('.af-failure').innerText.includes('Go back to live') && !T.css('.af-failure').innerText.includes('Retry')` },
     { name: 'Back to live, and to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('button', 'Back to live') }, expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1 && T.btn('Active').getAttribute('data-state') === 'on'` },
     { name: 'All of them, for the next steps', act: () => b.click('radio', 'All'), expect: `T.btn('All').getAttribute('data-state') === 'on'` },
-    { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
-    { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },
-    { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && T.text().includes('Now failing') && T.text().includes('Fixed')`, settle: 3000 },
+    { name: 'Pick today’s run', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('Pick one more run')` },
+    { name: 'Pick yesterday’s', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('2 runs picked')` },
+    { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && (() => { const change = (task) => T.all('.af-compare-table [role=row]').find((r) => r.innerText.startsWith(task)).lastElementChild.innerText; return change('Write login tests') === 'Now failing' && change('Build login form') === 'Fixed' })()`, settle: 3000 },
     { name: 'Close the comparison', act: () => b.key('Escape'), expect: `!T.open('dialog')` },
     // Screen readers: a worker becoming blocked is announced at once (assertive), a finish politely.
     { name: 'A worker gets blocked (announced)', act: () => server.setAgentState('w_live', 'blocked'), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Worker: API is blocked and needs you.'`, settle: 4000 },

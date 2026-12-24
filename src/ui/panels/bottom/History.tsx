@@ -15,7 +15,7 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
   const { client, toast, viewStore, openDialog } = useApp()
   const flow = useFlowView()
   const [runs, setRuns] = useState<Summary[] | 'loading' | 'failed'>('loading')
-  /** Up to two runs picked for comparison, in the order picked (first is A). */
+  /** Up to two runs picked for comparison; a third one takes the place of the first. */
   const [picked, setPicked] = useState<string[]>([])
   const togglePick = (id: string) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list.slice(-1), id]))
 
@@ -43,7 +43,7 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
   const compare = async () => {
     if (picked.length !== 2) return
     const [a, b] = await Promise.all(picked.map(load))
-    if (a && b) openDialog((close) => <CompareRunsDialog a={a} b={b} onClose={close} />)
+    if (a && b) openDialog((close) => <CompareRunsDialog runs={[a, b]} onClose={close} />)
   }
 
   const replay = async (runId: string) => {
@@ -94,7 +94,6 @@ export function History({ query, onClearFilter, limit, onMore }: ListProps) {
           <li key={run.id} className="af-list-run">
             <label className="af-compare-pick" title="Pick for comparison">
               <input type="checkbox" {...keys.control(run.id)} checked={picked.includes(run.id)} onChange={() => togglePick(run.id)} aria-label={`Compare: ${run.objective}`} />
-              {picked.includes(run.id) ? <b>{picked.indexOf(run.id) === 0 ? 'A' : 'B'}</b> : null}
             </label>
             <span className="af-dot" data-status={run.state === 'completed' ? 'done' : run.state === 'failed' ? 'failed' : run.state === 'active' ? 'running' : 'idle'} />
             <span className="what" title={run.objective}>{run.objective}</span>

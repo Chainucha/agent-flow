@@ -31,6 +31,7 @@ import {
   Dialog,
   EmptyState,
   Icon,
+  STATUS_LABEL,
   ScrollArea,
   Segmented,
   Tabs,
@@ -39,6 +40,7 @@ import {
   require_jsx_runtime,
   require_react,
   require_react_dom,
+  taskStatus,
   useNow
 } from "./chunk-SMSSYT2B.js";
 
@@ -51,7 +53,6 @@ var import_react = __toESM(require_react(), 1);
 
 // src/ui/graph/compare-runs.ts
 var OK = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
-var BAD = /* @__PURE__ */ new Set(["FAILED", "CANCELLED", "BLOCKED"]);
 var SPEED_THRESHOLD = 0.25;
 var keyOf = (task) => (task.displayName ?? task.title).trim().toLowerCase().replace(/\s+/g, " ");
 function duration(task) {
@@ -63,14 +64,18 @@ function side(task) {
 function changeOf(a, b) {
   if (!a) return "added";
   if (!b) return "removed";
-  if (BAD.has(a.state) && OK.has(b.state)) return "fixed";
-  if (OK.has(a.state) && BAD.has(b.state)) return "broke";
+  if (a.state === "FAILED" && OK.has(b.state)) return "fixed";
+  if (OK.has(a.state) && b.state === "FAILED") return "broke";
   if (a.state !== b.state) return "changed";
   if (a.durationMs != null && b.durationMs != null) {
     const diff = b.durationMs - a.durationMs;
     if (Math.abs(diff) >= 3e4 && Math.abs(diff) / Math.max(a.durationMs, 1) >= SPEED_THRESHOLD) return diff > 0 ? "slower" : "faster";
   }
   return "same";
+}
+function earlierFirst([a, b]) {
+  const at = ({ run, savedAt }) => run.startedAt ?? run.endedAt ?? savedAt ?? 0;
+  return at(a) <= at(b) ? [a, b] : [b, a];
 }
 function compareRuns(a, b) {
   const byKey = (tasks) => {
@@ -99,7 +104,7 @@ function runTotals(record) {
   return {
     tasks: tasks.length,
     done: tasks.filter((t) => OK.has(t.state)).length,
-    failed: tasks.filter((t) => BAD.has(t.state)).length,
+    failed: tasks.filter((t) => t.state === "FAILED").length,
     durationMs: run.startedAt != null && end != null ? Math.max(0, end - run.startedAt) : null,
     ongoing,
     tokens: known.length ? known.reduce((sum, agent) => sum + (agent.tokens ?? 0), 0) : null
@@ -115,18 +120,19 @@ var CHANGE = {
   slower: { label: "Slower", tone: "warning" },
   faster: { label: "Faster", tone: "success" },
   added: { label: "New", tone: "accent" },
-  removed: { label: "Not in B", tone: "muted" },
+  removed: { label: "Not any more", tone: "muted" },
   same: { label: "Same", tone: "muted" }
 };
-function CompareRunsDialog({ a, b, onClose }) {
+function CompareRunsDialog({ runs, onClose }) {
+  const [a, b] = earlierFirst(runs);
   const rows = compareRuns(a, b);
   const ta = runTotals(a);
   const tb = runTotals(b);
   const changed = rows.filter((r) => r.change !== "same").length;
   const cell = (side2) => side2 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-dot", "data-status": side2.state === "DONE" || side2.state === "MERGED" || side2.state === "APPROVED" ? "done" : side2.state === "FAILED" || side2.state === "CANCELLED" ? "failed" : side2.state === "BLOCKED" ? "blocked" : "running" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-dot", "data-status": taskStatus(side2) }),
     " ",
-    side2.state.toLowerCase(),
+    STATUS_LABEL[taskStatus(side2)],
     side2.durationMs != null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "af-muted", children: [
       " \xB7 ",
       formatElapsed(side2.durationMs)
@@ -142,14 +148,16 @@ function CompareRunsDialog({ a, b, onClose }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: "Compare runs", onClose, wide: true, footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, { variant: "primary", onClick: onClose, children: "Close" }), children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-compare-head", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chip, { tone: "accent", children: "A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chip, { tone: "accent", children: "Earlier" }),
         " ",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", children: when(a) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { title: a.run.objective, children: a.run.objective }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: total(ta) })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chip, { tone: "accent", children: "B" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chip, { tone: "accent", children: "Later" }),
         " ",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-muted", children: when(b) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { title: b.run.objective, children: b.run.objective }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: total(tb) })
       ] })
@@ -160,11 +168,11 @@ function CompareRunsDialog({ a, b, onClose }) {
       changed,
       " differ"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-compare-table", role: "table", "aria-label": "Tasks in run A and run B", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-compare-table", role: "table", "aria-label": "Tasks in the earlier and the later run", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { role: "row", className: "head", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "Task" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "A" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "B" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "Earlier" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "Later" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "columnheader", children: "Change" })
       ] }),
       rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { role: "row", className: row.change === "same" ? "same" : "", children: [
@@ -176,6 +184,7 @@ function CompareRunsDialog({ a, b, onClose }) {
     ] })
   ] });
 }
+var when = (run) => run.run.startedAt ? new Date(run.run.startedAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "time not recorded";
 
 // src/ui/panels/bottom/History.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
@@ -206,7 +215,7 @@ function History({ query, onClearFilter, limit, onMore }) {
   const compare = async () => {
     if (picked.length !== 2) return;
     const [a, b] = await Promise.all(picked.map(load));
-    if (a && b) openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(CompareRunsDialog, { a, b, onClose: close }));
+    if (a && b) openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(CompareRunsDialog, { runs: [a, b], onClose: close }));
   };
   const replay = async (runId) => {
     const record = await load(runId);
@@ -246,10 +255,7 @@ function History({ query, onClearFilter, limit, onMore }) {
       picked.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setPicked([]), children: "Clear" }) : null
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "af-list", ...keys.list, children: shown.map((run) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "af-list-run", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "af-compare-pick", title: "Pick for comparison", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "checkbox", ...keys.control(run.id), checked: picked.includes(run.id), onChange: () => togglePick(run.id), "aria-label": `Compare: ${run.objective}` }),
-        picked.includes(run.id) ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: picked.indexOf(run.id) === 0 ? "A" : "B" }) : null
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("label", { className: "af-compare-pick", title: "Pick for comparison", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("input", { type: "checkbox", ...keys.control(run.id), checked: picked.includes(run.id), onChange: () => togglePick(run.id), "aria-label": `Compare: ${run.objective}` }) }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-dot", "data-status": run.state === "completed" ? "done" : run.state === "failed" ? "failed" : run.state === "active" ? "running" : "idle" }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "what", title: run.objective, children: run.objective }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "when", children: [

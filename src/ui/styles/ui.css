@@ -109,7 +109,7 @@
 .af-compare-bar { display: flex; align-items: center; gap: 8px; font-size: var(--af-text-xs); }
 .af-compare-pick { display: inline-flex; align-items: center; gap: 3px; min-width: 30px; font-size: var(--af-text-xs); cursor: pointer; }
 .af-compare-head { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: var(--af-text-xs); }
-.af-compare-head b { display: inline-block; max-width: calc(100% - 30px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.af-compare-head b { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-compare-table { display: grid; font-size: var(--af-text-xs); border: 1px solid var(--af-border); border-radius: var(--af-radius); overflow: auto; max-height: 55vh; }
 .af-compare-table [role=row] { display: grid; grid-template-columns: minmax(140px, 2fr) minmax(120px, 1.3fr) minmax(120px, 1.3fr) 100px; gap: 8px; align-items: center; padding: 6px 10px; border-top: 1px solid var(--af-border); }
 .af-compare-table [role=row].head { border-top: 0; font-weight: 600; color: var(--af-muted-fg); position: sticky; top: 0; background: var(--af-popover); }

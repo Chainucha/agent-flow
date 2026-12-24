@@ -20,7 +20,7 @@ export function agentStatus(agent: AgentRecord): VisualStatus {
   }
 }
 
-export function taskStatus(task: TaskRecord): VisualStatus {
+export function taskStatus(task: Pick<TaskRecord, 'state'>): VisualStatus {
   switch (task.state) {
     case 'RUNNING':
       return 'running'
