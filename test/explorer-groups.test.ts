@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { emptyState, type AgentRecord, type FlowState, type GateRecord } from '../src/shared/model.ts'
+import { buildRawGraph } from '../src/ui/graph/build-graph.ts'
 import { agentGroups, type AgentRow } from '../src/ui/graph/agent-groups.ts'
 import { attentionItems } from '../src/ui/graph/attention.ts'
+import { defaultView } from '../src/ui/state/view-store.ts'
 import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
 const NOW = 1_800_000_000_000
@@ -52,6 +54,18 @@ describe('the sidebar groups', () => {
     state.runs = { r1: makeRun('r1'), r2: makeRun('r2', { state: 'completed' }) }
     assert.deepEqual(summary(state).working, ['lead:r1', 'w'])
     assert.deepEqual(summary(state).waiting, [])
+  })
+
+  it('say of a lead what its card says, and put it in that group', () => {
+    const lead = (runId: string, extra: Partial<AgentRecord> = {}) => live(`lead:${runId}`, { role: 'lead', runId, live: false, state: 'unknown', ...extra })
+    const state = stateOf(lead('r1'), live('w', { role: 'worker', runId: 'r1', live: false, state: 'unknown', taskId: 't' }), lead('r2', { live: true, state: 'waiting' }))
+    state.runs = { r1: makeRun('r1'), r2: makeRun('r2') }
+    state.tasks = { t: makeTask('t', { runId: 'r1', state: 'RUNNING' }) }
+    const g = group(state)
+    assert.deepEqual([ids(g.working), ids(g.waiting)], [['lead:r1'], ['w', 'lead:r2']])
+    const view = defaultView(false)
+    const cards = buildRawGraph(state, [], { ...view, filters: { ...view.filters, activeOnly: false } }, NOW).nodes
+    for (const row of [...g.working, ...g.waiting]) assert.equal(row.status, cards.find((card) => card.id === row.id)!.data.status, row.id)
   })
 
   it('list exactly what the toolbar counts, also with a run or project chosen', () => {

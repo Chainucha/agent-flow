@@ -6,6 +6,7 @@ import { agentFacts, matchesWords, searchText, type AgentFacts } from './agent-f
 import { attentionItems, type AttentionItem } from './attention.ts'
 import { finishedAgents } from './finished.ts'
 import { agentItems, type FinishedItem } from './finished-items.ts'
+import { leadStatus } from './node-data.ts'
 import { ProjectResolver } from './projects.ts'
 import { agentStatus } from './status.ts'
 import type { VisualStatus } from './types.ts'
@@ -56,7 +57,7 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
   const busy = busyAgents(state)
   const rowOf = (agent: AgentRecord): AgentRow => {
     const { name, print } = facts.get(agent.id)!
-    return { id: agent.id, agentKind: agent.agent, status: busy.has(agent.id) ? 'running' : agentStatus(agent), name, print, effort: agent.effort, since: agent.stateSince ?? agent.startedAt ?? agent.lastSeenAt, subagents: [] }
+    return { id: agent.id, agentKind: agent.agent, status: busy.has(agent.id) ? 'running' : agent.role === 'lead' ? leadStatus(agent, state) : agentStatus(agent), name, print, effort: agent.effort, since: agent.stateSince ?? agent.startedAt ?? agent.lastSeenAt, subagents: [] }
   }
   const active = matching.filter((agent) => !finished.has(agent.id) && (agent.role !== 'lead' || state.runs[agent.runId ?? '']?.state === 'active')).sort(byRunThenStart(state))
   const rows = new Map(active.map((agent) => [agent.id, rowOf(agent)]))

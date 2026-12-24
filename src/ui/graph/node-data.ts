@@ -204,7 +204,8 @@ function liveSubagentsOf(agentId: string, state: FlowState): number {
   return count
 }
 
-function leadStatus(agent: AgentRecord, state: FlowState): VisualStatus {
+/** Every run has a lead, but Orca does not always name its terminal; then the run says how the lead stands. */
+export function leadStatus(agent: AgentRecord, state: FlowState): VisualStatus {
   const run = agent.runId ? state.runs[agent.runId] : undefined
   if (agent.live) return agentStatus(agent)
   if (!run) return 'unknown'
