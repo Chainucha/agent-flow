@@ -2372,12 +2372,17 @@ function runTime(agent, atWork = agent.live) {
   const { startedAt, endedAt, stateSince } = agent;
   if (startedAt === null) return UNKNOWN;
   if (atWork) return { since: startedAt, until: null };
-  const end = [endedAt, stateSince].find((at2) => at2 !== null && at2 >= startedAt);
+  const end = [endedAt, agent.state === "done" || agent.state === "failed" ? stateSince : null].find((at2) => at2 !== null && at2 >= startedAt);
   return end == null ? UNKNOWN : { since: startedAt, until: end };
 }
-function taskTime(task, owner) {
-  if (task.completedAt === null && CLOSED.includes(task.state)) return UNKNOWN;
-  return { since: owner?.startedAt ?? task.createdAt, until: task.completedAt };
+function taskTime(task, state) {
+  const owner = state.agents[task.assigneeAgentId ?? ""];
+  const since = owner?.startedAt ?? task.createdAt;
+  if (CLOSED.includes(task.state)) return task.completedAt === null ? UNKNOWN : { since, until: task.completedAt };
+  if (!taskAsksYou(task, state)) return { since, until: null };
+  if (owner && asksYou(owner)) return { since: owner.stateSince, until: null };
+  const asked = task.gateIds.map((id) => state.gates[id]).filter((gate) => gate?.status === "pending").map((gate) => gate.createdAt ?? Infinity);
+  return { since: Number.isFinite(Math.min(...asked)) ? Math.min(...asked) : null, until: null };
 }
 function formatDuration(ms) {
   if (ms < 0) ms = 0;

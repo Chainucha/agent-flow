@@ -3,24 +3,24 @@ import {
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-2AQ7CMQR.js";
+} from "./chunk-55XQRTNK.js";
 import {
   AgentLogo
-} from "./chunk-YCFW5ACY.js";
+} from "./chunk-BWLCZTPV.js";
 import {
   requestFocus
 } from "./chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunk-Q467LZXU.js";
-import "./chunk-FQMBGCPI.js";
+} from "./chunk-4EPY5YPN.js";
+import "./chunk-BLZVXWDY.js";
 import {
   TEAM_AGENTS,
   isLocalHost,
   newRequestId,
   useApp,
   useFlowView
-} from "./chunk-PQMF7QKD.js";
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Dialog,
@@ -30,7 +30,7 @@ import {
   __toESM,
   require_jsx_runtime,
   require_react
-} from "./chunk-43EGSGKT.js";
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);

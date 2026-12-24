@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-6PJPV3GT.js";
+} from "./chunk-3E5IQV6D.js";
 import {
   followRow
 } from "./chunk-ME2I4Y7J.js";
@@ -10,7 +10,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-PQMF7QKD.js";
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Chip,
@@ -31,7 +31,7 @@ import {
   taskTime,
   timeAgo,
   useNow
-} from "./chunk-43EGSGKT.js";
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/graph/agent-name.ts
 function agentName(agent, state) {
@@ -900,7 +900,7 @@ function taskNode(task, state, extra = {}) {
       asksYou: taskAsksYou(task, state),
       chips,
       details,
-      ...taskTime(task, owner),
+      ...taskTime(task, state),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,
