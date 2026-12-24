@@ -21,11 +21,32 @@ function CoordinatorNote({ kind }: { kind: CommandKind }) {
   return <div className="af-note warn">{cap.reason}</div>
 }
 
-function Footer({ onClose, onSubmit, label, disabled }: { onClose: () => void; onSubmit: () => void; label: string; disabled?: boolean }) {
+/** Sends a form's command. The form closes when its text has arrived somewhere, and stays open with the reason when not. */
+function useSend(onClose: () => void) {
+  const { runCommand } = useApp()
+  const [busy, setBusy] = useState(false)
+  const [refused, setRefused] = useState<string | null>(null)
+  const send = async (kind: CommandKind, params: Record<string, unknown>) => {
+    setBusy(true)
+    setRefused(null)
+    try {
+      const response = await runCommand(kind, params)
+      // The command for the coordinator holds everything typed here.
+      if (response?.ok || response?.manual) onClose()
+      else if (response) setRefused(response.error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { send, busy, refused }
+}
+
+function Footer({ onClose, onSubmit, label, disabled, busy, refused }: { onClose: () => void; onSubmit: () => void; label: string; disabled?: boolean; busy: boolean; refused: string | null }) {
   return (
     <>
+      {refused ? <span className="af-form-hint" data-refused>{refused}</span> : null}
       <Button onClick={onClose}>Cancel</Button>
-      <Button variant="primary" onClick={onSubmit} disabled={disabled}>
+      <Button variant="primary" onClick={onSubmit} disabled={disabled || busy}>
         {label}
       </Button>
     </>
@@ -33,7 +54,7 @@ function Footer({ onClose, onSubmit, label, disabled }: { onClose: () => void; o
 }
 
 export function RetryDialog({ taskId, runId, mode, onClose }: { taskId: string; runId: string; mode: 'retry' | 'dispatch'; onClose: () => void }) {
-  const { runCommand } = useApp()
+  const form = useSend(onClose)
   const { state } = useFlowView()
   const task = state.tasks[taskId]
   const last = task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
@@ -42,12 +63,9 @@ export function RetryDialog({ taskId, runId, mode, onClose }: { taskId: string; 
   const [effort, setEffort] = useState(last?.effort ?? '')
   const [worktree, setWorktree] = useState('new-child')
   const kind: CommandKind = mode === 'retry' ? 'task.retry' : 'task.dispatch'
-  const submit = async () => {
-    const response = await runCommand(kind, { taskId, runId, agent, ...(model ? { model } : {}), ...(model && effort ? { effort } : {}), worktree })
-    if (response) onClose()
-  }
+  const submit = () => void form.send(kind, { taskId, runId, agent, ...(model ? { model } : {}), ...(model && effort ? { effort } : {}), worktree })
   return (
-    <Dialog title={`${mode === 'retry' ? 'Retry' : 'Dispatch'}: ${task?.displayName ?? task?.title ?? taskId}`} onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label={mode === 'retry' ? 'Retry' : 'Dispatch'} />}>
+    <Dialog title={`${mode === 'retry' ? 'Retry' : 'Dispatch'}: ${task?.displayName ?? task?.title ?? taskId}`} onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label={mode === 'retry' ? 'Retry' : 'Dispatch'} />}>
       <CoordinatorNote kind={kind} />
       <Field label="Agent">
         <Select ariaLabel="Agent" value={agent} onChange={setAgent} options={agentOptions([...new Set([agent, ...AGENTS])])} />
@@ -74,18 +92,15 @@ export function RetryDialog({ taskId, runId, mode, onClose }: { taskId: string; 
 }
 
 export function TaskDialog({ runId, deps, onClose }: { runId: string; deps: string[]; onClose: () => void }) {
-  const { runCommand } = useApp()
+  const form = useSend(onClose)
   const { state } = useFlowView()
   const [title, setTitle] = useState('')
   const [spec, setSpec] = useState('')
   const [selectedDeps, setSelectedDeps] = useState<string[]>(deps)
   const runTasks = Object.values(state.tasks).filter((task) => task.runId === runId)
-  const submit = async () => {
-    const response = await runCommand('task.create', { runId, title, spec, deps: selectedDeps })
-    if (response) onClose()
-  }
+  const submit = () => void form.send('task.create', { runId, title, spec, deps: selectedDeps })
   return (
-    <Dialog title="New task" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Create task" disabled={!title.trim() || !spec.trim()} />}>
+    <Dialog title="New task" onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label="Create task" disabled={!title.trim() || !spec.trim()} />}>
       <CoordinatorNote kind="task.create" />
       <Field label="Title">
         <input className="af-input" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
@@ -101,15 +116,12 @@ export function TaskDialog({ runId, deps, onClose }: { runId: string; deps: stri
 }
 
 export function LaunchDialog({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
-  const { runCommand } = useApp()
+  const form = useSend(onClose)
   const [agent, setAgent] = useState('claude')
   const [prompt, setPrompt] = useState('')
-  const submit = async () => {
-    const response = await runCommand('agent.launch', { workspaceId, agent, ...(prompt.trim() ? { prompt } : {}) })
-    if (response?.ok) onClose()
-  }
+  const submit = () => void form.send('agent.launch', { workspaceId, agent, ...(prompt.trim() ? { prompt } : {}) })
   return (
-    <Dialog title="Launch agent" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Launch" />}>
+    <Dialog title="Launch agent" onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label="Launch" />}>
       <div className="af-note">Orca starts the agent with your usual settings and the account Orca has selected for it.</div>
       <Field label="Agent">
         <Select ariaLabel="Agent" value={agent} onChange={setAgent} options={agentOptions(AGENTS)} />
@@ -122,15 +134,12 @@ export function LaunchDialog({ workspaceId, onClose }: { workspaceId: string; on
 }
 
 export function MessageDialog({ runId, to, onClose }: { runId: string; to: string; onClose: () => void }) {
-  const { runCommand } = useApp()
+  const form = useSend(onClose)
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
-  const submit = async () => {
-    const response = await runCommand('message.send', { runId, to, subject, body })
-    if (response) onClose()
-  }
+  const submit = () => void form.send('message.send', { runId, to, subject, body })
   return (
-    <Dialog title={`Message ${to}`} onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Send" disabled={!subject.trim() || !body.trim()} />}>
+    <Dialog title={`Message ${to}`} onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label="Send" disabled={!subject.trim() || !body.trim()} />}>
       <CoordinatorNote kind="message.send" />
       <Field label="Subject">
         <input className="af-input" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} />
@@ -143,16 +152,13 @@ export function MessageDialog({ runId, to, onClose }: { runId: string; to: strin
 }
 
 export function GateDialog({ gateId, runId, onClose }: { gateId: string; runId: string; onClose: () => void }) {
-  const { runCommand } = useApp()
+  const form = useSend(onClose)
   const { state } = useFlowView()
   const gate = state.gates[gateId]
   const [resolution, setResolution] = useState('')
-  const submit = async () => {
-    const response = await runCommand('gate.resolve', { gateId, runId, resolution })
-    if (response) onClose()
-  }
+  const submit = () => void form.send('gate.resolve', { gateId, runId, resolution })
   return (
-    <Dialog title="Answer decision" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Send answer" disabled={!resolution.trim()} />}>
+    <Dialog title="Answer decision" onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label="Send answer" disabled={!resolution.trim()} />}>
       <CoordinatorNote kind="gate.resolve" />
       <div className="af-pre">{gate?.question ?? gateId}</div>
       <Field label="Your answer">
