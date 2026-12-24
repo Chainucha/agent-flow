@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { planViewport, READABLE_ZOOM, readableCluster } from '../src/ui/graph/fit.ts'
+import { keepInView, planViewport, READABLE_ZOOM, readableCluster } from '../src/ui/graph/fit.ts'
 
 describe('planViewport', () => {
   it('fits and centers everything when that stays readable', () => {
@@ -41,5 +41,28 @@ describe('readableCluster', () => {
 
   it('has nothing to show without cards', () => {
     assert.equal(readableCluster([], { width: 760, height: 590 }), null)
+  })
+})
+
+describe('keepInView', () => {
+  const card = (x: number, y: number) => ({ x, y, width: 300, height: 168 })
+  const camera = { x: 0, y: 0, zoom: 1 }
+  const wide = { width: 1140, height: 790 }
+  const narrow = { width: 760, height: 790 }
+
+  it('leaves the board alone when the card still shows', () => {
+    assert.equal(keepInView(card(300, 100), camera, wide, narrow), null)
+  })
+
+  it('moves just enough to bring back a card the Inspector would hide', () => {
+    assert.deepEqual(keepInView(card(700, 100), camera, wide, narrow), { x: 760 - 24 - 1000, y: 0, zoom: 1 })
+  })
+
+  it('shows the start of a card that is wider than the room left', () => {
+    assert.deepEqual(keepInView({ x: 500, y: 0, width: 900, height: 168 }, camera, wide, narrow), { x: 24 - 500, y: 0, zoom: 1 })
+  })
+
+  it('does not pull back a card the person moved away from', () => {
+    assert.equal(keepInView(card(3000, 100), camera, wide, narrow), null)
   })
 })

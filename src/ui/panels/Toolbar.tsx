@@ -78,7 +78,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
         <span className={`af-dot ${flow.status === 'live' && running ? 'pulse' : ''}`} data-status={flow.status === 'live' ? (running ? 'running' : 'done') : flow.status === 'offline' ? 'failed' : 'blocked'} />
         <span className={level >= 3 ? 'af-sr-only' : undefined}>{connection}</span>
       </span>
-      {level >= 2 ? <MoreMenu level={level} actions={actions} /> : actions.map((a) => <Button key={a.title} size="sm" iconOnly icon={a.icon} title={a.title} aria-pressed={a.pressed} onClick={a.onClick} />)}
+      {level >= 2 ? <MoreMenu level={level} actions={actions} /> : actions.map((a) => <Button key={a.title} size="sm" iconOnly icon={a.icon} title={a.title} aria-pressed={a.pressed} disabled={a.disabled} onClick={a.onClick} />)}
     </div>
   )
 }

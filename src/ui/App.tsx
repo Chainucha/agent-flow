@@ -27,7 +27,7 @@ export function App() {
   const layout = useLayout()
   const compact = layout === 'compact'
   const { panels } = view
-  const showRight = !compact && panels.right && (layout === 'wide' || Boolean(view.selectedId))
+  const showRight = !compact && panels.right && Boolean(view.selectedId)
   const maxRight = layout === 'medium' ? MEDIUM_INSPECTOR_PX : 760
   const rightWidth = Math.min(panels.rightWidth, maxRight)
   const caps = flow.state.capabilities

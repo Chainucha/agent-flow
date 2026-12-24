@@ -17,7 +17,7 @@ function useWindowWidth(): number {
 
 /**
  * `compact`: Orca's side panel and any narrow window; the Inspector covers the board.
- * `medium`: the Inspector takes a column only while something is selected, and a narrower one.
+ * `medium`: the Inspector's column is narrower.
  */
 export function useLayout(): 'compact' | 'medium' | 'wide' {
   const { surface } = useApp()

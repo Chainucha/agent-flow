@@ -27045,6 +27045,17 @@ function union(a, b) {
   const y = Math.min(a.y, b.y);
   return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
 }
+function keepInView(card, camera, before, after) {
+  const left = card.x * camera.zoom + camera.x;
+  const top = card.y * camera.zoom + camera.y;
+  const width = card.width * camera.zoom;
+  const height = card.height * camera.zoom;
+  if (left >= before.width || top >= before.height || left + width <= 0 || top + height <= 0) return null;
+  const shift = (start2, length, room) => Math.max(Math.min(0, room - PAD - start2 - length), Math.min(0, PAD - start2));
+  const dx = shift(left, width, after.width);
+  const dy = shift(top, height, after.height);
+  return dx || dy ? { x: camera.x + dx, y: camera.y + dy, zoom: camera.zoom } : null;
+}
 function planViewport(whole, focus, size) {
   const room = { width: Math.max(1, size.width - 2 * PAD), height: Math.max(1, size.height - 2 * PAD) };
   const fitZoom = (r) => Math.min(MAX_ZOOM, room.width / Math.max(1, r.width), room.height / Math.max(1, r.height));
@@ -28414,24 +28425,35 @@ function CanvasInner() {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`;
     if (fittedFor.current === key || !nodes.length) return;
     fittedFor.current = key;
-    userMoved.current = false;
+    userMoved.current = Boolean(viewStore.get().selectedId);
     fit();
-  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit]);
+  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore]);
+  (0, import_react18.useEffect)(() => {
+    if (view.selectedId) userMoved.current = true;
+  }, [view.selectedId]);
   (0, import_react18.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
+    let size = { width: el.clientWidth, height: el.clientHeight };
+    const settle = () => {
+      const before = size;
+      size = { width: el.clientWidth, height: el.clientHeight };
+      if (!userMoved.current) return fit();
+      const selected2 = rf.getNode(viewStore.get().selectedId ?? "");
+      const camera = selected2 ? keepInView(rf.getNodesBounds([selected2]), rf.getViewport(), before, size) : null;
+      if (camera) void rf.setViewport(camera, { duration: 200 });
+    };
     const observer = new ResizeObserver(() => {
-      if (userMoved.current) return;
       if (timer2) clearTimeout(timer2);
-      timer2 = setTimeout(fit, 120);
+      timer2 = setTimeout(settle, 120);
     });
     observer.observe(el);
     return () => {
       observer.disconnect();
       if (timer2) clearTimeout(timer2);
     };
-  }, [fit]);
+  }, [fit, rf, viewStore]);
   (0, import_react18.useEffect)(
     () => onFocusRequest((id2) => {
       const attempt = (left) => {
@@ -30686,7 +30708,7 @@ function MoreMenu({ level, actions }) {
       choice("All projects", view.filters.projectKey === "all", () => viewStore.setFilters({ projectKey: "all" })),
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ]);
-  groups.push(actions.map(({ title, icon, onClick, pressed }) => ({ label: title, icon: pressed ? "check" : icon, onSelect: onClick })));
+  groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? "check" : icon, disabled, onSelect: onClick })));
   return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
 var MoreTrigger = (0, import_react38.forwardRef)(function MoreTrigger2(props, ref) {
@@ -30753,25 +30775,6 @@ function ToolbarSearch({ collapsed }) {
   ] });
 }
 
-// src/ui/state/use-layout.ts
-var import_react40 = __toESM(require_react(), 1);
-var NARROW_PX = 900;
-var MEDIUM_PX = 1200;
-function useWindowWidth() {
-  const [width, setWidth] = (0, import_react40.useState)(() => window.innerWidth);
-  (0, import_react40.useEffect)(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return width;
-}
-function useLayout() {
-  const { surface } = useApp();
-  const width = useWindowWidth();
-  return surface === "panel" || width < NARROW_PX ? "compact" : width < MEDIUM_PX ? "medium" : "wide";
-}
-
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
 var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 function useOpenDashboard() {
@@ -30797,13 +30800,12 @@ function useOpenDashboard() {
 function useToolbarActions(onFit) {
   const { viewStore, surface, openDialog } = useApp();
   const { panels, selectedId } = useViewState();
-  const layout = useLayout();
   const openDashboard = useOpenDashboard();
   const actions = [{ title: "Auto-layout (l)", icon: "layout", onClick: () => viewStore.resetLayout() }];
   if (onFit) actions.push({ title: "Fit to view (f)", icon: "fit", onClick: onFit });
   if (surface !== "panel") {
     actions.push({ title: "Toggle timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
-    if (layout !== "medium" || selectedId) actions.push({ title: "Toggle inspector", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right });
+    actions.push({ title: selectedId ? "Toggle inspector" : "Inspector: select something to open it", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
   }
   actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(ProjectsDialog, { onClose: close })) });
   actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(LabelsDialog, { onClose: close })) });
@@ -30812,14 +30814,14 @@ function useToolbarActions(onFit) {
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
-var import_react41 = __toESM(require_react(), 1);
+var import_react40 = __toESM(require_react(), 1);
 var MAX_FIT = 6;
 function useToolbarFit(content) {
-  const ref = (0, import_react41.useRef)(null);
-  const [width, setWidth] = (0, import_react41.useState)(0);
-  const [fit, setFit] = (0, import_react41.useState)({ key: "", level: 0 });
+  const ref = (0, import_react40.useRef)(null);
+  const [width, setWidth] = (0, import_react40.useState)(0);
+  const [fit, setFit] = (0, import_react40.useState)({ key: "", level: 0 });
   const key = `${width}|${content}`;
-  (0, import_react41.useLayoutEffect)(() => {
+  (0, import_react40.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth));
@@ -30827,7 +30829,7 @@ function useToolbarFit(content) {
     setWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
-  (0, import_react41.useLayoutEffect)(() => {
+  (0, import_react40.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element || !width) return;
     if (fit.key !== key) setFit({ key, level: 0 });
@@ -30904,12 +30906,12 @@ function Toolbar({ onFit }) {
       /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
       /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
     ] }),
-    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, onClick: a.onClick }, a.title))
+    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, disabled: a.disabled, onClick: a.onClick }, a.title))
   ] });
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react42 = __toESM(require_react(), 1);
+var import_react41 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -30949,12 +30951,12 @@ var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react42.useRef)(null);
-  const queue = (0, import_react42.useRef)([]);
-  const timer2 = (0, import_react42.useRef)(null);
-  const [polite, setPolite] = (0, import_react42.useState)("");
-  const [urgent, setUrgent] = (0, import_react42.useState)("");
-  (0, import_react42.useEffect)(() => {
+  const previous = (0, import_react41.useRef)(null);
+  const queue = (0, import_react41.useRef)([]);
+  const timer2 = (0, import_react41.useRef)(null);
+  const [polite, setPolite] = (0, import_react41.useState)("");
+  const [urgent, setUrgent] = (0, import_react41.useState)("");
+  (0, import_react41.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -30971,8 +30973,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react42.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react42.useEffect)(() => {
+  (0, import_react41.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react41.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -30987,13 +30989,13 @@ function LiveAnnouncer() {
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react43 = __toESM(require_react(), 1);
+var import_react42 = __toESM(require_react(), 1);
 var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react43.useState)(null);
-  (0, import_react43.useEffect)(() => {
+  const [url, setUrl] = (0, import_react42.useState)(null);
+  (0, import_react42.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -31033,7 +31035,7 @@ function StarPrompt() {
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react44 = __toESM(require_react(), 1);
+var import_react43 = __toESM(require_react(), 1);
 var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
@@ -31046,9 +31048,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react44.useState)(null);
-  const [busy, setBusy] = (0, import_react44.useState)(false);
-  (0, import_react44.useEffect)(() => {
+  const [info, setInfo] = (0, import_react43.useState)(null);
+  const [busy, setBusy] = (0, import_react43.useState)(false);
+  (0, import_react43.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -31143,6 +31145,25 @@ function UpdateNotice() {
   ] });
 }
 
+// src/ui/state/use-layout.ts
+var import_react44 = __toESM(require_react(), 1);
+var NARROW_PX = 900;
+var MEDIUM_PX = 1200;
+function useWindowWidth() {
+  const [width, setWidth] = (0, import_react44.useState)(() => window.innerWidth);
+  (0, import_react44.useEffect)(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return width;
+}
+function useLayout() {
+  const { surface } = useApp();
+  const width = useWindowWidth();
+  return surface === "panel" || width < NARROW_PX ? "compact" : width < MEDIUM_PX ? "medium" : "wide";
+}
+
 // src/ui/App.tsx
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var MEDIUM_INSPECTOR_PX = 340;
@@ -31155,7 +31176,7 @@ function App() {
   const layout = useLayout();
   const compact = layout === "compact";
   const { panels } = view;
-  const showRight = !compact && panels.right && (layout === "wide" || Boolean(view.selectedId));
+  const showRight = !compact && panels.right && Boolean(view.selectedId);
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
   const rightWidth = Math.min(panels.rightWidth, maxRight);
   const caps = flow.state.capabilities;
