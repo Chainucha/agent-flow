@@ -283,6 +283,12 @@ function attentionItems(state, now) {
   }
   return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0));
 }
+function nextAttention(items, openId) {
+  const at = items.findIndex((item2) => isAbout(item2, openId));
+  const next = items[(at + 1) % items.length];
+  return !next || isAbout(next, openId) ? null : next;
+}
+var isAbout = (item2, id) => item2.selectId === id || item2.covers.includes(id ?? "");
 var failedAt = (task) => task.completedAt ?? task.createdAt;
 var ranTask = (agent, task) => agent.taskId === task.id || agent.id === task.assigneeAgentId;
 
@@ -1077,6 +1083,8 @@ export {
   summarizeRun,
   formatElapsed,
   attentionItems,
+  nextAttention,
+  isAbout,
   OUTCOMES,
   finishedAgents,
   finishedTask,

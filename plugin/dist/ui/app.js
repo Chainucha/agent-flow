@@ -31,11 +31,13 @@ import {
   formatElapsed,
   groupByTime,
   groupNode,
+  isAbout,
   isActiveAgent,
   isBundle,
   layoutKey,
   localStoragePersistence,
   matchesSearch,
+  nextAttention,
   oldRuns,
   openSection,
   outcomeSummary,
@@ -53,7 +55,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-IPZH76RV.js";
+} from "./chunks/chunk-QNLNSGIG.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -14017,7 +14019,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState23 = React.useState;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
@@ -14030,7 +14032,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value2, getSnapshot]
       );
-      useEffect21(
+      useEffect22(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -14093,7 +14095,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore2 = shim.useSyncExternalStore;
     var useRef14 = React.useRef;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14137,7 +14139,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
-      useEffect21(
+      useEffect22(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -26968,7 +26970,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-JLUTDXTJ.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-425PGFBK.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-OPGDPEOT.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-3ZIPUICA.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-POOBTPDY.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6RXF4X3J.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28769,6 +28771,26 @@ var import_react21 = __toESM(require_react(), 1);
 var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
 var ATTENTION_ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
 var ATTENTION_STATUS = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
+function useAttention() {
+  const { state, mode } = useFlowView();
+  const now3 = useNow(true, 3e4);
+  return (0, import_react21.useMemo)(() => mode === "live" ? attentionItems(state, now3) : [], [state, mode, now3]);
+}
+function useNextKey(viewStore) {
+  const items = useAttention();
+  (0, import_react21.useEffect)(() => {
+    const onKey = (event) => {
+      if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return;
+      if (document.querySelector("[role=dialog]:not(.af-star), [role=menu], [role=listbox]")) return;
+      const next = nextAttention(items, viewStore.get().selectedId);
+      if (!next) return;
+      event.preventDefault();
+      openAttention(viewStore, next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [items, viewStore]);
+}
 function openAttention(viewStore, item) {
   if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
@@ -28791,9 +28813,8 @@ var AttentionTrigger = (0, import_react21.forwardRef)(function AttentionTrigger2
 });
 function AttentionButton() {
   const { viewStore } = useApp();
-  const flow = useFlowView();
+  const items = useAttention();
   const now3 = useNow(true, 3e4);
-  const items = (0, import_react21.useMemo)(() => flow.mode === "live" ? attentionItems(flow.state, now3) : [], [flow.state, flow.mode, now3]);
   if (!items.length) return null;
   const urgent = items.some((item) => item.kind === "blocked" || item.kind === "gate");
   return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
@@ -30294,6 +30315,11 @@ function EntityInspector({ onBack }) {
   const entity = (0, import_react40.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
   (0, import_react40.useEffect)(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === "output" || t === "git" ? t : "overview")), [view.selectedId]);
   (0, import_react40.useEffect)(() => onShowQuestion(() => setTab((t) => questionTab(viewStore.get().selectedId, client.getView().state) ?? t)), [viewStore, client]);
+  const needing = useAttention();
+  const needed = needing.some((item) => isAbout(item, view.selectedId));
+  const [cameFor, setCameFor] = (0, import_react40.useState)(null);
+  if (needed && cameFor !== view.selectedId) setCameFor(view.selectedId);
+  const next = view.selectedId && cameFor === view.selectedId ? nextAttention(needing, view.selectedId) : null;
   (0, import_react40.useEffect)(() => {
     if (view.selectedId) preloadChat();
   }, [view.selectedId]);
@@ -30314,6 +30340,7 @@ function EntityInspector({ onBack }) {
     /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "af-panel-head", children: [
       onBack ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "grow", title, children: title }),
+      next ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", variant: needed ? void 0 : "primary", "aria-label": `Next that needs you: ${next.title}`, title: `${next.title}: ${next.detail} (n)`, onClick: () => openAttention(viewStore, next), children: "Next" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => closeInspector(viewStore) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
@@ -31325,6 +31352,7 @@ function App() {
   const layout = useLayout();
   const compact = layout === "compact";
   useSearchKey(viewStore, compact);
+  useNextKey(viewStore);
   const { panels } = view;
   const showRight = !compact && panels.right && Boolean(view.selectedId);
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;

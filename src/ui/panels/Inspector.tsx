@@ -8,6 +8,7 @@ import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
+import { isAbout, nextAttention } from '../graph/attention.ts'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, asksYou, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
@@ -16,6 +17,7 @@ import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
+import { openAttention, useAttention } from './AttentionButton.tsx'
 import { DecisionCard } from './inspector/DecisionCard.tsx'
 import { FailureCard } from './inspector/FailureCard.tsx'
 import { FullText } from './inspector/FullText.tsx'
@@ -66,6 +68,12 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   // A blocked agent and a decision open on their question, a failed task on its reason. Only the person moves the tab, never a change of state.
   useEffect(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === 'output' || t === 'git' ? t : 'overview')), [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => onShowQuestion(() => setTab((t) => questionTab(viewStore.get().selectedId, client.getView().state) ?? t)), [viewStore, client])
+  // Someone who opened this because it needed them goes on to the next one, also after they have dealt with it.
+  const needing = useAttention()
+  const needed = needing.some((item) => isAbout(item, view.selectedId))
+  const [cameFor, setCameFor] = useState<string | null>(null)
+  if (needed && cameFor !== view.selectedId) setCameFor(view.selectedId)
+  const next = view.selectedId && cameFor === view.selectedId ? nextAttention(needing, view.selectedId) : null
   // Selecting something usually leads to its chat: fetch the chat code in the background.
   useEffect(() => {
     if (view.selectedId) preloadChat()
@@ -96,6 +104,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
       <div className="af-panel-head">
         {onBack ? <Button size="sm" variant="ghost" icon="collapseLeft" aria-label="Back to the finished list" autoFocus onClick={onBack}>Back</Button> : null}
         <span className="grow" title={title}>{title}</span>
+        {next ? <Button size="sm" variant={needed ? undefined : 'primary'} aria-label={`Next that needs you: ${next.title}`} title={`${next.title}: ${next.detail} (n)`} onClick={() => openAttention(viewStore, next)}>Next</Button> : null}
         <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => closeInspector(viewStore)} />
       </div>
       <Tabs<Tab>
