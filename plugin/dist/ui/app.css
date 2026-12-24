@@ -2306,10 +2306,6 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-node:hover {
   box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
 }
-.react-flow__node.selected .af-node {
-  border-color: var(--af-running);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-running) 25%, transparent);
-}
 .af-node.live[data-status=running] {
   border-color: color-mix(in srgb, var(--af-running) 55%, var(--af-border));
 }
@@ -2324,6 +2320,9 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 }
 .af-node.highlighted {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-blocked) 45%, transparent);
+}
+.react-flow__node.selected .af-node {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-fg) 55%, transparent);
 }
 .af-node-icon {
   width: 40px;

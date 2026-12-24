@@ -23,12 +23,13 @@
   content: ''; position: absolute; left: -1.5px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--st);
 }
 .af-node:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
-.react-flow__node.selected .af-node { border-color: var(--af-running); box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-running) 25%, transparent); }
 .af-node.live[data-status='running'] { border-color: color-mix(in srgb, var(--af-running) 55%, var(--af-border)); }
 .af-node[data-status='failed'] { border-color: color-mix(in srgb, var(--af-failed) 60%, var(--af-border)); }
 .af-node[data-status='blocked'] { border-color: color-mix(in srgb, var(--af-blocked) 60%, var(--af-border)); }
 .af-node.dimmed { opacity: .35; }
 .af-node.highlighted { box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-blocked) 45%, transparent); }
+/* Colours tell a card's status, so the open card has a ring without one and keeps its own border. */
+.react-flow__node.selected .af-node { box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-fg) 55%, transparent); }
 .af-node-icon {
   width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--kind) 14%, transparent); color: var(--kind);
