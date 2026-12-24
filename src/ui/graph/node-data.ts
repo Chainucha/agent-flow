@@ -4,7 +4,7 @@ import type { ActivityIndex } from './activity.ts'
 import { pairActivity } from './activity.ts'
 import { agentName, cardTitle, ownName, subagentTypeWorthPrinting } from './agent-name.ts'
 import { OUTCOMES, outcomeSummary, type Finished } from './finished.ts'
-import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, runTime, shortModel, taskAsksYou, taskStatus, taskTime } from './status.ts'
+import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, runTime, shortModel, taskAsksYou, taskStanding, taskTime } from './status.ts'
 import type { EdgeCategory, FlowEdge, FlowNode, FlowNodeData, FlowNodeKind, NodeDetail, VisualStatus } from './types.ts'
 
 export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<FlowNodeData> = {}): FlowNode {
@@ -72,7 +72,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
       kind,
       title: task.displayName ?? task.title,
       subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
+      status: taskStanding(task, state).status,
       entity: { type: 'task', id: task.id },
       live: Boolean(owner?.live),
       asksYou: taskAsksYou(task, state),

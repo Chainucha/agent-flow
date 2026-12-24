@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-SXD3E6YX.js";
+} from "./chunk-6PJPV3GT.js";
 import {
   followRow
 } from "./chunk-ME2I4Y7J.js";
@@ -10,7 +10,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-W4LF2XGJ.js";
+} from "./chunk-PQMF7QKD.js";
 import {
   Button,
   Chip,
@@ -26,11 +26,12 @@ import {
   runTime,
   shortModel,
   taskAsksYou,
+  taskStanding,
   taskStatus,
   taskTime,
   timeAgo,
   useNow
-} from "./chunk-O6H4DRUQ.js";
+} from "./chunk-43EGSGKT.js";
 
 // src/ui/graph/agent-name.ts
 function agentName(agent, state) {
@@ -884,7 +885,7 @@ function taskNode(task, state, extra = {}) {
       kind,
       title: task.displayName ?? task.title,
       subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
+      status: taskStanding(task, state).status,
       entity: { type: "task", id: task.id },
       live: Boolean(owner?.live),
       asksYou: taskAsksYou(task, state),
@@ -1301,7 +1302,7 @@ function formatCostUsd(usd) {
 
 // src/ui/graph/run-summary.ts
 var DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
-var FAILED = /* @__PURE__ */ new Set(["FAILED", "CANCELLED"]);
+var FAILED = /* @__PURE__ */ new Set(["FAILED"]);
 var RUNNING = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "RETRYING"]);
 function summarizeRun(state, runId, now) {
   const run = state.runs[runId];

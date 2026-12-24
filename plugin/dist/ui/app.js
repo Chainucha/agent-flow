@@ -2,15 +2,15 @@ import {
   shortcutKey,
   useKeyHint,
   useSingleKeys
-} from "./chunks/chunk-7E746P3I.js";
+} from "./chunks/chunk-LNJ3X3NC.js";
 import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-X3SUR524.js";
+} from "./chunks/chunk-2AQ7CMQR.js";
 import {
   AgentLogo
-} from "./chunks/chunk-7YKNYJEP.js";
+} from "./chunks/chunk-YCFW5ACY.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -65,14 +65,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-AYB3IDTI.js";
+} from "./chunks/chunk-Z6WQW7I4.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-SXD3E6YX.js";
+} from "./chunks/chunk-6PJPV3GT.js";
 import {
   closeInspector,
   goOnInInspector,
@@ -84,8 +84,8 @@ import {
 } from "./chunks/chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunks/chunk-DHQRQAWI.js";
-import "./chunks/chunk-3R6UUI22.js";
+} from "./chunks/chunk-Q467LZXU.js";
+import "./chunks/chunk-FQMBGCPI.js";
 import {
   AppProvider,
   newRequestId,
@@ -93,7 +93,7 @@ import {
   useFlowView,
   useToasts,
   useViewState
-} from "./chunks/chunk-W4LF2XGJ.js";
+} from "./chunks/chunk-PQMF7QKD.js";
 import {
   Button,
   Chip,
@@ -136,11 +136,11 @@ import {
   roughDuration,
   runTime,
   shortModel,
-  taskAsksYou,
+  taskStanding,
   taskStatus,
   timeAgo,
   useNow
-} from "./chunks/chunk-O6H4DRUQ.js";
+} from "./chunks/chunk-43EGSGKT.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26982,18 +26982,18 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-B6I3YAST.js");
+var dialogs = () => import("./chunks/ActionDialogs-WTV746IH.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-ZQXMJQOO.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-X2V3FH4P.js"), "ProjectsDialog");
-var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-LCV2NJFT.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-BKI3M5RE.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-ECWTWCKV.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-QWIF3S4M.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-3JCNUPE5.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-SD7HM3UN.js"), "ProjectsDialog");
+var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-QCVNOOS7.js"), "ShortcutsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-DWBH3RHT.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-JJVWKIOX.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BSDUV3PS.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -30024,12 +30024,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react37 = __toESM(require_react(), 1);
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-7J3Y3IAX.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-A27ICEDK.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react37.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-7J3Y3IAX.js");
+  void import("./chunks/AgentChat-A27ICEDK.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30592,7 +30592,7 @@ function AgentOverview({ agent, state, onChat }) {
     ] })],
     ["Task", task?.title],
     // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
-    ["Task status", task && taskStatus(task) !== agentStatus(agent) ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(StatusText, { status: taskStatus(task) }) : void 0],
+    ["Task status", task && taskStanding(task, state).status !== agentStatus(agent) ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(StatusText, { ...taskStanding(task, state) }) : void 0],
     ["Depends on", task ? dependsOn(task, state) : void 0],
     ["Phase", isSubagent && agent.workflowPhase || void 0],
     ["Outcome", agent.outcome ?? void 0],
@@ -30658,7 +30658,7 @@ function TaskOverview({ task, state, onChat }) {
       Facts,
       {
         facts: [
-          ["Status", /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(StatusText, { status: taskStatus(task), label: taskAsksYou(task, state) ? "Needs you" : void 0 })],
+          ["Status", /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(StatusText, { ...taskStanding(task, state) })],
           ["Title", task.displayName && task.displayName !== task.title ? task.title : void 0],
           ["Worker", owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "af-unavailable", children: "Not dispatched" })],
           ["Depends on", dependsOn(task, state)],
@@ -30836,9 +30836,9 @@ function Explorer() {
                   Line,
                   {
                     control,
-                    status: taskStatus(task),
+                    status: taskStanding(task, state).status,
                     label: task.displayName ?? task.title,
-                    meta: task.state.toLowerCase(),
+                    meta: taskStanding(task, state).label,
                     current: view.selectedId === task.id,
                     onClick: () => {
                       viewStore.set({ selectedId: task.id });

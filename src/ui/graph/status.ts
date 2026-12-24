@@ -196,7 +196,16 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
 /** Whether a task stands still until the person answers: its worker asks something, or a decision is open. */
 export function taskAsksYou(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): boolean {
   const worker = state.agents[task.assigneeAgentId ?? '']
-  return task.state === 'BLOCKED' && ((worker !== undefined && asksYou(worker)) || task.gateIds.some((id) => state.gates[id]?.status === 'pending'))
+  // Orca goes on calling the task running while its worker waits for an answer.
+  if (worker && asksYou(worker) && !CLOSED.includes(task.state)) return true
+  return task.state === 'BLOCKED' && task.gateIds.some((id) => state.gates[id]?.status === 'pending')
+}
+
+/** How a task stands, wherever it is named: its colour and its word. */
+export function taskStanding(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): { status: VisualStatus; label: string } {
+  if (taskAsksYou(task, state)) return { status: 'blocked', label: 'Needs you' }
+  const status = taskStatus(task)
+  return { status, label: STATUS_LABEL[status] }
 }
 
 /** The state a card prints. What waits for the person says so; other blocked cards wait for something else. */
