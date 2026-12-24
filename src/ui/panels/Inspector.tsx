@@ -62,7 +62,7 @@ export function Inspector({ compact = false }: { compact?: boolean }) {
 
 function EntityInspector({ onBack }: { onBack?: () => void }) {
   const { viewStore, client } = useApp()
-  const { state, events } = useFlowView()
+  const { state, events, mode } = useFlowView()
   const view = useViewState()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
@@ -97,9 +97,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : undefined) ?? (entity.type === 'worktree' ? (state.worktrees[entity.id]?.path ?? entity.id) : undefined)
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined)
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision' : entity.id
-  const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
-  const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
-  const log = agentLog(relatedEvents, agent?.id ?? null, state)
+  const log = agentLog(events, { id: entity.id, agent, task }, state)
 
   return (
     <>
@@ -127,7 +125,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
       ) : (
       <ScrollArea className="af-scroll">
         {tab === 'overview' ? <Overview entity={entity} state={state} onChat={outputAgent ? () => setTab('output') : undefined} /> : null}
-        {tab === 'activity' ? <AgentLog key={entity.id} entries={log} isAgent={Boolean(agent)} /> : null}
+        {tab === 'activity' ? <AgentLog key={entity.id} entries={log} tools={Boolean(agent) && mode === 'live'} /> : null}
         {tab === 'git' ? (worktreePath ? <GitPanel path={worktreePath} /> : <EmptyState icon="branch" title="No worktree">Orca did not report a worktree for this item.</EmptyState>) : null}
         {tab === 'controls' ? <Controls entity={entity} state={state} /> : null}
       </ScrollArea>
