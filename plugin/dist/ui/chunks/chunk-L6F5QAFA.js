@@ -28,6 +28,7 @@ var CLOSED_AT_FIRST = /* @__PURE__ */ new Set(["finished", "projects", "runs", "
 function isSectionClosed(panels, id) {
   return panels.closedSections?.[id] ?? CLOSED_AT_FIRST.has(id);
 }
+var COMPACT_VIEWS = ["agents", "board", "activity"];
 function layoutKey(view) {
   return view.groupByProject ? `${view.mode}:projects` : view.mode;
 }
@@ -68,7 +69,7 @@ var ViewStore = class {
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
       boxSizes: saved.boxSizes ?? {},
-      ...saved.compactView === "agents" || saved.compactView === "board" ? { compactView: saved.compactView } : {}
+      ...COMPACT_VIEWS.includes(saved.compactView) ? { compactView: saved.compactView } : {}
     };
     this.emit();
   }
@@ -825,8 +826,11 @@ function setSidebarOpen(viewStore, open) {
   viewStore.setPanels({ left: open });
   requestAnimationFrame(() => document.querySelector(`.af-side.left [aria-label="${open ? "Collapse" : "Expand"} sidebar"]`)?.focus());
 }
+function showHistory(viewStore, compact) {
+  viewStore.set((s) => compact ? { bottomTab: "history", compactView: "activity", selectedId: null } : { bottomTab: "history", panels: { ...s.panels, bottom: true } });
+}
 function openSection(viewStore, id) {
-  viewStore.setPanels({ left: true, closedSections: { ...viewStore.get().panels.closedSections, [id]: false } });
+  viewStore.set((s) => ({ compactView: "agents", panels: { ...s.panels, left: true, closedSections: { ...s.panels.closedSections, [id]: false } } }));
   requestAnimationFrame(() => {
     const section = document.getElementById(`af-section-${id}`);
     section?.scrollIntoView({ block: "start" });
@@ -1095,6 +1099,7 @@ export {
   useSectionFolds,
   sectionCounts,
   setSidebarOpen,
+  showHistory,
   openSection,
   useRowKeys,
   PAGE,

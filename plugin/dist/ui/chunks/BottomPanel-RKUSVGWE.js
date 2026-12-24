@@ -7,7 +7,7 @@ import {
   formatElapsed,
   openSection,
   useRowKeys
-} from "./chunk-IWSNFAQP.js";
+} from "./chunk-L6F5QAFA.js";
 import "./chunk-6HWO2VXX.js";
 import "./chunk-3EX4BZDP.js";
 import "./chunk-QEKLFPSQ.js";
@@ -398,6 +398,7 @@ function History({ query, onClearFilter, limit, onMore }) {
     if (!record) return;
     client.enterReplay(record);
     viewStore.setFilters({ runId });
+    viewStore.set({ compactView: "board" });
   };
   const exportRun = async (runId) => {
     const record = await load(runId);
@@ -449,7 +450,7 @@ function History({ query, onClearFilter, limit, onMore }) {
       "Agent Flow keeps the last 60 runs. Agents outside a run are in",
       " ",
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "af-link", onClick: () => openSection(viewStore, "finished"), children: "Finished" }),
-      ", in the sidebar."
+      ", in the list of agents."
     ] })
   ] });
 }
@@ -636,11 +637,12 @@ var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 var TAB_LABEL = { timeline: "Timeline", messages: "Messages", errors: "Errors", history: "History" };
 var PANEL_ID = "af-bottom-list";
 var startOf = (list, query = "") => ({ list, query, limit: PAGE, opened: {}, scrolled: false, keyboard: false });
-function BottomPanel() {
+function BottomPanel({ whole }) {
   const { viewStore } = useApp();
   const live = useFlowView();
   const view = useViewState();
-  const { bottomTab: tab, filters: { runId }, panels: { bottom: open } } = view;
+  const { bottomTab: tab, filters: { runId }, panels } = view;
+  const open = whole || panels.bottom;
   const now = useNow(true, 3e4);
   const list = !open ? "closed" : tab === "history" ? tab : `${tab} ${runId} ${live.replay?.runId ?? ""}`;
   const [stored, setReading] = (0, import_react4.useState)(() => startOf(list));
@@ -693,7 +695,7 @@ function BottomPanel() {
           label: "What happened",
           panelId: open ? PANEL_ID : void 0,
           value: open ? tab : null,
-          onChange: (bottomTab) => viewStore.set((s) => ({ bottomTab, panels: { ...s.panels, bottom: true } })),
+          onChange: (bottomTab) => viewStore.set((s) => ({ bottomTab, panels: whole ? s.panels : { ...s.panels, bottom: true } })),
           tabs: [
             { id: "timeline", label: TAB_LABEL.timeline },
             { id: "messages", label: TAB_LABEL.messages, badge: messagesIn(live).length || void 0 },
@@ -727,7 +729,7 @@ function BottomPanel() {
           " new"
         ] }) : null
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "down", className: "af-bottom-toggle", title: open ? "Close panel" : "Open panel", onClick: () => viewStore.setPanels({ bottom: !open }) })
+      whole ? null : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "down", className: "af-bottom-toggle", title: open ? "Close panel" : "Open panel", onClick: () => viewStore.setPanels({ bottom: !open }) })
     ] }),
     open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "div",

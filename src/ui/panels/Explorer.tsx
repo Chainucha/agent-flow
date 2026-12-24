@@ -42,7 +42,7 @@ export function Explorer() {
         <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => setSidebarOpen(viewStore, false)} />
       </div>
       <ScrollArea className="af-scroll" ref={viewport}>
-        <AgentSections groups={groups} onHistory={() => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))} />
+        <AgentSections groups={groups} />
         {loaded ? (
           <>
             {section(

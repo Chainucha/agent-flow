@@ -80,9 +80,14 @@ export function setSidebarOpen(viewStore: ViewStore, open: boolean): void {
   requestAnimationFrame(() => document.querySelector<HTMLElement>(`.af-side.left [aria-label="${open ? 'Collapse' : 'Expand'} sidebar"]`)?.focus())
 }
 
+/** Opens the saved runs: in the bottom panel, or in a view of their own where there is one column. */
+export function showHistory(viewStore: ViewStore, compact: boolean): void {
+  viewStore.set((s) => (compact ? { bottomTab: 'history', compactView: 'activity', selectedId: null } : { bottomTab: 'history', panels: { ...s.panels, bottom: true } }))
+}
+
 /** Opens the sidebar on one section, with the keyboard on its header. */
 export function openSection(viewStore: ViewStore, id: SectionId): void {
-  viewStore.setPanels({ left: true, closedSections: { ...viewStore.get().panels.closedSections, [id]: false } })
+  viewStore.set((s) => ({ compactView: 'agents', panels: { ...s.panels, left: true, closedSections: { ...s.panels.closedSections, [id]: false } } }))
   requestAnimationFrame(() => {
     const section = document.getElementById(`af-section-${id}`)
     section?.scrollIntoView({ block: 'start' })

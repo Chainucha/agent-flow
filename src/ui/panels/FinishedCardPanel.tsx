@@ -60,7 +60,6 @@ export function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }:
           searchable
           onQuery={setQuery}
           onOpen={onOpen}
-          onHistory={compact ? undefined : () => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))}
         />
       </ScrollArea>
     </div>
