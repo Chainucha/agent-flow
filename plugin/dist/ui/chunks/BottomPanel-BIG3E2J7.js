@@ -50,23 +50,37 @@ var import_react3 = __toESM(require_react(), 1);
 var import_react_dom = __toESM(require_react_dom(), 1);
 
 // src/ui/graph/open-errors.ts
+var OPEN = "open:";
+var FAILURES = ["task.failed", "agent.failed"];
+var NEW_ATTEMPT = ["task.assigned", "task.started", "task.retried", "agent.created", "agent.started"];
 function errorEvents(events, state, now) {
   const recorded = events.filter(isError);
   if (now === null) return recorded;
-  const missing = attentionItems(state, now).map((item) => asEvent(item, state)).filter((event) => event !== null && !recorded.some((e) => (e.entityId === event.entityId || e.entityId === event.targetId) && e.ts >= event.ts - 1e3));
+  const missing = attentionItems(state, now).flatMap((item) => isRecorded(item, events, state) ? [] : asEvent(item, state) ?? []);
   return [...recorded, ...missing];
 }
+function newErrors(errors, before) {
+  const ids = new Set(before.map((event) => event.id));
+  const about = new Set(before.map((event) => event.entityId));
+  return errors.filter((event) => !ids.has(event.id) && !(event.id.startsWith(OPEN) && about.has(event.entityId)));
+}
+function isRecorded({ kind, selectId, covers }, events, state) {
+  if (kind === "gate") return events.some((event) => event.id === selectId);
+  const ids = /* @__PURE__ */ new Set([selectId, ...covers, state.agents[selectId]?.taskId]);
+  const last = events.filter((event) => ids.has(event.entityId) && (FAILURES.includes(event.kind) || NEW_ATTEMPT.includes(event.kind))).sort((a, b) => a.ts - b.ts || a.seq - b.seq).at(-1);
+  return last !== void 0 && FAILURES.includes(last.kind);
+}
 function asEvent({ kind, selectId, agentId, since, title }, state) {
-  const event = { seq: 0, ts: since ?? 0, source: "cli-poll" };
+  const event = { id: OPEN + selectId, seq: 0, ts: since ?? 0, source: "cli-poll" };
   switch (kind) {
     case "failed-task":
-      return { ...event, id: `open:${selectId}`, kind: "task.failed", entityId: selectId, targetId: agentId, runId: state.tasks[selectId].runId, summary: title };
+      return { ...event, kind: "task.failed", entityId: selectId, targetId: agentId, runId: state.tasks[selectId].runId, summary: title };
     case "failed-agent":
-      return { ...event, id: `open:${selectId}`, kind: "agent.failed", entityId: selectId, runId: state.agents[selectId].runId, summary: title };
+      return { ...event, kind: "agent.failed", entityId: selectId, runId: state.agents[selectId].runId, summary: title };
     case "gate": {
       const gate = state.gates[selectId.slice("gate:".length)];
       const task = state.tasks[gate.taskId ?? ""];
-      return task ? { ...event, id: `open:${selectId}`, kind: "task.blocked", entityId: task.id, runId: task.runId, summary: `Decision gate: ${gate.question ?? gate.id}` } : null;
+      return task ? { ...event, kind: "task.blocked", entityId: task.id, runId: task.runId, summary: `Decision gate: ${gate.question ?? gate.id}` } : null;
     }
     // A question from an agent at work is not an error.
     case "blocked":
@@ -398,7 +412,7 @@ var changeKey = (row, entry) => `${row.key}/${entry.event.id}`;
 var moreKey = (row) => `${row.key}/more`;
 function tooltip(name, { event }) {
   return `${name}
-${new Date(event.ts).toLocaleString()}
+${event.ts ? new Date(event.ts).toLocaleString() : "Orca did not report when"}
 ${event.summary}
 ${event.kind}, from ${event.source}`;
 }
@@ -413,6 +427,7 @@ function timeIn(bucket, ts) {
   return bucket === "older" ? new Date(ts).toLocaleDateString([], { day: "numeric", month: "short" }) : hourMinute(ts);
 }
 function dayAndTime(ts, now) {
+  if (!ts) return "No time";
   if (new Date(ts).toDateString() === new Date(now).toDateString()) return hourMinute(ts);
   return `${bucketOf(ts, now) === "older" ? timeIn("older", ts) : BUCKET_LABEL.yesterday}, ${hourMinute(ts)}`;
 }
@@ -454,8 +469,8 @@ function BottomPanel({ whole }) {
       const seen2 = new Set(shown.flow.state.messages.map((message) => message.id));
       return messageRows(messagesIn(live).filter((message) => !seen2.has(message.id)), live.state, reading.query).length;
     }
-    const seen = new Set((tab === "errors" ? errorsIn(shown) : shown.flow.events).map((event) => event.id));
-    const added = (tab === "errors" ? errors : eventsIn(live)).filter((event) => !seen.has(event.id));
+    const seen = new Set(shown.flow.events.map((event) => event.id));
+    const added = tab === "errors" ? newErrors(errors, errorsIn(shown)) : eventsIn(live).filter((event) => !seen.has(event.id));
     return timelineEntries(added, live.state).filter((entry) => (tab === "errors" || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length;
   }
   const restart = (query = reading.query) => {

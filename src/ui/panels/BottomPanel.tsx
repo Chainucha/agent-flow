@@ -9,7 +9,7 @@ import { Button, Tabs, useNow } from '../components/primitives.tsx'
 import { Segmented } from '../components/ui/Controls.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { entryMatches, timelineEntries } from '../graph/timeline-groups.ts'
-import { errorEvents } from '../graph/open-errors.ts'
+import { errorEvents, newErrors } from '../graph/open-errors.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import type { ViewState } from '../state/view-store.ts'
 import { History } from './bottom/History.tsx'
@@ -64,8 +64,8 @@ export function BottomPanel({ whole }: { whole: boolean }) {
       const seen = new Set(shown.flow.state.messages.map((message) => message.id))
       return messageRows(messagesIn(live).filter((message) => !seen.has(message.id)), live.state, reading.query).length
     }
-    const seen = new Set((tab === 'errors' ? errorsIn(shown) : shown.flow.events).map((event) => event.id))
-    const added = (tab === 'errors' ? errors : eventsIn(live)).filter((event) => !seen.has(event.id))
+    const seen = new Set(shown.flow.events.map((event) => event.id))
+    const added = tab === 'errors' ? newErrors(errors, errorsIn(shown)) : eventsIn(live).filter((event) => !seen.has(event.id))
     return timelineEntries(added, live.state).filter((entry) => (tab === 'errors' || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length
   }
 

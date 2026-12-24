@@ -135,7 +135,7 @@ const moreKey = (row: TimelineRow): string => `${row.key}/more`
 
 /** The full name, and the raw facts behind the plain words. */
 function tooltip(name: string, { event }: TimelineEntry): string {
-  return `${name}\n${new Date(event.ts).toLocaleString()}\n${event.summary}\n${event.kind}, from ${event.source}`
+  return `${name}\n${event.ts ? new Date(event.ts).toLocaleString() : 'Orca did not report when'}\n${event.summary}\n${event.kind}, from ${event.source}`
 }
 
 const BUCKET_LABEL: Record<Bucket, string> = { recent: 'Last 5 minutes', hour: 'Last hour', today: 'Earlier today', yesterday: 'Yesterday', older: 'Older' }
@@ -155,6 +155,7 @@ function timeIn(bucket: Bucket, ts: number): string {
 
 /** For a list without headings: a time alone would hide that a failure is from yesterday. */
 function dayAndTime(ts: number, now: number): string {
+  if (!ts) return 'No time'
   if (new Date(ts).toDateString() === new Date(now).toDateString()) return hourMinute(ts)
   return `${bucketOf(ts, now) === 'older' ? timeIn('older', ts) : BUCKET_LABEL.yesterday}, ${hourMinute(ts)}`
 }

@@ -26992,7 +26992,7 @@ var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-CHXA6TMG.js
 var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-IK7WE2DV.js"), "ShortcutsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-64DVS7ZQ.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-OTUEQMAO.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BKFC4KQ2.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-BIG3E2J7.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
