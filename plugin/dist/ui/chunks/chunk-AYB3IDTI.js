@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-H77TFFU7.js";
+} from "./chunk-SXD3E6YX.js";
 import {
   followRow
 } from "./chunk-ME2I4Y7J.js";
@@ -10,7 +10,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-QG4ARA5T.js";
+} from "./chunk-W4LF2XGJ.js";
 import {
   Button,
   Chip,
@@ -23,12 +23,14 @@ import {
   kindWorthPrinting,
   require_jsx_runtime,
   require_react,
+  runTime,
   shortModel,
   taskAsksYou,
   taskStatus,
+  taskTime,
   timeAgo,
   useNow
-} from "./chunk-SMSSYT2B.js";
+} from "./chunk-O6H4DRUQ.js";
 
 // src/ui/graph/agent-name.ts
 function agentName(agent, state) {
@@ -833,6 +835,7 @@ function agentNode(agent, state, extra = {}) {
   if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
   const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
   const title = cardTitle(agent, state);
+  const status = workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent);
   const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? distinct(title, subagentTypeWorthPrinting(agent)) : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state));
   return {
     id: agent.id,
@@ -842,14 +845,13 @@ function agentNode(agent, state, extra = {}) {
       kind,
       title,
       subtitle: subtitle ?? null,
-      status: workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent),
+      status,
       entity: { type: "agent", id: agent.id },
       live: agent.live,
       chips,
       details,
       // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
-      since: agent.live ? agent.stateSince ?? agent.startedAt : agent.startedAt,
-      until: agent.live ? null : agent.endedAt,
+      ...agent.live ? { since: agent.stateSince ?? agent.startedAt, until: null } : runTime(agent, status === "running"),
       tokens: agent.tokens,
       progress: kind === "lead" ? runProgress(agent.runId, state) : null,
       childCount: 0,
@@ -888,8 +890,7 @@ function taskNode(task, state, extra = {}) {
       asksYou: taskAsksYou(task, state),
       chips,
       details,
-      since: owner?.startedAt ?? task.createdAt,
-      until: task.completedAt,
+      ...taskTime(task, owner),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,

@@ -2,15 +2,15 @@ import {
   shortcutKey,
   useKeyHint,
   useSingleKeys
-} from "./chunks/chunk-5KVNCK2F.js";
+} from "./chunks/chunk-7E746P3I.js";
 import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-3AK7YW7T.js";
+} from "./chunks/chunk-X3SUR524.js";
 import {
   AgentLogo
-} from "./chunks/chunk-KHNBOEEI.js";
+} from "./chunks/chunk-7YKNYJEP.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -65,14 +65,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-Z27OCXTB.js";
+} from "./chunks/chunk-AYB3IDTI.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-H77TFFU7.js";
+} from "./chunks/chunk-SXD3E6YX.js";
 import {
   closeInspector,
   goOnInInspector,
@@ -84,8 +84,8 @@ import {
 } from "./chunks/chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunks/chunk-PS5DM7KI.js";
-import "./chunks/chunk-6T4WD5LY.js";
+} from "./chunks/chunk-DHQRQAWI.js";
+import "./chunks/chunk-3R6UUI22.js";
 import {
   AppProvider,
   newRequestId,
@@ -93,7 +93,7 @@ import {
   useFlowView,
   useToasts,
   useViewState
-} from "./chunks/chunk-QG4ARA5T.js";
+} from "./chunks/chunk-W4LF2XGJ.js";
 import {
   Button,
   Chip,
@@ -134,12 +134,13 @@ import {
   require_react,
   require_react_dom,
   roughDuration,
+  runTime,
   shortModel,
   taskAsksYou,
   taskStatus,
   timeAgo,
   useNow
-} from "./chunks/chunk-SMSSYT2B.js";
+} from "./chunks/chunk-O6H4DRUQ.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26981,18 +26982,18 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-2OVRX7UW.js");
+var dialogs = () => import("./chunks/ActionDialogs-B6I3YAST.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-5HOQHRPW.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-CQGZ57MJ.js"), "ProjectsDialog");
-var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-OJ7IO3DW.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-QJ3DR2HE.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-MQPSAJLQ.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-G2FIGBQB.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-ZQXMJQOO.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-X2V3FH4P.js"), "ProjectsDialog");
+var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-LCV2NJFT.js"), "ShortcutsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-BKI3M5RE.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-ECWTWCKV.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-QWIF3S4M.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -30023,12 +30024,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react37 = __toESM(require_react(), 1);
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-CBZQBSDA.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-7J3Y3IAX.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react37.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-CBZQBSDA.js");
+  void import("./chunks/AgentChat-7J3Y3IAX.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30576,10 +30577,16 @@ function AgentOverview({ agent, state, onChat }) {
   };
   const actions = useActions({ type: "agent", id: agent.id }, state);
   const failed = failureOf(agent, task);
+  const time = runTime(agent);
   const cost = estimateCostUsd(agent.tokens, agent.model) != null;
   const first = [
     ["Status", /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(import_jsx_runtime32.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(StatusText, { status: agentStatus(agent), label: asksYou(agent) ? "Needs you" : void 0 }),
+      " ",
+      agent.live && agent.stateSince ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { className: "af-muted", children: [
+        "for ",
+        /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Duration, { since: agent.stateSince, until: null })
+      ] }) : null,
       " ",
       agent.live ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
     ] })],
@@ -30592,7 +30599,8 @@ function AgentOverview({ agent, state, onChat }) {
     ["Failures", agent.failureCount || void 0],
     ["Model", shortModel(agent.model)],
     ["Effort", agent.effort],
-    ["Duration", agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null],
+    // The status has a time of its own: how long it has been like that.
+    [agent.live ? "Since start" : "Ran for", time.since === null ? null : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Duration, { ...time })],
     ["Tokens", formatTokens(agent.tokens)],
     ["Cost", cost ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : null],
     ["Account", agent.account ? agent.account.label ?? agent.account.accountId : null],

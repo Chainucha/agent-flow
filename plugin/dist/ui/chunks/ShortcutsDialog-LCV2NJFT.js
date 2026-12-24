@@ -1,13 +1,13 @@
 import {
   setSingleKeys,
   useSingleKeys
-} from "./chunk-5KVNCK2F.js";
+} from "./chunk-7E746P3I.js";
 import {
   Dialog,
   Switch,
   __toESM,
   require_jsx_runtime
-} from "./chunk-SMSSYT2B.js";
+} from "./chunk-O6H4DRUQ.js";
 
 // src/ui/dialogs/ShortcutsDialog.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);

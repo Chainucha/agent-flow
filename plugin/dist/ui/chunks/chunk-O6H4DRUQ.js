@@ -2367,6 +2367,18 @@ function shortModel(model) {
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? "." + claude[3] : ""}`;
   return model.length > 24 ? model.slice(0, 23) + "\u2026" : model;
 }
+var UNKNOWN = { since: null, until: null };
+function runTime(agent, atWork = agent.live) {
+  const { startedAt, endedAt, stateSince } = agent;
+  if (startedAt === null) return UNKNOWN;
+  if (atWork) return { since: startedAt, until: null };
+  const end = [endedAt, stateSince].find((at2) => at2 !== null && at2 >= startedAt);
+  return end == null ? UNKNOWN : { since: startedAt, until: end };
+}
+function taskTime(task, owner) {
+  if (task.completedAt === null && CLOSED.includes(task.state)) return UNKNOWN;
+  return { since: owner?.startedAt ?? task.createdAt, until: task.completedAt };
+}
 function formatDuration(ms) {
   if (ms < 0) ms = 0;
   const s = Math.floor(ms / 1e3);
@@ -7989,7 +8001,8 @@ function useNow(active = true, step = 1e3) {
 var Duration = (0, import_react4.memo)(function Duration2({ since, until }) {
   const now = useNow(since !== null && until === null);
   if (since === null) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: new Date(since).toLocaleString(), children: formatDuration((until ?? now) - since) });
+  const at2 = (ts) => new Date(ts).toLocaleString();
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: until === null ? `Since ${at2(since)}` : `From ${at2(since)} to ${at2(until)}`, children: formatDuration((until ?? now) - since) });
 });
 function timeAgo(ts, now = boardTime()) {
   const diff = now - ts;
@@ -10685,6 +10698,8 @@ export {
   AGENT_BRAND,
   kindWorthPrinting,
   shortModel,
+  runTime,
+  taskTime,
   roughDuration,
   formatTokens,
   KIND_LABEL,

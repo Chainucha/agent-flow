@@ -136,6 +136,24 @@ export function shortModel(model: string | null): string | null {
   return model.length > 24 ? model.slice(0, 23) + '…' : model
 }
 
+type Span = { since: number | null; until: number | null }
+const UNKNOWN: Span = { since: null, until: null }
+
+/** How long an agent has run, or ran. A worker that died has no end time of its own: it ended when it was last seen to change. */
+export function runTime(agent: AgentRecord, atWork = agent.live): Span {
+  const { startedAt, endedAt, stateSince } = agent
+  if (startedAt === null) return UNKNOWN
+  if (atWork) return { since: startedAt, until: null }
+  const end = [endedAt, stateSince].find((at) => at !== null && at >= startedAt)
+  return end == null ? UNKNOWN : { since: startedAt, until: end }
+}
+
+/** The same for a task: from when its worker started, or else from when it was added. */
+export function taskTime(task: TaskRecord, owner: AgentRecord | undefined): Span {
+  if (task.completedAt === null && CLOSED.includes(task.state)) return UNKNOWN
+  return { since: owner?.startedAt ?? task.createdAt, until: task.completedAt }
+}
+
 export function formatDuration(ms: number): string {
   if (ms < 0) ms = 0
   const s = Math.floor(ms / 1000)

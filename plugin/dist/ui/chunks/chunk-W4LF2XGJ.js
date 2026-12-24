@@ -6,7 +6,7 @@ import {
   __toESM,
   require_jsx_runtime,
   require_react
-} from "./chunk-SMSSYT2B.js";
+} from "./chunk-O6H4DRUQ.js";
 
 // src/shared/prompt-actions/agents.ts
 var TEAM_AGENTS = [

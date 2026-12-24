@@ -2,7 +2,7 @@ import {
   __toESM,
   isTypingTarget,
   require_react
-} from "./chunk-SMSSYT2B.js";
+} from "./chunk-O6H4DRUQ.js";
 
 // src/ui/state/shortcuts.ts
 var import_react = __toESM(require_react(), 1);

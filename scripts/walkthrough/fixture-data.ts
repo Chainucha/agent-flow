@@ -25,7 +25,7 @@ export function fixtureState(now: number): FlowState {
     makeAgent(id, { role: 'worker', agent: 'claude', runId: 'run_fx', taskId: task, dispatchId: `d_${id}`, model: 'claude-sonnet-5-5', branch: `fx/${task}`, account, lastSeenAt: now, startedAt: now - 30 * MIN, ...extra })
   state.agents['lead:run_fx'] = makeAgent('lead:run_fx', { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId: 'run_fx', live: true, state: 'working', account, tokens: 52_000, lastSeenAt: now })
   state.agents.w_done = worker('w_done', 't_ui', { title: 'Worker: UI', state: 'done', live: false, tokens: 180_000, parentId: 'lead:run_fx' })
-  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead:run_fx', failureCount: 1 })
+  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead:run_fx', failureCount: 1, stateSince: now - 8 * MIN })
   state.agents.w_live = worker('w_live', 't_api', { title: 'Worker: API', state: 'working', live: true, tokens: 240_000, parentId: 'lead:run_fx', terminalId: 'term_fx', stateSince: now - 5 * MIN })
   state.agents.w_block = worker('w_block', 't_docs', { title: 'Worker: docs', state: 'blocked', live: true, terminalId: 'term_fx_docs', tokens: 12_000, parentId: 'lead:run_fx', stateSince: now - 3 * MIN })
   state.tasks.t_ui = makeTask('t_ui', { runId: 'run_fx', title: 'Build login form', state: 'DONE', orcaStatus: 'completed', assigneeAgentId: 'w_done', createdAt: now - 40 * MIN, completedAt: now - 20 * MIN })

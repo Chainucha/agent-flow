@@ -11,7 +11,7 @@ import { isAbout, nextAttention } from '../graph/attention.ts'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentLog } from '../graph/agent-log.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskAsksYou, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, runTime, shortModel, taskAsksYou, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
@@ -254,9 +254,10 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
   }
   const actions = useActions({ type: 'agent', id: agent.id }, state)
   const failed = failureOf(agent, task)
+  const time = runTime(agent)
   const cost = estimateCostUsd(agent.tokens, agent.model) != null
   const first: Fact[] = [
-    ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
+    ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live && agent.stateSince ? <span className="af-muted">for <Duration since={agent.stateSince} until={null} /></span> : null} {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
     ['Task', task?.title],
     // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
     ['Task status', task && taskStatus(task) !== agentStatus(agent) ? <StatusText status={taskStatus(task)} /> : undefined],
@@ -266,7 +267,8 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
     ['Failures', agent.failureCount || undefined],
     ['Model', shortModel(agent.model)],
     ['Effort', agent.effort],
-    ['Duration', agent.startedAt ? <Duration since={agent.startedAt} until={agent.live ? null : agent.endedAt} /> : null],
+    // The status has a time of its own: how long it has been like that.
+    [agent.live ? 'Since start' : 'Ran for', time.since === null ? null : <Duration {...time} />],
     ['Tokens', formatTokens(agent.tokens)],
     ['Cost', cost ? <CostEstimate tokens={agent.tokens} model={agent.model} /> : null],
     ['Account', agent.account ? (agent.account.label ?? agent.account.accountId) : null],

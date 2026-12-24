@@ -115,7 +115,8 @@ export function useNow(active = true, step = 1000): number {
 export const Duration = memo(function Duration({ since, until }: { since: number | null; until: number | null }) {
   const now = useNow(since !== null && until === null)
   if (since === null) return null
-  return <span title={new Date(since).toLocaleString()}>{formatDuration((until ?? now) - since)}</span>
+  const at = (ts: number) => new Date(ts).toLocaleString()
+  return <span title={until === null ? `Since ${at(since)}` : `From ${at(since)} to ${at(until)}`}>{formatDuration((until ?? now) - since)}</span>
 })
 
 export function timeAgo(ts: number, now = boardTime()): string {
