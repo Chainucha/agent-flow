@@ -4,7 +4,8 @@ import { emptyState, type AgentRecord, type FlowState } from '../src/shared/mode
 import { buildActivity } from '../src/ui/graph/activity.ts'
 import { buildHierarchy } from '../src/ui/graph/build-hierarchy.ts'
 import { defaultView, type ViewState } from '../src/ui/state/view-store.ts'
-import { makeAgent } from './helpers/fixtures.ts'
+import { buildWorkflow } from '../src/ui/graph/build-workflow.ts'
+import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
 const NOW = 1_000_000
 const WF = 'wf_abc12345xyz'
@@ -88,5 +89,21 @@ describe('workflow runs in the hierarchy view', () => {
     const { nodes } = build(scenario(false))
     assert.ok(nodes.some((node) => node.id === GROUP))
     assert.ok(!nodes.some((node) => node.data.groupKind === 'finished'))
+  })
+})
+
+describe('the workflow view', () => {
+  it('draws no running line at a task that waits for the person', () => {
+    const state = emptyState()
+    state.runs.r = makeRun('r')
+    state.agents['lead:r'] = makeAgent('lead:r', { role: 'lead', runId: 'r', live: true, state: 'working' })
+    state.agents.w = makeAgent('w', { role: 'worker', runId: 'r', taskId: 't', live: true, state: 'working', worktreePath: '/wt' })
+    state.tasks.t = makeTask('t', { runId: 'r', state: 'RUNNING', assigneeAgentId: 'w' })
+    const view = defaultView(false)
+    view.filters = { ...view.filters, activeOnly: false }
+    const lines = () => buildWorkflow(state, view, buildActivity([], NOW), NOW).edges.filter((e) => e.source === 't' || e.target === 't').map((e) => e.data!.status)
+    assert.ok(lines().length > 0 && lines().every((status) => status === 'running'))
+    state.agents.w.state = 'blocked'
+    assert.ok(!lines().includes('running'), String(lines()))
   })
 })

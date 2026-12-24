@@ -27433,14 +27433,14 @@ function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepI
       const node = taskNode(task, state);
       highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent);
       nodes.push(node);
-      const status = taskStatus(task);
+      const { status } = taskStanding(task, state);
       const liveOwner = Boolean(owner?.live);
       const deps = task.deps.filter((dep) => ids.has(dep));
       if (deps.length) {
         for (const dep of deps) {
           const depTask = state.tasks[dep];
           const category = task.kind === "review" ? "review" : task.kind === "test" ? "testing" : task.kind === "merge" ? "merge" : "dependency";
-          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task), activity, liveOwner));
+          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task, state), activity, liveOwner));
         }
       } else if (task.parentId && ids.has(task.parentId)) {
         edges.push(edge(task.parentId, task.id, "hierarchy", status, activity, liveOwner));
@@ -27499,13 +27499,13 @@ function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepI
   }
   return { nodes, edges };
 }
-function depEdgeStatus(dep, task) {
+function depEdgeStatus(dep, task, state) {
   if (!dep) return "ready";
   const depStatus = taskStatus(dep);
   if (depStatus === "failed") return "failed";
   if (depStatus === "cancelled") return "cancelled";
   if (depStatus !== "done") return "blocked";
-  return taskStatus(task) === "done" ? "done" : taskStatus(task);
+  return taskStanding(task, state).status;
 }
 function highlight(node, search, ...values) {
   if (!search.trim()) return;
