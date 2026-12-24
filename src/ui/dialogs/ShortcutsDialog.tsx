@@ -1,7 +1,7 @@
 // What the keyboard can do, and a way to turn the single keys off.
 import { Dialog } from '../components/overlays.tsx'
 import { Switch } from '../components/ui/Controls.tsx'
-import { useApp, useViewState } from '../state/app-context.tsx'
+import { setSingleKeys, useSingleKeys } from '../state/shortcuts.ts'
 
 const CTRL = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'
 
@@ -38,8 +38,7 @@ const GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
 ]
 
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
-  const { viewStore } = useApp()
-  const { singleKeys } = useViewState()
+  const singleKeys = useSingleKeys()
   return (
     <Dialog title="Keyboard shortcuts" onClose={onClose}>
       {GROUPS.map(({ title, shortcuts }) => (
@@ -55,8 +54,8 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
           </dl>
         </section>
       ))}
-      <Switch checked={singleKeys} onChange={(on) => viewStore.set({ singleKeys: on })} label="Use shortcuts of a single key" />
-      <div className="af-muted af-small">Turn this off if you control the computer by voice, or press keys by accident. Everything here can also be clicked.</div>
+      <Switch checked={singleKeys} onChange={setSingleKeys} label="Use shortcuts of a single key" />
+      <div className="af-muted af-small">Turn this off if you control the computer by voice, or press keys by accident. Everything here can also be clicked. The browser dashboard and Orca each remember their own choice.</div>
     </Dialog>
   )
 }

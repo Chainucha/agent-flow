@@ -33,6 +33,15 @@ export function onShowQuestion(listener: () => void): () => void {
   return () => window.removeEventListener(QUESTION, listener)
 }
 
+/** For a button that leaves the page when it opens the Inspector: the keyboard goes on there, unless something else took it. */
+export function goOnInInspector(): void {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) shown('.af-side.right [role=tab][data-state=active]')?.focus()
+    })
+  )
+}
+
 let givingBack = false
 /** True while focus returns to a card. Reaching a card by keyboard selects it, which would open the Inspector again. */
 export const isGivingFocusBack = () => givingBack

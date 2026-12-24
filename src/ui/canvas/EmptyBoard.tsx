@@ -5,6 +5,7 @@ import { hiddenByActive } from '../graph/project-filter.ts'
 import { openAttention, useAttention } from '../panels/AttentionButton.tsx'
 import { StartRunButton } from '../panels/toolbar/StartRunButton.tsx'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
+import { goOnInInspector } from '../state/focus.ts'
 
 export function EmptyBoard() {
   const { viewStore } = useApp()
@@ -35,11 +36,16 @@ function Quiet({ children }: { children: ReactNode }) {
   const { viewStore } = useApp()
   const needing = useAttention()
   const [first] = needing
+  const open = () => {
+    openAttention(viewStore, first)
+    // Its card may fill the board, and this button is gone then.
+    goOnInInspector()
+  }
   return (
     <>
       <p>{!first ? 'Start a run, or look at what has finished.' : needing.length > 1 ? `${needing.length} things still need you.` : 'One thing still needs you.'}</p>
       <div className="af-empty-actions">
-        {first ? <Button variant="primary" title={`${first.title}: ${first.detail}`} onClick={() => openAttention(viewStore, first)}>{needing.length > 1 ? 'Open the first one' : 'Open it'}</Button> : <StartRunButton />}
+        {first ? <Button variant="primary" title={`${first.title}: ${first.detail}`} onClick={open}>{needing.length > 1 ? 'Open the first one' : 'Open it'}</Button> : <StartRunButton />}
         {children}
       </div>
     </>

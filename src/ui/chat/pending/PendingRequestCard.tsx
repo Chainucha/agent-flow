@@ -7,14 +7,15 @@ import type { PendingChoice, PendingRequest } from '../../../shared/pending.ts'
 import { Icon } from '../../components/Icon.tsx'
 import { Button } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
-import { shortcutKey } from '../../state/shortcuts.ts'
+import { shortcutKey, useSingleKeys } from '../../state/shortcuts.ts'
 import { choiceForKey, choiceLabel } from './choice-keys.ts'
 import { QuestionPicker } from './QuestionPicker.tsx'
 
 type Props = { agent: AgentRecord; pending: PendingRequest; onAnswered: () => void }
 
 export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
-  const { runCommand, toast, viewStore } = useApp()
+  const { runCommand, toast } = useApp()
+  const singleKeys = useSingleKeys()
   const [busy, setBusy] = useState(false)
   const target = pending.target
   const targetKey = target ? (target.kind === 'chat' ? `${target.itemId}@${target.revision}` : target.fingerprint) : ''
@@ -23,16 +24,14 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
   useEffect(() => {
     // On the document, so before the board, which listens on the window and has its own use for 1 and 2.
     const onKey = (event: KeyboardEvent) => {
-      const index = choiceForKey(shortcutKey(event, viewStore) ?? '', pending)
+      const index = choiceForKey(shortcutKey(event) ?? '', pending)
       if (index < 0) return
       event.preventDefault()
-      // An open dialog or menu keeps the keyboard.
-      if (event.target instanceof Element && event.target.closest('[role=dialog],[role=menu],[role=listbox]')) return
       choices.current?.querySelectorAll('button')[index]?.focus()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [pending, viewStore])
+  }, [pending])
 
   const send = async (answer: { key?: string; optionIds?: string[] }, label: string, risky: boolean) => {
     if (!target) return
@@ -95,7 +94,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
           ))}
         </div>
       ) : null}
-      {canAnswer && target?.kind === 'terminal' ? <div className="af-pending-note">Press a number, then Enter to answer.</div> : null}
+      {canAnswer && singleKeys && target?.kind === 'terminal' ? <div className="af-pending-note">Press a number, then Enter to answer.</div> : null}
       {pending.answer.can ? null : (
         <div className="af-pending-note">
           <span>{pending.answer.why}</span>

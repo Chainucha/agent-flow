@@ -1,10 +1,16 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-ZPZDV7PA.js";
+} from "./chunk-H77TFFU7.js";
 import {
   followRow
-} from "./chunk-J2NGHOWN.js";
+} from "./chunk-ME2I4Y7J.js";
+import {
+  newRequestId,
+  useApp,
+  useFlowView,
+  useViewState
+} from "./chunk-QG4ARA5T.js";
 import {
   Button,
   Chip,
@@ -15,18 +21,14 @@ import {
   isAnimatedStatus,
   isFinished,
   kindWorthPrinting,
-  newRequestId,
   require_jsx_runtime,
   require_react,
   shortModel,
   taskAsksYou,
   taskStatus,
   timeAgo,
-  useApp,
-  useFlowView,
-  useNow,
-  useViewState
-} from "./chunk-ZMJD33XF.js";
+  useNow
+} from "./chunk-SMSSYT2B.js";
 
 // src/ui/graph/event-text.ts
 var WORDING = {
@@ -279,8 +281,7 @@ function defaultView(compact) {
     groupByProject: true,
     boxSizes: {},
     // One card fills Orca's side panel; a list answers "who needs me?" there.
-    compactView: compact ? "agents" : "board",
-    singleKeys: true
+    compactView: compact ? "agents" : "board"
   };
 }
 var ViewStore = class {
@@ -304,7 +305,6 @@ var ViewStore = class {
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
       boxSizes: saved.boxSizes ?? {},
-      singleKeys: saved.singleKeys ?? true,
       ...COMPACT_VIEWS.includes(saved.compactView) ? { compactView: saved.compactView } : {}
     };
     this.emit();
@@ -354,8 +354,8 @@ var ViewStore = class {
     if (!this.persistence) return;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => {
-      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, singleKeys } = this.state;
-      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, ...singleKeys ? {} : { singleKeys } });
+      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView } = this.state;
+      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView });
     }, 600);
   }
 };

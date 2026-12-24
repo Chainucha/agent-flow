@@ -1,7 +1,7 @@
 import {
   useApp,
   useFlowView
-} from "./chunk-ZMJD33XF.js";
+} from "./chunk-QG4ARA5T.js";
 
 // src/shared/prompt-actions/templates.ts
 var PARALLEL_SUBAGENTS_TEMPLATE = `Handle the request below using your own subagents in parallel wherever that genuinely helps.

@@ -15,6 +15,7 @@ import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortMod
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
+import { useKeyHint } from '../state/shortcuts.ts'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { openAttention, useAttention } from './AttentionButton.tsx'
@@ -62,8 +63,9 @@ export function Inspector({ compact = false }: { compact?: boolean }) {
 
 function EntityInspector({ onBack }: { onBack?: () => void }) {
   const { viewStore, client } = useApp()
-  const { state, events } = useFlowView()
+  const { state, events, mode } = useFlowView()
   const view = useViewState()
+  const keyHint = useKeyHint()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
   // A blocked agent and a decision open on their question, a failed task on its reason. Only the person moves the tab, never a change of state.
@@ -97,16 +99,14 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : undefined) ?? (entity.type === 'worktree' ? (state.worktrees[entity.id]?.path ?? entity.id) : undefined)
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined)
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision' : entity.id
-  const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
-  const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
-  const log = agentLog(relatedEvents, agent?.id ?? null, state)
+  const log = agentLog(events, { id: entity.id, agent, task }, state)
 
   return (
     <>
       <div className="af-panel-head">
         {onBack ? <Button size="sm" variant="ghost" icon="collapseLeft" aria-label="Back to the finished list" autoFocus onClick={onBack}>Back</Button> : null}
         <span className="grow" title={title}>{title}</span>
-        {next ? <Button size="sm" variant={needed ? undefined : 'primary'} aria-label={`Next that needs you: ${next.title}`} title={`${next.title}: ${next.detail} (n)`} onClick={() => openAttention(viewStore, next)}>Next</Button> : null}
+        {next ? <Button size="sm" variant={needed ? undefined : 'primary'} aria-label={`Next that needs you: ${next.title}`} title={`${next.title}: ${next.detail}${keyHint('n')}`} onClick={() => openAttention(viewStore, next)}>Next</Button> : null}
         <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => closeInspector(viewStore)} />
       </div>
       <Tabs<Tab>
@@ -127,7 +127,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
       ) : (
       <ScrollArea className="af-scroll">
         {tab === 'overview' ? <Overview entity={entity} state={state} onChat={outputAgent ? () => setTab('output') : undefined} /> : null}
-        {tab === 'activity' ? <AgentLog key={entity.id} entries={log} isAgent={Boolean(agent)} /> : null}
+        {tab === 'activity' ? <AgentLog key={entity.id} entries={log} tools={Boolean(agent) && mode === 'live'} /> : null}
         {tab === 'git' ? (worktreePath ? <GitPanel path={worktreePath} /> : <EmptyState icon="branch" title="No worktree">Orca did not report a worktree for this item.</EmptyState>) : null}
         {tab === 'controls' ? <Controls entity={entity} state={state} /> : null}
       </ScrollArea>

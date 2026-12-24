@@ -1,11 +1,16 @@
 import {
+  shortcutKey,
+  useKeyHint,
+  useSingleKeys
+} from "./chunks/chunk-5KVNCK2F.js";
+import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-2RIUIJXQ.js";
+} from "./chunks/chunk-3AK7YW7T.js";
 import {
   AgentLogo
-} from "./chunks/chunk-CBLMT7J5.js";
+} from "./chunks/chunk-KHNBOEEI.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -13,6 +18,7 @@ import {
   MessageText,
   MoreButton,
   OUTCOMES,
+  PAGE,
   SECTIONS,
   ViewStore,
   agentItems,
@@ -59,28 +65,36 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-XMBZDNZP.js";
+} from "./chunks/chunk-WZMXRSOR.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-ZPZDV7PA.js";
+} from "./chunks/chunk-H77TFFU7.js";
 import {
   closeInspector,
+  goOnInInspector,
   isGivingFocusBack,
   onFocusRequest,
   onShowQuestion,
   requestFocus,
   showQuestion
-} from "./chunks/chunk-J2NGHOWN.js";
+} from "./chunks/chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunks/chunk-SJODW5JE.js";
-import "./chunks/chunk-JBF7D24R.js";
+} from "./chunks/chunk-PS5DM7KI.js";
+import "./chunks/chunk-6T4WD5LY.js";
 import {
   AppProvider,
+  newRequestId,
+  useApp,
+  useFlowView,
+  useToasts,
+  useViewState
+} from "./chunks/chunk-QG4ARA5T.js";
+import {
   Button,
   Chip,
   ContextMenu,
@@ -116,7 +130,6 @@ import {
   holdClock,
   isFinished,
   isTypingTarget,
-  newRequestId,
   require_jsx_runtime,
   require_react,
   require_react_dom,
@@ -125,12 +138,8 @@ import {
   taskAsksYou,
   taskStatus,
   timeAgo,
-  useApp,
-  useFlowView,
-  useNow,
-  useToasts,
-  useViewState
-} from "./chunks/chunk-ZMJD33XF.js";
+  useNow
+} from "./chunks/chunk-SMSSYT2B.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -14026,7 +14035,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect24 = React.useEffect;
+    var useEffect25 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
@@ -14039,7 +14048,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value2, getSnapshot]
       );
-      useEffect24(
+      useEffect25(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -14101,12 +14110,12 @@ var require_with_selector_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore2 = shim.useSyncExternalStore;
-    var useRef14 = React.useRef;
-    var useEffect24 = React.useEffect;
+    var useRef15 = React.useRef;
+    var useEffect25 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef14(null);
+      var instRef = useRef15(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -14146,7 +14155,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
-      useEffect24(
+      useEffect25(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -26972,18 +26981,18 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-VVXONIGQ.js");
+var dialogs = () => import("./chunks/ActionDialogs-AXLPK3KN.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-4FZ7Q4K4.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-Q3GTAUMM.js"), "ProjectsDialog");
-var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-ATLBICXX.js"), "ShortcutsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-IAJ4QK2X.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-BDVLGEJ2.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6HC5MPQA.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-5HOQHRPW.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-CQGZ57MJ.js"), "ProjectsDialog");
+var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-OJ7IO3DW.js"), "ShortcutsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-QJ3DR2HE.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-MQPSAJLQ.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-LVYRQIDU.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28077,13 +28086,6 @@ var nodeTypes = {
   project: ProjectNode
 };
 
-// src/ui/state/shortcuts.ts
-function shortcutKey(event, viewStore) {
-  const alone = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-  return alone && !event.defaultPrevented && viewStore.get().singleKeys && !isTypingTarget(event.target) ? event.key : null;
-}
-var keyboardTaken = () => Boolean(document.querySelector("[role=dialog]:not(.af-star), [role=menu], [role=listbox]"));
-
 // src/ui/panels/AttentionButton.tsx
 var import_react16 = __toESM(require_react(), 1);
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
@@ -28098,7 +28100,7 @@ function useNextKey(viewStore) {
   const items = useAttention();
   (0, import_react16.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "n" || event.repeat || keyboardTaken()) return;
+      if (shortcutKey(event) !== "n" || event.repeat) return;
       const next = nextAttention(items, viewStore.get().selectedId);
       if (!next) return;
       event.preventDefault();
@@ -28182,10 +28184,14 @@ function Quiet({ children: children2 }) {
   const { viewStore } = useApp();
   const needing = useAttention();
   const [first] = needing;
+  const open = () => {
+    openAttention(viewStore, first);
+    goOnInInspector();
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: !first ? "Start a run, or look at what has finished." : needing.length > 1 ? `${needing.length} things still need you.` : "One thing still needs you." }),
     /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-empty-actions", children: [
-      first ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { variant: "primary", title: `${first.title}: ${first.detail}`, onClick: () => openAttention(viewStore, first), children: needing.length > 1 ? "Open the first one" : "Open it" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {}),
+      first ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { variant: "primary", title: `${first.title}: ${first.detail}`, onClick: open, children: needing.length > 1 ? "Open the first one" : "Open it" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StartRunButton, {}),
       children2
     ] })
   ] });
@@ -28414,6 +28420,7 @@ function CanvasInner() {
   const flow = useFlowView();
   const view = useViewState();
   const nowBucket = useNow(true, 2e3);
+  const keyHint = useKeyHint();
   const rf = useReactFlow();
   const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
@@ -28652,7 +28659,7 @@ function CanvasInner() {
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const single = shortcutKey(event, viewStore);
+      const single = shortcutKey(event);
       if (single === "f") {
         userMoved.current = true;
         void rf.fitView({ padding: 0.15, duration: 300 });
@@ -28788,7 +28795,7 @@ function CanvasInner() {
                   onFitView: () => {
                     userMoved.current = true;
                   },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ControlButton, { title: "Auto-layout (l)", "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "layout", size: 12 }) })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ControlButton, { title: `Auto-layout${keyHint("l")}`, "aria-label": "Auto-layout", onClick: autoLayout, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "layout", size: 12 }) })
                 }
               )
             ]
@@ -29110,6 +29117,7 @@ var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
 function AgentSearch() {
   const { viewStore } = useApp();
   const { search } = useViewState().filters;
+  const keyHint = useKeyHint();
   const onKeyDown = (event) => {
     const input = event.currentTarget;
     if (event.key === "Escape" && !input.value) return input.blur();
@@ -29122,7 +29130,7 @@ function AgentSearch() {
   };
   return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-search", children: [
     /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "search", size: 13 }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("input", { className: "af-input", type: "search", placeholder: "Find an agent (/)", "aria-label": "Find an agent", title: "Enter opens the first match", value: search, onChange: (e) => viewStore.setFilters({ search: e.target.value }), onKeyDown })
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("input", { className: "af-input", type: "search", placeholder: `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", title: "Enter opens the first match", value: search, onChange: (e) => viewStore.setFilters({ search: e.target.value }), onKeyDown })
   ] });
 }
 function useTopOnSearch() {
@@ -29287,17 +29295,30 @@ function CostEstimate({ tokens, model }) {
 }
 
 // src/ui/graph/agent-log.ts
-function agentLog(events, agentId, state) {
-  const messages = agentId ? state.messages.filter((m) => m.fromAgentId === agentId || m.toAgentId === agentId) : [];
+function agentLog(events, { id: id2, agent, task }, state) {
+  const name = (agentId, handle) => agentId && state.agents[agentId] ? agentName(state.agents[agentId], state) : handle ?? "unknown agent";
+  const names = (event, who) => event.entityId === who || event.targetId === who;
+  const worker = agent?.id ?? task?.assigneeAgentId ?? null;
+  const ofAgent = (event) => names(event, agent.id) || task?.assigneeAgentId === agent.id && event.entityId === task.id && !event.targetId;
+  const ofItem = (event) => names(event, id2) || task !== void 0 && names(event, task.id) || worker !== null && names(event, worker);
+  const messages = state.messages.filter((m) => worker !== null && (m.fromAgentId === worker || m.toAgentId === worker) || !agent && task !== void 0 && m.taskId === task.id);
   const listed = new Set(messages.map((m) => `message:${m.id}`));
-  const name = (id2, handle) => id2 && state.agents[id2] ? agentName(state.agents[id2], state) : handle ?? "unknown agent";
+  const atWork = agent?.live && agent.state === "working";
   return [
-    ...timelineEntries(events.filter((event) => !listed.has(event.id)), state).map(({ event, text, status, about }) => ({ key: event.id, ts: event.ts, status, text, detail: about && about.selectId !== agentId ? about.name : null, raw: `${event.summary}
-${event.kind}, from ${event.source}`, message: null })),
-    ...state.toolCalls.filter((call) => agentId !== null && call.agentId === agentId).map((call) => ({ key: `tool:${call.id}`, ts: call.at, status: call.phase === "started" ? "running" : "ready", text: `${call.phase === "started" ? "Using" : "Used"} ${call.tool}`, detail: call.summary === call.tool ? null : call.summary, raw: call.summary, message: null })),
+    ...timelineEntries(events.filter((event) => !listed.has(event.id) && (agent ? ofAgent(event) : ofItem(event))), state).map(({ event, text, status, about, owner }) => {
+      const other = about ?? (event.entityId === owner.id ? owner : null);
+      return { id: event.id, ts: event.ts, status, text, detail: other && other.selectId !== id2 ? other.name : null, raw: `${event.summary}
+${event.kind}, from ${event.source}`, message: null };
+    }),
+    ...state.toolCalls.filter((call) => agent && call.agentId === agent.id).map((call) => {
+      const using = call.phase === "started" && atWork;
+      return { id: `tool:${call.id}`, ts: call.at, status: using ? "running" : "ready", text: `${using ? "Using" : "Used"} ${call.tool}`, detail: call.summary === call.tool ? null : call.summary, raw: call.summary, message: null };
+    }),
     ...messages.map((m) => {
-      const who = m.fromAgentId === agentId ? `to ${name(m.toAgentId, m.toHandle)}` : `from ${name(m.fromAgentId, m.fromHandle)}`;
-      return { key: `message:${m.id}`, ts: m.createdAt, status: m.type === "escalation" || m.type === "question" ? "blocked" : "ready", text: `${messageTypeText(m.type)}, ${who}`, detail: m.subject ?? m.body, raw: m.type, message: m };
+      const from = name(m.fromAgentId, m.fromHandle);
+      const to = name(m.toAgentId, m.toHandle);
+      const who = !agent ? `${from} to ${to}` : m.fromAgentId === agent.id ? `to ${to}` : `from ${from}`;
+      return { id: `message:${m.id}`, ts: m.createdAt, status: m.type === "escalation" || m.type === "question" ? "blocked" : "ready", text: `${messageTypeText(m.type)}, ${who}`, detail: m.subject ?? m.body, raw: m.type, message: m };
     })
   ].sort((a, b) => b.ts - a.ts);
 }
@@ -29330,40 +29351,55 @@ function caretAtEnd(field) {
 // src/ui/panels/inspector/AgentLog.tsx
 var import_react27 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
-var STEP = 60;
-function AgentLog({ entries, isAgent }) {
-  const [limit, setLimit] = (0, import_react27.useState)(STEP);
-  const noTools = isAgent && !entries.some((entry) => entry.key.startsWith("tool:"));
-  const today = dayOf(Date.now());
+var FIRST = 60;
+function AgentLog({ entries, tools }) {
+  const [limit, setLimit] = (0, import_react27.useState)(FIRST);
+  const list = (0, import_react27.useRef)(null);
+  const [from, setFrom] = (0, import_react27.useState)(null);
+  (0, import_react27.useEffect)(() => {
+    if (from) list.current?.querySelector(`[data-entry="${CSS.escape(from)}"]`)?.focus();
+  }, [from]);
   if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(EmptyState, { icon: "history", title: "Nothing recorded yet", children: "State changes, tool calls and messages appear here as Orca reports them." });
-  const shown = entries.slice(0, limit);
-  const days2 = [...new Set(shown.map((entry) => dayOf(entry.ts)))];
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-agent-log", children: [
-    days2.map((day) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_react27.Fragment, { children: [
+  const days2 = byDay(entries.slice(0, limit));
+  const today = DAY.format(Date.now());
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-agent-log", ref: list, children: [
+    days2.map(({ day, rows }) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("section", { "aria-label": day, children: [
       days2.length > 1 || day !== today ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("h4", { className: "af-list-head", children: day === today ? "Today" : day }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "af-list", children: shown.filter((entry) => dayOf(entry.ts) === day).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("li", { title: entry.raw, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "when", children: clock(entry.ts) }),
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-dot", "data-status": entry.status }),
-        entry.message ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("details", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogText, { entry }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "af-agent-log-message", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MessageText, { message: entry.message }) })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogText, { entry }) })
-      ] }, entry.key)) })
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "af-list", children: rows.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogRow, { ...entry }, entry.id)) })
     ] }, day)),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MoreButton, { total: entries.length, limit, onMore: () => setLimit(limit + STEP), next: () => void 0 }),
-    noTools ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "af-list-note", children: "No tool calls: Orca reports them only for agents in its terminals on this computer." }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MoreButton, { total: entries.length, limit, onMore: () => setLimit(limit + PAGE), next: () => setFrom(entries[limit].id) }),
+    tools && !entries.some((entry) => entry.id.startsWith("tool:")) ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "af-list-note", children: "No recent tool calls. Orca reports them for agents in its terminals on this computer." }) : null
   ] });
 }
-function LogText({ entry }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
-    entry.text,
-    entry.detail ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "af-muted", children: [
+var LogRow = (0, import_react27.memo)(function LogRow2({ id: id2, ts, status, text, detail, raw, message }) {
+  const [open, setOpen] = (0, import_react27.useState)(false);
+  const line = /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
+    text,
+    detail ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "af-muted", children: [
       " ",
-      entry.detail
+      detail
     ] }) : null
   ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("li", { title: raw, "data-entry": id2, tabIndex: -1, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "when", children: clock(ts) }),
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-dot", "data-status": status }),
+    message ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("details", { onToggle: (event) => setOpen(event.currentTarget.open), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("summary", { children: line }),
+      open ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "af-agent-log-message", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MessageText, { message }) }) : null
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: line })
+  ] });
+});
+var DAY = new Intl.DateTimeFormat([], { weekday: "short", day: "numeric", month: "short" });
+function byDay(entries) {
+  const days2 = [];
+  for (const entry of entries) {
+    const day = DAY.format(entry.ts);
+    const last = days2.at(-1);
+    if (last?.day === day) last.rows.push(entry);
+    else days2.push({ day, rows: [entry] });
+  }
+  return days2;
 }
-var dayOf = (ts) => new Date(ts).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
 
 // src/ui/panels/inspector/DecisionCard.tsx
 var import_react28 = __toESM(require_react(), 1);
@@ -29597,7 +29633,8 @@ function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
 // src/ui/chat/pending/PendingRequestCard.tsx
 var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
-  const { runCommand, toast, viewStore } = useApp();
+  const { runCommand, toast } = useApp();
+  const singleKeys = useSingleKeys();
   const [busy, setBusy] = (0, import_react31.useState)(false);
   const target = pending2.target;
   const targetKey = target ? target.kind === "chat" ? `${target.itemId}@${target.revision}` : target.fingerprint : "";
@@ -29605,15 +29642,14 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
   const choices = (0, import_react31.useRef)(null);
   (0, import_react31.useEffect)(() => {
     const onKey = (event) => {
-      const index2 = choiceForKey(shortcutKey(event, viewStore) ?? "", pending2);
+      const index2 = choiceForKey(shortcutKey(event) ?? "", pending2);
       if (index2 < 0) return;
       event.preventDefault();
-      if (event.target instanceof Element && event.target.closest("[role=dialog],[role=menu],[role=listbox]")) return;
       choices.current?.querySelectorAll("button")[index2]?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [pending2, viewStore]);
+  }, [pending2]);
   const send = async (answer, label, risky) => {
     if (!target) return;
     setBusy(true);
@@ -29663,7 +29699,7 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
         labelOf(choice)
       ] }, [targetKey, pending2.title, pending2.detail, choice.key].join("|"))
     )) }) : null,
-    canAnswer && target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-pending-note", children: "Press a number, then Enter to answer." }) : null,
+    canAnswer && singleKeys && target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-pending-note", children: "Press a number, then Enter to answer." }) : null,
     pending2.answer.can ? null : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-pending-note", children: [
       /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { children: pending2.answer.why }),
       agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", icon: "terminal", onClick: () => void runCommand("terminal.focus", { terminalId: agent.terminalId }), children: "Open terminal" }) : null
@@ -29987,12 +30023,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react37 = __toESM(require_react(), 1);
 var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-FNW4ZSY6.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react37.lazy)(() => import("./chunks/AgentChat-CBZQBSDA.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(import_react37.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-FNW4ZSY6.js");
+  void import("./chunks/AgentChat-CBZQBSDA.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30391,8 +30427,9 @@ function Inspector({ compact = false }) {
 }
 function EntityInspector({ onBack }) {
   const { viewStore, client } = useApp();
-  const { state, events } = useFlowView();
+  const { state, events, mode } = useFlowView();
   const view = useViewState();
+  const keyHint = useKeyHint();
   const [tab, setTab] = (0, import_react41.useState)("overview");
   const entity = (0, import_react41.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
   (0, import_react41.useEffect)(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === "output" || t === "git" ? t : "overview")), [view.selectedId]);
@@ -30416,14 +30453,12 @@ function EntityInspector({ onBack }) {
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : void 0) ?? (entity.type === "worktree" ? state.worktrees[entity.id]?.path ?? entity.id : void 0);
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0);
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision" : entity.id;
-  const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean));
-  const relatedEvents = events.filter((event) => related.has(event.entityId) || event.targetId && related.has(event.targetId));
-  const log = agentLog(relatedEvents, agent?.id ?? null, state);
+  const log = agentLog(events, { id: entity.id, agent, task }, state);
   return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(import_jsx_runtime32.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-panel-head", children: [
       onBack ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "grow", title, children: title }),
-      next ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: needed ? void 0 : "primary", "aria-label": `Next that needs you: ${next.title}`, title: `${next.title}: ${next.detail} (n)`, onClick: () => openAttention(viewStore, next), children: "Next" }) : null,
+      next ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: needed ? void 0 : "primary", "aria-label": `Next that needs you: ${next.title}`, title: `${next.title}: ${next.detail}${keyHint("n")}`, onClick: () => openAttention(viewStore, next), children: "Next" }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => closeInspector(viewStore) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
@@ -30443,7 +30478,7 @@ function EntityInspector({ onBack }) {
     ),
     tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(ScrollArea, { className: "af-scroll", children: [
       tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Overview, { entity, state, onChat: outputAgent ? () => setTab("output") : void 0 }) : null,
-      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentLog, { entries: log, isAgent: Boolean(agent) }, entity.id) : null,
+      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentLog, { entries: log, tools: Boolean(agent) && mode === "live" }, entity.id) : null,
       tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
       tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Controls2, { entity, state }) : null
     ] })
@@ -30855,7 +30890,7 @@ function openSearch(viewStore, compact) {
 function useSearchKey(viewStore, compact) {
   (0, import_react43.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "/" || keyboardTaken()) return;
+      if (shortcutKey(event) !== "/") return;
       event.preventDefault();
       openSearch(viewStore, compact);
     };
@@ -30870,10 +30905,11 @@ function ExplorerRail() {
   const { viewStore } = useApp();
   const { loaded } = useFlowView();
   const { search } = useViewState().filters;
+  const keyHint = useKeyHint();
   const counts = sectionCounts(useAgentGroups(), useBoardLists());
   return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
     /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => setSidebarOpen(viewStore, true) }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "search", title: search ? `Find an agent: \u201C${search}\u201D` : "Find an agent (/)", "aria-label": "Find an agent", "aria-pressed": Boolean(search), onClick: () => openSearch(viewStore, false) }),
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "search", title: search ? `Find an agent: \u201C${search}\u201D` : `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", "aria-pressed": Boolean(search), onClick: () => openSearch(viewStore, false) }),
     /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
     SECTIONS.map(({ id: id2, title, icon }) => {
       const count = counts[id2];
@@ -31005,17 +31041,16 @@ function useOpenShortcutList() {
   return (0, import_react45.useCallback)(() => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ShortcutsDialog, { onClose: close })), [openDialog]);
 }
 function useShortcutListKey() {
-  const { viewStore } = useApp();
   const open = useOpenShortcutList();
   (0, import_react45.useEffect)(() => {
     const onKey = (event) => {
-      if (shortcutKey(event, viewStore) !== "?" || keyboardTaken()) return;
+      if (shortcutKey(event) !== "?") return;
       event.preventDefault();
       open();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [viewStore, open]);
+  }, [open]);
 }
 
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
@@ -31089,6 +31124,7 @@ function Toolbar() {
   const { viewStore, surface } = useApp();
   const flow = useFlowView();
   const view = useViewState();
+  const keyHint = useKeyHint();
   const openDashboard = useOpenDashboard();
   const actions = useToolbarActions();
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
@@ -31110,8 +31146,8 @@ function Toolbar() {
         value: view.mode,
         onChange: (mode) => viewStore.set({ mode }),
         options: [
-          { value: "hierarchy", label: "Hierarchy", title: "Agent hierarchy (1)" },
-          { value: "workflow", label: "Workflow", title: "Workflow execution (2)" }
+          { value: "hierarchy", label: "Hierarchy", title: `Agent hierarchy${keyHint("1")}` },
+          { value: "workflow", label: "Workflow", title: `Workflow execution${keyHint("2")}` }
         ]
       }
     ) : null,
@@ -31131,7 +31167,7 @@ function Toolbar() {
     showSummary && level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
     level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(ProjectSelect, {}) : null,
     level < 2 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(GroupingToggle, {}) : null,
-    searchAway ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: view.filters.search ? `Find an agent: \u201C${view.filters.search}\u201D` : "Find an agent (/)", "aria-label": "Find an agent", "aria-pressed": Boolean(view.filters.search), onClick: () => openSearch(viewStore, true) }) : null,
+    searchAway ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: view.filters.search ? `Find an agent: \u201C${view.filters.search}\u201D` : `Find an agent${keyHint("/")}`, "aria-label": "Find an agent", "aria-pressed": Boolean(view.filters.search), onClick: () => openSearch(viewStore, true) }) : null,
     level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       Segmented,
       {
