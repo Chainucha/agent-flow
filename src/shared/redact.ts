@@ -13,7 +13,15 @@ const PATTERNS: [RegExp, string][] = [
   [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, '[redacted-token]'],
   [/\b(github_pat_[A-Za-z0-9_]{20,})/g, '[redacted-token]'],
   [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, '[redacted-token]'],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, '[redacted-aws-key]'],
+  [/\bglpat-[A-Za-z0-9_.-]{20,}/g, '[redacted-token]'],
+  [/\bnpm_[A-Za-z0-9]{36,}/g, '[redacted-token]'],
+  [/\bhf_[A-Za-z0-9]{30,}/g, '[redacted-token]'],
+  [/\b((?:AKIA|ASIA)[0-9A-Z]{16})\b/g, '[redacted-aws-key]'],
+  // Printed as a table there is no `=` or `:` between the name and the value.
+  [/\b(aws_secret_access_key|aws_session_token|SecretAccessKey|SessionToken)([ \t|]+)[A-Za-z0-9/+=]{16,}/gi, `$1$2${REDACTED}`],
+  [/\b(Authorization\s*[:=]\s*Basic\s+)[A-Za-z0-9+/_-]+=*/gi, `$1${REDACTED}`],
+  // The whole header: a cookie's name does not say whether it is a login.
+  [/\b((?:Set-)?Cookie["']?\s*:\s*["']?)(?=[^\s=;,"']+=)(?:[^\r\n"'\\]|(?<==)"[^"\r\n]*")+/gi, `$1${REDACTED}`],
   [/\b(AIza[0-9A-Za-z_-]{30,})/g, '[redacted-key]'],
   [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, '[redacted-jwt]'],
   // URL credentials: keep the user name, hide the password.
@@ -25,7 +33,7 @@ const PATTERNS: [RegExp, string][] = [
 /** Any of these word segments makes a key sensitive (`client_secret`, `dbPassword`). */
 const STRONG_SEGMENTS = new Set(['password', 'passwd', 'passphrase', 'secret', 'credential', 'credentials', 'authorization', 'apikey', 'privatekey'])
 /** `key` as the last segment is sensitive only after one of these (`api_key`, `privateKey`) or in an UPPER_CASE env name. */
-const KEY_PREFIXES = new Set(['api', 'access', 'private', 'secret', 'auth', 'signing', 'encryption', 'master', 'client', 'license', 'session'])
+const KEY_PREFIXES = new Set(['api', 'access', 'private', 'secret', 'auth', 'signing', 'encryption', 'master', 'client', 'license', 'session', 'account'])
 
 function segments(key: string): string[] {
   return key
@@ -45,7 +53,16 @@ export function isSensitiveKey(key: string): boolean {
   if (last === 'token') return true
   if (last === 'key') return upper || (segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]))
   if (last === 'pass') return upper
+  // `DB_PWD`; alone it is usually the working directory, see isSecret.
+  if (last === 'pwd') return segs.length > 1
   return false
+}
+
+const PATH_START = /^(?:\.{0,2}[\\/]|~|[A-Za-z]:[\\/]|\$)/
+
+/** Like isSensitiveKey, but `Pwd` alone is a password (SQL connection strings) unless its value is a folder. */
+function isSecret(key: string, value: string): boolean {
+  return isSensitiveKey(key) || (key.toLowerCase() === 'pwd' && !PATH_START.test(value))
 }
 
 function alreadyRedacted(value: string): boolean {
@@ -89,7 +106,7 @@ const QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ}
 function redactQuotedKeys(text: string): string {
   return replaceEach(text, QUOTED_KEY, ([q, key, sep, dq, sq]) => {
     const value = dq ?? sq ?? ''
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(key!)) return null
+    if (!value || alreadyRedacted(value) || !isSecret(key!, value)) return null
     const vq = dq !== undefined ? '"' : "'"
     return `${q}${key}${q}${sep}${vq}${REDACTED}${vq}`
   })
@@ -99,7 +116,7 @@ function redactQuotedKeys(text: string): string {
 const ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, 'g')
 
 function redactEscapedKeys(text: string): string {
-  return replaceEach(text, ESCAPED_KEY, ([q, key, sep, value]) => (value && !alreadyRedacted(value) && isSensitiveKey(key!) ? `${q}${key}${q}${sep}${q}${REDACTED}${q}` : null))
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep, value]) => (value && !alreadyRedacted(value) && isSecret(key!, value) ? `${q}${key}${q}${sep}${q}${REDACTED}${q}` : null))
 }
 
 /** `--password x`, `--api-key=x`, `--token "a b"`. */
@@ -108,7 +125,7 @@ const CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|
 function redactCliFlags(text: string): string {
   return replaceEach(text, CLI_FLAG, ([flag, name, sep, dq, sq, bare]) => {
     const value = dq ?? sq ?? bare ?? ''
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(name!)) return null
+    if (!value || alreadyRedacted(value) || !isSecret(name!, value)) return null
     return `${flag}${sep}${REDACTED}`
   })
 }
@@ -119,7 +136,7 @@ const MIN_BARE_VALUE = 6
 
 function redactAssignments(text: string): string {
   return replaceEach(text, ASSIGNMENT, ([key, sep, dq, sq, bare]) => {
-    if (!isSensitiveKey(key!)) return null
+    if (!isSecret(key!, dq ?? sq ?? bare ?? '')) return null
     if (bare !== undefined) {
       // Short bare values are usually prose ("password: yes"); auth schemes keep their own rule.
       if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null
@@ -131,6 +148,33 @@ function redactAssignments(text: string): string {
   })
 }
 
+// ── Commands that take a password without naming it ─────────────────────────
+
+/** One argument, quoted (also with escaped quotes) or not. */
+const ARG = String.raw`(?:\\*"[^"\r\n]*"|'[^'\r\n]*'|[^\s"']+)`
+/** The rest of a command, also over lines that end in a backslash. */
+const REST = String.raw`(?:\\\r?\n|[^\r\n])*`
+
+const CURL = new RegExp(String.raw`\bcurl\b${REST}`, 'g')
+/** `-u name:password`, `-su name:password`, `--user "name:password"`. Hidden whole: an API key can be the name. */
+const CURL_LOGIN = /(\s(?:-[A-Za-z]{0,8}[uU]|--user|--proxy-user)\s*=?\s*)(?:\\*"[^":\r\n]*:[^"\r\n]*"|'[^':\r\n]*:[^'\r\n]*'|[^\s"':]+:[^\s"']*)/g
+
+const MYSQL = new RegExp(String.raw`\b(?:mysql(?:dump|admin|import|check|show)?|mariadb(?:-dump|-admin)?)\b${REST}`, 'g')
+/** `-pPassword` has no space; `-p 8080:80` and `-p8080:80` are ports of another command on the line. */
+const MYSQL_PASSWORD = new RegExp(String.raw`(\s-p)(?!\d+:\d+)${ARG}`, 'g')
+
+/** `net use \\server\share /user:name password`, and the same with the password before `/user:`. */
+const NET_USE_AFTER = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\/user:${ARG}[ \t]+(?:\/\S+[ \t]+)*)(?![\/&|;*])${ARG}`, 'gi')
+const NET_USE_BEFORE = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\\\\\S+[ \t]+)(?![\/&|;*])${ARG}(?=[ \t][^\r\n]{0,300}?\/user:)`, 'gi')
+
+function redactCommands(text: string): string {
+  return text
+    .replace(CURL, (command) => command.replace(CURL_LOGIN, `$1${REDACTED}`))
+    .replace(MYSQL, (command) => command.replace(MYSQL_PASSWORD, `$1${REDACTED}`))
+    .replace(NET_USE_AFTER, `$1${REDACTED}`)
+    .replace(NET_USE_BEFORE, `$1${REDACTED}`)
+}
+
 // ── Public API ──────────────────────────────────────────────────────────────
 
 export function redact(text: string): string {
@@ -140,6 +184,7 @@ export function redact(text: string): string {
   out = redactEscapedKeys(out)
   out = redactCliFlags(out)
   out = redactAssignments(out)
+  out = redactCommands(out)
   return out
 }
 
