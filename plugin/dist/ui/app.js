@@ -13,6 +13,7 @@ import {
   MessageText,
   MoreButton,
   OUTCOMES,
+  PAGE,
   SECTIONS,
   ViewStore,
   agentItems,
@@ -14025,7 +14026,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect24 = React.useEffect;
+    var useEffect25 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
@@ -14038,7 +14039,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value2, getSnapshot]
       );
-      useEffect24(
+      useEffect25(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -14100,12 +14101,12 @@ var require_with_selector_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore2 = shim.useSyncExternalStore;
-    var useRef14 = React.useRef;
-    var useEffect24 = React.useEffect;
+    var useRef15 = React.useRef;
+    var useEffect25 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef14(null);
+      var instRef = useRef15(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -14145,7 +14146,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
-      useEffect24(
+      useEffect25(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -29273,17 +29274,30 @@ function CostEstimate({ tokens, model }) {
 }
 
 // src/ui/graph/agent-log.ts
-function agentLog(events, agentId, state) {
-  const messages = agentId ? state.messages.filter((m) => m.fromAgentId === agentId || m.toAgentId === agentId) : [];
+function agentLog(events, { id: id2, agent, task }, state) {
+  const name = (agentId, handle) => agentId && state.agents[agentId] ? agentName(state.agents[agentId], state) : handle ?? "unknown agent";
+  const names = (event, who) => event.entityId === who || event.targetId === who;
+  const worker = agent?.id ?? task?.assigneeAgentId ?? null;
+  const ofAgent = (event) => names(event, agent.id) || task?.assigneeAgentId === agent.id && event.entityId === task.id && !event.targetId;
+  const ofItem = (event) => names(event, id2) || task !== void 0 && names(event, task.id) || worker !== null && names(event, worker);
+  const messages = state.messages.filter((m) => worker !== null && (m.fromAgentId === worker || m.toAgentId === worker) || !agent && task !== void 0 && m.taskId === task.id);
   const listed = new Set(messages.map((m) => `message:${m.id}`));
-  const name = (id2, handle) => id2 && state.agents[id2] ? agentName(state.agents[id2], state) : handle ?? "unknown agent";
+  const atWork = agent?.live && agent.state === "working";
   return [
-    ...timelineEntries(events.filter((event) => !listed.has(event.id)), state).map(({ event, text, status, about }) => ({ key: event.id, ts: event.ts, status, text, detail: about && about.selectId !== agentId ? about.name : null, raw: `${event.summary}
-${event.kind}, from ${event.source}`, message: null })),
-    ...state.toolCalls.filter((call) => agentId !== null && call.agentId === agentId).map((call) => ({ key: `tool:${call.id}`, ts: call.at, status: call.phase === "started" ? "running" : "ready", text: `${call.phase === "started" ? "Using" : "Used"} ${call.tool}`, detail: call.summary === call.tool ? null : call.summary, raw: call.summary, message: null })),
+    ...timelineEntries(events.filter((event) => !listed.has(event.id) && (agent ? ofAgent(event) : ofItem(event))), state).map(({ event, text, status, about, owner }) => {
+      const other = about ?? (event.entityId === owner.id ? owner : null);
+      return { id: event.id, ts: event.ts, status, text, detail: other && other.selectId !== id2 ? other.name : null, raw: `${event.summary}
+${event.kind}, from ${event.source}`, message: null };
+    }),
+    ...state.toolCalls.filter((call) => agent && call.agentId === agent.id).map((call) => {
+      const using = call.phase === "started" && atWork;
+      return { id: `tool:${call.id}`, ts: call.at, status: using ? "running" : "ready", text: `${using ? "Using" : "Used"} ${call.tool}`, detail: call.summary === call.tool ? null : call.summary, raw: call.summary, message: null };
+    }),
     ...messages.map((m) => {
-      const who = m.fromAgentId === agentId ? `to ${name(m.toAgentId, m.toHandle)}` : `from ${name(m.fromAgentId, m.fromHandle)}`;
-      return { key: `message:${m.id}`, ts: m.createdAt, status: m.type === "escalation" || m.type === "question" ? "blocked" : "ready", text: `${messageTypeText(m.type)}, ${who}`, detail: m.subject ?? m.body, raw: m.type, message: m };
+      const from = name(m.fromAgentId, m.fromHandle);
+      const to = name(m.toAgentId, m.toHandle);
+      const who = !agent ? `${from} to ${to}` : m.fromAgentId === agent.id ? `to ${to}` : `from ${from}`;
+      return { id: `message:${m.id}`, ts: m.createdAt, status: m.type === "escalation" || m.type === "question" ? "blocked" : "ready", text: `${messageTypeText(m.type)}, ${who}`, detail: m.subject ?? m.body, raw: m.type, message: m };
     })
   ].sort((a, b) => b.ts - a.ts);
 }
@@ -29316,40 +29330,55 @@ function caretAtEnd(field) {
 // src/ui/panels/inspector/AgentLog.tsx
 var import_react27 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
-var STEP = 60;
-function AgentLog({ entries, isAgent }) {
-  const [limit, setLimit] = (0, import_react27.useState)(STEP);
-  const noTools = isAgent && !entries.some((entry) => entry.key.startsWith("tool:"));
-  const today = dayOf(Date.now());
+var FIRST = 60;
+function AgentLog({ entries, tools }) {
+  const [limit, setLimit] = (0, import_react27.useState)(FIRST);
+  const list = (0, import_react27.useRef)(null);
+  const [from, setFrom] = (0, import_react27.useState)(null);
+  (0, import_react27.useEffect)(() => {
+    if (from) list.current?.querySelector(`[data-entry="${CSS.escape(from)}"]`)?.focus();
+  }, [from]);
   if (!entries.length) return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(EmptyState, { icon: "history", title: "Nothing recorded yet", children: "State changes, tool calls and messages appear here as Orca reports them." });
-  const shown = entries.slice(0, limit);
-  const days2 = [...new Set(shown.map((entry) => dayOf(entry.ts)))];
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-agent-log", children: [
-    days2.map((day) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_react27.Fragment, { children: [
+  const days2 = byDay(entries.slice(0, limit));
+  const today = DAY.format(Date.now());
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-agent-log", ref: list, children: [
+    days2.map(({ day, rows }) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("section", { "aria-label": day, children: [
       days2.length > 1 || day !== today ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("h4", { className: "af-list-head", children: day === today ? "Today" : day }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "af-list", children: shown.filter((entry) => dayOf(entry.ts) === day).map((entry) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("li", { title: entry.raw, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "when", children: clock(entry.ts) }),
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-dot", "data-status": entry.status }),
-        entry.message ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("details", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogText, { entry }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "af-agent-log-message", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MessageText, { message: entry.message }) })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogText, { entry }) })
-      ] }, entry.key)) })
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("ul", { className: "af-list", children: rows.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(LogRow, { ...entry }, entry.id)) })
     ] }, day)),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MoreButton, { total: entries.length, limit, onMore: () => setLimit(limit + STEP), next: () => void 0 }),
-    noTools ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "af-list-note", children: "No tool calls: Orca reports them only for agents in its terminals on this computer." }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MoreButton, { total: entries.length, limit, onMore: () => setLimit(limit + PAGE), next: () => setFrom(entries[limit].id) }),
+    tools && !entries.some((entry) => entry.id.startsWith("tool:")) ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "af-list-note", children: "No recent tool calls. Orca reports them for agents in its terminals on this computer." }) : null
   ] });
 }
-function LogText({ entry }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
-    entry.text,
-    entry.detail ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "af-muted", children: [
+var LogRow = (0, import_react27.memo)(function LogRow2({ id: id2, ts, status, text, detail, raw, message }) {
+  const [open, setOpen] = (0, import_react27.useState)(false);
+  const line = /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
+    text,
+    detail ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { className: "af-muted", children: [
       " ",
-      entry.detail
+      detail
     ] }) : null
   ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("li", { title: raw, "data-entry": id2, tabIndex: -1, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "when", children: clock(ts) }),
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-dot", "data-status": status }),
+    message ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("details", { onToggle: (event) => setOpen(event.currentTarget.open), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("summary", { children: line }),
+      open ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "af-agent-log-message", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MessageText, { message }) }) : null
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: line })
+  ] });
+});
+var DAY = new Intl.DateTimeFormat([], { weekday: "short", day: "numeric", month: "short" });
+function byDay(entries) {
+  const days2 = [];
+  for (const entry of entries) {
+    const day = DAY.format(entry.ts);
+    const last = days2.at(-1);
+    if (last?.day === day) last.rows.push(entry);
+    else days2.push({ day, rows: [entry] });
+  }
+  return days2;
 }
-var dayOf = (ts) => new Date(ts).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
 
 // src/ui/panels/inspector/DecisionCard.tsx
 var import_react28 = __toESM(require_react(), 1);
@@ -30377,7 +30406,7 @@ function Inspector({ compact = false }) {
 }
 function EntityInspector({ onBack }) {
   const { viewStore, client } = useApp();
-  const { state, events } = useFlowView();
+  const { state, events, mode } = useFlowView();
   const view = useViewState();
   const [tab, setTab] = (0, import_react41.useState)("overview");
   const entity = (0, import_react41.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
@@ -30402,9 +30431,7 @@ function EntityInspector({ onBack }) {
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : void 0) ?? (entity.type === "worktree" ? state.worktrees[entity.id]?.path ?? entity.id : void 0);
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0);
   const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision" : entity.id;
-  const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean));
-  const relatedEvents = events.filter((event) => related.has(event.entityId) || event.targetId && related.has(event.targetId));
-  const log = agentLog(relatedEvents, agent?.id ?? null, state);
+  const log = agentLog(events, { id: entity.id, agent, task }, state);
   return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(import_jsx_runtime32.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-panel-head", children: [
       onBack ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
@@ -30429,7 +30456,7 @@ function EntityInspector({ onBack }) {
     ),
     tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(ScrollArea, { className: "af-scroll", children: [
       tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Overview, { entity, state, onChat: outputAgent ? () => setTab("output") : void 0 }) : null,
-      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentLog, { entries: log, isAgent: Boolean(agent) }, entity.id) : null,
+      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentLog, { entries: log, tools: Boolean(agent) && mode === "live" }, entity.id) : null,
       tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
       tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Controls2, { entity, state }) : null
     ] })
