@@ -116,6 +116,23 @@ export function finishedTask(task: TaskRecord, run: RunRecord | undefined, now: 
   return { at, outcome: status === 'failed' ? 'failed' : status === 'cancelled' ? 'stopped' : 'done' }
 }
 
+const OLD_RUN_MS = 2 * 60 * 60 * 1000
+
+/**
+ * Runs that are over and leave the board, lead and all: Orca lists every run it ever had, and a lead never counts
+ * as finished itself. One stays while an agent of it still works, or while a person has something of it open.
+ */
+export function oldRuns(state: FlowState, now: number, keepId: string | null = null, finished: ReadonlyMap<string, Finished> = finishedAgents(state, now, keepId)): Set<string> {
+  const old = new Set<string>()
+  for (const run of Object.values(state.runs)) {
+    if ((run.state === 'completed' || run.state === 'failed') && run.endedAt !== null && now - run.endedAt > OLD_RUN_MS) old.add(run.id)
+  }
+  for (const agent of Object.values(state.agents)) if (agent.runId && agent.role !== 'lead' && !finished.has(agent.id)) old.delete(agent.runId)
+  const kept = keepId ? (state.agents[keepId] ?? state.tasks[keepId])?.runId : null
+  if (kept) old.delete(kept)
+  return old
+}
+
 /** Two or more finished agents under one parent share a card; one alone keeps its own. */
 export const FINISHED_GROUP_MIN = 2
 export const FINISHED_CARD = 'finished:'

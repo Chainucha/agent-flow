@@ -55,6 +55,9 @@ same dialog.
 - **Workflow**: how work flows. Run → tasks as a dependency DAG → worktrees, with decision gates as
   blocker nodes. Finished tasks that nothing waits on fold away.
 
+A run that ended more than 2 hours ago leaves both views once none of its agents work. Pick it in the
+toolbar's run list to see it again.
+
 Switching views never touches your agents.
 
 Edges are coloured by status and animate only with verified activity:
