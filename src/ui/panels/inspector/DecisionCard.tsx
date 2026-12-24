@@ -1,5 +1,5 @@
 // A decision that waits for the person: the question, and the answer right under it.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { GateRecord } from '../../../shared/model.ts'
 import type { EntityAction } from '../../actions/entity-actions.ts'
 import { Icon } from '../../components/Icon.tsx'
@@ -8,12 +8,14 @@ import { useApp } from '../../state/app-context.tsx'
 
 /** Answers being written, by decision: the card leaves the page when another tab or card is opened. */
 const drafts = new Map<string, string>()
+/** Answers on their way: Orca takes a moment to report them. */
+const underway = new Map<string, string>()
 
 /** `action`: how to answer it, from `actionsFor`; undefined when its task is not known. */
 export function DecisionCard({ gate, action }: { gate: GateRecord; action: EntityAction | undefined }) {
   const { runCommand } = useApp()
   const [text, setText] = useState(drafts.get(gate.id) ?? '')
-  const [sent, setSent] = useState<string | null>(null)
+  const [sent, setSent] = useState<string | null>(underway.get(gate.id) ?? null)
   const card = useRef<HTMLElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const open = gate.status === 'pending'
@@ -28,6 +30,10 @@ export function DecisionCard({ gate, action }: { gate: GateRecord; action: Entit
     could.current = canAnswer
   }, [canAnswer])
 
+  useEffect(() => {
+    if (!open) underway.delete(gate.id)
+  }, [open, gate.id])
+
   // A kept answer goes on where it stopped.
   useLayoutEffect(() => {
     const end = field.current?.value.length ?? 0
@@ -39,6 +45,7 @@ export function DecisionCard({ gate, action }: { gate: GateRecord; action: Entit
     // Otherwise the text stays: Orca said no, or the coordinator has to run the command first.
     if (!response?.ok) return
     drafts.delete(gate.id)
+    underway.set(gate.id, text)
     setSent(text)
   }
   const note = waits

@@ -3435,9 +3435,8 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-pending header b {
   font-weight: 600;
   color: var(--chat-strong);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .af-pending-tag {
   margin-left: auto;
@@ -3446,8 +3445,13 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   color: var(--af-blocked-text, var(--af-blocked));
 }
 .af-pending-detail {
-  max-height: 140px;
+  max-height: min(40vh, 320px);
   margin: 0;
+}
+.af-pending-partial {
+  margin: 0;
+  font-weight: 500;
+  color: var(--af-blocked-text);
 }
 .af-pending-question p {
   margin: 0;

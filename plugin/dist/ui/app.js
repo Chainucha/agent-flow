@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-MXT77QYR.js";
+} from "./chunks/chunk-P5KBRI53.js";
 import {
   AgentLogo
-} from "./chunks/chunk-KGX5QYCS.js";
+} from "./chunks/chunk-2HCF6FXQ.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -52,14 +52,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-L3YVQFV3.js";
+} from "./chunks/chunk-GE5QSBLR.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-UQPYJJFD.js";
+} from "./chunks/chunk-HCKWMJTP.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -70,8 +70,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-MDVKGL5Y.js";
-import "./chunks/chunk-NJXA5ZYB.js";
+} from "./chunks/chunk-IF4GT2MY.js";
+import "./chunks/chunk-TU7DFUDN.js";
 import {
   AppProvider,
   Button,
@@ -120,7 +120,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-TYEGRF6U.js";
+} from "./chunks/chunk-ER6PFZGP.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -14016,7 +14016,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
@@ -14029,7 +14029,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect21(
+      useEffect22(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -14092,7 +14092,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
     var useRef15 = React.useRef;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14136,7 +14136,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect21(
+      useEffect22(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -26957,17 +26957,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-AAKYCKST.js");
+var dialogs = () => import("./chunks/ActionDialogs-F5LHAITU.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-DZLNWZT2.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-QXELFLTQ.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-ZSJGENOB.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-ZOWEKUH2.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6IUXU66K.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-6R4ZYJI5.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-2QSUDVAH.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-4CWY5NZP.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-NEKBRG4Y.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-RALQPRT3.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -29202,10 +29202,11 @@ function CostEstimate({ tokens, model }) {
 var import_react26 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
 var drafts = /* @__PURE__ */ new Map();
+var underway = /* @__PURE__ */ new Map();
 function DecisionCard({ gate, action }) {
   const { runCommand } = useApp();
   const [text, setText] = (0, import_react26.useState)(drafts.get(gate.id) ?? "");
-  const [sent, setSent] = (0, import_react26.useState)(null);
+  const [sent, setSent] = (0, import_react26.useState)(underway.get(gate.id) ?? null);
   const card = (0, import_react26.useRef)(null);
   const field = (0, import_react26.useRef)(null);
   const open = gate.status === "pending";
@@ -29217,6 +29218,9 @@ function DecisionCard({ gate, action }) {
     if (could.current && !canAnswer && document.activeElement === document.body) card.current?.focus();
     could.current = canAnswer;
   }, [canAnswer]);
+  (0, import_react26.useEffect)(() => {
+    if (!open) underway.delete(gate.id);
+  }, [open, gate.id]);
   (0, import_react26.useLayoutEffect)(() => {
     const end = field.current?.value.length ?? 0;
     field.current?.setSelectionRange(end, end);
@@ -29225,6 +29229,7 @@ function DecisionCard({ gate, action }) {
     const response = await runCommand("gate.resolve", { ...action.params, resolution: text });
     if (!response?.ok) return;
     drafts.delete(gate.id);
+    underway.set(gate.id, text);
     setSent(text);
   };
   const note = waits ? action ? action.reason : "Agent Flow cannot answer this one, because it does not know which task it belongs to. Answer it in the run\u2019s coordinator." : open ? "Sent. It leaves \u201CNeeds you\u201D when Orca has it." : answer === null ? "Closed without an answer." : null;
@@ -29431,6 +29436,7 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-pending-tag", children: "Needs your answer" })
     ] }),
     pending2.detail ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("pre", { className: "af-pre af-pending-detail", children: pending2.detail }) : null,
+    pending2.partial ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: "af-pending-partial", children: "This may not be the whole question. Check the agent\u2019s terminal before you answer." }) : null,
     pickQuestions ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(QuestionPicker, { questions: pending2.questions, disabled: !canAnswer || busy, resetKey: targetKey, onSubmit: (optionIds, labels) => void send({ optionIds }, labels.join(", "), false) }) : pending2.questions.map((q, i) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-pending-question", children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { children: [
         q.header ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chip", children: q.header }) : null,
@@ -29789,12 +29795,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react35 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-AW5WU2JM.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-JH73ZDZR.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(import_react35.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-AW5WU2JM.js");
+  void import("./chunks/AgentChat-JH73ZDZR.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30818,7 +30824,7 @@ function MoreMenu({ level, actions }) {
   if (level >= 5)
     groups.push([
       { ...choice("Active agents only", view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
-      choice("All agents", !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false }))
+      { ...choice("All agents", !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false })), disabled: replaying }
     ]);
   if (level >= 3) {
     groups.push([

@@ -64,6 +64,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
         <span className="af-pending-tag">Needs your answer</span>
       </header>
       {pending.detail ? <pre className="af-pre af-pending-detail">{pending.detail}</pre> : null}
+      {pending.partial ? <p className="af-pending-partial">This may not be the whole question. Check the agent’s terminal before you answer.</p> : null}
       {pickQuestions ? (
         <QuestionPicker questions={pending.questions} disabled={!canAnswer || busy} resetKey={targetKey} onSubmit={(optionIds, labels) => void send({ optionIds }, labels.join(', '), false)} />
       ) : (

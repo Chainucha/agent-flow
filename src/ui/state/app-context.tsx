@@ -145,7 +145,8 @@ export function useViewState() {
   const view = useSyncExternalStore(viewStore.subscribe, viewStore.get)
   const replaying = useSyncExternalStore(client.subscribe, () => client.getView().mode === 'replay')
   // No agent of a saved run is live: “Active” would leave the board empty. The choice itself stays for afterwards.
-  return useMemo(() => (replaying && view.filters.activeOnly ? { ...view, filters: { ...view.filters, activeOnly: false } } : view), [view, replaying])
+  const filters = useMemo(() => (replaying && view.filters.activeOnly ? { ...view.filters, activeOnly: false } : view.filters), [view.filters, replaying])
+  return useMemo(() => (filters === view.filters ? view : { ...view, filters }), [view, filters])
 }
 
 const LABELS: Partial<Record<CommandKind, string>> = {

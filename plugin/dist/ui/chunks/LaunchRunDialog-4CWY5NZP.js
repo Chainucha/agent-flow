@@ -3,17 +3,17 @@ import {
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-MXT77QYR.js";
+} from "./chunk-P5KBRI53.js";
 import {
   AgentLogo
-} from "./chunk-KGX5QYCS.js";
+} from "./chunk-2HCF6FXQ.js";
 import {
   requestFocus
 } from "./chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunk-MDVKGL5Y.js";
-import "./chunk-NJXA5ZYB.js";
+} from "./chunk-IF4GT2MY.js";
+import "./chunk-TU7DFUDN.js";
 import {
   Button,
   Dialog,
@@ -28,7 +28,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-TYEGRF6U.js";
+} from "./chunk-ER6PFZGP.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);
@@ -143,7 +143,7 @@ function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace,
   const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt ?? typedTask());
   const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(null);
   const [suggested] = (0, import_react.useState)(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? ""]?.workspaceId, loadWorkspace()]);
-  const [firstSuggested, setFirstSuggested] = (0, import_react.useState)("");
+  const [keptWorkspace, setKeptWorkspace] = (0, import_react.useState)("");
   const [busy, setBusy] = (0, import_react.useState)(false);
   (0, import_react.useEffect)(() => {
     let alive = true;
@@ -162,8 +162,8 @@ function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace,
     };
   }, [client]);
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0));
-  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, firstSuggested, ...suggested]);
-  if (!firstSuggested && workspaceId) setFirstSuggested(workspaceId);
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, initialWorkspace, keptWorkspace, ...suggested]);
+  if (workspaceId !== keptWorkspace) setKeptWorkspace(workspaceId);
   const workers = team.agents.filter((id) => id !== team.primary);
   const plan = { prompt, primary: team.primary, workers };
   const built = buildTeamPrompt(plan);

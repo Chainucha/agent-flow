@@ -10734,7 +10734,8 @@ function useViewState() {
   const { client, viewStore } = useApp();
   const view = (0, import_react8.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
   const replaying = (0, import_react8.useSyncExternalStore)(client.subscribe, () => client.getView().mode === "replay");
-  return (0, import_react8.useMemo)(() => replaying && view.filters.activeOnly ? { ...view, filters: { ...view.filters, activeOnly: false } } : view, [view, replaying]);
+  const filters = (0, import_react8.useMemo)(() => replaying && view.filters.activeOnly ? { ...view.filters, activeOnly: false } : view.filters, [view.filters, replaying]);
+  return (0, import_react8.useMemo)(() => filters === view.filters ? view : { ...view, filters }, [view, filters]);
 }
 var LABELS = {
   "terminal.focus": "Open terminal",
