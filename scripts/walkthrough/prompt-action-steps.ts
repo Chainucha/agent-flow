@@ -29,6 +29,10 @@ export function promptActionSteps(b: Browser, sent: Sent) {
     { name: 'Press Start run again', act: async () => { b.click('button', 'Start run'); await sleep(400) }, expect: `T.text().includes('Start this agent team?')` },
     { name: 'Confirm (team launched)', act: () => b.click('button', 'Start run'), expect: `!T.css('.af-dialog') && T.css('.af-chat-input').value === ''`, check: async () => (await sent('team.launch', (c) => c.confirmed && c.params.primary === 'codex' && c.params.workspaceId === 'ws_fx' && JSON.stringify(c.params.workers) === '["claude","antigravity"]')).length === 1, settle: 2500 },
     { name: 'Toolbar “Start a run” remembers the team', act: () => b.click('button', 'Start a run'), expect: `T.open('dialog') && T.all('.af-agent-option[data-state=on]').length === 3 && T.css('.af-dialog textarea').value === ''`, settle: 2000 },
+    { name: 'It has a workspace and says what is still missing', act: () => {}, expect: `T.all('.af-dialog .af-ui-select')[1].innerText.includes('Test workspace') && T.css('.af-dialog footer').innerText.includes('Write what the team should do.')` },
+    { name: 'Type a task: ready to start', act: () => { b.click('textbox', 'What should the team do?'); b.type('[Test fixture] tidy the cart') }, expect: `!T.css('.af-dialog footer').innerText.includes('Write what') && !T.css('.af-dialog footer .primary').disabled` },
+    { name: 'Close it by accident', act: () => b.key('Escape'), expect: `!T.open('dialog')` },
+    { name: 'Open it again: the task is still there', act: () => b.click('button', 'Start a run'), expect: `T.open('dialog') && T.css('.af-dialog textarea').value.includes('tidy the cart')`, settle: 2000 },
     { name: 'Close it', act: () => b.key('Escape'), expect: `!T.open('dialog')` }
   ]
 }

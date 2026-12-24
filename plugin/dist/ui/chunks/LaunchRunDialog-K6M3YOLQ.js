@@ -72,6 +72,36 @@ function initialTeam(available, saved) {
   return first ? { agents: [first], primary: first } : { agents: [], primary: "" };
 }
 
+// src/ui/dialogs/launch-run/run-draft.ts
+var KEY2 = "agent-flow:last-workspace";
+var typed = "";
+var typedTask = () => typed;
+function keepTypedTask(text) {
+  typed = text;
+}
+function loadWorkspace() {
+  try {
+    return localStorage.getItem(KEY2);
+  } catch {
+    return null;
+  }
+}
+function saveWorkspace(id) {
+  try {
+    localStorage.setItem(KEY2, id);
+  } catch {
+  }
+}
+function suggestWorkspace(newestFirst, wanted) {
+  const known = wanted.find((id) => id && newestFirst.some((w) => w.id === id));
+  return known ?? (newestFirst.find((w) => w.kind !== "folder") ?? newestFirst[0])?.id ?? "";
+}
+function stillNeeded(form) {
+  if (!form.prompt.trim()) return "Write what the team should do.";
+  if (!form.primary) return "Choose at least one agent.";
+  return form.workspaceId ? null : "Choose a workspace.";
+}
+
 // src/ui/dialogs/launch-run/select-when-launched.ts
 var GIVE_UP_MS = 6e4;
 function selectWhenLaunched(client, viewStore, terminalId) {
@@ -103,15 +133,16 @@ function selectWhenLaunched(client, viewStore, terminalId) {
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var labelOf = (id) => TEAM_AGENTS.find((agent) => agent.id === id)?.label ?? id;
-function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorkspace, onClose, onLaunched }) {
+function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace, onClose, onLaunched }) {
   const { client, viewStore, runCommand } = useApp();
   const { state } = useFlowView();
   const blocked = useLaunchBlocked();
   const [statuses, setStatuses] = (0, import_react.useState)(null);
   const [loadError, setLoadError] = (0, import_react.useState)(null);
   const [team, setTeam] = (0, import_react.useState)({ agents: [], primary: "" });
-  const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt);
-  const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(initialWorkspace ?? "");
+  const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt ?? typedTask());
+  const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(null);
+  const [suggested] = (0, import_react.useState)(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? ""]?.workspaceId, loadWorkspace()]);
   const [busy, setBusy] = (0, import_react.useState)(false);
   (0, import_react.useEffect)(() => {
     let alive = true;
@@ -130,13 +161,18 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
     };
   }, [client]);
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0));
-  const workspaceId = worktrees.some((w) => w.id === chosenWorkspace) ? chosenWorkspace : "";
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested]);
   const workers = team.agents.filter((id) => id !== team.primary);
   const plan = { prompt, primary: team.primary, workers };
   const built = buildTeamPrompt(plan);
   const tooLong = built.length - MAX_PROMPT;
-  const ready = !blocked && !busy && Boolean(prompt.trim() && workspaceId && team.primary) && tooLong <= 0;
+  const missing = blocked || !statuses ? null : stillNeeded({ prompt, primary: team.primary, workspaceId });
+  const ready = Boolean(statuses) && !blocked && !busy && !missing && tooLong <= 0;
   const pick = (agents) => setTeam({ agents, primary: agents.includes(team.primary) ? team.primary : agents[0] ?? "" });
+  const write = (text) => {
+    setPrompt(text);
+    if (initialPrompt === void 0) keepTypedTask(text);
+  };
   const launch = async () => {
     setBusy(true);
     try {
@@ -148,6 +184,8 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
       });
       if (!response?.ok) return;
       saveTeam(team);
+      saveWorkspace(workspaceId);
+      if (initialPrompt === void 0) keepTypedTask("");
       selectWhenLaunched(client, viewStore, response.result.terminalId);
       onLaunched?.();
       onClose();
@@ -162,6 +200,7 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
       title: "Start a run with an agent team",
       onClose,
       footer: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "af-form-hint", role: "status", children: missing }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { onClick: onClose, children: "Cancel" }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { variant: "primary", icon: "play", disabled: !ready, onClick: () => void launch(), children: "Start run" })
       ] }),
@@ -171,7 +210,7 @@ function LaunchRunDialog({ prompt: initialPrompt = "", workspaceId: initialWorks
           "Could not check which agents are available: ",
           loadError
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "What should the team do?", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("textarea", { className: "af-textarea", "aria-label": "What should the team do?", rows: 5, maxLength: MAX_PROMPT, value: prompt, onChange: (e) => setPrompt(e.target.value) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "What should the team do?", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("textarea", { className: "af-textarea", "aria-label": "What should the team do?", rows: 5, maxLength: MAX_PROMPT, value: prompt, onChange: (e) => write(e.target.value) }) }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-field", children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Agents" }),
           statuses ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentPicker, { statuses, values: team.agents, onChange: pick }) : loadError ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", children: "Checking which agents are available\u2026" })
