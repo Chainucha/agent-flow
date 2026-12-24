@@ -1,5 +1,5 @@
 // Builders for records and realistic Orca CLI payloads.
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FlowEvent } from '../../src/shared/events.ts'
@@ -48,7 +48,8 @@ export function makeEvent(id: string, overrides: Partial<FlowEvent> = {}): FlowE
 
 /** Creates a temp dir under os.tmpdir(); returns it and a cleanup function. */
 export async function tempDir(prefix = 'agent-flow-test-'): Promise<{ dir: string; cleanup: () => Promise<void> }> {
-  const dir = await mkdtemp(join(tmpdir(), prefix))
+  // The temp folder may be given by a short Windows name or a link; the code under test reports real paths.
+  const dir = await realpath(await mkdtemp(join(tmpdir(), prefix)))
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) }
 }
 
