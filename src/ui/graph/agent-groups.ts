@@ -3,6 +3,7 @@
 import type { AgentRecord, FlowState } from '../../shared/model.ts'
 import type { Filters } from '../state/view-store.ts'
 import { agentFacts, matchesWords, searchText, type AgentFacts } from './agent-facts.ts'
+import { currentAgents } from './attempts.ts'
 import { attentionItems, type AttentionItem } from './attention.ts'
 import { finishedAgents } from './finished.ts'
 import { agentItems, type FinishedItem } from './finished-items.ts'
@@ -47,7 +48,7 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
   // In a replay nothing is live, and how long ago it ended says nothing.
   const finished = finishedAgents(state, replay ? Infinity : now)
 
-  const shown = Object.values(state.agents).filter((agent) => !inAttention.has(agent.id) && (runId === 'all' || (agent.runId ?? rootOf(agent, state).runId) === runId))
+  const shown = currentAgents(state).filter((agent) => !inAttention.has(agent.id) && (runId === 'all' || (agent.runId ?? rootOf(agent, state).runId) === runId))
   const facts = new Map(shown.map((agent) => [agent.id, agentFacts(agent, state, resolver)]))
   const matching = shown.filter((agent) => {
     const { project, text } = facts.get(agent.id)!

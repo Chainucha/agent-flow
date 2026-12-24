@@ -68,6 +68,15 @@ describe('the sidebar groups', () => {
     for (const row of [...g.working, ...g.waiting]) assert.equal(row.status, cards.find((card) => card.id === row.id)!.data.status, row.id)
   })
 
+  it('leave out an attempt that a retry replaced, whatever its state, as the board does', () => {
+    for (const extra of [{}, { state: 'blocked' }, { live: false, state: 'failed', stateSince: NOW - MIN }, { live: false, state: 'done', attempt: 'over', stateSince: NOW - 30 * MIN }] as Partial<AgentRecord>[]) {
+      const state = stateOf(live('dispatch:1', { role: 'worker', runId: 'r1', dispatchId: '1', ...extra }), live('dispatch:2', { role: 'worker', runId: 'r1', dispatchId: '2', retryOfDispatchId: '1' }))
+      state.runs = { r1: makeRun('r1') }
+      assert.deepEqual(summary(state), { attention: [], working: ['dispatch:2'], waiting: [], finished: [] })
+      assert.deepEqual(attentionItems(state, NOW), [], 'and the toolbar does not count it either')
+    }
+  })
+
   it('list exactly what the toolbar counts, also with a run or project chosen', () => {
     const state = stateOf(live('blocked', { state: 'blocked' }), live('x'))
     state.runs = { run_1: makeRun('run_1') }
