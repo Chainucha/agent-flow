@@ -339,7 +339,10 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
   .af-list-main.message { grid-template-columns: 76px minmax(0, 1fr) auto; }
   .af-list-main.message .who { display: none; }
   .af-list-text, .af-list-changes button { padding-left: 24px; }
-  .af-list-run .when { display: none; }
+  /* The name gets a line of its own, over the date and the buttons. */
+  .af-list-run { flex-wrap: wrap; padding-block: 6px; }
+  .af-list-run .what { flex-basis: calc(100% - 80px); }
+  .af-list-run .when { flex: 1; }
 }
 
 /* The Inspector's activity log */
@@ -373,7 +376,11 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 :root:has([role=dialog]) .af-app > .af-main > .af-toasts { display: grid; position: fixed; inset: 8px auto auto 8px; max-width: min(420px, calc(100% - 64px)); }
 .af-toast { background: var(--af-popover); border: 1px solid var(--af-border); border-left: 3px solid var(--st, var(--af-running)); border-radius: var(--af-radius); padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: var(--af-text-sm); }
 .af-replay-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: color-mix(in srgb, var(--af-review) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); font-size: var(--af-text-sm); }
-.af-replay-bar input[type='range'] { flex: 1; }
+.af-replay-bar .name { flex: 0 1 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-replay-bar input[type='range'] { flex: 1 1 80px; min-width: 60px; }
+/* The name gets the first line, the controls the next. */
+.af-compact .af-replay-bar { flex-wrap: wrap; }
+.af-compact .af-replay-bar .name { flex: 1 1 calc(100% - 70px); max-width: none; }
 .af-banner { padding: 6px 10px; font-size: var(--af-text-sm); background: color-mix(in srgb, var(--af-blocked) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); }
 
 

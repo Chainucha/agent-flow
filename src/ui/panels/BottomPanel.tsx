@@ -1,5 +1,5 @@
 // Bottom panel: the live timeline, agent messages, errors, and run history. Closed, it is one bar
-// with the tabs. While someone reads a list it stands still, and new rows wait behind a button.
+// with the tabs. In the compact layout it is a view of its own (`whole`), which has nothing to close. While someone reads a list it stands still, and new rows wait behind a button.
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { FlowEvent } from '../../shared/events.ts'
@@ -25,11 +25,12 @@ const PANEL_ID = 'af-bottom-list'
 type Reading = { list: string; query: string; limit: number; opened: Record<string, number>; scrolled: boolean; keyboard: boolean }
 const startOf = (list: string, query = ''): Reading => ({ list, query, limit: PAGE, opened: {}, scrolled: false, keyboard: false })
 
-export function BottomPanel() {
+export function BottomPanel({ whole }: { whole: boolean }) {
   const { viewStore } = useApp()
   const live = useFlowView()
   const view = useViewState()
-  const { bottomTab: tab, filters: { runId }, panels: { bottom: open } } = view
+  const { bottomTab: tab, filters: { runId }, panels } = view
+  const open = whole || panels.bottom
   const now = useNow(true, 30_000)
 
   const list = !open ? 'closed' : tab === 'history' ? tab : `${tab} ${runId} ${live.replay?.runId ?? ''}`
@@ -92,7 +93,7 @@ export function BottomPanel() {
           label="What happened"
           panelId={open ? PANEL_ID : undefined}
           value={open ? tab : null}
-          onChange={(bottomTab) => viewStore.set((s) => ({ bottomTab, panels: { ...s.panels, bottom: true } }))}
+          onChange={(bottomTab) => viewStore.set((s) => ({ bottomTab, panels: whole ? s.panels : { ...s.panels, bottom: true } }))}
           tabs={[
             { id: 'timeline', label: TAB_LABEL.timeline },
             { id: 'messages', label: TAB_LABEL.messages, badge: messagesIn(live).length || undefined },
@@ -127,7 +128,7 @@ export function BottomPanel() {
             ) : null}
           </div>
         ) : null}
-        <Button size="sm" iconOnly variant="ghost" icon="down" className="af-bottom-toggle" title={open ? 'Close panel' : 'Open panel'} onClick={() => viewStore.setPanels({ bottom: !open })} />
+        {whole ? null : <Button size="sm" iconOnly variant="ghost" icon="down" className="af-bottom-toggle" title={open ? 'Close panel' : 'Open panel'} onClick={() => viewStore.setPanels({ bottom: !open })} />}
       </div>
       {open ? (
         <div

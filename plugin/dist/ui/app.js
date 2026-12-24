@@ -41,6 +41,7 @@ import {
   sectionCounts,
   sectionTitle,
   setSidebarOpen,
+  showHistory,
   summarizeRun,
   taskItems,
   taskNode,
@@ -51,7 +52,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-IWSNFAQP.js";
+} from "./chunks/chunk-L6F5QAFA.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -14013,7 +14014,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
@@ -14026,7 +14027,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect21(
+      useEffect22(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -14089,7 +14090,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
     var useRef15 = React.useRef;
-    var useEffect21 = React.useEffect;
+    var useEffect22 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14133,7 +14134,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect21(
+      useEffect22(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -17658,7 +17659,7 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react47 = __toESM(require_react(), 1);
+var import_react48 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
@@ -26964,7 +26965,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-6CLM37SQ.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-HCA5DCYO.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-6PTIYRXK.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-LDB3RZ2V.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-POPOBIHN.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-RKUSVGWE.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -28645,7 +28646,7 @@ function CanvasInner() {
 var import_react40 = __toESM(require_react(), 1);
 
 // src/ui/panels/AgentList.tsx
-var import_react24 = __toESM(require_react(), 1);
+var import_react25 = __toESM(require_react(), 1);
 
 // src/ui/components/ListRow.tsx
 var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
@@ -28759,7 +28760,7 @@ function AttentionButton() {
 }
 
 // src/ui/panels/FinishedList.tsx
-var import_react22 = __toESM(require_react(), 1);
+var import_react23 = __toESM(require_react(), 1);
 
 // src/shared/retention.ts
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -28768,16 +28769,35 @@ var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
 var STANDALONE_RETENTION_DAYS = 7;
 var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
 
+// src/ui/state/use-layout.ts
+var import_react22 = __toESM(require_react(), 1);
+var NARROW_PX = 900;
+var MEDIUM_PX = 1200;
+function useWindowWidth() {
+  const [width, setWidth] = (0, import_react22.useState)(() => window.innerWidth);
+  (0, import_react22.useEffect)(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return width;
+}
+function useLayout() {
+  const { surface } = useApp();
+  const width = useWindowWidth();
+  return surface === "panel" || width < NARROW_PX ? "compact" : width < MEDIUM_PX ? "medium" : "wide";
+}
+
 // src/ui/panels/FinishedList.tsx
 var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
 var FIRST_ROWS2 = 10;
 var MORE_ROWS2 = 20;
-function FinishedList({ items, noun = "agents", onOpen, currentId, query, onQuery, searchable, bundle, onHistory }) {
+function FinishedList({ items, noun = "agents", onOpen, currentId, query, onQuery, searchable, bundle }) {
   const now3 = useNow(true, 6e4);
-  const [time, setTime] = (0, import_react22.useState)("any");
-  const [result, setResult] = (0, import_react22.useState)("any");
+  const [time, setTime] = (0, import_react23.useState)("any");
+  const [result, setResult] = (0, import_react23.useState)("any");
   const filterKey = [query, time, result].join("\n");
-  const [page, setPage] = (0, import_react22.useState)({ filterKey, rows: FIRST_ROWS2 });
+  const [page, setPage] = (0, import_react23.useState)({ filterKey, rows: FIRST_ROWS2 });
   const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS2;
   const nested = useNested();
   const found = filterFinished(items, { query, time, result }, now3);
@@ -28865,22 +28885,21 @@ function FinishedList({ items, noun = "agents", onOpen, currentId, query, onQuer
         ]
       }
     ) : null,
-    items.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Kept, { oldest: items[items.length - 1].at, now: now3, noun, onHistory }) : null
+    items.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Kept, { oldest: items[items.length - 1].at, now: now3, noun }) : null
   ] });
 }
-function Kept({ oldest, now: now3, noun, onHistory }) {
-  const history2 = onHistory ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    "Runs stay in",
-    " ",
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", className: "af-link", onClick: onHistory, children: "History" }),
-    "."
-  ] }) : "Runs stay in History on the full board.";
+function Kept({ oldest, now: now3, noun }) {
+  const { viewStore } = useApp();
+  const compact = useLayout() === "compact";
   return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("p", { className: "af-finished-kept", children: [
     "Goes back to ",
     dayAndTime(oldest, now3),
     ". ",
     noun === "agents" ? `Subagents are kept ${days(SUBAGENT_RETENTION_DAYS)}, other agents ${days(STANDALONE_RETENTION_DAYS)}. ` : "",
-    history2
+    "Runs stay in",
+    " ",
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", className: "af-link", onClick: () => showHistory(viewStore, compact), children: "History" }),
+    "."
   ] });
 }
 var TIMES = [
@@ -28909,13 +28928,13 @@ function dayAndTime(ts, now3) {
 }
 
 // src/ui/panels/SidebarSection.tsx
-var import_react23 = __toESM(require_react(), 1);
+var import_react24 = __toESM(require_react(), 1);
 var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
 var MORE_ROWS3 = 20;
 function Section({ id: id2, count, open, onOpen, children: children2 }) {
   const title = sectionTitle(id2);
-  const element = (0, import_react23.useRef)(null);
-  (0, import_react23.useLayoutEffect)(() => {
+  const element = (0, import_react24.useRef)(null);
+  (0, import_react24.useLayoutEffect)(() => {
     const section = element.current;
     return () => {
       if (!section.contains(document.activeElement)) return;
@@ -28934,7 +28953,7 @@ function Section({ id: id2, count, open, onOpen, children: children2 }) {
   ] });
 }
 function RowList({ rows, first = 8, resetKey = "", nested }) {
-  const [page, setPage] = (0, import_react23.useState)({ resetKey, limit: first });
+  const [page, setPage] = (0, import_react24.useState)({ resetKey, limit: first });
   const limit = page.resetKey === resetKey ? page.limit : first;
   const shown = rows.slice(0, limit);
   const keys = useRowKeys(shown.flatMap((row) => [row.id, ...nested?.keys(row.id, row.under ?? []) ?? []]));
@@ -28998,17 +29017,17 @@ function AgentSearch() {
   ] });
 }
 function useTopOnSearch() {
-  const viewport = (0, import_react24.useRef)(null);
+  const viewport = (0, import_react25.useRef)(null);
   const search = useViewState().filters.search.trim();
-  const shown = (0, import_react24.useRef)(search);
-  (0, import_react24.useLayoutEffect)(() => {
+  const shown = (0, import_react25.useRef)(search);
+  (0, import_react25.useLayoutEffect)(() => {
     if (shown.current === search || !viewport.current?.clientHeight) return;
     shown.current = search;
     viewport.current.scrollTop = 0;
   });
   return viewport;
 }
-function AgentSections({ groups, onHistory }) {
+function AgentSections({ groups }) {
   const { viewStore } = useApp();
   const { loaded, state, mode } = useFlowView();
   const view = useViewState();
@@ -29060,7 +29079,7 @@ function AgentSections({ groups, onHistory }) {
     groups.attention.length ? section("attention", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { first: 5, resetKey: search, rows: groups.attention.map(attentionRow) })) : null,
     groups.working.length || !search ? section("working", groups.working.length ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { nested, resetKey: search, rows: groups.working.map(agentRow) }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "af-side-note", children: "Nothing is running." })) : null,
     groups.waiting.length ? section("waiting", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { nested, first: 5, resetKey: search, rows: groups.waiting.map(agentRow) })) : null,
-    groups.finished.length || !search ? section("finished", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FinishedList, { items: groups.finished, query: search, onQuery: (next) => viewStore.setFilters({ search: next }), bundle: true, onOpen: open, currentId: view.selectedId, onHistory })) : null
+    groups.finished.length || !search ? section("finished", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FinishedList, { items: groups.finished, query: search, onQuery: (next) => viewStore.setFilters({ search: next }), bundle: true, onOpen: open, currentId: view.selectedId })) : null
   ] });
 }
 function ActiveFilter() {
@@ -29134,8 +29153,8 @@ function NeedsYouRow({ row, now: now3, ...rest }) {
   );
 }
 function MatchCount({ search, total }) {
-  const [said, setSaid] = (0, import_react24.useState)("");
-  (0, import_react24.useEffect)(() => {
+  const [said, setSaid] = (0, import_react25.useState)("");
+  (0, import_react25.useEffect)(() => {
     const timer2 = setTimeout(() => setSaid(search ? `${total || "No"} agent${total === 1 ? " matches" : "s match"}` : ""), 300);
     return () => clearTimeout(timer2);
   }, [search, total]);
@@ -29159,19 +29178,19 @@ function CostEstimate({ tokens, model }) {
 }
 
 // src/ui/panels/inspector/DecisionCard.tsx
-var import_react25 = __toESM(require_react(), 1);
+var import_react26 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
 function DecisionCard({ gate, action }) {
   const { runCommand } = useApp();
-  const [text, setText] = (0, import_react25.useState)("");
-  const [sent, setSent] = (0, import_react25.useState)(null);
-  const card = (0, import_react25.useRef)(null);
+  const [text, setText] = (0, import_react26.useState)("");
+  const [sent, setSent] = (0, import_react26.useState)(null);
+  const card = (0, import_react26.useRef)(null);
   const open = gate.status === "pending";
   const answer = open ? sent : gate.resolution;
   const waits = open && sent === null;
   const canAnswer = waits && action !== void 0 && !action.disabled;
-  const could = (0, import_react25.useRef)(canAnswer);
-  (0, import_react25.useLayoutEffect)(() => {
+  const could = (0, import_react26.useRef)(canAnswer);
+  (0, import_react26.useLayoutEffect)(() => {
     if (could.current && !canAnswer && document.activeElement === document.body) card.current?.focus();
     could.current = canAnswer;
   }, [canAnswer]);
@@ -29233,25 +29252,6 @@ function Toasts() {
     ) : null,
     /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { className: "af-btn ghost icon sm", "aria-label": "Dismiss", onClick: () => dismiss(toast.id), children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "close", size: 12 }) })
   ] }) }, toast.id)) });
-}
-
-// src/ui/state/use-layout.ts
-var import_react26 = __toESM(require_react(), 1);
-var NARROW_PX = 900;
-var MEDIUM_PX = 1200;
-function useWindowWidth() {
-  const [width, setWidth] = (0, import_react26.useState)(() => window.innerWidth);
-  (0, import_react26.useEffect)(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return width;
-}
-function useLayout() {
-  const { surface } = useApp();
-  const width = useWindowWidth();
-  return surface === "panel" || width < NARROW_PX ? "compact" : width < MEDIUM_PX ? "medium" : "wide";
 }
 
 // src/ui/panels/inspector/PromptComposer.tsx
@@ -30116,8 +30116,7 @@ function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }) {
           query,
           searchable: true,
           onQuery: setQuery,
-          onOpen,
-          onHistory: compact ? void 0 : () => viewStore.set((s) => ({ bottomTab: "history", panels: { ...s.panels, bottom: true } }))
+          onOpen
         }
       )
     ] })
@@ -30539,7 +30538,8 @@ function CompactSwitch({ needYou }) {
             ] })
           ] }) : "Agents"
         },
-        { value: "board", label: "Board" }
+        { value: "board", label: "Board" },
+        { value: "activity", label: "Activity", title: "Timeline, messages, errors and history" }
       ]
     }
   ) });
@@ -30561,20 +30561,28 @@ function CompactInspector() {
 }
 
 // src/ui/panels/ReplayBar.tsx
+var import_react41 = __toESM(require_react(), 1);
 var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 function ReplayBar() {
   const { client, viewStore } = useApp();
   const flow = useFlowView();
+  const replaying = flow.mode === "replay";
+  (0, import_react41.useEffect)(() => {
+    if (!replaying) return;
+    const { activeOnly } = viewStore.get().filters;
+    viewStore.setFilters({ activeOnly: false });
+    return () => viewStore.setFilters({ activeOnly });
+  }, [replaying, viewStore]);
   if (flow.mode !== "replay" || !flow.replay) return null;
   const { cursor, total, runId } = flow.replay;
   const current = flow.events[flow.events.length - 1];
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "af-replay-bar", role: "region", "aria-label": "Replay", children: [
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "Replay" }),
-    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "af-muted", children: flow.state.runs[runId]?.objective.slice(0, 60) }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "af-muted name", title: flow.state.runs[runId]?.objective, children: flow.state.runs[runId]?.objective }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(0), children: "Start" }),
-    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", "aria-label": "One change back", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("input", { type: "range", min: 0, max: total, value: cursor, onChange: (e) => client.seekReplay(Number(e.target.value)), "aria-label": "Replay position" }),
-    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", "aria-label": "One change forward", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("span", { className: "af-muted", style: { whiteSpace: "nowrap" }, children: [
       cursor,
       "/",
@@ -30612,7 +30620,7 @@ function Explorer() {
       /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "collapseLeft", title: "Collapse the sidebar to icons", "aria-label": "Collapse sidebar", onClick: () => setSidebarOpen(viewStore, false) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(ScrollArea, { className: "af-scroll", ref: viewport, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentSections, { groups, onHistory: () => viewStore.set((s) => ({ bottomTab: "history", panels: { ...s.panels, bottom: true } })) }),
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(AgentSections, { groups }),
       loaded ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(import_jsx_runtime32.Fragment, { children: [
         section(
           "projects",
@@ -30686,14 +30694,14 @@ function Line({ control, status, label, meta, pressed, current, onClick }) {
 }
 
 // src/ui/state/search.ts
-var import_react41 = __toESM(require_react(), 1);
+var import_react42 = __toESM(require_react(), 1);
 function openSearch(viewStore, compact) {
   if (compact) viewStore.set({ compactView: "agents", selectedId: null });
   else viewStore.setPanels({ left: true });
   requestAnimationFrame(() => document.querySelector(".af-side-find input")?.select());
 }
 function useSearchKey(viewStore, compact) {
-  (0, import_react41.useEffect)(() => {
+  (0, import_react42.useEffect)(() => {
     const onKey = (event) => {
       if (event.key !== "/" || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector("[role=dialog]")) return;
       event.preventDefault();
@@ -30801,7 +30809,7 @@ function RunSummaryChip({ runId }) {
 }
 
 // src/ui/panels/toolbar/MoreMenu.tsx
-var import_react42 = __toESM(require_react(), 1);
+var import_react43 = __toESM(require_react(), 1);
 var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 function MoreMenu({ level, actions }) {
   const { viewStore } = useApp();
@@ -30832,7 +30840,7 @@ function MoreMenu({ level, actions }) {
   groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? "check" : icon, disabled, onSelect: onClick })));
   return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
-var MoreTrigger = (0, import_react42.forwardRef)(function MoreTrigger2(props, ref) {
+var MoreTrigger = (0, import_react43.forwardRef)(function MoreTrigger2(props, ref) {
   return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Icon, { name: "more", size: 15 }) });
 });
 
@@ -30861,11 +30869,12 @@ function useOpenDashboard() {
 function useToolbarActions(onFit) {
   const { viewStore, surface, openDialog } = useApp();
   const { panels, selectedId } = useViewState();
+  const layout = useLayout();
   const openDashboard = useOpenDashboard();
   const autoLayout = useAutoLayout();
   const actions = [{ title: "Auto-layout (l)", icon: "layout", onClick: autoLayout }];
   if (onFit) actions.push({ title: "Fit to view (f)", icon: "fit", onClick: onFit });
-  if (surface !== "panel") {
+  if (layout !== "compact") {
     actions.push({ title: "Toggle timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
     actions.push({ title: selectedId ? "Toggle inspector" : "Inspector: select something to open it", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId });
   }
@@ -30876,14 +30885,14 @@ function useToolbarActions(onFit) {
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
-var import_react43 = __toESM(require_react(), 1);
+var import_react44 = __toESM(require_react(), 1);
 var MAX_FIT = 6;
 function useToolbarFit(content) {
-  const ref = (0, import_react43.useRef)(null);
-  const [width, setWidth] = (0, import_react43.useState)(0);
-  const [fit, setFit] = (0, import_react43.useState)({ key: "", level: 0 });
+  const ref = (0, import_react44.useRef)(null);
+  const [width, setWidth] = (0, import_react44.useState)(0);
+  const [fit, setFit] = (0, import_react44.useState)({ key: "", level: 0 });
   const key = `${width}|${content}`;
-  (0, import_react43.useLayoutEffect)(() => {
+  (0, import_react44.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth));
@@ -30891,7 +30900,7 @@ function useToolbarFit(content) {
     setWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
-  (0, import_react43.useLayoutEffect)(() => {
+  (0, import_react44.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element || !width) return;
     if (fit.key !== key) setFit({ key, level: 0 });
@@ -30974,7 +30983,7 @@ function Toolbar({ onFit }) {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react44 = __toESM(require_react(), 1);
+var import_react45 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -31016,12 +31025,12 @@ var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react44.useRef)(null);
-  const queue = (0, import_react44.useRef)([]);
-  const timer2 = (0, import_react44.useRef)(null);
-  const [polite, setPolite] = (0, import_react44.useState)("");
-  const [urgent, setUrgent] = (0, import_react44.useState)("");
-  (0, import_react44.useEffect)(() => {
+  const previous = (0, import_react45.useRef)(null);
+  const queue = (0, import_react45.useRef)([]);
+  const timer2 = (0, import_react45.useRef)(null);
+  const [polite, setPolite] = (0, import_react45.useState)("");
+  const [urgent, setUrgent] = (0, import_react45.useState)("");
+  (0, import_react45.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -31038,8 +31047,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react44.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react44.useEffect)(() => {
+  (0, import_react45.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react45.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -31054,13 +31063,13 @@ function LiveAnnouncer() {
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react45 = __toESM(require_react(), 1);
+var import_react46 = __toESM(require_react(), 1);
 var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react45.useState)(null);
-  (0, import_react45.useEffect)(() => {
+  const [url, setUrl] = (0, import_react46.useState)(null);
+  (0, import_react46.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -31100,7 +31109,7 @@ function StarPrompt() {
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react46 = __toESM(require_react(), 1);
+var import_react47 = __toESM(require_react(), 1);
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
@@ -31113,9 +31122,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react46.useState)(null);
-  const [busy, setBusy] = (0, import_react46.useState)(false);
-  (0, import_react46.useEffect)(() => {
+  const [info, setInfo] = (0, import_react47.useState)(null);
+  const [busy, setBusy] = (0, import_react47.useState)(false);
+  (0, import_react47.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -31244,9 +31253,9 @@ function App() {
       !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(ExplorerRail, {}) }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "af-center", inert: compact && Boolean(view.selectedId), style: { gridTemplateRows: compact ? "auto 1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
         compact ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(CompactAgents, {}) : null,
-        compact && view.compactView === "agents" ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FlowCanvas, {}),
+        compact && view.compactView !== "board" ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FlowCanvas, {}),
         !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(ResizeHandle, { label: "Bottom panel height", direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
-        compact ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(BottomPanel, {}) })
+        compact && view.compactView !== "activity" ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": compact || panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(BottomPanel, { whole: compact }) })
       ] }),
       showRight ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(import_jsx_runtime41.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(ResizeHandle, { label: "Inspector width", direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
@@ -31716,7 +31725,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(import_react47.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(App, {}) }) })
   );
 }
 void boot();

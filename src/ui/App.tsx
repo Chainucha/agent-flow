@@ -62,11 +62,11 @@ export function App() {
         ) : null}
         <div className="af-center" inert={compact && Boolean(view.selectedId)} style={{ gridTemplateRows: compact ? 'auto 1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
           {compact ? <CompactAgents /> : null}
-          {compact && view.compactView === 'agents' ? null : <FlowCanvas />}
+          {compact && view.compactView !== 'board' ? null : <FlowCanvas />}
           {!compact && panels.bottom ? <ResizeHandle label="Bottom panel height" direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
-          {compact ? null : (
-            <section className="af-bottom" aria-label="Activity" data-open={panels.bottom}>
-              <BottomPanel />
+          {compact && view.compactView !== 'activity' ? null : (
+            <section className="af-bottom" aria-label="Activity" data-open={compact || panels.bottom}>
+              <BottomPanel whole={compact} />
             </section>
           )}
         </div>

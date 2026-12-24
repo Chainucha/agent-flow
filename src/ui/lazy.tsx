@@ -28,4 +28,4 @@ export const LabelsDialog = lazyNamed<Close>(() => import('./dialogs/LabelsDialo
 export const ProjectsDialog = lazyNamed<Close>(() => import('./dialogs/ProjectsDialog.tsx'), 'ProjectsDialog')
 export const LaunchRunDialog = lazyNamed<Close & { prompt?: string; workspaceId?: string | null; onLaunched?: () => void }>(() => import('./dialogs/launch-run/LaunchRunDialog.tsx'), 'LaunchRunDialog')
 export const GitPanel = lazyNamed<{ path: string }>(() => import('./panels/inspector/GitPanel.tsx'), 'GitPanel')
-export const BottomPanel = lazyNamed<Record<string, never>>(() => import('./panels/BottomPanel.tsx'), 'BottomPanel')
+export const BottomPanel = lazyNamed<{ whole: boolean }>(() => import('./panels/BottomPanel.tsx'), 'BottomPanel')

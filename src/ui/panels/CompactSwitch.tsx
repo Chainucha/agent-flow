@@ -1,4 +1,4 @@
-// The compact layout (Orca's side panel, a narrow window) has room for one thing: the agents as a list, or the board.
+// The compact layout (Orca's side panel, a narrow window) has room for one thing: the agents as a list, the board, or what happened.
 import { useEffect, useRef } from 'react'
 import { isTypingTarget } from '../components/primitives.tsx'
 import { Segmented } from '../components/ui/Controls.tsx'
@@ -52,7 +52,8 @@ function CompactSwitch({ needYou }: { needYou: AgentGroups['needYou'] }) {
               'Agents'
             )
           },
-          { value: 'board', label: 'Board' }
+          { value: 'board', label: 'Board' },
+          { value: 'activity', label: 'Activity', title: 'Timeline, messages, errors and history' }
         ]}
       />
     </div>

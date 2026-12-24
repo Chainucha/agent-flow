@@ -1671,8 +1671,15 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   .af-list-changes button {
     padding-left: 24px;
   }
+  .af-list-run {
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .af-list-run .what {
+    flex-basis: calc(100% - 80px);
+  }
   .af-list-run .when {
-    display: none;
+    flex: 1;
   }
 }
 .af-timeline-row {
@@ -1830,8 +1837,23 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   border-bottom: 1px solid var(--af-border);
   font-size: var(--af-text-sm);
 }
+.af-replay-bar .name {
+  flex: 0 1 auto;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .af-replay-bar input[type=range] {
-  flex: 1;
+  flex: 1 1 80px;
+  min-width: 60px;
+}
+.af-compact .af-replay-bar {
+  flex-wrap: wrap;
+}
+.af-compact .af-replay-bar .name {
+  flex: 1 1 calc(100% - 70px);
+  max-width: none;
 }
 .af-banner {
   padding: 6px 10px;
