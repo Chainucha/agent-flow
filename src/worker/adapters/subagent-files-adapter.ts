@@ -10,7 +10,7 @@ import type { AgentRecord } from '../../shared/model.ts'
 import { redact, truncate } from '../../shared/redact.ts'
 import { SUBAGENT_RETENTION_MS } from '../../shared/retention.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
-import { lastOpenToolUse } from '../pending/transcript-pending.ts'
+import { openToolUses } from '../pending/transcript-pending.ts'
 
 type Meta = { agentType?: string; description?: string; toolUseId?: string; model?: string; finished?: boolean; spawnDepth?: number; workflowPhase?: string }
 
@@ -159,7 +159,7 @@ export class SubagentFilesAdapter {
   private async endsWithOpenToolCall(path: string, mtime: number): Promise<boolean> {
     const cached = this.openToolCache.get(path)
     if (cached && cached.mtime === mtime) return cached.open
-    const isOpen = (await lastOpenToolUse(path)) !== null
+    const isOpen = (await openToolUses(path)).length > 0
     this.openToolCache.set(path, { mtime, open: isOpen })
     if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value!)
     return isOpen

@@ -961,39 +961,45 @@ import { join as join2, sep as sep2 } from "node:path";
 
 // src/worker/pending/transcript-pending.ts
 import { open } from "node:fs/promises";
-var TAIL_BYTES = 64 * 1024;
-async function lastOpenToolUse(path) {
+var TAIL_BYTES = 256 * 1024;
+async function openToolUses(path) {
+  const uses = [];
+  const answered = /* @__PURE__ */ new Set();
+  let message;
+  for (const line of (await readTail(path)).reverse()) {
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (entry.type !== "assistant" && entry.type !== "user") continue;
+    const blocks = Array.isArray(entry.message?.content) ? entry.message.content : [];
+    if (entry.type === "user") {
+      const results = blocks.filter((block) => block?.type === "tool_result");
+      if (!results.length) break;
+      for (const result of results) answered.add(result.tool_use_id);
+      continue;
+    }
+    message ??= entry.message?.id;
+    if (entry.message?.id !== message) break;
+    const open6 = blocks.filter((block) => block?.type === "tool_use" && !answered.has(block.id));
+    uses.unshift(...open6.map(({ id, name, input }) => ({ id: String(id), name: typeof name === "string" ? name : "tool", input: input && typeof input === "object" ? input : {} })));
+  }
+  return uses;
+}
+async function readTail(path) {
   let handle;
   try {
     handle = await open(path, "r");
-  } catch {
-    return null;
-  }
-  try {
     const { size } = await handle.stat();
     const start = Math.max(0, size - TAIL_BYTES);
     const { buffer, bytesRead } = await handle.read(Buffer.alloc(size - start), 0, size - start, start);
-    const lines = buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
-    for (let i = lines.length - 1; i >= 0; i--) {
-      let entry;
-      try {
-        entry = JSON.parse(lines[i]);
-      } catch {
-        continue;
-      }
-      if (entry.type !== "assistant" && entry.type !== "user") continue;
-      const content = entry.message?.content;
-      if (entry.type !== "assistant" || !Array.isArray(content)) return null;
-      const uses = content.filter((block) => block?.type === "tool_use");
-      const last = uses[uses.length - 1];
-      if (!last) return null;
-      return { name: typeof last.name === "string" ? last.name : "tool", input: last.input && typeof last.input === "object" ? last.input : {} };
-    }
-    return null;
+    return buffer.subarray(0, bytesRead).toString("utf8").trimEnd().split("\n");
   } catch {
-    return null;
+    return [];
   } finally {
-    await handle.close();
+    await handle?.close();
   }
 }
 
@@ -1118,7 +1124,7 @@ var SubagentFilesAdapter = class {
   async endsWithOpenToolCall(path, mtime) {
     const cached = this.openToolCache.get(path);
     if (cached && cached.mtime === mtime) return cached.open;
-    const isOpen = await lastOpenToolUse(path) !== null;
+    const isOpen = (await openToolUses(path)).length > 0;
     this.openToolCache.set(path, { mtime, open: isOpen });
     if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
     return isOpen;
@@ -2610,6 +2616,9 @@ function shellQuote(arg) {
   return /^[A-Za-z0-9_@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replace(/'/g, `'\\''`)}'`;
 }
 
+// src/worker/pending/pending-request.ts
+import { createHash } from "node:crypto";
+
 // src/shared/pending.ts
 var RISKY_CHOICE = /don.?t ask again|always|for (this|the) session|all edits|allow all|auto-accept|bypass|yolo/i;
 
@@ -2625,10 +2634,12 @@ function isChatOnly(agent) {
 }
 
 // src/worker/pending/screen-choices.ts
-import { createHash } from "node:crypto";
 var OPTION = /^(?:[❯›>▶●○◉◯]\s*)?(?:\[[ x✓]\]\s*)?([1-9])[.)]\s+(.+?)$/;
 var MAX_LINES_AFTER = 6;
 var MAX_QUESTION_LINES = 3;
+var MORE_PARAGRAPHS = 2;
+var BORDER = /^[╭┌├]?[─━═]{3,}/;
+var CLOCK = /\b\d+s\b.*\binterrupt\b/i;
 function clean(line) {
   return stripAnsi(line).replace(/[│┃║╭╮╰╯─━═┌┐└┘├┤]/g, " ").trim();
 }
@@ -2668,8 +2679,19 @@ function parseScreenMenu(rawLines) {
   }
   const question = questionLines.join(" ").trim() || null;
   const choices = found.map((option) => ({ key: String(option.key), label: option.label }));
-  const fingerprint = createHash("sha1").update(JSON.stringify([question, choices])).digest("hex").slice(0, 16);
-  return { question, choices, fingerprint };
+  const above = promptAbove(rawLines, lines, first);
+  return { question, context: above.join("\n"), subject: above.slice(0, -questionLines.length || void 0).join("\n"), choices };
+}
+function promptAbove(rawLines, lines, first) {
+  let top = first;
+  while (top > 0 && !BORDER.test(stripAnsi(rawLines[top - 1]).trim())) top--;
+  if (top === 0) {
+    top = first;
+    for (let paragraphs = 0; top > 0; top--) {
+      if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break;
+    }
+  }
+  return lines.slice(top, first).filter((line) => line && !CLOCK.test(line));
 }
 
 // src/worker/pending/pending-request.ts
@@ -2684,10 +2706,29 @@ async function readScreen(ctx, agent) {
     return { menu: null, error: error.message };
   }
 }
-function describeTool(tool) {
-  const input = tool.input;
-  const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => input[key]).find((v) => typeof v === "string" && v.trim());
-  return typeof pick === "string" ? redactAndTruncate(pick, 600) : null;
+function subjectOf(tool) {
+  const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => tool.input[key]).find((v) => typeof v === "string" && v.trim());
+  return typeof pick === "string" ? pick : null;
+}
+var COMPARED = 60;
+var squeeze = (text) => text.replace(/\s+/g, "");
+function mentioned(tool, prompt) {
+  const questions = tool.name === "AskUserQuestion" ? questionsOf(tool).map((q) => q.question) : [];
+  const subject = subjectOf(tool);
+  const path = tool.input.file_path ?? tool.input.path;
+  const names = [...questions, subject ?? tool.name.split("__").pop(), ...typeof path === "string" ? [path.split(/[\\/]/).pop()] : []].map(squeeze).filter(Boolean);
+  return Math.max(0, ...names.map((name) => prompt.includes(name.slice(0, COMPARED)) || prompt.includes(name.slice(-COMPARED)) ? name.length : 0));
+}
+async function readAsked(deps, agent) {
+  const path = await deps.transcriptPath(agent);
+  const tools = path ? await openToolUses(path) : [];
+  const { menu, error } = await readScreen(deps.ctx, agent);
+  if (!menu) return { tool: tools.at(-1) ?? null, menu, error, fingerprint: null };
+  const prompt = squeeze(menu.context);
+  const [best] = tools.map((tool2) => ({ tool: tool2, score: mentioned(tool2, prompt) })).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
+  const tool = best?.tool ?? null;
+  const fingerprint = createHash("sha1").update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.context])).digest("hex").slice(0, 16);
+  return { tool, menu, error, fingerprint };
 }
 function questionsOf(tool) {
   const list = Array.isArray(tool.input.questions) ? tool.input.questions : [];
@@ -2699,6 +2740,7 @@ function questionsOf(tool) {
     options: (Array.isArray(q.options) ? q.options : []).slice(0, 6).map((o) => ({ id: null, label: redactAndTruncate(String(o.label ?? ""), 120), description: typeof o.description === "string" ? redactAndTruncate(o.description, 300) : null }))
   }));
 }
+var redacted = (text) => text ? redactAndTruncate(text, 600) : null;
 async function readPending(deps, agent) {
   const { ctx } = deps;
   if (!agent.live || agent.state !== "blocked" && agent.state !== "waiting") return null;
@@ -2707,28 +2749,26 @@ async function readPending(deps, agent) {
     try {
       const fromChat = await deps.chat.read(chatSession);
       if (fromChat) return fromChat;
-    } catch (error) {
-      ctx.log(`agent.pending: chat session not readable: ${error.message}`);
+    } catch (error2) {
+      ctx.log(`agent.pending: chat session not readable: ${error2.message}`);
     }
   }
-  const path = await deps.transcriptPath(agent);
-  const tool = path ? await lastOpenToolUse(path) : null;
-  const screen = await readScreen(ctx, agent);
-  if (!tool && !screen.menu) return null;
+  const { tool, menu, error, fingerprint } = await readAsked(deps, agent);
+  if (!tool && !menu) return null;
   const kind = tool?.name === "AskUserQuestion" ? "question" : tool ? "permission" : "menu";
-  const choices = (screen.menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }));
-  const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(screen.menu?.question ?? "Waiting for your choice", 200);
+  const choices = (menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }));
+  const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(menu?.question ?? "Waiting for your choice", 200);
   let answer = { can: true };
   if (!choices.length) {
-    answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
+    answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
   } else if (!ctx.orca.host.has("terminal.sendText")) answer = { can: false, why: "This Orca does not let plugins type into terminals." };
   return {
     kind,
     title,
-    detail: tool && kind === "permission" ? describeTool(tool) : null,
+    detail: kind === "question" ? null : tool ? redacted(subjectOf(tool)) : redacted(menu?.subject ?? null),
     questions: tool && kind === "question" ? questionsOf(tool) : [],
     choices,
-    target: screen.menu ? { kind: "terminal", fingerprint: screen.menu.fingerprint } : null,
+    target: fingerprint ? { kind: "terminal", fingerprint } : null,
     answer
   };
 }
@@ -2746,16 +2786,16 @@ async function answerChat(deps, agent, itemId, revision, optionIds, confirmed) {
 async function answerPending(deps, agent, key, fingerprint, confirmed) {
   const { ctx } = deps;
   if (!agent.terminalId || !ctx.orca.host.has("terminal.sendText")) return { ok: false, code: "unsupported", message: "Agent Flow can answer only agents running in a terminal." };
-  const before = await readScreen(ctx, agent);
-  if (!before.menu || before.menu.fingerprint !== fingerprint) return { ok: false, code: "stale", message: "The agent\u2019s question changed or was already answered. Look again before choosing." };
+  const before = await readAsked(deps, agent);
+  if (!before.menu || before.fingerprint !== fingerprint) return { ok: false, code: "stale", message: "The agent\u2019s question changed or was already answered. Look again before choosing." };
   const choice = before.menu.choices.find((c) => c.key === key);
   if (!choice) return { ok: false, code: "invalid_params", message: "That choice is not on the agent\u2019s screen." };
   if (RISKY_CHOICE.test(choice.label) && !confirmed) return { ok: false, code: "confirmation_required", message: "Confirm this choice first: it keeps allowing similar actions." };
   const sent = await ctx.orca.host.call("terminal.sendText", { terminalId: agent.terminalId, text: key, enter: false });
   if (!sent.accepted) return { ok: false, code: "action_failed", message: "Orca did not accept the key for that terminal." };
   await (deps.sleep ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms))))(VERIFY_AFTER_MS);
-  const after = await readScreen(ctx, agent);
-  const gone = after.menu?.fingerprint !== fingerprint;
+  const after = await readAsked(deps, agent);
+  const gone = after.fingerprint !== fingerprint;
   return { ok: true, result: { answered: gone, message: gone ? `Answered: ${redactAndTruncate(choice.label, 80)}` : "Key sent, but the question is still on screen. Check the agent\u2019s terminal." } };
 }
 

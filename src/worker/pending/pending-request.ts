@@ -2,13 +2,14 @@
 // terminal screen (the menu to answer). Answering presses the choice's key, after checking the same
 // menu is still on screen. Orca chat sessions are read-only unless a local build supplies `chat`
 // (Orca's plugin API cannot answer them; see local-chat/index.ts).
+import { createHash } from 'node:crypto'
 import type { AgentRecord } from '../../shared/model.ts'
 import { RISKY_CHOICE, type PendingQuestion, type PendingRequest } from '../../shared/pending.ts'
 import { redactAndTruncate } from '../../shared/redact.ts'
 import type { WorkerContext } from '../context.ts'
 import { chatSessionIdFromPaneKey, isChatOnly } from '../agents/chat-session.ts'
 import { parseScreenMenu, type ScreenMenu } from './screen-choices.ts'
-import { lastOpenToolUse, type OpenToolUse } from './transcript-pending.ts'
+import { openToolUses, type OpenToolUse } from './transcript-pending.ts'
 
 const SCREEN_LINES = 60
 const VERIFY_AFTER_MS = 700
@@ -37,11 +38,41 @@ async function readScreen(ctx: WorkerContext, agent: AgentRecord): Promise<{ men
   }
 }
 
-/** One line saying what the tool would do: the command, the file, the address… */
-export function describeTool(tool: OpenToolUse): string | null {
-  const input = tool.input
-  const pick = ['command', 'file_path', 'path', 'url', 'pattern', 'query', 'description', 'prompt'].map((key) => input[key]).find((v) => typeof v === 'string' && v.trim())
-  return typeof pick === 'string' ? redactAndTruncate(pick, 600) : null
+/** What the tool would act on: the command, the file, the address… */
+function subjectOf(tool: OpenToolUse): string | null {
+  const pick = ['command', 'file_path', 'path', 'url', 'pattern', 'query', 'description', 'prompt'].map((key) => tool.input[key]).find((v) => typeof v === 'string' && v.trim())
+  return typeof pick === 'string' ? pick : null
+}
+
+const COMPARED = 60
+/** A terminal wraps long text wherever its window ends. */
+const squeeze = (text: string) => text.replace(/\s+/g, '')
+
+/** How much of the prompt on screen is about this call: 0 when it does not mention it. */
+function mentioned(tool: OpenToolUse, prompt: string): number {
+  const questions = tool.name === 'AskUserQuestion' ? questionsOf(tool).map((q) => q.question) : []
+  const subject = subjectOf(tool)
+  const path = tool.input.file_path ?? tool.input.path
+  const names = [...questions, subject ?? tool.name.split('__').pop()!, ...(typeof path === 'string' ? [path.split(/[\\/]/).pop()!] : [])].map(squeeze).filter(Boolean)
+  return Math.max(0, ...names.map((name) => (prompt.includes(name.slice(0, COMPARED)) || prompt.includes(name.slice(-COMPARED)) ? name.length : 0)))
+}
+
+type Asked = { tool: OpenToolUse | null; menu: ScreenMenu | null; error: string | null; fingerprint: string | null }
+
+/**
+ * What the agent asks right now. Of several open calls it is the one the terminal shows; a prompt that shows none of
+ * them (a subagent's, say) speaks for itself. The fingerprint tells prompts apart that use the same words.
+ */
+async function readAsked(deps: Deps, agent: AgentRecord): Promise<Asked> {
+  const path = await deps.transcriptPath(agent)
+  const tools = path ? await openToolUses(path) : []
+  const { menu, error } = await readScreen(deps.ctx, agent)
+  if (!menu) return { tool: tools.at(-1) ?? null, menu, error, fingerprint: null }
+  const prompt = squeeze(menu.context)
+  const [best] = tools.map((tool) => ({ tool, score: mentioned(tool, prompt) })).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score)
+  const tool = best?.tool ?? null
+  const fingerprint = createHash('sha1').update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.context])).digest('hex').slice(0, 16)
+  return { tool, menu, error, fingerprint }
 }
 
 function questionsOf(tool: OpenToolUse): PendingQuestion[] {
@@ -55,6 +86,8 @@ function questionsOf(tool: OpenToolUse): PendingQuestion[] {
   }))
 }
 
+const redacted = (text: string | null) => (text ? redactAndTruncate(text, 600) : null)
+
 export async function readPending(deps: Deps, agent: AgentRecord): Promise<PendingRequest | null> {
   const { ctx } = deps
   if (!agent.live || (agent.state !== 'blocked' && agent.state !== 'waiting')) return null
@@ -67,29 +100,27 @@ export async function readPending(deps: Deps, agent: AgentRecord): Promise<Pendi
       ctx.log(`agent.pending: chat session not readable: ${(error as Error).message}`)
     }
   }
-  const path = await deps.transcriptPath(agent)
-  const tool = path ? await lastOpenToolUse(path) : null
-  const screen = await readScreen(ctx, agent)
+  const { tool, menu, error, fingerprint } = await readAsked(deps, agent)
   // Waiting with no open tool call and no menu: the agent simply waits for the next message.
-  if (!tool && !screen.menu) return null
+  if (!tool && !menu) return null
   const kind = tool?.name === 'AskUserQuestion' ? 'question' : tool ? 'permission' : 'menu'
-  const choices = (screen.menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }))
-  const title = kind === 'question' ? 'Asks you a question' : kind === 'permission' ? `Wants to use ${tool!.name}` : redactAndTruncate(screen.menu?.question ?? 'Waiting for your choice', 200)
+  const choices = (menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }))
+  const title = kind === 'question' ? 'Asks you a question' : kind === 'permission' ? `Wants to use ${tool!.name}` : redactAndTruncate(menu?.question ?? 'Waiting for your choice', 200)
   let answer: PendingRequest['answer'] = { can: true }
   if (!choices.length) {
     answer = isChatOnly(agent)
       ? { can: false, why: deps.chat ? 'Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays.' : 'Orca does not let plugins answer chat sessions. Answer it in the chat in Orca.' }
       : !agent.terminalId
         ? { can: false, why: 'Orca reports no terminal for this agent, so the choices cannot be read here.' }
-        : { can: false, why: screen.error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(screen.error, 160)}` : 'The choices are not on the agent’s screen. Answer it in its terminal.' }
+        : { can: false, why: error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(error, 160)}` : 'The choices are not on the agent’s screen. Answer it in its terminal.' }
   } else if (!ctx.orca.host.has('terminal.sendText')) answer = { can: false, why: 'This Orca does not let plugins type into terminals.' }
   return {
     kind,
     title,
-    detail: tool && kind === 'permission' ? describeTool(tool) : null,
+    detail: kind === 'question' ? null : tool ? redacted(subjectOf(tool)) : redacted(menu?.subject ?? null),
     questions: tool && kind === 'question' ? questionsOf(tool) : [],
     choices,
-    target: screen.menu ? { kind: 'terminal', fingerprint: screen.menu.fingerprint } : null,
+    target: fingerprint ? { kind: 'terminal', fingerprint } : null,
     answer
   }
 }
@@ -115,15 +146,15 @@ export async function answerChat(deps: Deps, agent: AgentRecord, itemId: string,
 export async function answerPending(deps: Deps, agent: AgentRecord, key: string, fingerprint: string, confirmed: boolean): Promise<Answered> {
   const { ctx } = deps
   if (!agent.terminalId || !ctx.orca.host.has('terminal.sendText')) return { ok: false, code: 'unsupported', message: 'Agent Flow can answer only agents running in a terminal.' }
-  const before = await readScreen(ctx, agent)
-  if (!before.menu || before.menu.fingerprint !== fingerprint) return { ok: false, code: 'stale', message: 'The agent’s question changed or was already answered. Look again before choosing.' }
+  const before = await readAsked(deps, agent)
+  if (!before.menu || before.fingerprint !== fingerprint) return { ok: false, code: 'stale', message: 'The agent’s question changed or was already answered. Look again before choosing.' }
   const choice = before.menu.choices.find((c) => c.key === key)
   if (!choice) return { ok: false, code: 'invalid_params', message: 'That choice is not on the agent’s screen.' }
   if (RISKY_CHOICE.test(choice.label) && !confirmed) return { ok: false, code: 'confirmation_required', message: 'Confirm this choice first: it keeps allowing similar actions.' }
   const sent = await ctx.orca.host.call('terminal.sendText', { terminalId: agent.terminalId, text: key, enter: false })
   if (!sent.accepted) return { ok: false, code: 'action_failed', message: 'Orca did not accept the key for that terminal.' }
   await (deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(VERIFY_AFTER_MS)
-  const after = await readScreen(ctx, agent)
-  const gone = after.menu?.fingerprint !== fingerprint
+  const after = await readAsked(deps, agent)
+  const gone = after.fingerprint !== fingerprint
   return { ok: true, result: { answered: gone, message: gone ? `Answered: ${redactAndTruncate(choice.label, 80)}` : 'Key sent, but the question is still on screen. Check the agent’s terminal.' } }
 }
