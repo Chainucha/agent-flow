@@ -1,12 +1,13 @@
 // The message box, shaped like Orca's: a rounded card with attached images on top, the text
 // field, and a toolbar (attach, how the message is delivered, the agent's model and effort, and a
 // round send button). Images come from paste, drag and drop, or the attach button.
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import type { AgentRecord } from '../../shared/model.ts'
 import { buildParallelPrompt, MAX_PROMPT } from '../../shared/prompt-actions/build.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Tip } from '../components/ui/Controls.tsx'
 import { shortModel } from '../graph/status.ts'
+import { caretAtEnd, useKept } from '../state/kept.ts'
 import { PendingRequestCard } from './pending/PendingRequestCard.tsx'
 import { usePendingRequest } from './pending/use-pending-request.ts'
 import { PromptActions, PromptPreview, usePromptAction } from './PromptActions.tsx'
@@ -24,18 +25,15 @@ function routeLabel(agent: AgentRecord): string {
 const imagesOf = (list: FileList | null | undefined) => [...(list ?? [])].filter((file) => file.type.startsWith('image/'))
 
 export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: SendFn | null; note: string }) {
-  const [text, setText] = useState('')
+  const [text, setText] = useKept(`message:${agent.id}`, '')
   const [state, setState] = useState<{ sending: boolean; error: string | null }>({ sending: false, error: null })
   const [dragging, setDragging] = useState(false)
-  const images = useImageAttachments()
+  const images = useImageAttachments(agent.id)
   const fileInput = useRef<HTMLInputElement>(null)
   const action = usePromptAction(agent)
   const request = usePendingRequest(agent)
   const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim()
   const name = agent.title ?? 'this agent'
-  // A tap belongs to the message being written, not to the next agent shown here.
-  const resetAction = action.reset
-  useEffect(() => resetAction(), [agent.id, resetAction])
   const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length)
 
   const addImages = (files: File[]) => {
@@ -95,6 +93,7 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
         ) : null}
         {send ? (
           <textarea
+            ref={caretAtEnd}
             className="af-chat-input"
             rows={2}
             maxLength={20000}

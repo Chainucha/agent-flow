@@ -1,7 +1,6 @@
 // Taps above the message toolbar: run this prompt with parallel subagents, or hand it to an agent
 // team. Nothing is sent by a tap; the exact text can be read first.
 import * as RToggle from '@radix-ui/react-toggle-group'
-import { useCallback, useState } from 'react'
 import type { AgentRecord } from '../../shared/model.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Tip } from '../components/ui/Controls.tsx'
@@ -9,12 +8,14 @@ import { useLaunchBlocked } from '../dialogs/launch-run/use-launch-blocked.ts'
 import { agentKindLabel } from '../graph/status.ts'
 import { LaunchRunDialog } from '../lazy.tsx'
 import { useApp } from '../state/app-context.tsx'
+import { useKept } from '../state/kept.ts'
 
 export type PromptAction = { parallel: boolean; parallelBlocked: string | null; setParallel: (on: boolean) => void; reset: () => void }
 
 export function usePromptAction(agent: AgentRecord): PromptAction {
-  const [on, setOn] = useState(false)
-  const reset = useCallback(() => setOn(false), [])
+  // The tap belongs to the message being written to this agent.
+  const [on, setOn] = useKept(`parallel:${agent.id}`, false)
+  const reset = () => setOn(false)
   // A worker's agent kind can be unknown; only a known Claude agent is promised subagents.
   const parallelBlocked = agent.agent === 'claude' ? null : `${agentKindLabel(agent.agent)} is not known to have subagents. Use an agent team instead.`
   return { parallel: on && !parallelBlocked, parallelBlocked, setParallel: setOn, reset }

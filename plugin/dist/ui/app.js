@@ -2913,15 +2913,15 @@ var require_react_dom_client_production = __commonJS({
       return value2;
     }
     var AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
-      var listeners2 = [], signal = this.signal = {
+      var listeners3 = [], signal = this.signal = {
         aborted: false,
         addEventListener: function(type, listener) {
-          listeners2.push(listener);
+          listeners3.push(listener);
         }
       };
       this.abort = function() {
         signal.aborted = true;
-        listeners2.forEach(function(listener) {
+        listeners3.forEach(function(listener) {
           return listener();
         });
       };
@@ -2989,33 +2989,33 @@ var require_react_dom_client_production = __commonJS({
     function pingEngtangledActionScope() {
       if (0 === --currentEntangledPendingCount && (entangledTransitionTypes = null, null !== currentEntangledListeners)) {
         null !== currentEntangledActionThenable && (currentEntangledActionThenable.status = "fulfilled");
-        var listeners2 = currentEntangledListeners;
+        var listeners3 = currentEntangledListeners;
         currentEntangledListeners = null;
         currentEntangledLane = 0;
         currentEntangledActionThenable = null;
-        for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])();
+        for (var i = 0; i < listeners3.length; i++) (0, listeners3[i])();
       }
     }
     function chainThenableValue(thenable, result) {
-      var listeners2 = [], thenableWithOverride = {
+      var listeners3 = [], thenableWithOverride = {
         status: "pending",
         value: null,
         reason: null,
         then: function(resolve) {
-          listeners2.push(resolve);
+          listeners3.push(resolve);
         }
       };
       thenable.then(
         function() {
           thenableWithOverride.status = "fulfilled";
           thenableWithOverride.value = result;
-          for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])(result);
+          for (var i = 0; i < listeners3.length; i++) (0, listeners3[i])(result);
         },
         function(error) {
           thenableWithOverride.status = "rejected";
           thenableWithOverride.reason = error;
-          for (error = 0; error < listeners2.length; error++)
-            (0, listeners2[error])(void 0);
+          for (error = 0; error < listeners3.length; error++)
+            (0, listeners3[error])(void 0);
         }
       );
       return thenableWithOverride;
@@ -4131,7 +4131,7 @@ var require_react_dom_client_production = __commonJS({
       }
       return [newState, dispatch2];
     }
-    function updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot) {
+    function updateSyncExternalStore(subscribe2, getSnapshot, getServerSnapshot) {
       var fiber = currentlyRenderingFiber, hook = updateWorkInProgressHook(), isHydrating$jscomp$0 = isHydrating;
       if (isHydrating$jscomp$0) {
         if (void 0 === getServerSnapshot) throw Error(formatProdErrorMessage(407));
@@ -4143,17 +4143,17 @@ var require_react_dom_client_production = __commonJS({
       );
       snapshotChanged && (hook.memoizedState = getServerSnapshot, didReceiveUpdate = true);
       hook = hook.queue;
-      updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe), [
-        subscribe
+      updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe2), [
+        subscribe2
       ]);
-      subscribe = hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && 0 !== (workInProgressHook.memoizedState.tag & 1);
+      subscribe2 = hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && 0 !== (workInProgressHook.memoizedState.tag & 1);
       pushSimpleEffect(
-        subscribe ? 9 : 8,
+        subscribe2 ? 9 : 8,
         { destroy: void 0 },
         updateStoreInstance.bind(null, fiber, hook, getServerSnapshot, getSnapshot),
         null
       );
-      if (subscribe) {
+      if (subscribe2) {
         fiber.flags |= 2048;
         if (null === workInProgressRoot) throw Error(formatProdErrorMessage(349));
         isHydrating$jscomp$0 || 0 !== (renderLanes & 127) || pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
@@ -4171,8 +4171,8 @@ var require_react_dom_client_production = __commonJS({
       inst.getSnapshot = getSnapshot;
       checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
     }
-    function subscribeToStore(fiber, inst, subscribe) {
-      return subscribe(function() {
+    function subscribeToStore(fiber, inst, subscribe2) {
+      return subscribe2(function() {
         checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
       });
     }
@@ -4893,7 +4893,7 @@ var require_react_dom_client_production = __commonJS({
         mountWorkInProgressHook().memoizedState = stateHook;
         return [false, stateHook];
       },
-      useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
+      useSyncExternalStore: function(subscribe2, getSnapshot, getServerSnapshot) {
         var fiber = currentlyRenderingFiber, hook = mountWorkInProgressHook();
         if (isHydrating) {
           if (void 0 === getServerSnapshot)
@@ -4908,8 +4908,8 @@ var require_react_dom_client_production = __commonJS({
         hook.memoizedState = getServerSnapshot;
         var inst = { value: getServerSnapshot, getSnapshot };
         hook.queue = inst;
-        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [
-          subscribe
+        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe2), [
+          subscribe2
         ]);
         fiber.flags |= 2048;
         pushSimpleEffect(
@@ -10850,15 +10850,15 @@ var require_react_dom_client_production = __commonJS({
       };
     }
     function accumulateTwoPhaseListeners(targetFiber, reactName) {
-      for (var captureName = reactName + "Capture", listeners2 = []; null !== targetFiber; ) {
+      for (var captureName = reactName + "Capture", listeners3 = []; null !== targetFiber; ) {
         var _instance2 = targetFiber, stateNode = _instance2.stateNode;
         _instance2 = _instance2.tag;
-        5 !== _instance2 && 26 !== _instance2 && 27 !== _instance2 || null === stateNode || (_instance2 = getListener(targetFiber, captureName), null != _instance2 && listeners2.unshift(
+        5 !== _instance2 && 26 !== _instance2 && 27 !== _instance2 || null === stateNode || (_instance2 = getListener(targetFiber, captureName), null != _instance2 && listeners3.unshift(
           createDispatchListener(targetFiber, _instance2, stateNode)
-        ), _instance2 = getListener(targetFiber, reactName), null != _instance2 && listeners2.push(
+        ), _instance2 = getListener(targetFiber, reactName), null != _instance2 && listeners3.push(
           createDispatchListener(targetFiber, _instance2, stateNode)
         ));
-        if (3 === targetFiber.tag) return listeners2;
+        if (3 === targetFiber.tag) return listeners3;
         targetFiber = targetFiber.return;
       }
       return [];
@@ -10871,18 +10871,18 @@ var require_react_dom_client_production = __commonJS({
       return inst ? inst : null;
     }
     function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common, inCapturePhase) {
-      for (var registrationName = event._reactName, listeners2 = []; null !== target && target !== common; ) {
+      for (var registrationName = event._reactName, listeners3 = []; null !== target && target !== common; ) {
         var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
         _instance3 = _instance3.tag;
         if (null !== alternate && alternate === common) break;
-        5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners2.unshift(
+        5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners3.unshift(
           createDispatchListener(target, stateNode, alternate)
-        )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners2.push(
+        )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners3.push(
           createDispatchListener(target, stateNode, alternate)
         )));
         target = target.return;
       }
-      0 !== listeners2.length && dispatchQueue.push({ event, listeners: listeners2 });
+      0 !== listeners3.length && dispatchQueue.push({ event, listeners: listeners3 });
     }
     var NORMALIZE_NEWLINES_REGEX = /\r\n?/g;
     var NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
@@ -12031,8 +12031,8 @@ var require_react_dom_client_production = __commonJS({
       if (null != optionsOrUseCapture && "boolean" !== typeof optionsOrUseCapture && (signal = optionsOrUseCapture.signal || null, null !== signal && signal.aborted))
         return;
       null === this._eventListeners && (this._eventListeners = []);
-      var listeners2 = this._eventListeners;
-      if (-1 === indexOfEventListener(listeners2, type, listener, optionsOrUseCapture)) {
+      var listeners3 = this._eventListeners;
+      if (-1 === indexOfEventListener(listeners3, type, listener, optionsOrUseCapture)) {
         var fragmentInstance = this, attachedListener = listener;
         null != optionsOrUseCapture && "boolean" !== typeof optionsOrUseCapture && true === optionsOrUseCapture.once && (attachedListener = function(event) {
           fragmentInstance.removeEventListener(
@@ -12049,7 +12049,7 @@ var require_react_dom_client_production = __commonJS({
           optionsOrUseCapture
         ), signal.addEventListener("abort", cleanup, { once: true }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup));
         signal = getAttachOptions(optionsOrUseCapture);
-        listeners2.push({
+        listeners3.push({
           type,
           listener,
           optionsOrUseCapture,
@@ -12065,7 +12065,7 @@ var require_react_dom_client_production = __commonJS({
           signal
         );
       }
-      this._eventListeners = listeners2;
+      this._eventListeners = listeners3;
     };
     function addEventListenerToChild(child, type, listener, optionsOrUseCapture) {
       getInstanceFromHostFiber(child).addEventListener(
@@ -12076,14 +12076,14 @@ var require_react_dom_client_production = __commonJS({
       return false;
     }
     FragmentInstance.prototype.removeEventListener = function(type, listener, optionsOrUseCapture) {
-      var listeners2 = this._eventListeners;
-      if (null !== listeners2 && (listener = indexOfEventListener(
-        listeners2,
+      var listeners3 = this._eventListeners;
+      if (null !== listeners3 && (listener = indexOfEventListener(
+        listeners3,
         type,
         listener,
         optionsOrUseCapture
       ), -1 !== listener)) {
-        var _listeners$index = listeners2[listener];
+        var _listeners$index = listeners3[listener];
         optionsOrUseCapture = _listeners$index.attachedListener;
         var cleanup = _listeners$index.cleanup;
         _listeners$index = getAttachOptions(_listeners$index.optionsOrUseCapture);
@@ -12095,7 +12095,7 @@ var require_react_dom_client_production = __commonJS({
           optionsOrUseCapture,
           _listeners$index
         );
-        listeners2.splice(listener, 1);
+        listeners3.splice(listener, 1);
         null !== cleanup && cleanup();
       }
     };
@@ -14015,28 +14015,28 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState25 = React.useState;
-    var useEffect22 = React.useEffect;
+    var useState22 = React.useState;
+    var useEffect20 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
-    function useSyncExternalStore$2(subscribe, getSnapshot) {
-      var value2 = getSnapshot(), _useState = useState25({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+    function useSyncExternalStore$2(subscribe2, getSnapshot) {
+      var value2 = getSnapshot(), _useState = useState22({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect6(
         function() {
           inst.value = value2;
           inst.getSnapshot = getSnapshot;
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
         },
-        [subscribe, value2, getSnapshot]
+        [subscribe2, value2, getSnapshot]
       );
-      useEffect22(
+      useEffect20(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
-          return subscribe(function() {
+          return subscribe2(function() {
             checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           });
         },
-        [subscribe]
+        [subscribe2]
       );
       useDebugValue2(value2);
       return value2;
@@ -14051,7 +14051,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         return true;
       }
     }
-    function useSyncExternalStore$1(subscribe, getSnapshot) {
+    function useSyncExternalStore$1(subscribe2, getSnapshot) {
       return getSnapshot();
     }
     var shim = "undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement ? useSyncExternalStore$1 : useSyncExternalStore$2;
@@ -14090,13 +14090,13 @@ var require_with_selector_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useSyncExternalStore = shim.useSyncExternalStore;
-    var useRef15 = React.useRef;
-    var useEffect22 = React.useEffect;
+    var useSyncExternalStore2 = shim.useSyncExternalStore;
+    var useRef14 = React.useRef;
+    var useEffect20 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
-    exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef15(null);
+    exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
+      var instRef = useRef14(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -14135,8 +14135,8 @@ var require_with_selector_production = __commonJS({
         },
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
-      var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect22(
+      var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
+      useEffect20(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -18577,7 +18577,7 @@ function defaultTouchable() {
   return navigator.maxTouchPoints || "ontouchstart" in this;
 }
 function drag() {
-  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners2 = dispatch("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
+  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners3 = dispatch("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
   function drag2(selection2) {
     selection2.on("mousedown.drag", mousedowned).filter(touchable).on("touchstart.drag", touchstarted).on("touchmove.drag", touchmoved, nonpassive).on("touchend.drag touchcancel.drag", touchended).style("touch-action", "none").style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -18640,7 +18640,7 @@ function drag() {
     }
   }
   function beforestart(that, container2, event, d, identifier, touch) {
-    var dispatch2 = listeners2.copy(), p = pointer(touch || event, container2), dx, dy, s;
+    var dispatch2 = listeners3.copy(), p = pointer(touch || event, container2), dx, dy, s;
     if ((s = subject.call(that, new DragEvent("beforestart", {
       sourceEvent: event,
       target: drag2,
@@ -18699,8 +18699,8 @@ function drag() {
     return arguments.length ? (touchable = typeof _ === "function" ? _ : constant2(!!_), drag2) : touchable;
   };
   drag2.on = function() {
-    var value2 = listeners2.on.apply(listeners2, arguments);
-    return value2 === listeners2 ? drag2 : value2;
+    var value2 = listeners3.on.apply(listeners3, arguments);
+    return value2 === listeners3 ? drag2 : value2;
   };
   drag2.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, drag2) : Math.sqrt(clickDistance2);
@@ -20503,7 +20503,7 @@ function defaultConstrain(transform2, extent, translateExtent) {
   );
 }
 function zoom2() {
-  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate2 = zoom, listeners2 = dispatch("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
+  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate2 = zoom, listeners3 = dispatch("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
   function zoom3(selection2) {
     selection2.property("__zoom", defaultTransform).on("wheel.zoom", wheeled, { passive: false }).on("mousedown.zoom", mousedowned).on("dblclick.zoom", dblclicked).filter(touchable).on("touchstart.zoom", touchstarted).on("touchmove.zoom", touchmoved).on("touchend.zoom touchcancel.zoom", touchended).style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -20615,14 +20615,14 @@ function zoom2() {
     },
     emit: function(type) {
       var d = select(this.that).datum();
-      listeners2.call(
+      listeners3.call(
         type,
         this.that,
         new ZoomEvent(type, {
           sourceEvent: this.sourceEvent,
           target: zoom3,
           transform: this.that.__zoom,
-          dispatch: listeners2
+          dispatch: listeners3
         }),
         d
       );
@@ -20772,8 +20772,8 @@ function zoom2() {
     return arguments.length ? (interpolate2 = _, zoom3) : interpolate2;
   };
   zoom3.on = function() {
-    var value2 = listeners2.on.apply(listeners2, arguments);
-    return value2 === listeners2 ? zoom3 : value2;
+    var value2 = listeners3.on.apply(listeners3, arguments);
+    return value2 === listeners3 ? zoom3 : value2;
   };
   zoom3.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, zoom3) : Math.sqrt(clickDistance2);
@@ -23483,20 +23483,20 @@ var import_with_selector = __toESM(require_with_selector(), 1);
 // node_modules/zustand/esm/vanilla.mjs
 var createStoreImpl = (createState) => {
   let state;
-  const listeners2 = /* @__PURE__ */ new Set();
+  const listeners3 = /* @__PURE__ */ new Set();
   const setState = (partial, replace) => {
     const nextState = typeof partial === "function" ? partial(state) : partial;
     if (!Object.is(nextState, state)) {
       const previousState = state;
       state = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state, nextState);
-      listeners2.forEach((listener) => listener(state, previousState));
+      listeners3.forEach((listener) => listener(state, previousState));
     }
   };
   const getState = () => state;
   const getInitialState2 = () => initialState;
-  const subscribe = (listener) => {
-    listeners2.add(listener);
-    return () => listeners2.delete(listener);
+  const subscribe2 = (listener) => {
+    listeners3.add(listener);
+    return () => listeners3.delete(listener);
   };
   const destroy = () => {
     if ((import.meta.env ? import.meta.env.MODE : void 0) !== "production") {
@@ -23504,9 +23504,9 @@ var createStoreImpl = (createState) => {
         "[DEPRECATED] The `destroy` method will be unsupported in a future version. Instead use unsubscribe function returned by subscribe. Everything will be garbage-collected if store is garbage-collected."
       );
     }
-    listeners2.clear();
+    listeners3.clear();
   };
-  const api = { setState, getState, getInitialState: getInitialState2, subscribe, destroy };
+  const api = { setState, getState, getInitialState: getInitialState2, subscribe: subscribe2, destroy };
   const initialState = state = createState(setState, getState, api);
   return api;
 };
@@ -27044,10 +27044,10 @@ function stabilize(cache2, next) {
   let same = next.length === cache2.list.length;
   const out = next.map((item, index2) => {
     const previous = cache2.byId.get(item.id);
-    const kept = previous && deepEqual(previous, item) ? previous : item;
-    byId.set(item.id, kept);
-    if (same && cache2.list[index2] !== kept) same = false;
-    return kept;
+    const kept2 = previous && deepEqual(previous, item) ? previous : item;
+    byId.set(item.id, kept2);
+    if (same && cache2.list[index2] !== kept2) same = false;
+    return kept2;
   });
   cache2.byId = byId;
   if (same) return cache2.list;
@@ -29203,38 +29203,57 @@ function CostEstimate({ tokens, model }) {
 }
 
 // src/ui/panels/inspector/DecisionCard.tsx
+var import_react27 = __toESM(require_react(), 1);
+
+// src/ui/state/kept.ts
 var import_react26 = __toESM(require_react(), 1);
+var kept = /* @__PURE__ */ new Map();
+var listeners2 = /* @__PURE__ */ new Set();
+var subscribe = (listener) => {
+  listeners2.add(listener);
+  return () => void listeners2.delete(listener);
+};
+function useKept(key, empty2) {
+  const read2 = (0, import_react26.useCallback)(() => kept.has(key) ? kept.get(key) : empty2, [key, empty2]);
+  const set3 = (0, import_react26.useCallback)(
+    (next) => {
+      const value2 = typeof next === "function" ? next(read2()) : next;
+      if (value2 === empty2) kept.delete(key);
+      else kept.set(key, value2);
+      for (const listener of listeners2) listener();
+    },
+    [key, empty2, read2]
+  );
+  return [(0, import_react26.useSyncExternalStore)(subscribe, read2), set3];
+}
+function caretAtEnd(field) {
+  field?.setSelectionRange(field.value.length, field.value.length);
+}
+
+// src/ui/panels/inspector/DecisionCard.tsx
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
-var drafts = /* @__PURE__ */ new Map();
-var underway = /* @__PURE__ */ new Map();
 function DecisionCard({ gate, action }) {
   const { runCommand } = useApp();
-  const [text, setText] = (0, import_react26.useState)(drafts.get(gate.id) ?? "");
-  const [sent, setSent] = (0, import_react26.useState)(underway.get(gate.id) ?? null);
-  const card = (0, import_react26.useRef)(null);
-  const field = (0, import_react26.useRef)(null);
+  const [text, setText] = useKept(`answer:${gate.id}`, "");
+  const [sent, setSent] = useKept(`answered:${gate.id}`, null);
+  const card = (0, import_react27.useRef)(null);
   const open = gate.status === "pending";
   const answer = open ? sent : gate.resolution;
   const waits = open && sent === null;
   const canAnswer = waits && action !== void 0 && !action.disabled;
-  const could = (0, import_react26.useRef)(canAnswer);
-  (0, import_react26.useLayoutEffect)(() => {
+  const could = (0, import_react27.useRef)(canAnswer);
+  (0, import_react27.useLayoutEffect)(() => {
     if (could.current && !canAnswer && document.activeElement === document.body) card.current?.focus();
     could.current = canAnswer;
   }, [canAnswer]);
-  (0, import_react26.useEffect)(() => {
-    if (!open) underway.delete(gate.id);
-  }, [open, gate.id]);
-  (0, import_react26.useLayoutEffect)(() => {
-    const end = field.current?.value.length ?? 0;
-    field.current?.setSelectionRange(end, end);
-  }, []);
+  (0, import_react27.useEffect)(() => {
+    if (!open) setSent(null);
+  }, [open, setSent]);
   const send = async () => {
     const response = await runCommand("gate.resolve", { ...action.params, resolution: text });
     if (!response?.ok) return;
-    drafts.delete(gate.id);
-    underway.set(gate.id, text);
     setSent(text);
+    setText("");
   };
   const note = waits ? action ? action.reason : "Agent Flow cannot answer this one, because it does not know which task it belongs to. Answer it in the run\u2019s coordinator." : open ? "Sent. It leaves \u201CNeeds you\u201D when Orca has it." : answer === null ? "Closed without an answer." : null;
   return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("section", { ref: card, tabIndex: -1, className: "af-pending af-decision", "data-settled": !waits || void 0, "aria-labelledby": "af-decision-title af-decision-question", "aria-describedby": "af-decision-note", children: [
@@ -29253,16 +29272,13 @@ function DecisionCard({ gate, action }) {
       /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Field, { label: "Your answer", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
         "textarea",
         {
-          ref: field,
+          ref: caretAtEnd,
           className: "af-textarea",
           rows: 3,
           maxLength: 4e3,
           value: text,
           "aria-describedby": "af-decision-question",
-          onChange: (e) => {
-            setText(e.target.value);
-            drafts.set(gate.id, e.target.value);
-          },
+          onChange: (e) => setText(e.target.value),
           onKeyDown: (e) => e.key === "Escape" && card.current?.focus()
         }
       ) }),
@@ -29328,7 +29344,7 @@ function usePromptSender(agent) {
 var import_react32 = __toESM(require_react(), 1);
 
 // src/ui/chat/pending/PendingRequestCard.tsx
-var import_react28 = __toESM(require_react(), 1);
+var import_react29 = __toESM(require_react(), 1);
 
 // src/ui/chat/pending/choice-keys.ts
 function choiceForKey(key, pending2) {
@@ -29339,11 +29355,11 @@ function choiceLabel(label) {
 }
 
 // src/ui/chat/pending/QuestionPicker.tsx
-var import_react27 = __toESM(require_react(), 1);
+var import_react28 = __toESM(require_react(), 1);
 var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
 function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
-  const [picked, setPicked] = (0, import_react27.useState)({});
-  (0, import_react27.useEffect)(() => setPicked({}), [resetKey]);
+  const [picked, setPicked] = (0, import_react28.useState)({});
+  (0, import_react28.useEffect)(() => setPicked({}), [resetKey]);
   const oneTap = questions.length === 1 && !questions[0].multiSelect;
   const keyOf = (q, i) => q.id ?? `q${i}`;
   const labelOf = (id2) => questions.flatMap((q) => q.options).find((o) => o.id === id2)?.label ?? id2;
@@ -29396,12 +29412,12 @@ function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
 var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
 function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
   const { runCommand, toast } = useApp();
-  const [busy, setBusy] = (0, import_react28.useState)(false);
+  const [busy, setBusy] = (0, import_react29.useState)(false);
   const target = pending2.target;
   const targetKey = target ? target.kind === "chat" ? `${target.itemId}@${target.revision}` : target.fingerprint : "";
-  (0, import_react28.useEffect)(() => setBusy(false), [targetKey]);
-  const choices = (0, import_react28.useRef)(null);
-  (0, import_react28.useEffect)(() => {
+  (0, import_react29.useEffect)(() => setBusy(false), [targetKey]);
+  const choices = (0, import_react29.useRef)(null);
+  (0, import_react29.useEffect)(() => {
     const onKey = (event) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return;
       const index2 = choiceForKey(event.key, pending2);
@@ -29471,21 +29487,21 @@ function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
 }
 
 // src/ui/chat/pending/use-pending-request.ts
-var import_react29 = __toESM(require_react(), 1);
+var import_react30 = __toESM(require_react(), 1);
 var POLL_MS = 3e3;
 function usePendingRequest(agent) {
   const { client } = useApp();
-  const [pending2, setPending] = (0, import_react29.useState)(null);
+  const [pending2, setPending] = (0, import_react30.useState)(null);
   const waiting = agent.live && (agent.state === "blocked" || agent.state === "waiting");
-  const current = (0, import_react29.useRef)(agent.id);
+  const current = (0, import_react30.useRef)(agent.id);
   current.current = agent.id;
-  const load = (0, import_react29.useCallback)(async () => {
+  const load = (0, import_react30.useCallback)(async () => {
     const forAgent = agent.id;
     const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.pending", params: { agentId: forAgent } }).catch(() => null);
     if (current.current !== forAgent) return;
     setPending(response?.ok ? response.result.pending ?? null : null);
   }, [client, agent.id]);
-  (0, import_react29.useEffect)(() => {
+  (0, import_react30.useEffect)(() => {
     setPending(null);
     if (!waiting) return;
     void load();
@@ -29498,11 +29514,10 @@ function usePendingRequest(agent) {
 }
 
 // src/ui/chat/PromptActions.tsx
-var import_react30 = __toESM(require_react(), 1);
 var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
 function usePromptAction(agent) {
-  const [on, setOn] = (0, import_react30.useState)(false);
-  const reset = (0, import_react30.useCallback)(() => setOn(false), []);
+  const [on, setOn] = useKept(`parallel:${agent.id}`, false);
+  const reset = () => setOn(false);
   const parallelBlocked = agent.agent === "claude" ? null : `${agentKindLabel(agent.agent)} is not known to have subagents. Use an agent team instead.`;
   return { parallel: on && !parallelBlocked, parallelBlocked, setParallel: setOn, reset };
 }
@@ -29543,11 +29558,11 @@ function readBase64(file) {
     reader.readAsDataURL(file);
   });
 }
-function useImageAttachments() {
+var NONE = [];
+function useImageAttachments(agentId) {
   const { client } = useApp();
-  const [items, setItems] = (0, import_react31.useState)([]);
-  const urls = (0, import_react31.useRef)(/* @__PURE__ */ new Set());
-  const patch = (key, change) => setItems((list) => list.map((item) => item.key === key ? { ...item, ...change } : item));
+  const [items, setItems] = useKept(`images:${agentId}`, NONE);
+  const patch = (0, import_react31.useCallback)((key, change) => setItems((list) => list.map((item) => item.key === key ? { ...item, ...change } : item)), [setItems]);
   const upload = (0, import_react31.useCallback)(
     async (key, file) => {
       try {
@@ -29567,7 +29582,7 @@ function useImageAttachments() {
         patch(key, { state: "error", error: error.message });
       }
     },
-    [client]
+    [client, patch]
   );
   const add = (0, import_react31.useCallback)(
     (files) => {
@@ -29581,7 +29596,6 @@ function useImageAttachments() {
         else {
           room--;
           const url = URL.createObjectURL(file);
-          urls.current.add(url);
           const item = { key: crypto.randomUUID(), name: file.name || "Pasted image", url, state: "uploading" };
           accepted.push(item);
           void upload(item.key, file);
@@ -29590,28 +29604,21 @@ function useImageAttachments() {
       if (accepted.length) setItems((list) => [...list, ...accepted]);
       return problems.length ? [...new Set(problems)].join(" ") : null;
     },
-    [items.length, upload]
+    [items.length, setItems, upload]
   );
   const remove2 = (0, import_react31.useCallback)((key) => {
     setItems((list) => {
-      const item = list.find((i) => i.key === key);
-      if (item) {
-        URL.revokeObjectURL(item.url);
-        urls.current.delete(item.url);
-      }
-      return list.filter((i) => i.key !== key);
+      for (const item of list) if (item.key === key) URL.revokeObjectURL(item.url);
+      const rest = list.filter((i) => i.key !== key);
+      return rest.length ? rest : NONE;
     });
-  }, []);
+  }, [setItems]);
   const clear = (0, import_react31.useCallback)(() => {
     setItems((list) => {
-      for (const item of list) {
-        URL.revokeObjectURL(item.url);
-        urls.current.delete(item.url);
-      }
-      return [];
+      for (const item of list) URL.revokeObjectURL(item.url);
+      return NONE;
     });
-  }, []);
-  (0, import_react31.useEffect)(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  }, [setItems]);
   return {
     items,
     add,
@@ -29633,17 +29640,15 @@ function routeLabel(agent) {
 }
 var imagesOf = (list) => [...list ?? []].filter((file) => file.type.startsWith("image/"));
 function ChatComposer({ agent, send, note }) {
-  const [text, setText] = (0, import_react32.useState)("");
+  const [text, setText] = useKept(`message:${agent.id}`, "");
   const [state, setState] = (0, import_react32.useState)({ sending: false, error: null });
   const [dragging, setDragging] = (0, import_react32.useState)(false);
-  const images = useImageAttachments();
+  const images = useImageAttachments(agent.id);
   const fileInput = (0, import_react32.useRef)(null);
   const action = usePromptAction(agent);
   const request = usePendingRequest(agent);
   const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim();
   const name = agent.title ?? "this agent";
-  const resetAction = action.reset;
-  (0, import_react32.useEffect)(() => resetAction(), [agent.id, resetAction]);
   const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length);
   const addImages = (files) => {
     const problem = images.add(files);
@@ -29696,6 +29701,7 @@ function ChatComposer({ agent, send, note }) {
           send ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
             "textarea",
             {
+              ref: caretAtEnd,
               className: "af-chat-input",
               rows: 2,
               maxLength: 2e4,
