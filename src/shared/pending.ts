@@ -14,6 +14,8 @@ export type PendingRequest = {
   title: string
   /** What the tool wants to do (a command, a file…), when known. */
   detail: string | null
+  /** The terminal may say more than `detail`. */
+  partial?: boolean
   questions: PendingQuestion[]
   /** One-tap answers: a terminal menu's keys, or a chat approval's option ids. */
   choices: PendingChoice[]
@@ -22,4 +24,4 @@ export type PendingRequest = {
 }
 
 /** Choices that keep allowing things after this one; the person confirms these first. */
-export const RISKY_CHOICE = /don.?t ask again|always|for (this|the) session|all edits|allow all|auto-accept|bypass|yolo/i
+export const RISKY_CHOICE = /don.?t ask again|always|(this|the) session|all edits|allow all|auto-accept|bypass|yolo/i
