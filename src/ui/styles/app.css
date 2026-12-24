@@ -8,7 +8,7 @@
   --af-card-fg: var(--orca-card-foreground, #18181b);
   --af-popover: var(--orca-popover, #ffffff);
   --af-muted: var(--orca-muted, #f4f4f5);
-  --af-muted-fg: var(--orca-muted-foreground, #71717a);
+  --af-muted-fg: var(--orca-muted-foreground, #63636c);
   --af-accent: var(--orca-accent, #f4f4f5);
   --af-accent-fg: var(--orca-accent-foreground, #18181b);
   --af-primary: var(--orca-primary, #18181b);
@@ -16,6 +16,8 @@
   --af-border: var(--orca-border, #e4e4e7);
   --af-input: var(--orca-input, #e4e4e7);
   --af-ring: var(--orca-ring, #a1a1aa);
+  /* Orca's ring alone is about 2.6:1 on white; half text colour keeps the focus outline above 3:1. */
+  --af-focus: color-mix(in srgb, var(--af-ring) 50%, var(--af-fg));
   --af-destructive: var(--orca-destructive, #dc2626);
   --af-radius: var(--orca-radius, 8px);
   /* Thai needs its own fallbacks: Orca's font and Segoe UI have no Thai letters. */
@@ -100,7 +102,7 @@ body {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 b, strong { font-weight: 600; }
-:focus-visible { outline: 2px solid var(--af-ring); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 1px; }
 
 /* ── Shell layout ───────────────────────────────────────────── */
 .af-app { display: grid; grid-template-rows: auto 1fr; height: 100%; min-height: 0; }
@@ -117,7 +119,7 @@ b, strong { font-weight: 600; }
 .af-resize { position: relative; flex: none; background: transparent; z-index: 5; }
 .af-resize.v { width: 5px; margin: 0 -2px; cursor: col-resize; }
 .af-resize.h { height: 5px; margin: -2px 0; cursor: row-resize; }
-.af-resize:hover, .af-resize.dragging { background: color-mix(in srgb, var(--af-running) 40%, transparent); }
+.af-resize:hover, .af-resize.dragging, .af-resize:focus-visible { background: color-mix(in srgb, var(--af-running) 40%, transparent); }
 
 /* ── Toolbar ───────────────────────────────────────────────── */
 .af-toolbar {
@@ -141,7 +143,6 @@ b, strong { font-weight: 600; }
 .af-toolbar > .grow { flex: 1 1 0; }
 .af-seg { display: inline-flex; border: 1px solid var(--af-border); border-radius: var(--af-radius); overflow: hidden; }
 .af-seg button { border: 0; background: transparent; padding: 3px 10px; cursor: pointer; color: var(--af-muted-fg); white-space: nowrap; }
-.af-seg button[aria-pressed='true'] { background: var(--af-accent); color: var(--af-accent-fg); }
 .af-conn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--af-text-xs); color: var(--af-muted-fg); white-space: nowrap; }
 
 /* ── Primitives ────────────────────────────────────────────── */
@@ -154,7 +155,7 @@ b, strong { font-weight: 600; }
 .af-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .af-btn.primary { background: var(--af-primary); color: var(--af-primary-fg); border-color: transparent; }
 .af-btn.primary:hover:not(:disabled) { opacity: 0.9; background: var(--af-primary); color: var(--af-primary-fg); }
-.af-btn.danger { color: var(--af-destructive); border-color: color-mix(in srgb, var(--af-destructive) 40%, var(--af-border)); }
+.af-btn.danger { color: var(--af-failed-text); border-color: color-mix(in srgb, var(--af-destructive) 40%, var(--af-border)); }
 .af-btn.ghost { border-color: transparent; background: transparent; }
 .af-btn.icon { width: 28px; padding: 0; }
 .af-btn.sm { height: 24px; padding: 0 8px; font-size: var(--af-text-sm); }
@@ -423,7 +424,7 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-attention-btn.urgent { border-color: color-mix(in srgb, var(--af-blocked) 60%, var(--af-border)); background: color-mix(in srgb, var(--af-blocked) 18%, var(--af-card)); }
 .af-attention-btn.urgent svg { color: var(--af-blocked); animation: af-attention-pulse 1.6s ease-in-out infinite; }
 .af-attention-btn:hover { filter: brightness(1.08); }
-.af-attention-label { font-weight: 500; color: var(--af-muted-fg); }
+.af-attention-label { font-weight: 500; }
 .af-attention-menu { position: absolute; top: calc(100% + 6px); left: 0; width: min(380px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; }
 .af-attention-menu button { align-items: flex-start; padding: 8px; }
 .af-attention-menu button:hover:not(:disabled) { background: color-mix(in srgb, var(--st, var(--af-accent)) 14%, var(--af-card)); color: var(--af-fg); }

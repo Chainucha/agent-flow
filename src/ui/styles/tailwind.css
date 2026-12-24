@@ -35,8 +35,7 @@
   --color-destructive: var(--af-destructive);
   --color-border: var(--af-border);
   --color-input: var(--af-input);
-  /* --af-ring alone is about 2.6:1 on the light popover; half text colour keeps focus above 3:1. */
-  --color-ring: color-mix(in srgb, var(--af-ring) 50%, var(--af-fg));
+  --color-ring: var(--af-focus);
 
   --radius-sm: calc(var(--af-radius) - 4px);
   --radius-md: calc(var(--af-radius) - 2px);
