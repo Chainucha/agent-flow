@@ -347,8 +347,12 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-side.left .af-list-loading i { height: 28px; }
 @container (max-width: 480px) {
   .af-list-main { grid-template-columns: 56px 8px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-  .af-list.dated .af-list-main { grid-template-columns: 8px minmax(0, 1fr) minmax(0, 1fr); }
-  .af-list.dated .af-list-main .when { display: none; }
+  /* Who and when on one line, the reason on the next with all the width. */
+  .af-list.dated .af-list-main { grid-template-columns: 8px minmax(0, 1fr) auto; row-gap: 2px; padding-block: 5px; }
+  .af-list.dated .af-list-main > .af-dot { grid-area: 1 / 1; }
+  .af-list.dated .af-list-main > .who { grid-area: 1 / 2; }
+  .af-list.dated .af-list-main > .when { grid-area: 1 / 3; }
+  .af-list.dated .af-list-main > .what { grid-area: 2 / 2 / auto / span 2; }
   .af-list-main.message { grid-template-columns: 76px minmax(0, 1fr) auto; }
   .af-list-main.message .who { display: none; }
   .af-list-text, .af-list-changes button { padding-left: 24px; }
