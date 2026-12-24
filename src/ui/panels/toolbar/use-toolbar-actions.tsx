@@ -37,9 +37,9 @@ export function useToolbarActions(): ToolbarAction[] {
   const actions: ToolbarAction[] = []
   // The compact layout has one column, so there is no panel to toggle.
   if (layout !== 'compact') {
-    actions.push({ title: 'Show timeline', icon: 'bottom', onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom })
+    actions.push({ title: 'Timeline panel', icon: 'bottom', onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom })
     // The Inspector is shown only for a selection, so without one there is nothing to toggle.
-    actions.push({ title: selectedId ? 'Show inspector' : 'Show inspector (select something first)', icon: 'right', onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId })
+    actions.push({ title: selectedId ? 'Inspector' : 'Inspector (select something first)', icon: 'right', onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: Boolean(selectedId) && panels.right, disabled: !selectedId })
   }
   actions.push({ title: 'Project boxes: names, colors and path rules', icon: 'folder', onClick: () => openDialog((close) => <ProjectsDialog onClose={close} />) })
   actions.push({ title: 'Team and role labels', icon: 'users', onClick: () => openDialog((close) => <LabelsDialog onClose={close} />) })

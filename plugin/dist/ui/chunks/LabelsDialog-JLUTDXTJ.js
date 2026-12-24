@@ -1,7 +1,7 @@
 import {
   dist_exports as dist_exports3
-} from "./chunk-LPWNGRUM.js";
-import "./chunk-TU7DFUDN.js";
+} from "./chunk-VLYOPEZD.js";
+import "./chunk-PYVYZ6WB.js";
 import {
   ScrollArea,
   __toESM,
@@ -12,7 +12,7 @@ import {
   useApp,
   useFlowView,
   useReturnFocus
-} from "./chunk-ER6PFZGP.js";
+} from "./chunk-6BMMPU4M.js";
 
 // src/ui/dialogs/LabelsDialog.tsx
 var import_react4 = __toESM(require_react(), 1);
