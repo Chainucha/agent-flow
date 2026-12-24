@@ -24,6 +24,7 @@ import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
 import { createMotion, MotionContext, prefersReducedMotion } from '../state/motion.ts'
 import { layoutKey } from '../state/view-store.ts'
+import { shortcutKey } from '../state/shortcuts.ts'
 import { isGivingFocusBack, onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { EmptyBoard } from './EmptyBoard.tsx'
@@ -374,13 +375,14 @@ function CanvasInner() {
         return
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.key === 'f') {
+      const single = shortcutKey(event, viewStore)
+      if (single === 'f') {
         userMoved.current = true
         void rf.fitView({ padding: 0.15, duration: 300 })
       }
-      else if (event.key === 'l') autoLayout()
-      else if (event.key === '1') viewStore.set({ mode: 'hierarchy' })
-      else if (event.key === '2') viewStore.set({ mode: 'workflow' })
+      else if (single === 'l') autoLayout()
+      else if (single === '1') viewStore.set({ mode: 'hierarchy' })
+      else if (single === '2') viewStore.set({ mode: 'workflow' })
       else if (event.key === 'Escape') {
         setSelection(new Set())
         viewStore.set({ selectedId: null })

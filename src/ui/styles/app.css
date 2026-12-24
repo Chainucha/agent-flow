@@ -364,6 +364,13 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 /* ── Dialogs / menus / toasts ─────────────────────────────── */
 .af-overlay { position: fixed; inset: 0; background: color-mix(in srgb, #000 40%, transparent); display: grid; place-items: center; z-index: 100; padding: 16px; }
 .af-dialog { width: min(520px, 100%); max-height: calc(100% - 32px); overflow: auto; background: var(--af-popover); color: var(--af-fg); border: 1px solid var(--af-border); border-radius: calc(var(--af-radius) + 4px); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.af-keys h4 { margin: 0 0 4px; color: var(--af-muted-fg); font-size: var(--af-text-xs); font-weight: 600; }
+.af-keys dl { margin: 0; }
+.af-keys dl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 28px; }
+.af-keys dt { display: flex; gap: 4px; }
+.af-keys dd { margin: 0; }
+.af-keys kbd { min-width: 22px; padding: 1px 6px; border: 1px solid var(--af-border); border-bottom-width: 2px; border-radius: 5px; background: var(--af-muted); font: inherit; font-size: var(--af-text-xs); text-align: center; }
+.af-keys [data-off] { color: var(--af-muted-fg); }
 .af-dialog header { padding: 14px 16px 6px; font-weight: 600; font-size: var(--af-text-md); }
 .af-dialog .body { padding: 6px 16px 12px; display: grid; gap: 10px; }
 .af-dialog footer { padding: 10px 16px 14px; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }

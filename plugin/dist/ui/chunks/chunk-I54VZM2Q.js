@@ -1,6 +1,6 @@
 import {
   Select
-} from "./chunk-UUBZECCC.js";
+} from "./chunk-VFY2J5ZA.js";
 import {
   Segmented,
   __toESM,
@@ -9,7 +9,7 @@ import {
   useApp,
   useFlowView,
   useViewState
-} from "./chunk-DV62EGY2.js";
+} from "./chunk-ALKCYMEZ.js";
 
 // src/ui/graph/projects.ts
 var OTHER_PROJECT = "project:other";

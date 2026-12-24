@@ -48,6 +48,10 @@ test('a search is not restored, the other filters are', async () => {
   assert.deepEqual([filters.search, filters.runId, filters.activeOnly], ['', 'run_1', false])
 })
 
+test('single-key shortcuts work until someone turns them off, which is kept', async () => {
+  assert.deepEqual([(await open(null)).singleKeys, (await open(v03)).singleKeys, (await open({ ...v03, singleKeys: false })).singleKeys], [true, true, false])
+})
+
 test('the side panel starts on the list, a narrow browser window on the board, and a choice is kept', async () => {
   assert.equal((await open(null, true)).compactView, 'agents')
   assert.equal((await open(v03)).compactView, 'board')

@@ -1771,6 +1771,43 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   border-radius: calc(var(--af-radius) + 4px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
 }
+.af-keys h4 {
+  margin: 0 0 4px;
+  color: var(--af-muted-fg);
+  font-size: var(--af-text-xs);
+  font-weight: 600;
+}
+.af-keys dl {
+  margin: 0;
+}
+.af-keys dl > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 28px;
+}
+.af-keys dt {
+  display: flex;
+  gap: 4px;
+}
+.af-keys dd {
+  margin: 0;
+}
+.af-keys kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--af-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--af-muted);
+  font: inherit;
+  font-size: var(--af-text-xs);
+  text-align: center;
+}
+.af-keys [data-off] {
+  color: var(--af-muted-fg);
+}
 .af-dialog header {
   padding: 14px 16px 6px;
   font-weight: 600;

@@ -2,12 +2,13 @@
 // failures) and jumps to each one: selects it, opens the inspector on it and centers its card.
 import { forwardRef, useEffect, useMemo, type ComponentPropsWithoutRef } from 'react'
 import { Icon, type IconName } from '../components/Icon.tsx'
-import { isTypingTarget, timeAgo, useNow } from '../components/primitives.tsx'
+import { timeAgo, useNow } from '../components/primitives.tsx'
 import { Menu } from '../components/ui/Menu.tsx'
 import { attentionItems, nextAttention, type AttentionItem, type AttentionKind } from '../graph/attention.ts'
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView } from '../state/app-context.tsx'
 import { requestFocus, showQuestion } from '../state/focus.ts'
+import { keyboardTaken, shortcutKey } from '../state/shortcuts.ts'
 import type { ViewStore } from '../state/view-store.ts'
 
 export const ATTENTION_ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
@@ -25,8 +26,7 @@ export function useNextKey(viewStore: ViewStore): void {
   const items = useAttention()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'n' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return
-      if (document.querySelector('[role=dialog]:not(.af-star), [role=menu], [role=listbox]')) return
+      if (shortcutKey(event, viewStore) !== 'n' || event.repeat || keyboardTaken()) return
       const next = nextAttention(items, viewStore.get().selectedId)
       if (!next) return
       event.preventDefault()

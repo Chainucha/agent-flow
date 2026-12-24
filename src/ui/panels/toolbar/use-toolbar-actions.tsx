@@ -3,6 +3,7 @@ import type { IconName } from '../../components/Icon.tsx'
 import { LabelsDialog, ProjectsDialog } from '../../lazy.tsx'
 import { useApp, useViewState } from '../../state/app-context.tsx'
 import { useLayout } from '../../state/use-layout.ts'
+import { useOpenShortcutList } from '../../state/use-shortcut-list.tsx'
 
 export type ToolbarAction = { title: string; icon: IconName; onClick: () => void; pressed?: boolean; disabled?: boolean }
 
@@ -33,6 +34,7 @@ export function useToolbarActions(): ToolbarAction[] {
   const { panels, selectedId } = useViewState()
   const layout = useLayout()
   const openDashboard = useOpenDashboard()
+  const openShortcutList = useOpenShortcutList()
 
   const actions: ToolbarAction[] = []
   // The compact layout has one column, so there is no panel to toggle.
@@ -43,6 +45,7 @@ export function useToolbarActions(): ToolbarAction[] {
   }
   actions.push({ title: 'Project boxes: names, colors and path rules', icon: 'folder', onClick: () => openDialog((close) => <ProjectsDialog onClose={close} />) })
   actions.push({ title: 'Team and role labels', icon: 'users', onClick: () => openDialog((close) => <LabelsDialog onClose={close} />) })
+  actions.push({ title: 'Keyboard shortcuts', icon: 'keyboard', onClick: openShortcutList })
   // The panel shows this one as its own toolbar button.
   if (surface === 'canvas') actions.push({ title: 'Open full board in the browser', icon: 'external', onClick: () => void openDashboard() })
   return actions

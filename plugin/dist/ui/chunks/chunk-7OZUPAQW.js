@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-76UL6LPN.js";
+} from "./chunk-I54VZM2Q.js";
 import {
   followRow
 } from "./chunk-J2NGHOWN.js";
@@ -25,7 +25,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-DV62EGY2.js";
+} from "./chunk-ALKCYMEZ.js";
 
 // src/ui/graph/event-text.ts
 var WORDING = {
@@ -278,7 +278,8 @@ function defaultView(compact) {
     groupByProject: true,
     boxSizes: {},
     // One card fills Orca's side panel; a list answers "who needs me?" there.
-    compactView: compact ? "agents" : "board"
+    compactView: compact ? "agents" : "board",
+    singleKeys: true
   };
 }
 var ViewStore = class {
@@ -302,6 +303,7 @@ var ViewStore = class {
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
       boxSizes: saved.boxSizes ?? {},
+      singleKeys: saved.singleKeys ?? true,
       ...COMPACT_VIEWS.includes(saved.compactView) ? { compactView: saved.compactView } : {}
     };
     this.emit();
@@ -351,8 +353,8 @@ var ViewStore = class {
     if (!this.persistence) return;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => {
-      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView } = this.state;
-      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView });
+      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, singleKeys } = this.state;
+      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, ...singleKeys ? {} : { singleKeys } });
     }, 600);
   }
 };

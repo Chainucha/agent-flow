@@ -1,6 +1,6 @@
 // The one search of the page. It lives in the agents list, so reaching it also brings that list into view.
 import { useEffect } from 'react'
-import { isTypingTarget } from '../components/primitives.tsx'
+import { keyboardTaken, shortcutKey } from './shortcuts.ts'
 import type { ViewStore } from './view-store.ts'
 
 export function openSearch(viewStore: ViewStore, compact: boolean): void {
@@ -13,7 +13,7 @@ export function openSearch(viewStore: ViewStore, compact: boolean): void {
 export function useSearchKey(viewStore: ViewStore, compact: boolean): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector('[role=dialog]:not(.af-star)')) return
+      if (shortcutKey(event, viewStore) !== '/' || keyboardTaken()) return
       event.preventDefault()
       openSearch(viewStore, compact)
     }

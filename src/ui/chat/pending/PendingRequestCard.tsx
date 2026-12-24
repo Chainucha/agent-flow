@@ -5,15 +5,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { AgentRecord } from '../../../shared/model.ts'
 import type { PendingChoice, PendingRequest } from '../../../shared/pending.ts'
 import { Icon } from '../../components/Icon.tsx'
-import { Button, isTypingTarget } from '../../components/primitives.tsx'
+import { Button } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
+import { shortcutKey } from '../../state/shortcuts.ts'
 import { choiceForKey, choiceLabel } from './choice-keys.ts'
 import { QuestionPicker } from './QuestionPicker.tsx'
 
 type Props = { agent: AgentRecord; pending: PendingRequest; onAnswered: () => void }
 
 export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
-  const { runCommand, toast } = useApp()
+  const { runCommand, toast, viewStore } = useApp()
   const [busy, setBusy] = useState(false)
   const target = pending.target
   const targetKey = target ? (target.kind === 'chat' ? `${target.itemId}@${target.revision}` : target.fingerprint) : ''
@@ -22,8 +23,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
   useEffect(() => {
     // On the document, so before the board, which listens on the window and has its own use for 1 and 2.
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return
-      const index = choiceForKey(event.key, pending)
+      const index = choiceForKey(shortcutKey(event, viewStore) ?? '', pending)
       if (index < 0) return
       event.preventDefault()
       // An open dialog or menu keeps the keyboard.
@@ -32,7 +32,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [pending])
+  }, [pending, viewStore])
 
   const send = async (answer: { key?: string; optionIds?: string[] }, label: string, risky: boolean) => {
     if (!target) return
