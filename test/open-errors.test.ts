@@ -53,3 +53,11 @@ test('a failure whose record is dropped while someone reads is not new', () => {
   assert.deepEqual(newErrors(errorEvents([], state, NOW), before), [])
   assert.equal(newErrors([makeEvent('f', { kind: 'task.failed', entityId: 't' })], before).length, 1, 'the task failed again')
 })
+
+test('a worker and its task that fail together are one row', () => {
+  const state = failedRun()
+  const agent = makeEvent('a', { kind: 'agent.failed', entityId: 'w', ts: NOW - 70_000 })
+  const task = makeEvent('t', { kind: 'task.failed', entityId: 't', ts: NOW - 60_000 })
+  assert.deepEqual(errorEvents([agent, task], state, NOW), [task])
+  assert.deepEqual(errorEvents([{ ...agent, ts: NOW - 3_600_000 }, task], state, NOW).length, 2, 'an hour apart are two')
+})

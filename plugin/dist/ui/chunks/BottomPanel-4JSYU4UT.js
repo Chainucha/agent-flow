@@ -52,9 +52,12 @@ var import_react_dom = __toESM(require_react_dom(), 1);
 // src/ui/graph/open-errors.ts
 var OPEN = "open:";
 var FAILURES = ["task.failed", "agent.failed"];
+var TOGETHER_MS = 5 * 6e4;
 var NEW_ATTEMPT = ["task.assigned", "task.started", "task.retried", "agent.created", "agent.started"];
 function errorEvents(events, state, now) {
-  const recorded = events.filter(isError);
+  const errors = events.filter(isError);
+  const tasks = errors.filter((event) => event.kind === "task.failed");
+  const recorded = errors.filter((event) => event.kind !== "agent.failed" || !tasks.some((failed) => failed.entityId === state.agents[event.entityId]?.taskId && Math.abs(failed.ts - event.ts) <= TOGETHER_MS));
   if (now === null) return recorded;
   const missing = attentionItems(state, now).flatMap((item) => isRecorded(item, events, state) ? [] : asEvent(item, state) ?? []);
   return [...recorded, ...missing];
