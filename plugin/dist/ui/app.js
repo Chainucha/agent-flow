@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-N6LC5ULR.js";
+} from "./chunks/chunk-46FCANN4.js";
 import {
   AgentLogo
-} from "./chunks/chunk-L5L7KZCO.js";
+} from "./chunks/chunk-R2VBFECA.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -53,14 +53,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-IPZH76RV.js";
+} from "./chunks/chunk-X7MSU6KX.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-DYVUPA27.js";
+} from "./chunks/chunk-D5MRUEA6.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -71,8 +71,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-URTNDQFA.js";
-import "./chunks/chunk-PYVYZ6WB.js";
+} from "./chunks/chunk-24EKG5HA.js";
+import "./chunks/chunk-DRPHP2BA.js";
 import {
   AppProvider,
   Button,
@@ -121,7 +121,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-6BMMPU4M.js";
+} from "./chunks/chunk-BEQRT75Z.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -26958,17 +26958,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-NV6CBOYU.js");
+var dialogs = () => import("./chunks/ActionDialogs-UBBZI4SF.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-JLUTDXTJ.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-425PGFBK.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-OPGDPEOT.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-3ZIPUICA.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-POOBTPDY.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-KKKEF4AP.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-VYCIYC4R.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-XDUWODON.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-3D6GG7LE.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-ZLIZH5KV.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -29830,12 +29830,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react35 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-HYDZYG4M.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-MQXJCFXH.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(import_react35.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-HYDZYG4M.js");
+  void import("./chunks/AgentChat-MQXJCFXH.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30381,6 +30381,8 @@ function AgentOverview({ agent, state }) {
       agent.live ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
     ] })],
     ["Task", task?.title],
+    // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
+    ["Task status", task && taskStatus(task) !== agentStatus(agent) ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(StatusText, { status: taskStatus(task) }) : void 0],
     ["Depends on", task ? dependsOn(task, state) : void 0],
     ["Phase", isSubagent && agent.workflowPhase || void 0],
     ["Outcome", agent.outcome ?? void 0],
