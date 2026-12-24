@@ -49,6 +49,7 @@ same dialog.
 ## Two views, one state
 
 - **Hierarchy**: who works for whom. Lead orchestrator → teams (by account) → workers → subagents.
+  An open task or decision marks the card of the agent that has it.
   Agents outside an orchestration run are grouped by worktree. Finished agents fold into one
   "Finished (N)" card: select it for a list you can search, or press **+N** to put them on the board.
 - **Workflow**: how work flows. Run → tasks as a dependency DAG → worktrees, with decision gates as
@@ -69,7 +70,8 @@ Edges are coloured by status and animate only with verified activity:
 | Cancelled | muted dashed |
 
 Agent-to-agent messages (handoffs, `worker_done`, questions) appear as animated message edges for a
-minute after they are sent. Animation respects `prefers-reduced-motion` and is capped at 150 edges.
+minute after they are sent. Animation respects `prefers-reduced-motion`. The moving
+particles stop when more than 60 edges are active or the board is zoomed out below 50%; the colours stay.
 
 ## Sidebar
 
@@ -91,7 +93,8 @@ agents for 7.
 | Canvas in an Orca tab | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
 
 Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout (with Undo), `/` find an agent (`Enter` opens the first match), `Enter` inspect,
-`Esc` clear selection. Right-click a node for its actions; Shift-drag to select several.
+`Esc` clear selection. Right-click a node for its actions. Drag on the empty board to select several, or Shift-click them one by one.
+Scroll, or drag with the middle or right button, to move the board.
 While an agent's question shows, a number goes to that choice and `Enter` answers.
 
 ## Subagents
@@ -140,12 +143,12 @@ Model and effort come from the agent's own session files (Claude: each reply's `
 ## Answer agents from the chat
 
 When an agent is blocked on you, selecting it opens its Chat tab, with a **Needs your answer** card
-above the message box: what it wants to do (the command, the file) or the question it asks, with a
-button per choice.
+above the message box: the question in the words of its terminal, with the command or the file it is
+about, and a button per choice. When the start of a very long question is not on the screen, the card says so.
 
 - **Terminal agents**: the numbered menu on the agent's screen (e.g. `1. Yes  2. Yes, and don't ask
   again  3. No`) becomes buttons; a button re-reads the screen and presses that key only if the same
-  menu is still there, then checks it went away.
+  question is still there, then checks it went away.
 - Choices that keep allowing things ("don't ask again", "always") ask you to confirm first.
 - **Decisions** (Orca's decision gates): picking one under **Needs you** opens the question in the Info
   tab, with a field for your answer. The task it belongs to offers **Answer decision…** too. Answering is
@@ -292,7 +295,7 @@ npm install
 npm run build       # dist/worker.mjs + dist/ui/* (committed, so Git installs need no build)
 npm run build:local # .local/plugin/ for this machine only: adds the chat-session driver (see Known limitations)
 npm run watch       # rebuild on change; Orca reloads the dev plugin
-npm test            # 440+ unit and integration tests (node:test via tsx)
+npm test            # 650 unit and integration tests (node:test via tsx)
 npm run test:ui:fixture  # real clicks in Orca's browser against test data, a screenshot per step
                          # includes a performance budget step: after 85 subagents appear at once,
                          # graph build p95 < 120 ms and layout p95 < 250 ms (`window.__afPerf.summary()`)
