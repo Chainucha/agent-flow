@@ -11,7 +11,7 @@ import { isAbout, nextAttention } from '../graph/attention.ts'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentLog } from '../graph/agent-log.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskAsksYou, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskStanding } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
@@ -259,7 +259,7 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
     ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
     ['Task', task?.title],
     // Said only when it is not what the agent's own status says: a task that went on to another worker, or an agent that waits.
-    ['Task status', task && taskStatus(task) !== agentStatus(agent) ? <StatusText status={taskStatus(task)} /> : undefined],
+    ['Task status', task && taskStanding(task, state).status !== agentStatus(agent) ? <StatusText {...taskStanding(task, state)} /> : undefined],
     ['Depends on', task ? dependsOn(task, state) : undefined],
     ['Phase', (isSubagent && agent.workflowPhase) || undefined],
     ['Outcome', agent.outcome ?? undefined],
@@ -344,7 +344,7 @@ function TaskOverview({ task, state, onChat }: OverviewProps & { task: TaskRecor
       <div className="af-section">
         <Facts
           facts={[
-            ['Status', <StatusText status={taskStatus(task)} label={taskAsksYou(task, state) ? 'Needs you' : undefined} />],
+            ['Status', <StatusText {...taskStanding(task, state)} />],
             ['Title', task.displayName && task.displayName !== task.title ? task.title : undefined],
             ['Worker', owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : <span className="af-unavailable">Not dispatched</span>],
             ['Depends on', dependsOn(task, state)],

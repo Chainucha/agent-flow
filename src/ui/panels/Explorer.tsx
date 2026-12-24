@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, StatusDot } from '../components/primitives.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
-import { shortModel, taskStatus } from '../graph/status.ts'
+import { shortModel, taskStanding } from '../graph/status.ts'
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
@@ -70,9 +70,9 @@ export function Explorer() {
                     render: (control) => (
                       <Line
                         control={control}
-                        status={taskStatus(task)}
+                        status={taskStanding(task, state).status}
                         label={task.displayName ?? task.title}
-                        meta={task.state.toLowerCase()}
+                        meta={taskStanding(task, state).label}
                         current={view.selectedId === task.id}
                         onClick={() => {
                           viewStore.set({ selectedId: task.id })
