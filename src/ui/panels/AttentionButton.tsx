@@ -25,24 +25,27 @@ export function useNextKey(viewStore: ViewStore): void {
   const items = useAttention()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'n' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return
+      if (event.key !== 'n' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTypingTarget(event.target)) return
       if (document.querySelector('[role=dialog]:not(.af-star), [role=menu], [role=listbox]')) return
       const next = nextAttention(items, viewStore.get().selectedId)
       if (!next) return
       event.preventDefault()
-      openAttention(viewStore, next)
+      // A focused select would also jump to its first choice with an "n".
+      event.stopPropagation()
+      // The next "n" must not land in an answer.
+      openAttention(viewStore, next, { toAnswer: false })
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [items, viewStore])
 }
 
-export function openAttention(viewStore: ViewStore, item: AttentionItem): void {
+export function openAttention(viewStore: ViewStore, item: AttentionItem, { toAnswer = true } = {}): void {
   // Failures are not "active": show everything so the card is on the canvas.
   if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }))
   requestFocus(item.selectId)
-  showQuestion()
+  showQuestion(toAnswer)
 }
 
 const AttentionTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'> & { count: number; urgent: boolean }>(function AttentionTrigger({ count, urgent, ...rest }, ref) {

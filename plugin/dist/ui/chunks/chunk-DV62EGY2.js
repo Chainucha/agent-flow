@@ -2299,6 +2299,13 @@ function taskStatus(task) {
   }
 }
 var asksYou = (agent) => agent.live && agent.state === "blocked";
+var CLOSED = ["DONE", "APPROVED", "MERGED", "CANCELLED", "FAILED"];
+function failureOf(agent, task) {
+  if (!task) return agent.state === "failed" ? "agent" : null;
+  if (task.assigneeAgentId !== agent.id) return null;
+  if (task.state === "FAILED") return agent.live ? null : "task";
+  return agent.state === "failed" && !CLOSED.includes(task.state) ? "agent" : null;
+}
 var STATUS_LABEL = {
   running: "Running",
   waiting: "Waiting",
@@ -2356,7 +2363,7 @@ function kindWorthPrinting(kind) {
 }
 function shortModel(model) {
   if (!model) return null;
-  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/i.exec(model);
+  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/i.exec(model);
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? "." + claude[3] : ""}`;
   return model.length > 24 ? model.slice(0, 23) + "\u2026" : model;
 }
@@ -7940,15 +7947,28 @@ function Field({ label, children }) {
     children
   ] });
 }
+var heldAt = null;
+var boardTime = () => heldAt ?? Date.now();
+var tick = () => {
+  for (const listener of clockListeners) listener(boardTime());
+};
+function holdClock(at2) {
+  heldAt = at2;
+  tick();
+  return () => {
+    heldAt = null;
+    tick();
+  };
+}
 var clockListeners = /* @__PURE__ */ new Set();
 var clockTimer = null;
 function useNow(active = true, step = 1e3) {
-  const [now, setNow] = (0, import_react4.useState)(() => Math.floor(Date.now() / step) * step);
+  const [now, setNow] = (0, import_react4.useState)(() => Math.floor(boardTime() / step) * step);
   (0, import_react4.useEffect)(() => {
     if (!active) return;
     const listener = (t) => setNow(Math.floor(t / step) * step);
     clockListeners.add(listener);
-    if (!clockTimer) clockTimer = setInterval(() => clockListeners.forEach((fn) => fn(Date.now())), 1e3);
+    if (!clockTimer) clockTimer = setInterval(tick, 1e3);
     return () => {
       clockListeners.delete(listener);
       if (!clockListeners.size && clockTimer) {
@@ -7965,7 +7985,7 @@ var Duration = (0, import_react4.memo)(function Duration2({ since, until }) {
   if (since === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: new Date(since).toLocaleString(), children: formatDuration((until ?? now) - since) });
 });
-function timeAgo(ts, now = Date.now()) {
+function timeAgo(ts, now = boardTime()) {
   const diff = now - ts;
   if (diff < 5e3) return "just now";
   return `${formatDuration(diff)} ago`;
@@ -10797,6 +10817,7 @@ export {
   agentStatus,
   taskStatus,
   asksYou,
+  failureOf,
   STATUS_LABEL,
   isAnimatedStatus,
   isFinished,
@@ -10829,6 +10850,7 @@ export {
   Tabs3 as Tabs,
   EmptyState,
   Field,
+  holdClock,
   useNow,
   Duration,
   timeAgo,

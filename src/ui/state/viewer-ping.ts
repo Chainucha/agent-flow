@@ -5,12 +5,16 @@ import { newRequestId } from '../../shared/commands.ts'
 import type { Transport } from '../transport/types.ts'
 
 export const VIEWER_PING_MS = 30_000
+/** The worker answers a ping at once. One that hangs never does, and keeps the connection open. */
+const ANSWER_MS = 10_000
 
-export function startViewerPing(transport: Transport, onUnanswered: () => void): () => void {
+export function startViewerPing(transport: Transport, onResult: (answered: boolean) => void): () => void {
   if (typeof document === 'undefined') return () => undefined
   const ping = () => {
     if (document.visibilityState !== 'visible') return
-    void transport.command({ requestId: newRequestId(), kind: 'viewer.ping', params: {} }).then((response) => response.ok || onUnanswered())
+    const answer = transport.command({ requestId: newRequestId(), kind: 'viewer.ping', params: {} }).then((response) => response.ok)
+    const tooLate = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), ANSWER_MS))
+    void Promise.race([answer, tooLate]).then(onResult)
   }
   const onVisibility = () => {
     if (document.visibilityState === 'visible') ping()

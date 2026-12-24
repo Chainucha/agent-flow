@@ -1,10 +1,10 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-DYVUPA27.js";
+} from "./chunk-76UL6LPN.js";
 import {
   followRow
-} from "./chunk-3EX4BZDP.js";
+} from "./chunk-J2NGHOWN.js";
 import {
   Button,
   Chip,
@@ -25,7 +25,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-6BMMPU4M.js";
+} from "./chunk-DV62EGY2.js";
 
 // src/ui/graph/event-text.ts
 var WORDING = {

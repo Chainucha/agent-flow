@@ -9,11 +9,11 @@ function onFocusRequest(listener) {
   return () => window.removeEventListener(EVENT, handler);
 }
 var QUESTION = "agent-flow:show-question";
-function showQuestion() {
+function showQuestion(toAnswer) {
   window.dispatchEvent(new Event(QUESTION));
   requestAnimationFrame(() => {
     const decision = shown(".af-decision");
-    (decision?.querySelector("textarea") ?? decision)?.focus();
+    (toAnswer && decision?.querySelector("textarea") || decision)?.focus();
   });
 }
 function onShowQuestion(listener) {

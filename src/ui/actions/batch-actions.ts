@@ -25,14 +25,13 @@ const RETRYABLE = ['FAILED', 'CANCELLED', 'BLOCKED']
 /** How many names a confirmation spells out. */
 const NAMED = 3
 
-export function batchActionsFor(entities: EntityRef[], state: FlowState, viewOnly: boolean): BatchAction[] {
+export function batchActionsFor(entities: EntityRef[], state: FlowState, off: string | null): BatchAction[] {
   const stop = new Map<string, BatchCommand>()
   const retry = new Map<string, BatchCommand>()
   const cancel = new Map<string, BatchCommand>()
-  const viewOnlyReason = viewOnly ? 'View-only browser dashboard.' : null
   const taskName = (id: string) => state.tasks[id].displayName ?? state.tasks[id].title
   for (const entity of entities) {
-    const actions = actionsFor(entity, state, viewOnly)
+    const actions = actionsFor(entity, state, off)
     const stopAction = actions.find((a) => a.id === 'stop' && a.kind === 'agent.stop' && !a.disabled)
     if (stopAction) stop.set(String(stopAction.params.agentId), { kind: 'agent.stop', params: stopAction.params, name: agentName(state.agents[entity.id], state) })
     const cancelAction = actions.find((a) => a.id === 'cancel' && a.kind === 'task.cancel' && !a.disabled)
@@ -41,13 +40,13 @@ export function batchActionsFor(entities: EntityRef[], state: FlowState, viewOnl
     const taskId = entity.type === 'task' ? entity.id : entity.type === 'agent' ? state.agents[entity.id]?.taskId : null
     const task = taskId ? state.tasks[taskId] : undefined
     const retryCap = state.capabilities.commands['task.retry']
-    if (task && RETRYABLE.includes(task.state) && retryCap?.available && !viewOnly) retry.set(task.id, { kind: 'task.retry', params: { taskId: task.id, runId: task.runId }, name: taskName(task.id) })
+    if (task && RETRYABLE.includes(task.state) && retryCap?.available && !off) retry.set(task.id, { kind: 'task.retry', params: { taskId: task.id, runId: task.runId }, name: taskName(task.id) })
   }
   const list = (map: Map<string, BatchCommand>) => [...map.values()]
   return [
-    { id: 'stop', label: 'Stop workers', icon: 'stop', danger: true, commands: list(stop), reason: viewOnlyReason ?? 'No running orchestration workers in the selection.' },
-    { id: 'retry', label: 'Retry tasks', icon: 'retry', danger: false, commands: list(retry), reason: viewOnlyReason ?? state.capabilities.commands['task.retry']?.reason ?? 'No failed, cancelled or blocked tasks in the selection. A finished task is retried from its own menu.' },
-    { id: 'cancel', label: 'Cancel tasks', icon: 'block', danger: true, commands: list(cancel), reason: viewOnlyReason ?? 'No open tasks in the selection.' }
+    { id: 'stop', label: 'Stop workers', icon: 'stop', danger: true, commands: list(stop), reason: off ?? 'No running orchestration workers in the selection.' },
+    { id: 'retry', label: 'Retry tasks', icon: 'retry', danger: false, commands: list(retry), reason: off ?? state.capabilities.commands['task.retry']?.reason ?? 'No failed, cancelled or blocked tasks in the selection. A finished task is retried from its own menu.' },
+    { id: 'cancel', label: 'Cancel tasks', icon: 'block', danger: true, commands: list(cancel), reason: off ?? 'No open tasks in the selection.' }
   ]
 }
 

@@ -15,13 +15,16 @@ export function onFocusRequest(listener: (nodeId: string) => void): () => void {
 
 const QUESTION = 'agent-flow:show-question'
 
-/** Shows the question of the selected agent or decision, also when its Inspector is open on another tab. */
-export function showQuestion(): void {
+/**
+ * Shows the question of the selected agent or decision, also when its Inspector is open on another tab.
+ * `toAnswer`: the keyboard goes to the answer field of a decision, else to the decision itself.
+ */
+export function showQuestion(toAnswer: boolean): void {
   window.dispatchEvent(new Event(QUESTION))
   // After a menu has given the keyboard back to its button.
   requestAnimationFrame(() => {
     const decision = shown('.af-decision')
-    ;(decision?.querySelector('textarea') ?? decision)?.focus()
+    ;((toAnswer && decision?.querySelector('textarea')) || decision)?.focus()
   })
 }
 
