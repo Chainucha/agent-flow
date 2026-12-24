@@ -144,6 +144,10 @@ export function fixtureSteps(b: Browser, server: Server) {
     // Screen readers: a worker becoming blocked is announced at once (assertive), a finish politely.
     { name: 'A worker gets blocked (announced)', act: () => server.setAgentState('w_live', 'blocked'), expect: `(document.querySelector('.af-sr-only[role=alert]') || {}).textContent === 'Worker: API is blocked and needs you.'`, settle: 4000 },
     { name: 'It finishes (announced politely)', act: () => server.setAgentState('w_live', 'done'), expect: `(document.querySelector('.af-sr-only[role=status]') || {}).textContent === 'Worker: API finished.'`, settle: 4000 },
+    // Auto-layout drops the positions a person gave their cards, so it offers them back.
+    { name: 'Open the board with a card someone moved', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, positions: { 'hierarchy:projects': { w_live: { x: 40, y: 640 } } } })); return true })()`); await b.reload() }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)'`, settle: 6000 },
+    { name: 'Press l twice: auto-layout, and one Undo', act: () => { b.key('l'); b.key('l') }, expect: `T.css('.react-flow__node[data-id=w_live]').style.transform !== 'translate(40px, 640px)' && T.all('.af-toast').length === 1 && !!T.btn('Undo')` },
+    { name: 'Undo puts the card back', act: () => b.click('button', 'Undo'), expect: `T.css('.react-flow__node[data-id=w_live]').style.transform === 'translate(40px, 640px)' && !T.css('.af-toast')` },
     // Layout off the main thread: a box jumps from 7 to 87 cards, then to 92. Long tasks are logged in the note.
     { name: 'Show the flat canvas', act: () => b.click('radio', 'Flat'), expect: `T.all('.react-flow__node-project').length === 0` },
     { name: 'Back to project boxes', act: () => b.click('radio', 'Boxes'), expect: `T.all('.react-flow__node-project').length > 0` },

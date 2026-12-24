@@ -71,7 +71,7 @@ export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; on
   return <MenuAt {...props} />
 }
 
-export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string }
+export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string; action?: { label: string; run: () => void } }
 
 export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
   return (
@@ -80,6 +80,17 @@ export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
         <div key={toast.id} className="af-toast" data-status={toast.tone === 'running' ? 'running' : toast.tone} role="status">
           <div style={{ display: 'flex', gap: 8, alignItems: 'start' }}>
             <span style={{ flex: 1 }}>{toast.text}</span>
+            {toast.action ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  toast.action!.run()
+                  onDismiss(toast.id)
+                }}
+              >
+                {toast.action.label}
+              </Button>
+            ) : null}
             <button className="af-btn ghost icon sm" aria-label="Dismiss" onClick={() => onDismiss(toast.id)}>
               <Icon name="close" size={12} />
             </button>

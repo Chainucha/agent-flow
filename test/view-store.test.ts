@@ -1,7 +1,8 @@
 // Saved view settings from older versions must keep loading as the defaults change.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isSectionClosed, ViewStore, type PersistedView } from '../src/ui/state/view-store.ts'
+import { documentPersistence } from '../src/ui/state/document-persistence.ts'
+import { defaultView, isSectionClosed, ViewStore, type PersistedView } from '../src/ui/state/view-store.ts'
 
 async function open(saved: unknown, compact = false) {
   const store = new ViewStore(compact, { load: async () => saved as Partial<PersistedView> | null, save: () => {} })
@@ -52,4 +53,67 @@ test('the side panel starts on the list, a narrow browser window on the board, a
   assert.equal((await open(v03)).compactView, 'board')
   assert.equal((await open({ ...v03, compactView: 'board' }, true)).compactView, 'board')
   assert.equal((await open({ ...v03, compactView: 'timeline' }, true)).compactView, 'agents', 'a value from a newer version')
+})
+
+const arranged = {
+  ...v03,
+  positions: { 'hierarchy:projects': { a: { x: 1, y: 2 }, 'box:p': { x: 30, y: 40 } }, workflow: { a: { x: 5, y: 6 } } },
+  boxSizes: { p: { width: 700, height: 500 } }
+}
+const layoutOf = (store: ViewStore) => ({ positions: store.get().positions, boxSizes: store.get().boxSizes })
+
+async function storeWith(saved: unknown) {
+  const store = new ViewStore(false, { load: async () => saved as Partial<PersistedView>, save: () => {} })
+  await store.hydrate()
+  return store
+}
+
+test('auto-layout clears this view, and its undo puts back exactly what was there', async () => {
+  const store = await storeWith(arranged)
+  const undo = store.resetLayout()
+  assert.deepEqual(layoutOf(store), { positions: { 'hierarchy:projects': {}, workflow: { a: { x: 5, y: 6 } } }, boxSizes: {} })
+  undo!()
+  assert.deepEqual(layoutOf(store), { positions: arranged.positions, boxSizes: arranged.boxSizes })
+})
+
+test('undo restores the view that was cleared, also after switching to another', async () => {
+  const store = await storeWith(arranged)
+  const undo = store.resetLayout()
+  store.set({ mode: 'workflow', groupByProject: false })
+  store.savePositions('workflow', { b: { x: 9, y: 9 } })
+  undo!()
+  assert.deepEqual(layoutOf(store), { positions: { 'hierarchy:projects': arranged.positions['hierarchy:projects'], workflow: { a: { x: 5, y: 6 }, b: { x: 9, y: 9 } } }, boxSizes: arranged.boxSizes })
+})
+
+test('auto-layout has nothing to undo when nothing was moved, and changes nothing that is saved', async () => {
+  const store = await storeWith(v03)
+  assert.equal(store.resetLayout(), null)
+  assert.deepEqual(layoutOf(store), { positions: {}, boxSizes: {} })
+  const boxesOnly = await storeWith({ ...v03, boxSizes: arranged.boxSizes })
+  boxesOnly.resetLayout()!()
+  assert.deepEqual(layoutOf(boxesOnly), { positions: {}, boxSizes: arranged.boxSizes })
+})
+
+test('the flat view does not use box sizes, so its auto-layout keeps them', async () => {
+  const store = await storeWith({ ...arranged, groupByProject: false })
+  assert.equal(store.resetLayout(), null, 'nothing was moved in this view')
+  assert.deepEqual(layoutOf(store), { positions: arranged.positions, boxSizes: arranged.boxSizes })
+})
+
+test('an .agentflow file saved after auto-layout is the same file again after undo', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const before = JSON.stringify({ agentFlow: 1, ...arranged, filters: defaultView(false).filters, panels: { ...defaultView(false).panels, ...arranged.panels }, compactView: 'board' }, null, 2) + '\n'
+  let file = before
+  type Session = { decode: (c: { text: string }) => unknown; encode: (v: unknown) => { text: string } }
+  const host = globalThis as { orca?: unknown }
+  host.orca = { document: { session: async ({ decode, encode }: Session) => { const s = { value: decode({ text: file }), change(next: unknown) { s.value = next; file = encode(next).text } }; return s } } }
+  t.after(() => delete host.orca)
+  const store = new ViewStore(false, await documentPersistence())
+  await store.hydrate()
+  const undo = store.resetLayout()
+  t.mock.timers.tick(1000)
+  assert.deepEqual(JSON.parse(file).boxSizes, {}, 'the cleared layout was saved')
+  undo!()
+  t.mock.timers.tick(1000)
+  assert.equal(file, before)
 })

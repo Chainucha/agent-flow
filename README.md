@@ -90,7 +90,7 @@ agents for 7.
 | Full board (browser) | Click **Agent Flow** in the status bar, the ↗ button in the sidebar panel, or run **Agent Flow: Open full board**. It opens `http://127.0.0.1:<port>/#token=…` in your default browser. **Agent Flow: Show browser dashboard link** shows the link instead. |
 | Canvas in an Orca tab | Tab bar **+** → **New Agent Flow canvas** (or open any `.agentflow` file). Layout and node positions are saved in that file. |
 
-Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout, `/` search, `Enter` inspect,
+Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout (with Undo), `/` search, `Enter` inspect,
 `Esc` clear selection. Right-click a node for its actions; Shift-drag to select several.
 While an agent's question shows, a number goes to that choice and `Enter` answers.
 

@@ -1,4 +1,5 @@
 // The toolbar's icon actions, shown as buttons or as entries of the More menu.
+import { useAutoLayout } from '../../actions/use-auto-layout.ts'
 import type { IconName } from '../../components/Icon.tsx'
 import { LabelsDialog, ProjectsDialog } from '../../lazy.tsx'
 import { useApp, useViewState } from '../../state/app-context.tsx'
@@ -31,8 +32,9 @@ export function useToolbarActions(onFit?: () => void): ToolbarAction[] {
   const { viewStore, surface, openDialog } = useApp()
   const { panels, selectedId } = useViewState()
   const openDashboard = useOpenDashboard()
+  const autoLayout = useAutoLayout()
 
-  const actions: ToolbarAction[] = [{ title: 'Auto-layout (l)', icon: 'layout', onClick: () => viewStore.resetLayout() }]
+  const actions: ToolbarAction[] = [{ title: 'Auto-layout (l)', icon: 'layout', onClick: autoLayout }]
   if (onFit) actions.push({ title: 'Fit to view (f)', icon: 'fit', onClick: onFit })
   if (surface !== 'panel') {
     actions.push({ title: 'Toggle timeline', icon: 'bottom', onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom })

@@ -17,7 +17,7 @@ type AppContextValue = {
   viewStore: ViewStore
   surface: Surface
   runCommand: (kind: CommandKind, params: Record<string, unknown>, confirm?: Confirm) => Promise<CommandResponse | null>
-  toast: (text: string, tone?: Toast['tone']) => void
+  toast: (text: string, tone?: Toast['tone'], action?: Toast['action']) => void
   openDialog: (render: (close: () => void) => ReactNode) => void
   /** Asks once; resolves true when the person confirmed. */
   confirmAction: (spec: Confirm) => Promise<boolean>
@@ -35,10 +35,10 @@ export function AppProvider({ client, viewStore, surface, children }: { client: 
   const counter = useRef(0)
   const inFlight = useRef(new Set<string>())
 
-  const toast = useCallback((text: string, tone: Toast['tone'] = 'running') => {
+  const toast = useCallback((text: string, tone: Toast['tone'] = 'running', action?: Toast['action']) => {
     const id = ++counter.current
-    setToasts((list) => [...list.slice(-4), { id, tone, text }])
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), tone === 'failed' ? 9000 : 5000)
+    setToasts((list) => [...list.slice(-4), { id, tone, text, action }])
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), action ? 15_000 : tone === 'failed' ? 9000 : 5000)
   }, [])
 
   const runCommand = useCallback(
