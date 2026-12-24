@@ -134,9 +134,6 @@ b, strong { font-weight: 600; }
 .af-toolbar:is([data-fit='5'], [data-fit='6']) > .af-ui-select { min-width: 60px; }
 .af-toolbar[data-fit='6'] { gap: 4px; }
 .af-toolbar[data-fit='6'] > .af-brand { display: none; }
-.af-toolbar > .af-search { flex: 0 1 200px; min-width: 120px; }
-.af-toolbar > .af-search .af-input { width: 100%; }
-.af-toolbar > .af-search.over { position: absolute; inset: 6px 8px; z-index: 5; background: var(--af-card); }
 .af-toolbar:not([data-fit='0']) .af-attention-label { display: none; }
 .af-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-right: 4px; white-space: nowrap; }
 .af-brand svg { color: var(--af-running); }

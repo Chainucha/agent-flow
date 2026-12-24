@@ -13,6 +13,7 @@ import { StarPrompt } from './components/StarPrompt.tsx'
 import { Toasts } from './components/Toasts.tsx'
 import { UpdateNotice } from './components/UpdateNotice.tsx'
 import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
+import { useSearchKey } from './state/search.ts'
 import { useLayout } from './state/use-layout.ts'
 
 const MEDIUM_INSPECTOR_PX = 340
@@ -27,6 +28,7 @@ export function App() {
   const flow = useFlowView()
   const layout = useLayout()
   const compact = layout === 'compact'
+  useSearchKey(viewStore, compact)
   const { panels } = view
   const showRight = !compact && panels.right && Boolean(view.selectedId)
   const maxRight = layout === 'medium' ? MEDIUM_INSPECTOR_PX : 760

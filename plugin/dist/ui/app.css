@@ -779,19 +779,6 @@ strong {
 .af-toolbar[data-fit="6"] > .af-brand {
   display: none;
 }
-.af-toolbar > .af-search {
-  flex: 0 1 200px;
-  min-width: 120px;
-}
-.af-toolbar > .af-search .af-input {
-  width: 100%;
-}
-.af-toolbar > .af-search.over {
-  position: absolute;
-  inset: 6px 8px;
-  z-index: 5;
-  background: var(--af-card);
-}
 .af-toolbar:not([data-fit="0"]) .af-attention-label {
   display: none;
 }
