@@ -112,6 +112,8 @@ describe('the kind of AI on cards', () => {
   })
 
   it('still says it to screen readers, by the name people know', () => {
+    assert.equal(cardLabel({ kind: 'agent', title: 'Worker: docs', status: 'blocked', live: true, agentKind: null }), 'Agent Worker: docs, Needs you')
+    assert.equal(cardLabel({ kind: 'task', title: 'Update docs', status: 'blocked', live: true, agentKind: null }), 'Task Update docs, Blocked')
     assert.equal(cardLabel({ kind: 'agent', title: 'Worker: API', status: 'running', agentKind: 'codex' }), 'Agent Worker: API, Running, Codex')
     const logo = (props: Parameters<typeof AgentLogo>[0]) => renderToStaticMarkup(createElement(AgentLogo, props))
     assert.match(logo({ agent: 'codex' }), /role="img" aria-label="Codex"/)

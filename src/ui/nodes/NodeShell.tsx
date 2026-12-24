@@ -4,7 +4,7 @@ import { memo, useContext } from 'react'
 import { Chip, Duration, StatusDot } from '../components/primitives.tsx'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { AgentLogo } from '../components/AgentLogo.tsx'
-import { cardLabel, formatTokens, KIND_LABEL, STATUS_LABEL } from '../graph/status.ts'
+import { cardLabel, cardStatus, formatTokens, KIND_LABEL } from '../graph/status.ts'
 import type { FlowNodeData } from '../graph/types.ts'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
 
@@ -87,7 +87,7 @@ export const NodeShell = memo(function NodeShell({ id, data }: { id: string; dat
         ) : null}
         {!compact ? (
           <div className="af-node-foot">
-            <span className="status">{STATUS_LABEL[data.status]}</span>
+            <span className="status">{cardStatus(data)}</span>
             <Duration since={data.since} until={data.until} />
             {tokens ? <span title="Tokens (Agent Session History)">{tokens} tok</span> : null}
             {data.progress ? <span>{data.progress.done}/{data.progress.total}</span> : null}

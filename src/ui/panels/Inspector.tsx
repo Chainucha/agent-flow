@@ -1,6 +1,6 @@
 // Right sidebar: details of the selected node. Shows only what Orca reported; missing values are
 // marked unavailable, inferred ones are labelled as inferred.
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { newRequestId } from '../../shared/commands.ts'
 import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
 import { actionsFor, type EntityAction } from '../actions/entity-actions.ts'
@@ -11,7 +11,7 @@ import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { GitPanel } from '../lazy.tsx'
@@ -189,6 +189,9 @@ function DecisionOverview({ gate, state }: { gate: GateRecord; state: FlowState 
   )
 }
 
+/** Facts to read letter by letter, or to copy. */
+const IDS = new Set(['Model', 'Workflow', 'Worktree', 'Branch', 'Session', 'Dispatch'])
+
 function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState }) {
   const { viewStore } = useApp()
   const task = agent.taskId ? state.tasks[agent.taskId] : undefined
@@ -201,6 +204,33 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
     viewStore.set({ selectedId: agent.parentId })
     requestFocus(agent.parentId)
   }
+  const cost = estimateCostUsd(agent.tokens, agent.model) != null
+  // Null: a fact every agent has, but Orca did not report. Undefined: a fact this agent does not have.
+  const facts: [name: string, value: ReactNode, title?: string][] = [
+    ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
+    ['Role', `${agent.role}${agent.subagentType ? ` · ${agent.subagentType}` : ''}`],
+    ['Agent', agent.agent ? agentKindLabel(agent.agent) : null],
+    ['Model', agent.model],
+    ['Effort', agent.effort],
+    ['Account', agent.account ? <>{agent.account.label ?? agent.account.accountId} <span className="af-muted">({agent.account.source === 'session-file' ? 'from session file' : agent.account.source === 'launch-capture' ? 'captured at launch' : agent.account.source})</span></> : null],
+    ['Duration', agent.startedAt ? <Duration since={agent.startedAt} until={agent.live ? null : agent.endedAt} /> : null],
+    ['Tokens', formatTokens(agent.tokens)],
+    ['Cost', cost ? <CostEstimate tokens={agent.tokens} model={agent.model} /> : null],
+    ['Messages', agent.messageCount],
+    ['Run', run?.objective],
+    ['Parent', parent && agentName(parent, state)],
+    ['Workflow', isSubagent && agent.workflowId ? agent.workflowId.slice(0, 8) : undefined, agent.workflowId ?? undefined],
+    ['Phase', (isSubagent && agent.workflowPhase) || undefined],
+    ['Depth', isSubagent && typeof agent.spawnDepth === 'number' ? agent.spawnDepth : undefined],
+    ['Worktree', agent.worktreePath],
+    ['Branch', agent.branch],
+    ['Session', agent.sessionId],
+    ['Dispatch', agent.dispatchId ? `${agent.dispatchId}${agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ''}` : undefined],
+    ['Failures', agent.failureCount || undefined],
+    ['Outcome', agent.outcome ?? undefined]
+  ]
+  const known = facts.filter(([, value]) => value !== null && value !== undefined && value !== '')
+  const unknown = facts.filter(([, value]) => value === null || value === '').map(([name]) => name.toLowerCase())
   return (
     <>
       {isSubagent && agent.parentId ? (
@@ -212,83 +242,14 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
       ) : null}
       <div className="af-section">
         <dl className="af-kv">
-          <dt>Status</dt>
-          <dd>
-            <StatusText status={agentStatus(agent)} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}
-          </dd>
-          <dt>Role</dt>
-          <dd>{agent.role}{agent.subagentType ? ` · ${agent.subagentType}` : ''}</dd>
-          <dt>Agent</dt>
-          <dd><Value>{agent.agent ? agentKindLabel(agent.agent) : null}</Value></dd>
-          <dt>Model</dt>
-          <dd className="af-mono"><Value>{agent.model}</Value></dd>
-          <dt>Effort</dt>
-          <dd><Value>{agent.effort}</Value></dd>
-          <dt>Account</dt>
-          <dd>{agent.account ? <>{agent.account.label ?? agent.account.accountId} <span className="af-muted">({agent.account.source === 'session-file' ? 'from session file' : agent.account.source === 'launch-capture' ? 'captured at launch' : agent.account.source})</span></> : <Value unavailable="Unknown: no session or launch evidence">{null}</Value>}</dd>
-          <dt>Duration</dt>
-          <dd><Value>{agent.startedAt ? <Duration since={agent.startedAt} until={agent.live ? null : agent.endedAt} /> : null}</Value></dd>
-          <dt>Tokens</dt>
-          <dd><Value unavailable="Not in Agent Session History">{formatTokens(agent.tokens)}</Value></dd>
-          <dt>Cost</dt>
-          <dd>{estimateCostUsd(agent.tokens, agent.model) != null ? <CostEstimate tokens={agent.tokens} model={agent.model} /> : <span className="af-unavailable">{agent.tokens == null ? 'Orca does not report cost' : 'Orca does not report cost; no list price for this model'}</span>}</dd>
-          <dt>Messages</dt>
-          <dd><Value>{agent.messageCount}</Value></dd>
-          {run ? (
-            <>
-              <dt>Run</dt>
-              <dd>{run.objective}</dd>
-            </>
-          ) : null}
-          {parent ? (
-            <>
-              <dt>Parent</dt>
-              <dd>{agentName(parent, state)}</dd>
-            </>
-          ) : null}
-          {isSubagent && agent.workflowId ? (
-            <>
-              <dt>Workflow</dt>
-              <dd className="af-mono" title={agent.workflowId}>{agent.workflowId.slice(0, 8)}</dd>
-            </>
-          ) : null}
-          {isSubagent && agent.workflowPhase ? (
-            <>
-              <dt>Phase</dt>
-              <dd>{agent.workflowPhase}</dd>
-            </>
-          ) : null}
-          {isSubagent && typeof agent.spawnDepth === 'number' ? (
-            <>
-              <dt>Depth</dt>
-              <dd>{agent.spawnDepth}</dd>
-            </>
-          ) : null}
-          <dt>Worktree</dt>
-          <dd className="af-mono"><Value>{agent.worktreePath}</Value></dd>
-          <dt>Branch</dt>
-          <dd className="af-mono"><Value>{agent.branch}</Value></dd>
-          <dt>Session</dt>
-          <dd className="af-mono"><Value>{agent.sessionId}</Value></dd>
-          {agent.dispatchId ? (
-            <>
-              <dt>Dispatch</dt>
-              <dd className="af-mono">{agent.dispatchId}{agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ''}</dd>
-            </>
-          ) : null}
-          {agent.failureCount ? (
-            <>
-              <dt>Failures</dt>
-              <dd>{agent.failureCount}</dd>
-            </>
-          ) : null}
-          {agent.outcome ? (
-            <>
-              <dt>Outcome</dt>
-              <dd>{agent.outcome}</dd>
-            </>
-          ) : null}
+          {known.map(([name, value, title]) => (
+            <Fragment key={name}>
+              <dt>{name}</dt>
+              <dd className={IDS.has(name) ? 'af-mono' : undefined} title={title}>{value}</dd>
+            </Fragment>
+          ))}
         </dl>
+        {unknown.length ? <p className="af-unreported">Not available from Orca: {unknown.join(', ')}.</p> : null}
       </div>
       {agent.description && agent.role === 'subagent' ? (
         <div className="af-section">

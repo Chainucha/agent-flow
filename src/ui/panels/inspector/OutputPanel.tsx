@@ -163,7 +163,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
     const older = response.result as { messages: ConversationMessage[]; truncated: boolean }
     setEarlier((e) => ({ messages: mergeMessages(older.messages, e.messages), hasMore: older.messages.length > 0 && older.truncated, loading: false }))
   }
-  const status = agent.live ? (agent.state === 'working' ? 'Working' : agent.state === 'waiting' ? 'Waiting for input' : agent.state === 'blocked' ? 'Needs attention' : 'Idle') : 'Not running'
+  const status = agent.live ? (agent.state === 'working' ? 'Working' : agent.state === 'waiting' ? 'Waiting for input' : agent.state === 'blocked' ? 'Needs you' : 'Idle') : 'Not running'
   return frame(
     <>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid var(--af-border)', fontSize: 'var(--af-text-xs)', flexWrap: 'wrap' }}>
@@ -172,7 +172,7 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
           {status}
         </span>
         <span className="af-muted" title={output.kind === 'conversation' ? output.source : 'terminal'}>
-          {output.kind === 'conversation' ? (needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages`) : `Terminal${output.lines.length > WINDOW ? ` · last ${WINDOW} lines` : ''}`}
+          {output.kind === 'conversation' ? (needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages`) : output.lines.length > WINDOW ? `Last ${WINDOW} lines` : null}
         </span>
         <span style={{ flex: 1 }} />
         {find === null ? (
@@ -201,11 +201,11 @@ function AgentOutput({ agent }: { agent: AgentRecord }) {
         {output.kind === 'lines' ? (
           <Switch checked={follow} onChange={setFollow} label="Follow" title="Keep scrolled to the newest output" />
         ) : null}
-        {/* While finding, these shrink to icons so the header stays on one line. */}
-        <Button size="sm" icon="retry" iconOnly={find !== null} title="Refresh" onClick={() => void load()}>{find === null ? 'Refresh' : null}</Button>
+        <Button size="sm" icon="retry" iconOnly title="Refresh" onClick={() => void load()} />
+        {/* While finding, it shrinks to its icon so the header stays on one line. */}
         {agent.terminalId ? (
           <Button size="sm" icon="terminal" iconOnly={find !== null} title="Open the agent’s terminal" onClick={() => void client.transport.command({ requestId: newRequestId(), kind: 'terminal.focus', params: { terminalId: agent.terminalId } })}>
-            {find === null ? 'Open' : null}
+            {find === null ? 'Terminal' : null}
           </Button>
         ) : null}
       </div>

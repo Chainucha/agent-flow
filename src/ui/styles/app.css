@@ -265,6 +265,7 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; align-items: baseline; font-size: var(--af-text-sm); }
 .af-kv dt { color: var(--af-muted-fg); font-size: var(--af-text-xs); }
 .af-kv dd { margin: 0; overflow-wrap: anywhere; }
+.af-unreported { margin: 8px 0 0; color: var(--af-muted-fg); font-size: var(--af-text-xs); }
 .af-unavailable { color: var(--af-muted-fg); font-style: italic; }
 .af-tabs { display: flex; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--af-border); overflow-x: auto; flex: none; }
 .af-log { font-family: var(--af-mono); font-size: var(--af-text-xs); white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 10px; }
