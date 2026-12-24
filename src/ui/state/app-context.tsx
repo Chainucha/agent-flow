@@ -10,7 +10,8 @@ import type { ViewStore } from './view-store.ts'
 
 export type Surface = 'panel' | 'canvas' | 'dashboard'
 
-type Confirm = { title: string; message: ReactNode; label: string; danger?: boolean }
+/** `dismiss`: what the other button says when “Cancel” could mean the action itself. */
+type Confirm = { title: string; message: ReactNode; label: string; danger?: boolean; dismiss?: string }
 
 type AppContextValue = {
   client: FlowClient
@@ -86,7 +87,7 @@ export function AppProvider({ client, viewStore, surface, children }: { client: 
       {children}
       {dialog}
       {confirm ? (
-        <ConfirmDialog title={confirm.title} message={confirm.message} confirmLabel={confirm.label} danger={confirm.danger} onConfirm={() => confirm.resolve(true)} onCancel={() => confirm.resolve(false)} />
+        <ConfirmDialog title={confirm.title} message={confirm.message} confirmLabel={confirm.label} danger={confirm.danger} dismissLabel={confirm.dismiss} onConfirm={() => confirm.resolve(true)} onCancel={() => confirm.resolve(false)} />
       ) : null}
       {manual ? <ManualStepDialog step={manual} onClose={() => setManual(null)} onCopied={() => toast('Command copied', 'done')} /> : null}
       <Toasts toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((t) => t.id !== id))} />

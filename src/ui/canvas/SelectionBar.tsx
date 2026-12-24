@@ -22,11 +22,12 @@ export function SelectionBar({ entities, onClear }: { entities: EntityRef[]; onC
       </b>
       {actions.map((action) => {
         const n = action.commands.length
-        // Short verb on the button, full name and count in its accessible name and tooltip.
-        const short = action.label.split(' ')[0]
+        // Short verb on the button, full name and count in its accessible name and tooltip. “Cancel” alone reads as cancelling the selection.
+        const whole = action.id === 'cancel'
+        const short = whole ? action.label : action.label.split(' ')[0]
         const button = (
           <Button size="sm" icon={action.icon} variant={action.danger && n ? 'danger' : undefined} disabled={!n || Boolean(busy)} onClick={() => void run(action)} aria-label={`${action.label} (${n})`}>
-            <span className="af-sel-label">{busy === action.id ? `${short}…` : short}</span>
+            <span className={whole ? undefined : 'af-sel-label'}>{busy === action.id ? `${short}…` : short}</span>
             {n ? <span className="af-count">{n}</span> : null}
           </Button>
         )

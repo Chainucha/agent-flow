@@ -45,14 +45,14 @@ export function Dialog({ title, children, footer, onClose, wide }: { title: stri
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
+export function ConfirmDialog({ title, message, confirmLabel, dismissLabel = 'Cancel', danger, onConfirm, onCancel }: { title: string; message: ReactNode; confirmLabel: string; dismissLabel?: string; danger?: boolean; onConfirm: () => void; onCancel: () => void }) {
   return (
     <Dialog
       title={title}
       onClose={onCancel}
       footer={
         <>
-          <Button onClick={onCancel}>Cancel</Button>
+          <Button onClick={onCancel}>{dismissLabel}</Button>
           <Button variant={danger ? 'danger' : 'primary'} className={danger ? '' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
           </Button>
