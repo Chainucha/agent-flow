@@ -10,12 +10,13 @@ import {
   formatElapsed,
   groupTimeline,
   isError,
+  isFailureOf,
   messageRows,
   openSection,
   singleRow,
   timelineEntries,
   useRowKeys
-} from "./chunk-Z6WQW7I4.js";
+} from "./chunk-7DVVD6BK.js";
 import "./chunk-6PJPV3GT.js";
 import "./chunk-ME2I4Y7J.js";
 import "./chunk-Q467LZXU.js";
@@ -51,27 +52,38 @@ var import_react_dom = __toESM(require_react_dom(), 1);
 
 // src/ui/graph/open-errors.ts
 var OPEN = "open:";
-var FAILURES = ["task.failed", "agent.failed"];
 var TOGETHER_MS = 5 * 6e4;
-var NEW_ATTEMPT = ["task.assigned", "task.started", "task.retried", "agent.created", "agent.started"];
 function errorEvents(events, state, now) {
   const errors = events.filter(isError);
   const tasks = errors.filter((event) => event.kind === "task.failed");
-  const recorded = errors.filter((event) => event.kind !== "agent.failed" || !tasks.some((failed) => failed.entityId === state.agents[event.entityId]?.taskId && Math.abs(failed.ts - event.ts) <= TOGETHER_MS));
+  const withItsTask = (event) => tasks.some((task) => task.entityId === state.agents[event.entityId]?.taskId && isFailureOf(task, event.entityId, state) && Math.abs(task.ts - event.ts) <= TOGETHER_MS);
+  const recorded = errors.filter((event) => event.kind !== "agent.failed" || !withItsTask(event));
   if (now === null) return recorded;
   const missing = attentionItems(state, now).flatMap((item) => isRecorded(item, events, state) ? [] : asEvent(item, state) ?? []);
   return [...recorded, ...missing];
 }
-function newErrors(errors, before) {
+function newErrors(errors, before, state) {
   const ids = new Set(before.map((event) => event.id));
-  const about = new Set(before.map((event) => event.entityId));
-  return errors.filter((event) => !ids.has(event.id) && !(event.id.startsWith(OPEN) && about.has(event.entityId)));
+  const failed = new Set(before.map((event) => whoFailed(event, state)));
+  return errors.filter((event) => {
+    if (ids.has(event.id) || ids.has(event.id.slice(OPEN.length))) return false;
+    const who = whoFailed(event, state);
+    const once = event.id.startsWith(OPEN) || event.kind === "task.failed" || Boolean(state.agents[who ?? ""]?.taskId);
+    return who === null || !once || !failed.has(who);
+  });
 }
-function isRecorded({ kind, selectId, covers }, events, state) {
+function whoFailed({ kind, entityId, targetId }, state) {
+  if (kind === "agent.failed") return entityId;
+  return kind === "task.failed" ? targetId ?? state.tasks[entityId]?.assigneeAgentId ?? entityId : null;
+}
+function isRecorded({ kind, selectId, agentId, covers }, events, state) {
   if (kind === "gate") return events.some((event) => event.id === selectId);
-  const ids = /* @__PURE__ */ new Set([selectId, ...covers, state.agents[selectId]?.taskId]);
-  const last = events.filter((event) => ids.has(event.entityId) && (FAILURES.includes(event.kind) || NEW_ATTEMPT.includes(event.kind))).sort((a, b) => a.ts - b.ts || a.seq - b.seq).at(-1);
-  return last !== void 0 && FAILURES.includes(last.kind);
+  const who = agentId ?? selectId;
+  const taskId = kind === "failed-task" ? selectId : state.agents[selectId]?.taskId;
+  return events.some((event) => {
+    if (event.kind === "agent.failed") return event.entityId === who || covers.includes(event.entityId);
+    return event.kind === "task.failed" && event.entityId === taskId && isFailureOf(event, who, state);
+  });
 }
 function asEvent({ kind, selectId, agentId, since, title }, state) {
   const event = { id: OPEN + selectId, seq: 0, ts: since ?? 0, source: "cli-poll" };
@@ -473,7 +485,7 @@ function BottomPanel({ whole }) {
       return messageRows(messagesIn(live).filter((message) => !seen2.has(message.id)), live.state, reading.query).length;
     }
     const seen = new Set(shown.flow.events.map((event) => event.id));
-    const added = tab === "errors" ? newErrors(errors, errorsIn(shown)) : eventsIn(live).filter((event) => !seen.has(event.id));
+    const added = tab === "errors" ? newErrors(errors, errorsIn(shown), live.state) : eventsIn(live).filter((event) => !seen.has(event.id));
     return timelineEntries(added, live.state).filter((entry) => (tab === "errors" || !resultsOnly || entry.result) && entryMatches(entry, reading.query)).length;
   }
   const restart = (query = reading.query) => {
