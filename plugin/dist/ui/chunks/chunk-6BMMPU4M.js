@@ -10025,30 +10025,30 @@ var DropdownMenuSeparator = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ _
 // src/ui/components/ui/Menu.tsx
 var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
 function Entries({ items, onChoose }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_jsx_runtime24.Fragment, { children: items.map(
-    (item, index2) => item === "separator" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`) : /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
-      DropdownMenuItem,
-      {
-        className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`,
-        disabled: item.disabled,
-        title: item.title,
-        onSelect: () => {
-          onChoose?.();
-          item.onSelect?.();
-        },
-        "data-status": item.status,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: item.icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: item.icon, size: 14 }) : null }),
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
-            item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
-          ] }),
-          item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
-        ]
-      },
-      `${item.label}-${index2}`
-    )
-  ) });
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_jsx_runtime24.Fragment, { children: items.map((item, index2) => {
+    if (item === "separator") return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`);
+    const icon = item.checked ? "check" : item.icon;
+    const props = {
+      className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`,
+      disabled: item.disabled,
+      title: item.title,
+      "data-status": item.status,
+      onSelect: () => {
+        onChoose?.();
+        item.onSelect?.();
+      }
+    };
+    const body = /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: icon, size: 14 }) : null }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
+        item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
+      ] }),
+      item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
+    ] });
+    const key = `${item.label}-${index2}`;
+    return item.checked === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuItem, { ...props, children: body }, key) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuCheckboxItem, { checked: item.checked, ...props, children: body }, key);
+  }) });
 }
 function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wide }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenu, { open, onOpenChange, children: [
