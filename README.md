@@ -74,9 +74,9 @@ minute after they are sent. Animation respects `prefers-reduced-motion` and is c
 ## Sidebar
 
 The left sidebar lists every agent by how it stands: **Needs you** (blocked agents, open decisions,
-recent failures), **Working**, **Waiting** and **Finished**. An agent's subagents are behind the arrow
-on its row. The search box covers all four groups. Under them are projects, runs, tasks, accounts and
-models.
+recent failures), **Working**, **Waiting** and **Finished**. A failed task and the worker that failed at
+it are one item there. An agent's subagents are behind the arrow on its row. The search box covers all
+four groups. Under them are projects, runs, tasks, accounts and models.
 
 **Finished** is newest first, by day, with filters for time and result. The subagents of one agent
 share a row; in a search each one says whose it was. Finished subagents are kept for 3 days, other
@@ -147,6 +147,9 @@ button per choice.
   again  3. No`) becomes buttons; a button re-reads the screen and presses that key only if the same
   menu is still there, then checks it went away.
 - Choices that keep allowing things ("don't ask again", "always") ask you to confirm first.
+- **Decisions** (Orca's decision gates): picking one under **Needs you** opens the question in the Info
+  tab, with a field for your answer. The task it belongs to offers **Answer decision…** too. Answering is
+  a coordinator-only action (below).
 - **Chat sessions** (no terminal): the question is shown, but Orca's plugin API cannot answer it, so
   the card says to answer it in the chat in Orca.
 
@@ -192,7 +195,7 @@ per click, and reports Orca's real answer. Destructive ones ask for confirmation
 | Cancel task | `worker-stop`, then `task-update failed/cancelled` | Second step needs the coordinator (below) |
 | Retry / dispatch task (pick agent, model, effort) | `orca orchestration worker-start [--retry-of]` | Coordinator only |
 | New task, dependencies | `orca orchestration task-create` | Coordinator only |
-| Resolve decision gate, message an agent | `gate-resolve`, `send` | Coordinator only |
+| Answer a decision, message an agent | `gate-resolve`, `send` | Coordinator only |
 | Change a running agent's model/effort | none | **Not supported by Orca**: shown disabled. Choose the model when retrying or dispatching instead. |
 | Pause / resume an agent | none | **Not supported by Orca** |
 

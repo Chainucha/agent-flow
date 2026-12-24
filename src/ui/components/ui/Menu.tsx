@@ -51,7 +51,16 @@ export function Menu({ trigger, items, label, align = 'start', open, onOpenChang
     <DM.Root open={open} onOpenChange={onOpenChange}>
       <DM.Trigger asChild>{trigger}</DM.Trigger>
       <DM.Portal>
-        <DM.Content className={`af-ui-popover af-ui-menu ${wide ? 'wide' : ''}`} align={align} sideOffset={6} collisionPadding={8}>
+        <DM.Content
+          className={`af-ui-popover af-ui-menu ${wide ? 'wide' : ''}`}
+          align={align}
+          sideOffset={6}
+          collisionPadding={8}
+          onCloseAutoFocus={(event) => {
+            // What the chosen entry opened may have the keyboard already.
+            if (document.activeElement !== document.body) event.preventDefault()
+          }}
+        >
           {label ? <DM.Label className="af-ui-label">{label}</DM.Label> : null}
           <Entries items={items} />
         </DM.Content>

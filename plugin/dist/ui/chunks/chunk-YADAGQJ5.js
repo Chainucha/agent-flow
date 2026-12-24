@@ -10048,10 +10048,22 @@ function Entries({ items, onChoose }) {
 function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wide }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenu, { open, onOpenChange, children: [
     /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuTrigger, { asChild: true, children: trigger }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenuContent, { className: `af-ui-popover af-ui-menu ${wide ? "wide" : ""}`, align, sideOffset: 6, collisionPadding: 8, children: [
-      label ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuLabel, { className: "af-ui-label", children: label }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items })
-    ] }) })
+    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuPortal, { children: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
+      DropdownMenuContent,
+      {
+        className: `af-ui-popover af-ui-menu ${wide ? "wide" : ""}`,
+        align,
+        sideOffset: 6,
+        collisionPadding: 8,
+        onCloseAutoFocus: (event) => {
+          if (document.activeElement !== document.body) event.preventDefault();
+        },
+        children: [
+          label ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuLabel, { className: "af-ui-label", children: label }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Entries, { items })
+        ]
+      }
+    ) })
   ] });
 }
 function MenuAt({ x, y, items, onChoose, onClose }) {
@@ -10730,7 +10742,7 @@ var LABELS = {
   "task.cancel": "Cancel task",
   "task.retry": "Retry task",
   "task.dispatch": "Dispatch task",
-  "gate.resolve": "Resolve gate",
+  "gate.resolve": "Send answer",
   "worktree.create": "Create worktree",
   "worktree.open": "Open worktree",
   "dashboard.info": "Open full board",

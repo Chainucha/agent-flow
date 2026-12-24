@@ -152,10 +152,10 @@ export function GateDialog({ gateId, runId, onClose }: { gateId: string; runId: 
     if (response) onClose()
   }
   return (
-    <Dialog title="Resolve decision gate" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Resolve" disabled={!resolution.trim()} />}>
+    <Dialog title="Answer decision" onClose={onClose} footer={<Footer onClose={onClose} onSubmit={submit} label="Send answer" disabled={!resolution.trim()} />}>
       <CoordinatorNote kind="gate.resolve" />
       <div className="af-pre">{gate?.question ?? gateId}</div>
-      <Field label="Resolution">
+      <Field label="Your answer">
         <textarea className="af-textarea" rows={4} value={resolution} onChange={(e) => setResolution(e.target.value)} />
       </Field>
     </Dialog>

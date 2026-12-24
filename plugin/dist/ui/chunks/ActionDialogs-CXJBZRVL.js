@@ -1,10 +1,10 @@
 import {
   AgentLogo
-} from "./chunk-PT4TM5QM.js";
+} from "./chunk-VAQ6SCSY.js";
 import {
   Select
-} from "./chunk-GI7LB7LP.js";
-import "./chunk-AKH3L53X.js";
+} from "./chunk-QEKLFPSQ.js";
+import "./chunk-ZXWDSEEC.js";
 import {
   Button,
   Dialog,
@@ -16,7 +16,7 @@ import {
   require_react,
   useApp,
   useFlowView
-} from "./chunk-OQCOTFLM.js";
+} from "./chunk-YADAGQJ5.js";
 
 // src/ui/dialogs/ActionDialogs.tsx
 var import_react = __toESM(require_react(), 1);
@@ -124,10 +124,10 @@ function GateDialog({ gateId, runId, onClose }) {
     const response = await runCommand("gate.resolve", { gateId, runId, resolution });
     if (response) onClose();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: "Resolve decision gate", onClose, footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, { onClose, onSubmit: submit, label: "Resolve", disabled: !resolution.trim() }), children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: "Answer decision", onClose, footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, { onClose, onSubmit: submit, label: "Send answer", disabled: !resolution.trim() }), children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoordinatorNote, { kind: "gate.resolve" }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-pre", children: gate?.question ?? gateId }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Resolution", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { className: "af-textarea", rows: 4, value: resolution, onChange: (e) => setResolution(e.target.value) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Your answer", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { className: "af-textarea", rows: 4, value: resolution, onChange: (e) => setResolution(e.target.value) }) })
   ] });
 }
 export {

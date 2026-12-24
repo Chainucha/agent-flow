@@ -1,10 +1,10 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-4H7X2NUJ.js";
+} from "./chunk-6HWO2VXX.js";
 import {
   followRow
-} from "./chunk-AVKX6X52.js";
+} from "./chunk-3EX4BZDP.js";
 import {
   Button,
   __toESM,
@@ -20,7 +20,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-OQCOTFLM.js";
+} from "./chunk-YADAGQJ5.js";
 
 // src/ui/panels/bottom/ListParts.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
@@ -134,29 +134,36 @@ function lastChangeAt(agent) {
 var ORDER = { blocked: 0, gate: 1, "failed-task": 2, "failed-agent": 3 };
 function attentionItems(state, now) {
   const items = [];
+  const recent = (at) => at !== null && now - at <= RECENT_FAILURE_MS;
+  const failedTasks = Object.values(state.tasks).filter((task) => task.state === "FAILED" && recent(failedAt(task)) && state.runs[task.runId]?.state === "active");
+  const failedWorkers = [];
   for (const agent of currentAgents(state)) {
     const name = agentName(agent, state);
     if (agent.live && agent.state === "blocked") {
-      items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Needs your answer", since: agent.stateSince });
-    } else if (agent.state === "failed" && agent.role !== "subagent") {
-      const at = lastChangeAt(agent);
-      if (now - at <= RECENT_FAILURE_MS) items.push({ kind: "failed-agent", selectId: agent.id, title: name, detail: "Agent failed", since: at });
+      items.push({ kind: "blocked", selectId: agent.id, agentId: agent.id, covers: [agent.id], title: name, detail: "Needs your answer", since: agent.stateSince });
+    } else if (agent.state === "failed" && agent.role !== "subagent" && recent(lastChangeAt(agent))) {
+      if (failedTasks.some((task) => ranTask(agent, task))) failedWorkers.push(agent);
+      else items.push({ kind: "failed-agent", selectId: agent.id, agentId: agent.id, covers: [agent.id], title: name, detail: "Agent failed", since: lastChangeAt(agent) });
     }
   }
   for (const gate of Object.values(state.gates)) {
     if (gate.status !== "pending") continue;
     const task = gate.taskId ? state.tasks[gate.taskId] : void 0;
-    items.push({ kind: "gate", selectId: task?.id ?? gate.id, title: task ? task.displayName ?? task.title : "Decision", detail: gate.question ? `Decision: ${gate.question}` : "Waiting for a decision", since: gate.createdAt });
+    items.push({ kind: "gate", selectId: `gate:${gate.id}`, agentId: task?.assigneeAgentId ?? null, covers: [], title: task ? task.displayName ?? task.title : "Decision", detail: gate.question ? `Decision: ${gate.question}` : "Waiting for a decision", since: gate.createdAt });
   }
-  for (const task of Object.values(state.tasks)) {
-    if (task.state !== "FAILED") continue;
-    const at = task.completedAt ?? task.createdAt;
-    if (at === null || now - at > RECENT_FAILURE_MS) continue;
-    if (state.runs[task.runId]?.state !== "active") continue;
-    items.push({ kind: "failed-task", selectId: task.id, title: task.displayName ?? task.title, detail: task.result?.message ? `Failed: ${task.result.message.split("\n")[0].slice(0, 120)}` : "Task failed", since: at });
+  for (const task of failedTasks) {
+    const workers = failedWorkers.filter((agent) => ranTask(agent, task));
+    const worker = workers.find((agent) => agent.id === task.assigneeAgentId) ?? workers[0];
+    const title = task.displayName ?? task.title;
+    const name = worker ? agentName(worker, state) : title;
+    const message = task.result?.message?.split("\n")[0].slice(0, 120);
+    const who = name === title ? null : `${name} failed`;
+    items.push({ kind: "failed-task", selectId: task.id, agentId: worker?.id ?? task.assigneeAgentId, covers: workers.map((agent) => agent.id), title, detail: message ? `${who ?? "Failed"}: ${message}` : who ?? "Task failed", since: failedAt(task) });
   }
   return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0));
 }
+var failedAt = (task) => task.completedAt ?? task.createdAt;
+var ranTask = (agent, task) => agent.taskId === task.id || agent.id === task.assigneeAgentId;
 
 // src/ui/graph/finished.ts
 var OUTCOMES = [
@@ -517,7 +524,7 @@ function agentGroups(state, { search, runId, projectKey, now, replay = false }) 
   const resolver = new ProjectResolver(state);
   const needed = replay ? [] : attentionItems(state, now);
   const attention = attentionRows(needed, state, resolver, search);
-  const inAttention = new Set(needed.map((item2) => item2.selectId));
+  const inAttention = new Set(needed.flatMap((item2) => item2.covers));
   const finished = finishedAgents(state, replay ? Infinity : now);
   const shown = currentAgents(state).filter((agent) => !inAttention.has(agent.id) && (runId === "all" || (agent.runId ?? rootOf(agent, state).runId) === runId));
   const facts = new Map(shown.map((agent) => [agent.id, agentFacts(agent, state, resolver)]));
@@ -550,13 +557,11 @@ function agentGroups(state, { search, runId, projectKey, now, replay = false }) 
   return { needYou: needed.length, attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } };
 }
 function attentionRows(items, state, resolver, search) {
-  const seen = /* @__PURE__ */ new Map();
   return items.flatMap((item2) => {
-    const agent = state.agents[item2.selectId] ?? state.agents[state.tasks[item2.selectId]?.assigneeAgentId ?? ""];
-    if (!matchesWords(searchText(agent, state, resolver, [item2.title, item2.detail]), search)) return [];
-    const n = seen.get(item2.selectId) ?? 0;
-    seen.set(item2.selectId, n + 1);
-    return [{ key: `${item2.selectId}#${n}`, item: item2, agentKind: agent?.agent ?? null }];
+    const agent = state.agents[item2.agentId ?? ""];
+    const names = [item2.agentId ?? "", ...item2.covers].flatMap((id) => state.agents[id] ? agentName(state.agents[id], state) : []);
+    if (!matchesWords(searchText(agent, state, resolver, [item2.title, item2.detail, ...names]), search)) return [];
+    return [{ item: item2, agentKind: agent?.agent ?? null }];
   });
 }
 function busyAgents(state) {
