@@ -1,6 +1,6 @@
 // The one search of the page. It lives in the agents list, so reaching it also brings that list into view.
 import { useEffect } from 'react'
-import { keyboardTaken, shortcutKey } from './shortcuts.ts'
+import { shortcutKey } from './shortcuts.ts'
 import type { ViewStore } from './view-store.ts'
 
 export function openSearch(viewStore: ViewStore, compact: boolean): void {
@@ -13,7 +13,7 @@ export function openSearch(viewStore: ViewStore, compact: boolean): void {
 export function useSearchKey(viewStore: ViewStore, compact: boolean): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (shortcutKey(event, viewStore) !== '/' || keyboardTaken()) return
+      if (shortcutKey(event) !== '/') return
       event.preventDefault()
       openSearch(viewStore, compact)
     }

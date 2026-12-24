@@ -9,6 +9,7 @@ import type { AgentGroups, AgentRow, AttentionRow } from '../graph/agent-groups.
 import { roughDuration, STATUS_LABEL } from '../graph/status.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
+import { useKeyHint } from '../state/shortcuts.ts'
 import { ATTENTION_ICON, ATTENTION_STATUS, openAttention } from './AttentionButton.tsx'
 import { LoadingRows } from './bottom/ListParts.tsx'
 import { useSectionFolds } from './explorer-data.ts'
@@ -19,6 +20,7 @@ import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 export function AgentSearch() {
   const { viewStore } = useApp()
   const { search } = useViewState().filters
+  const keyHint = useKeyHint()
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const input = event.currentTarget
     // With text in it, Esc clears the field: the browser does that.
@@ -33,7 +35,7 @@ export function AgentSearch() {
   return (
     <div className="af-search">
       <Icon name="search" size={13} />
-      <input className="af-input" type="search" placeholder="Find an agent (/)" aria-label="Find an agent" title="Enter opens the first match" value={search} onChange={(e) => viewStore.setFilters({ search: e.target.value })} onKeyDown={onKeyDown} />
+      <input className="af-input" type="search" placeholder={`Find an agent${keyHint('/')}`} aria-label="Find an agent" title="Enter opens the first match" value={search} onChange={(e) => viewStore.setFilters({ search: e.target.value })} onKeyDown={onKeyDown} />
     </div>
   )
 }

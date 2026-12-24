@@ -1,10 +1,14 @@
 import {
   AgentLogo
-} from "./chunk-MRDRIZ7S.js";
+} from "./chunk-ZG5U46BU.js";
 import {
   Select
-} from "./chunk-VFY2J5ZA.js";
-import "./chunk-LHS6KCDW.js";
+} from "./chunk-F5GQGS2Q.js";
+import "./chunk-YZBCKOQA.js";
+import {
+  useApp,
+  useFlowView
+} from "./chunk-2WQXLABT.js";
 import {
   Button,
   Dialog,
@@ -13,10 +17,8 @@ import {
   __toESM,
   agentKindLabel,
   require_jsx_runtime,
-  require_react,
-  useApp,
-  useFlowView
-} from "./chunk-ALKCYMEZ.js";
+  require_react
+} from "./chunk-3CYDQWLH.js";
 
 // src/ui/dialogs/ActionDialogs.tsx
 var import_react = __toESM(require_react(), 1);

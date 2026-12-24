@@ -8,7 +8,7 @@ import { attentionItems, nextAttention, type AttentionItem, type AttentionKind }
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView } from '../state/app-context.tsx'
 import { requestFocus, showQuestion } from '../state/focus.ts'
-import { keyboardTaken, shortcutKey } from '../state/shortcuts.ts'
+import { shortcutKey } from '../state/shortcuts.ts'
 import type { ViewStore } from '../state/view-store.ts'
 
 export const ATTENTION_ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
@@ -26,7 +26,7 @@ export function useNextKey(viewStore: ViewStore): void {
   const items = useAttention()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (shortcutKey(event, viewStore) !== 'n' || event.repeat || keyboardTaken()) return
+      if (shortcutKey(event) !== 'n' || event.repeat) return
       const next = nextAttention(items, viewStore.get().selectedId)
       if (!next) return
       event.preventDefault()

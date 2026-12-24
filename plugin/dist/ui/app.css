@@ -917,7 +917,7 @@ strong {
   color: var(--af-running-text);
 }
 .af-chip.warning {
-  background: color-mix(in srgb, var(--af-blocked) 18%, transparent);
+  background: color-mix(in srgb, var(--af-blocked) 10%, transparent);
   color: var(--af-blocked-text);
 }
 .af-chip.danger {
@@ -1641,6 +1641,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   padding: 4px 12px 10px 106px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.af-agent-log li:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: -2px;
+  border-radius: 4px;
 }
 .af-agent-log {
   padding: 6px 0;

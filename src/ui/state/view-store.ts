@@ -41,16 +41,11 @@ export type ViewState = {
   boxSizes: Record<string, { width: number; height: number }>
   /** What the compact layout shows: the agents as a list, the canvas, or what happened (the bottom panel of a wide window). */
   compactView: 'agents' | 'board' | 'activity'
-  /** Shortcuts of one letter or number work. */
-  singleKeys: boolean
 }
 
 const COMPACT_VIEWS: ViewState['compactView'][] = ['agents', 'board', 'activity']
 
-export type PersistedView = Pick<ViewState, 'mode' | 'collapsed' | 'filters' | 'panels' | 'positions' | 'groupByProject' | 'boxSizes' | 'compactView'> & {
-  /** Written only when off, so a file from an older version stays as it was. */
-  singleKeys?: false
-}
+export type PersistedView = Pick<ViewState, 'mode' | 'collapsed' | 'filters' | 'panels' | 'positions' | 'groupByProject' | 'boxSizes' | 'compactView'>
 
 /** Positions are saved per view mode and per grouping, since box-relative and flat coordinates differ. */
 export function layoutKey(view: Pick<ViewState, 'mode' | 'groupByProject'>): string {
@@ -75,8 +70,7 @@ export function defaultView(compact: boolean): ViewState {
     groupByProject: true,
     boxSizes: {},
     // One card fills Orca's side panel; a list answers "who needs me?" there.
-    compactView: compact ? 'agents' : 'board',
-    singleKeys: true
+    compactView: compact ? 'agents' : 'board'
   }
 }
 
@@ -105,7 +99,6 @@ export class ViewStore {
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
       boxSizes: saved.boxSizes ?? {},
-      singleKeys: saved.singleKeys ?? true,
       ...(COMPACT_VIEWS.includes(saved.compactView!) ? { compactView: saved.compactView } : {})
     }
     this.emit()
@@ -167,8 +160,8 @@ export class ViewStore {
     if (!this.persistence) return
     if (this.saveTimer) clearTimeout(this.saveTimer)
     this.saveTimer = setTimeout(() => {
-      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, singleKeys } = this.state
-      this.persistence!.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView, ...(singleKeys ? {} : { singleKeys }) })
+      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView } = this.state
+      this.persistence!.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView })
     }, 600)
   }
 }

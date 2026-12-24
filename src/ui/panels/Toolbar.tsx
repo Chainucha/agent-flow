@@ -7,6 +7,7 @@ import { attentionItems } from '../graph/attention.ts'
 import { summarizeRun } from '../graph/run-summary.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { openSearch } from '../state/search.ts'
+import { useKeyHint } from '../state/shortcuts.ts'
 import { useLayout } from '../state/use-layout.ts'
 import { AttentionButton } from './AttentionButton.tsx'
 import { GroupingToggle, ProjectSelect } from './ProjectPicker.tsx'
@@ -20,6 +21,7 @@ export function Toolbar() {
   const { viewStore, surface } = useApp()
   const flow = useFlowView()
   const view = useViewState()
+  const keyHint = useKeyHint()
   const openDashboard = useOpenDashboard()
   const actions = useToolbarActions()
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0))
@@ -43,8 +45,8 @@ export function Toolbar() {
           value={view.mode}
           onChange={(mode) => viewStore.set({ mode })}
           options={[
-            { value: 'hierarchy', label: 'Hierarchy', title: 'Agent hierarchy (1)' },
-            { value: 'workflow', label: 'Workflow', title: 'Workflow execution (2)' }
+            { value: 'hierarchy', label: 'Hierarchy', title: `Agent hierarchy${keyHint('1')}` },
+            { value: 'workflow', label: 'Workflow', title: `Workflow execution${keyHint('2')}` }
           ]}
         />
       ) : null}
@@ -61,7 +63,7 @@ export function Toolbar() {
       {showSummary && level < 3 ? <RunSummaryChip runId={view.filters.runId} /> : null}
       {level < 3 ? <ProjectSelect /> : null}
       {level < 2 ? <GroupingToggle /> : null}
-      {searchAway ? <Button size="sm" iconOnly icon="search" title={view.filters.search ? `Find an agent: “${view.filters.search}”` : 'Find an agent (/)'} aria-label="Find an agent" aria-pressed={Boolean(view.filters.search)} onClick={() => openSearch(viewStore, true)} /> : null}
+      {searchAway ? <Button size="sm" iconOnly icon="search" title={view.filters.search ? `Find an agent: “${view.filters.search}”` : `Find an agent${keyHint('/')}`} aria-label="Find an agent" aria-pressed={Boolean(view.filters.search)} onClick={() => openSearch(viewStore, true)} /> : null}
       {level < 4 ? (
         <Segmented
           ariaLabel="Which agents"
