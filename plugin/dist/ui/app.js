@@ -36,6 +36,7 @@ import {
   layoutKey,
   localStoragePersistence,
   matchesSearch,
+  oldRuns,
   openSection,
   outcomeSummary,
   sectionCounts,
@@ -52,7 +53,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-ASA57X4G.js";
+} from "./chunks/chunk-QPRJP425.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -26967,7 +26968,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-IFUR2ZOF.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-3I5SKACT.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-N4EJIZ3I.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-V74KUJZD.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-TMFNCOUH.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-JTKT3GNC.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -27371,7 +27372,8 @@ function foldableTasks(tasks, state, now3, keepId = null) {
 function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepId = null } = {}) {
   const nodes = [];
   const edges = [];
-  const tasks = visibleTasks(state, view.filters, keepId);
+  const old = foldFinished && view.filters.runId === "all" && !view.filters.activeOnly ? oldRuns(state, now3, keepId) : null;
+  const tasks = visibleTasks(state, view.filters, keepId).filter((task) => !old?.has(task.runId));
   const byRun = /* @__PURE__ */ new Map();
   for (const task of tasks) {
     const list = byRun.get(task.runId);
@@ -28100,7 +28102,15 @@ var PATTERNS = [
   [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
   [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
   [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  [/\bglpat-[A-Za-z0-9_.-]{20,}/g, "[redacted-token]"],
+  [/\bnpm_[A-Za-z0-9]{36,}/g, "[redacted-token]"],
+  [/\bhf_[A-Za-z0-9]{30,}/g, "[redacted-token]"],
+  [/\b((?:AKIA|ASIA)[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  // Printed as a table there is no `=` or `:` between the name and the value.
+  [/\b(aws_secret_access_key|aws_session_token|SecretAccessKey|SessionToken)([ \t|]+)[A-Za-z0-9/+=]{16,}/gi, `$1$2${REDACTED}`],
+  [/\b(Authorization\s*[:=]\s*Basic\s+)[A-Za-z0-9+/_-]+=*/gi, `$1${REDACTED}`],
+  // The whole header: a cookie's name does not say whether it is a login.
+  [/\b((?:Set-)?Cookie["']?\s*:\s*["']?)(?=[^\s=;,"']+=)(?:[^\r\n"'\\]|(?<==)"[^"\r\n]*")+/gi, `$1${REDACTED}`],
   [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
   [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
   // URL credentials: keep the user name, hide the password.
@@ -28113,6 +28123,13 @@ var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`
 var ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, "g");
 var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
 var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
+var ARG = String.raw`(?:\\*"[^"\r\n]*"|'[^'\r\n]*'|[^\s"']+)`;
+var REST = String.raw`(?:\\\r?\n|[^\r\n])*`;
+var CURL = new RegExp(String.raw`\bcurl\b${REST}`, "g");
+var MYSQL = new RegExp(String.raw`\b(?:mysql(?:dump|admin|import|check|show)?|mariadb(?:-dump|-admin)?)\b${REST}`, "g");
+var MYSQL_PASSWORD = new RegExp(String.raw`(\s-p)(?!\d+:\d+)${ARG}`, "g");
+var NET_USE_AFTER = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\/user:${ARG}[ \t]+(?:\/\S+[ \t]+)*)(?![\/&|;*])${ARG}`, "gi");
+var NET_USE_BEFORE = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\\\\\S+[ \t]+)(?![\/&|;*])${ARG}(?=[ \t][^\r\n]{0,300}?\/user:)`, "gi");
 function truncate(text, max) {
   return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
 }
