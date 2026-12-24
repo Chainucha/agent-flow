@@ -125,6 +125,9 @@ export function fixtureSteps(b: Browser, server: Server) {
       },
       expect: `!!T.css('.af-bottom-body [data-row]:focus') && !T.all('.af-bottom-tools button').some((e) => / new$/.test(e.innerText))`
     },
+    { name: 'Replay a past run: the board offers “Show all”', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active'); b.click('button', 'Replay') }, expect: `T.css('.af-canvas').innerText.includes('Nothing is running right now.') && !T.css('.af-side-filter')` },
+    { name: 'Press it: the run’s cards show', act: () => b.click('button', 'Show all'), expect: `T.all('.react-flow__node').length > 1 && T.btn('All').getAttribute('data-state') === 'on'` },
+    { name: 'Back to live', act: () => b.click('button', 'Back to live'), expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1` },
     { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
     { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },
     { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && T.text().includes('Now failing') && T.text().includes('Fixed')`, settle: 3000 },
@@ -196,7 +199,7 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     { name: 'Rows are 44 px and every button is at least 24 px', act: () => {}, expect: `T.all('.af-list-row').every((r) => r.offsetHeight >= 44) && T.all('button, input').every((e) => { const r = e.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 })` },
     // Kept from an earlier visit; in the panel only the More menu has the project picker.
     { name: 'A saved project filter is named above the groups', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, filters: { ...view.filters, projectKey: 'project:gone' } })); return true })()`); await b.reload(PANEL) }, expect: `T.css('.af-side-filter').innerText.includes('a project that is gone') && T.css('#af-section-count-working').innerText === '0'`, settle: 6000 },
-    { name: '“Show all” clears it', act: () => b.click('button', 'Show all'), expect: `!T.css('.af-side-filter') && Number(T.css('#af-section-count-working').innerText) > 0 && document.activeElement.closest('.af-side-section')` },
+    { name: '“Show all” clears it', act: () => b.click('button', 'Show all projects and runs'), expect: `!T.css('.af-side-filter') && Number(T.css('#af-section-count-working').innerText) > 0 && document.activeElement.closest('.af-side-section')` },
     { name: 'Type “docs” in “Find an agent”', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-list-row').length === 1` },
     { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
     { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },

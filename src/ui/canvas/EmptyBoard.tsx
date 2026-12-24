@@ -1,13 +1,15 @@
 // What the board says when it has no cards: still connecting, nothing there yet, or everything filtered out.
 import type { ReactNode } from 'react'
 import { Button, EmptyState } from '../components/primitives.tsx'
+import { hiddenByActive } from '../graph/project-filter.ts'
 import { StartRunButton } from '../panels/toolbar/StartRunButton.tsx'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 
 export function EmptyBoard() {
   const { viewStore } = useApp()
-  const { loaded, error, state } = useFlowView()
-  const { mode, filters } = useViewState()
+  const { loaded, error, state, mode: source } = useFlowView()
+  const view = useViewState()
+  const { mode, filters } = view
   const show = (label: string, change: Partial<typeof filters>) => <Button onClick={() => viewStore.setFilters(change)}>{label}</Button>
   const [title, below]: [string, ReactNode] = !loaded
     ? ['Connecting to Orca…', error]
@@ -15,10 +17,10 @@ export function EmptyBoard() {
       ? ['No agents yet', <><p>Start one in Orca and it shows up here.</p><StartRunButton /></>]
       : mode === 'workflow' && !Object.keys(state.tasks).length
         ? ['No tasks yet', <><p>This view shows the tasks of a run. Start one and they appear here.</p><StartRunButton /></>]
-        : filters.runId !== 'all' || filters.projectKey !== 'all'
-          ? ['Nothing here matches these filters', show('Clear filters', { runId: 'all', projectKey: 'all' })]
-          : filters.activeOnly
-            ? ['Nothing is running right now.', show('Show all', { activeOnly: false })]
+        : hiddenByActive(state, view, Date.now(), { foldFinished: source === 'live' })
+          ? ['Nothing is running right now.', show('Show all', { activeOnly: false })]
+          : filters.runId !== 'all' || filters.projectKey !== 'all'
+            ? ['Nothing here matches these filters', show('Clear filters', { runId: 'all', projectKey: 'all' })]
             : ['Nothing to show', 'Everything here has been put away. It is still under Finished, or in History.']
   return (
     <div className="af-canvas" style={{ display: 'grid', placeItems: 'center' }}>

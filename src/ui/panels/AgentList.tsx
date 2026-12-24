@@ -45,7 +45,7 @@ export function useTopOnSearch(): RefObject<HTMLDivElement | null> {
 /** Without `onHistory` the Finished section names the full board instead of linking to History. */
 export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHistory?: () => void }) {
   const { viewStore } = useApp()
-  const { loaded, state } = useFlowView()
+  const { loaded, state, mode } = useFlowView()
   const view = useViewState()
   const now = useNow(true, 30_000)
   const search = view.filters.search.trim()
@@ -59,7 +59,8 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
   if (!Object.keys(state.agents).length) return <p className="af-side-note alone">No agents yet. Start one in Orca and it shows up here.</p>
 
   const total = counts.attention + counts.working + counts.waiting + counts.finished
-  const filter = view.filters.runId !== 'all' || view.filters.projectKey !== 'all' ? <ActiveFilter /> : null
+  // A replay holds one run, which the bar above the board names.
+  const filter = (view.filters.runId !== 'all' && mode === 'live') || view.filters.projectKey !== 'all' ? <ActiveFilter /> : null
   if (search && !total)
     return (
       <>
@@ -124,6 +125,7 @@ function ActiveFilter() {
       </span>
       <Button
         size="sm"
+        aria-label="Show all projects and runs"
         onClick={() => {
           viewStore.setFilters({ runId: 'all', projectKey: 'all' })
           // This button leaves with the filter.
