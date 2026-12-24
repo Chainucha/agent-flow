@@ -92,6 +92,7 @@ agents for 7.
 
 Keyboard: `1` hierarchy, `2` workflow, `f` fit, `l` auto-layout, `/` search, `Enter` inspect,
 `Esc` clear selection. Right-click a node for its actions; Shift-drag to select several.
+While an agent's question shows, a number goes to that choice and `Enter` answers.
 
 ## Subagents
 
