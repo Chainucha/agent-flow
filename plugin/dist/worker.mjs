@@ -568,14 +568,22 @@ var PATTERNS = [
   [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
   [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
   [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  [/\bglpat-[A-Za-z0-9_.-]{20,}/g, "[redacted-token]"],
+  [/\bnpm_[A-Za-z0-9]{36,}/g, "[redacted-token]"],
+  [/\bhf_[A-Za-z0-9]{30,}/g, "[redacted-token]"],
+  [/\b((?:AKIA|ASIA)[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  // Printed as a table there is no `=` or `:` between the name and the value.
+  [/\b(aws_secret_access_key|aws_session_token|SecretAccessKey|SessionToken)([ \t|]+)[A-Za-z0-9/+=]{16,}/gi, `$1$2${REDACTED}`],
+  [/\b(Authorization\s*[:=]\s*Basic\s+)[A-Za-z0-9+/_-]+=*/gi, `$1${REDACTED}`],
+  // The whole header: a cookie's name does not say whether it is a login.
+  [/\b((?:Set-)?Cookie["']?\s*:\s*["']?)(?=[^\s=;,"']+=)(?:[^\r\n"'\\]|(?<==)"[^"\r\n]*")+/gi, `$1${REDACTED}`],
   [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
   [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
   // URL credentials: keep the user name, hide the password.
   [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
 ];
 var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
-var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
+var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session", "account"]);
 function segments(key) {
   return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
 }
@@ -588,7 +596,12 @@ function isSensitiveKey(key) {
   if (last === "token") return true;
   if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
   if (last === "pass") return upper;
+  if (last === "pwd") return segs.length > 1;
   return false;
+}
+var PATH_START = /^(?:\.{0,2}[\\/]|~|[A-Za-z]:[\\/]|\$)/;
+function isSecret(key, value) {
+  return isSensitiveKey(key) || key.toLowerCase() === "pwd" && !PATH_START.test(value);
 }
 function alreadyRedacted(value) {
   return value.startsWith("[redacted");
@@ -617,20 +630,20 @@ var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`
 function redactQuotedKeys(text) {
   return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
     const value = dq ?? sq ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
+    if (!value || alreadyRedacted(value) || !isSecret(key, value)) return null;
     const vq = dq !== void 0 ? '"' : "'";
     return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
   });
 }
 var ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, "g");
 function redactEscapedKeys(text) {
-  return replaceEach(text, ESCAPED_KEY, ([q, key, sep4, value]) => value && !alreadyRedacted(value) && isSensitiveKey(key) ? `${q}${key}${q}${sep4}${q}${REDACTED}${q}` : null);
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep4, value]) => value && !alreadyRedacted(value) && isSecret(key, value) ? `${q}${key}${q}${sep4}${q}${REDACTED}${q}` : null);
 }
 var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
 function redactCliFlags(text) {
   return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
     const value = dq ?? sq ?? bare ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
+    if (!value || alreadyRedacted(value) || !isSecret(name, value)) return null;
     return `${flag2}${sep4}${REDACTED}`;
   });
 }
@@ -638,7 +651,7 @@ var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|$
 var MIN_BARE_VALUE = 6;
 function redactAssignments(text) {
   return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
-    if (!isSensitiveKey(key)) return null;
+    if (!isSecret(key, dq ?? sq ?? bare ?? "")) return null;
     if (bare !== void 0) {
       if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
     } else {
@@ -648,6 +661,17 @@ function redactAssignments(text) {
     return `${key}${sep4}${REDACTED}`;
   });
 }
+var ARG = String.raw`(?:\\*"[^"\r\n]*"|'[^'\r\n]*'|[^\s"']+)`;
+var REST = String.raw`(?:\\\r?\n|[^\r\n])*`;
+var CURL = new RegExp(String.raw`\bcurl\b${REST}`, "g");
+var CURL_LOGIN = /(\s(?:-[A-Za-z]{0,8}[uU]|--user|--proxy-user)\s*=?\s*)(?:\\*"[^":\r\n]*:[^"\r\n]*"|'[^':\r\n]*:[^'\r\n]*'|[^\s"':]+:[^\s"']*)/g;
+var MYSQL = new RegExp(String.raw`\b(?:mysql(?:dump|admin|import|check|show)?|mariadb(?:-dump|-admin)?)\b${REST}`, "g");
+var MYSQL_PASSWORD = new RegExp(String.raw`(\s-p)(?!\d+:\d+)${ARG}`, "g");
+var NET_USE_AFTER = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\/user:${ARG}[ \t]+(?:\/\S+[ \t]+)*)(?![\/&|;*])${ARG}`, "gi");
+var NET_USE_BEFORE = new RegExp(String.raw`(\bnet(?:\.exe)?\s+use\s[^\r\n]{0,300}?\\\\\S+[ \t]+)(?![\/&|;*])${ARG}(?=[ \t][^\r\n]{0,300}?\/user:)`, "gi");
+function redactCommands(text) {
+  return text.replace(CURL, (command) => command.replace(CURL_LOGIN, `$1${REDACTED}`)).replace(MYSQL, (command) => command.replace(MYSQL_PASSWORD, `$1${REDACTED}`)).replace(NET_USE_AFTER, `$1${REDACTED}`).replace(NET_USE_BEFORE, `$1${REDACTED}`);
+}
 function redact(text) {
   let out = text;
   for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
@@ -655,6 +679,7 @@ function redact(text) {
   out = redactEscapedKeys(out);
   out = redactCliFlags(out);
   out = redactAssignments(out);
+  out = redactCommands(out);
   return out;
 }
 function redactJson(value) {
