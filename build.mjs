@@ -88,7 +88,7 @@ const layoutWorker = {
 
 async function copyStatic() {
   await mkdir(`${OUT}/ui`, { recursive: true })
-  for (const file of ['panel.html', 'canvas.html', 'dashboard.html', 'icon.svg']) await cp(`ui/${file}`, `${OUT}/ui/${file}`)
+  for (const file of ['panel.html', 'canvas.html', 'dashboard.html', 'icon.svg', 'icon-needs-you.svg']) await cp(`ui/${file}`, `${OUT}/ui/${file}`)
   // The installed folder carries its own README (images relative to it) and licence.
   const readme = (await readFile('README.md', 'utf8')).replaceAll('](plugin/assets/', '](assets/')
   await writeFile(`${PLUGIN}/README.md`, readme)

@@ -17,6 +17,7 @@ import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
 import { useNextKey } from './panels/AttentionButton.tsx'
 import { useSearchKey } from './state/search.ts'
 import { useLayout } from './state/use-layout.ts'
+import { useTabTitle } from './state/use-tab-title.ts'
 
 const MEDIUM_INSPECTOR_PX = 340
 /** Width of the collapsed sidebar (icon rail). */
@@ -32,6 +33,7 @@ export function App() {
   const compact = layout === 'compact'
   useSearchKey(viewStore, compact)
   useNextKey(viewStore)
+  useTabTitle()
   const { panels } = view
   const showRight = !compact && panels.right && Boolean(view.selectedId)
   const maxRight = layout === 'medium' ? MEDIUM_INSPECTOR_PX : 760

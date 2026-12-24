@@ -24,7 +24,7 @@ export type DashboardDeps = {
 }
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' }
-const STATIC_FILES = new Set(['dashboard.html', 'app.js', 'app.css', 'icon.svg', 'layout-worker.js'])
+const STATIC_FILES = new Set(['dashboard.html', 'app.js', 'app.css', 'icon.svg', 'icon-needs-you.svg', 'layout-worker.js'])
 /** Code-split UI chunks that esbuild names `chunks/<name>-<hash>.js` (loaded on demand). */
 const CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/
 const MAX_BODY = 128 * 1024

@@ -23,6 +23,9 @@ function call(port: number, options: { method?: string; path: string; headers?: 
   })
 }
 
+/** The browser tab changes between them. */
+const ICONS = ['icon.svg', 'icon-needs-you.svg']
+
 describe('DashboardServer', () => {
   const token = newToken()
   let allowControls = true
@@ -37,6 +40,7 @@ describe('DashboardServer', () => {
     await writeFile(join(tmp.dir, 'dashboard.html'), '<!doctype html><title>Agent Flow</title>')
     await writeFile(join(tmp.dir, 'secret.txt'), 'do not serve')
     await writeFile(join(tmp.dir, 'app.css'), 'body{color:red}')
+    for (const icon of ICONS) await writeFile(join(tmp.dir, icon), '<svg xmlns="http://www.w3.org/2000/svg"/>')
     fake = makeRouter({ host: { 'terminal.focus': () => ({ focused: true }) } })
     server = new DashboardServer({
       uiDir: tmp.dir,
@@ -70,6 +74,10 @@ describe('DashboardServer', () => {
 
   it('exposes a loopback URL carrying the token', () => {
     assert.equal(server.url, `http://127.0.0.1:${port}/#token=${token}`)
+  })
+
+  it('serves both tab icons', async () => {
+    for (const icon of ICONS) assert.equal((await call(port, { path: `/${icon}` })).status, 200, icon)
   })
 
   it('GET /api/snapshot without a token → 401', async () => {

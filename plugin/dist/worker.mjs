@@ -3747,7 +3747,7 @@ import { promisify } from "node:util";
 import { brotliCompress, constants as constants3 } from "node:zlib";
 import { extname, resolve as resolve2, sep as sep3 } from "node:path";
 var MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
-var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "layout-worker.js"]);
+var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "icon-needs-you.svg", "layout-worker.js"]);
 var CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/;
 var MAX_BODY = 128 * 1024;
 var MAX_DRAIN = 4 * 1024 * 1024;

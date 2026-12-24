@@ -6,7 +6,8 @@ import { clock, holdClock } from './primitives.tsx'
 /** A short break, such as a restart of the plugin's worker, is over before anyone needs to know. */
 const BREAK_MS = 4000
 
-export function ConnectionNotice() {
+/** When the board stopped following Orca, once that is worth telling; null while it follows. */
+export function useLostSince(): number | null {
   const { lost: now, mode } = useFlowView()
   const lost = mode === 'live' ? now : null
   const [told, setTold] = useState<typeof lost>(null)
@@ -15,7 +16,11 @@ export function ConnectionNotice() {
     const timer = setTimeout(() => setTold(lost), lost.noticedAt + BREAK_MS - Date.now())
     return () => clearTimeout(timer)
   }, [lost])
-  const since = lost && told === lost ? lost.since : null
+  return lost && told === lost ? lost.since : null
+}
+
+export function ConnectionNotice() {
+  const since = useLostSince()
   // Timers on the cards that go on counting would say that the agents are followed.
   useEffect(() => (since === null ? undefined : holdClock(since)), [since])
   if (since === null) return null

@@ -14025,7 +14025,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect22 = React.useEffect;
+    var useEffect23 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot) {
@@ -14038,7 +14038,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value2, getSnapshot]
       );
-      useEffect22(
+      useEffect23(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -14101,7 +14101,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore2 = shim.useSyncExternalStore;
     var useRef14 = React.useRef;
-    var useEffect22 = React.useEffect;
+    var useEffect23 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14145,7 +14145,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore2(subscribe2, instRef[0], instRef[1]);
-      useEffect22(
+      useEffect23(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -17670,7 +17670,7 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react50 = __toESM(require_react(), 1);
+var import_react51 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
@@ -31117,7 +31117,7 @@ function Toolbar() {
 var import_react46 = __toESM(require_react(), 1);
 var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 var BREAK_MS = 4e3;
-function ConnectionNotice() {
+function useLostSince() {
   const { lost: now3, mode } = useFlowView();
   const lost = mode === "live" ? now3 : null;
   const [told, setTold] = (0, import_react46.useState)(null);
@@ -31126,7 +31126,10 @@ function ConnectionNotice() {
     const timer2 = setTimeout(() => setTold(lost), lost.noticedAt + BREAK_MS - Date.now());
     return () => clearTimeout(timer2);
   }, [lost]);
-  const since = lost && told === lost ? lost.since : null;
+  return lost && told === lost ? lost.since : null;
+}
+function ConnectionNotice() {
+  const since = useLostSince();
   (0, import_react46.useEffect)(() => since === null ? void 0 : holdClock(since), [since]);
   if (since === null) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "af-banner af-lost", role: "alert", children: [
@@ -31376,6 +31379,17 @@ function UpdateNotice() {
   ] });
 }
 
+// src/ui/state/use-tab-title.ts
+var import_react50 = __toESM(require_react(), 1);
+function useTabTitle() {
+  const waiting = useAttention().length;
+  const lost = useLostSince() !== null;
+  (0, import_react50.useEffect)(() => {
+    document.title = lost ? "Not connected \xB7 Agent Flow" : waiting ? `(${waiting}) Agent Flow` : "Agent Flow";
+    document.querySelector("link[rel=icon]")?.setAttribute("href", waiting && !lost ? "icon-needs-you.svg" : "icon.svg");
+  }, [waiting, lost]);
+}
+
 // src/ui/App.tsx
 var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
 var MEDIUM_INSPECTOR_PX = 340;
@@ -31389,6 +31403,7 @@ function App() {
   const compact = layout === "compact";
   useSearchKey(viewStore, compact);
   useNextKey(viewStore);
+  useTabTitle();
   const { panels } = view;
   const showRight = !compact && panels.right && Boolean(view.selectedId);
   const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
@@ -31916,7 +31931,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(import_react50.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(import_react51.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(App, {}) }) })
   );
 }
 void boot();
