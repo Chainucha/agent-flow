@@ -374,7 +374,7 @@ button.af-side-line:is([aria-pressed='true'], [aria-current='true']) { backgroun
 .af-compact .af-main:has(.af-canvas):not(:has(> .af-compact-inspector)) > .af-toasts { inset: 48px 12px auto auto; }
 .af-main:has(.af-scroll-chat .af-toasts) > .af-toasts { display: none; }
 /* Why a dialog's command failed: in the corner, clear of the dialog's Close and of the buttons at its foot. */
-:root:has([role=dialog]) .af-app > .af-main > .af-toasts { display: grid; position: fixed; inset: 8px auto auto 8px; max-width: min(420px, calc(100% - 64px)); }
+:root:has([role=dialog]:not(.af-star)) .af-app > .af-main > .af-toasts { display: grid; position: fixed; inset: 8px auto auto 8px; max-width: min(420px, calc(100% - 64px)); }
 .af-toast { background: var(--af-popover); border: 1px solid var(--af-border); border-left: 3px solid var(--st, var(--af-running)); border-radius: var(--af-radius); padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); font-size: var(--af-text-sm); }
 .af-replay-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: color-mix(in srgb, var(--af-review) 16%, var(--af-card)); border-bottom: 1px solid var(--af-border); font-size: var(--af-text-sm); }
 .af-replay-bar .name { flex: 0 1 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

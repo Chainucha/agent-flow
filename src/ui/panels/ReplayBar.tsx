@@ -1,19 +1,10 @@
 // Replay controls shown above the canvas while a saved run is replayed. Nothing is executed.
-import { useEffect } from 'react'
 import { Button, clock } from '../components/primitives.tsx'
 import { useApp, useFlowView } from '../state/app-context.tsx'
 
 export function ReplayBar() {
   const { client, viewStore } = useApp()
   const flow = useFlowView()
-  const replaying = flow.mode === 'replay'
-  // No agent of a saved run is live: “Active” would leave the board empty. It is back after the replay.
-  useEffect(() => {
-    if (!replaying) return
-    const { activeOnly } = viewStore.get().filters
-    viewStore.setFilters({ activeOnly: false })
-    return () => viewStore.setFilters({ activeOnly })
-  }, [replaying, viewStore])
   if (flow.mode !== 'replay' || !flow.replay) return null
   const { cursor, total, runId } = flow.replay
   const current = flow.events[flow.events.length - 1]

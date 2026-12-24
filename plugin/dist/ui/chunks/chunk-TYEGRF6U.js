@@ -7890,8 +7890,8 @@ function TabStrip({ tabs, value, onChange, fill, label, panelId }) {
     tab.badge ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-chip", style: { marginLeft: 6 }, children: tab.badge }) : null
   ] }, tab.id)) }) });
 }
-function Segmented({ value, onChange, options, ariaLabel }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
+function Segmented({ value, onChange, options, ariaLabel, disabled }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { disabled, type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
 }
 function Switch3({ checked, onChange, label, title }) {
   return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("label", { className: "af-ui-switch-row", title, children: [
@@ -10731,8 +10731,10 @@ function useFlowView() {
   return (0, import_react8.useSyncExternalStore)(client.subscribe, client.getView);
 }
 function useViewState() {
-  const { viewStore } = useApp();
-  return (0, import_react8.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
+  const { client, viewStore } = useApp();
+  const view = (0, import_react8.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
+  const replaying = (0, import_react8.useSyncExternalStore)(client.subscribe, () => client.getView().mode === "replay");
+  return (0, import_react8.useMemo)(() => replaying && view.filters.activeOnly ? { ...view, filters: { ...view.filters, activeOnly: false } } : view, [view, replaying]);
 }
 var LABELS = {
   "terminal.focus": "Open terminal",

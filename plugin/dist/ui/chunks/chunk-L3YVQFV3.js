@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-5F6N5HDF.js";
+} from "./chunk-UQPYJJFD.js";
 import {
   followRow
 } from "./chunk-3EX4BZDP.js";
@@ -21,7 +21,7 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-X6DLXWGX.js";
+} from "./chunk-TYEGRF6U.js";
 
 // src/ui/state/view-store.ts
 var CLOSED_AT_FIRST = /* @__PURE__ */ new Set(["finished", "projects", "runs", "tasks", "resources"]);

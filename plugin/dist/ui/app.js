@@ -2,10 +2,10 @@ import {
   MAX_PROMPT,
   buildParallelPrompt,
   useLaunchBlocked
-} from "./chunks/chunk-IJENCQRB.js";
+} from "./chunks/chunk-MXT77QYR.js";
 import {
   AgentLogo
-} from "./chunks/chunk-EONGLGZB.js";
+} from "./chunks/chunk-KGX5QYCS.js";
 import {
   FINISHED_CARD,
   FINISHED_GROUP_MIN,
@@ -52,14 +52,14 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-ASA57X4G.js";
+} from "./chunks/chunk-L3YVQFV3.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-5F6N5HDF.js";
+} from "./chunks/chunk-UQPYJJFD.js";
 import {
   closeInspector,
   isGivingFocusBack,
@@ -70,8 +70,8 @@ import {
 } from "./chunks/chunk-3EX4BZDP.js";
 import {
   Select
-} from "./chunks/chunk-B5GBJTGH.js";
-import "./chunks/chunk-2CEUFMJ6.js";
+} from "./chunks/chunk-MDVKGL5Y.js";
+import "./chunks/chunk-NJXA5ZYB.js";
 import {
   AppProvider,
   Button,
@@ -120,7 +120,7 @@ import {
   useNow,
   useToasts,
   useViewState
-} from "./chunks/chunk-X6DLXWGX.js";
+} from "./chunks/chunk-TYEGRF6U.js";
 
 // node_modules/scheduler/cjs/scheduler.production.js
 var require_scheduler_production = __commonJS({
@@ -14016,7 +14016,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState25 = React.useState;
-    var useEffect22 = React.useEffect;
+    var useEffect21 = React.useEffect;
     var useLayoutEffect6 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
@@ -14029,7 +14029,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect22(
+      useEffect21(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -14092,7 +14092,7 @@ var require_with_selector_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
     var useRef15 = React.useRef;
-    var useEffect22 = React.useEffect;
+    var useEffect21 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
@@ -14136,7 +14136,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect22(
+      useEffect21(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -17661,7 +17661,7 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react48 = __toESM(require_react(), 1);
+var import_react47 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
@@ -26957,17 +26957,17 @@ function lazyNamed(load, name) {
   Lazy.displayName = `Lazy(${name})`;
   return Lazy;
 }
-var dialogs = () => import("./chunks/ActionDialogs-SF62W4SE.js");
+var dialogs = () => import("./chunks/ActionDialogs-AAKYCKST.js");
 var RetryDialog = lazyNamed(dialogs, "RetryDialog");
 var TaskDialog = lazyNamed(dialogs, "TaskDialog");
 var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
 var MessageDialog = lazyNamed(dialogs, "MessageDialog");
 var GateDialog = lazyNamed(dialogs, "GateDialog");
-var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-IFUR2ZOF.js"), "LabelsDialog");
-var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-3I5SKACT.js"), "ProjectsDialog");
-var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-N4EJIZ3I.js"), "LaunchRunDialog");
-var GitPanel = lazyNamed(() => import("./chunks/GitPanel-V74KUJZD.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-TMFNCOUH.js"), "BottomPanel");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-DZLNWZT2.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-QXELFLTQ.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-ZSJGENOB.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-ZOWEKUH2.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-6IUXU66K.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -29182,11 +29182,13 @@ function CostEstimate({ tokens, model }) {
 // src/ui/panels/inspector/DecisionCard.tsx
 var import_react26 = __toESM(require_react(), 1);
 var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
+var drafts = /* @__PURE__ */ new Map();
 function DecisionCard({ gate, action }) {
   const { runCommand } = useApp();
-  const [text, setText] = (0, import_react26.useState)("");
+  const [text, setText] = (0, import_react26.useState)(drafts.get(gate.id) ?? "");
   const [sent, setSent] = (0, import_react26.useState)(null);
   const card = (0, import_react26.useRef)(null);
+  const field = (0, import_react26.useRef)(null);
   const open = gate.status === "pending";
   const answer = open ? sent : gate.resolution;
   const waits = open && sent === null;
@@ -29196,9 +29198,15 @@ function DecisionCard({ gate, action }) {
     if (could.current && !canAnswer && document.activeElement === document.body) card.current?.focus();
     could.current = canAnswer;
   }, [canAnswer]);
+  (0, import_react26.useLayoutEffect)(() => {
+    const end = field.current?.value.length ?? 0;
+    field.current?.setSelectionRange(end, end);
+  }, []);
   const send = async () => {
     const response = await runCommand("gate.resolve", { ...action.params, resolution: text });
-    if (response?.ok) setSent(text);
+    if (!response?.ok) return;
+    drafts.delete(gate.id);
+    setSent(text);
   };
   const note = waits ? action ? action.reason : "Agent Flow cannot answer this one, because it does not know which task it belongs to. Answer it in the run\u2019s coordinator." : open ? "Sent. It leaves \u201CNeeds you\u201D when Orca has it." : answer === null ? "Closed without an answer." : null;
   return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("section", { ref: card, tabIndex: -1, className: "af-pending af-decision", "data-settled": !waits || void 0, "aria-labelledby": "af-decision-title af-decision-question", "aria-describedby": "af-decision-note", children: [
@@ -29217,12 +29225,16 @@ function DecisionCard({ gate, action }) {
       /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Field, { label: "Your answer", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
         "textarea",
         {
+          ref: field,
           className: "af-textarea",
           rows: 3,
           maxLength: 4e3,
           value: text,
           "aria-describedby": "af-decision-question",
-          onChange: (e) => setText(e.target.value),
+          onChange: (e) => {
+            setText(e.target.value);
+            drafts.set(gate.id, e.target.value);
+          },
           onKeyDown: (e) => e.key === "Escape" && card.current?.focus()
         }
       ) }),
@@ -29758,12 +29770,12 @@ function ChatLoading() {
 // src/ui/chat/LazyAgentChat.tsx
 var import_react35 = __toESM(require_react(), 1);
 var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-VWEEYNT7.js").then((m) => ({ default: m.AgentChat })));
+var AgentChatImpl = (0, import_react35.lazy)(() => import("./chunks/AgentChat-AW5WU2JM.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(import_react35.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-VWEEYNT7.js");
+  void import("./chunks/AgentChat-AW5WU2JM.js");
 }
 
 // src/ui/chat/last-output.ts
@@ -30535,18 +30547,10 @@ function CompactInspector() {
 }
 
 // src/ui/panels/ReplayBar.tsx
-var import_react41 = __toESM(require_react(), 1);
 var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 function ReplayBar() {
   const { client, viewStore } = useApp();
   const flow = useFlowView();
-  const replaying = flow.mode === "replay";
-  (0, import_react41.useEffect)(() => {
-    if (!replaying) return;
-    const { activeOnly } = viewStore.get().filters;
-    viewStore.setFilters({ activeOnly: false });
-    return () => viewStore.setFilters({ activeOnly });
-  }, [replaying, viewStore]);
   if (flow.mode !== "replay" || !flow.replay) return null;
   const { cursor, total, runId } = flow.replay;
   const current = flow.events[flow.events.length - 1];
@@ -30668,16 +30672,16 @@ function Line({ control, status, label, meta, pressed, current, onClick }) {
 }
 
 // src/ui/state/search.ts
-var import_react42 = __toESM(require_react(), 1);
+var import_react41 = __toESM(require_react(), 1);
 function openSearch(viewStore, compact) {
   if (compact) viewStore.set({ compactView: "agents", selectedId: null });
   else viewStore.setPanels({ left: true });
   requestAnimationFrame(() => document.querySelector(".af-side-find input")?.select());
 }
 function useSearchKey(viewStore, compact) {
-  (0, import_react42.useEffect)(() => {
+  (0, import_react41.useEffect)(() => {
     const onKey = (event) => {
-      if (event.key !== "/" || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector("[role=dialog]")) return;
+      if (event.key !== "/" || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector("[role=dialog]:not(.af-star)")) return;
       event.preventDefault();
       openSearch(viewStore, compact);
     };
@@ -30783,17 +30787,18 @@ function RunSummaryChip({ runId }) {
 }
 
 // src/ui/panels/toolbar/MoreMenu.tsx
-var import_react43 = __toESM(require_react(), 1);
+var import_react42 = __toESM(require_react(), 1);
 var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 function MoreMenu({ level, actions }) {
   const { viewStore } = useApp();
   const view = useViewState();
+  const replaying = useFlowView().mode === "replay";
   const projects = useProjectList();
   const choice = (label, on, onSelect) => ({ label, icon: on ? "check" : void 0, onSelect });
   const groups = [];
   if (level >= 5)
     groups.push([
-      choice("Active agents only", view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })),
+      { ...choice("Active agents only", view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
       choice("All agents", !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false }))
     ]);
   if (level >= 3) {
@@ -30814,7 +30819,7 @@ function MoreMenu({ level, actions }) {
   groups.push(actions.map(({ title, icon, onClick, pressed, disabled }) => ({ label: title, icon: pressed ? "check" : icon, disabled, onSelect: onClick })));
   return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
-var MoreTrigger = (0, import_react43.forwardRef)(function MoreTrigger2(props, ref) {
+var MoreTrigger = (0, import_react42.forwardRef)(function MoreTrigger2(props, ref) {
   return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Icon, { name: "more", size: 15 }) });
 });
 
@@ -30859,14 +30864,14 @@ function useToolbarActions(onFit) {
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
-var import_react44 = __toESM(require_react(), 1);
+var import_react43 = __toESM(require_react(), 1);
 var MAX_FIT = 6;
 function useToolbarFit(content) {
-  const ref = (0, import_react44.useRef)(null);
-  const [width, setWidth] = (0, import_react44.useState)(0);
-  const [fit, setFit] = (0, import_react44.useState)({ key: "", level: 0 });
+  const ref = (0, import_react43.useRef)(null);
+  const [width, setWidth] = (0, import_react43.useState)(0);
+  const [fit, setFit] = (0, import_react43.useState)({ key: "", level: 0 });
   const key = `${width}|${content}`;
-  (0, import_react44.useLayoutEffect)(() => {
+  (0, import_react43.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth));
@@ -30874,7 +30879,7 @@ function useToolbarFit(content) {
     setWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
-  (0, import_react44.useLayoutEffect)(() => {
+  (0, import_react43.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element || !width) return;
     if (fit.key !== key) setFit({ key, level: 0 });
@@ -30936,6 +30941,7 @@ function Toolbar({ onFit }) {
       Segmented,
       {
         ariaLabel: "Which agents",
+        disabled: flow.mode === "replay",
         value: view.filters.activeOnly ? "active" : "all",
         onChange: (v) => viewStore.setFilters({ activeOnly: v === "active" }),
         options: [
@@ -30957,7 +30963,7 @@ function Toolbar({ onFit }) {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react45 = __toESM(require_react(), 1);
+var import_react44 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -30999,12 +31005,12 @@ var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react45.useRef)(null);
-  const queue = (0, import_react45.useRef)([]);
-  const timer2 = (0, import_react45.useRef)(null);
-  const [polite, setPolite] = (0, import_react45.useState)("");
-  const [urgent, setUrgent] = (0, import_react45.useState)("");
-  (0, import_react45.useEffect)(() => {
+  const previous = (0, import_react44.useRef)(null);
+  const queue = (0, import_react44.useRef)([]);
+  const timer2 = (0, import_react44.useRef)(null);
+  const [polite, setPolite] = (0, import_react44.useState)("");
+  const [urgent, setUrgent] = (0, import_react44.useState)("");
+  (0, import_react44.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -31021,8 +31027,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react45.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react45.useEffect)(() => {
+  (0, import_react44.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react44.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -31037,13 +31043,13 @@ function LiveAnnouncer() {
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react46 = __toESM(require_react(), 1);
+var import_react45 = __toESM(require_react(), 1);
 var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react46.useState)(null);
-  (0, import_react46.useEffect)(() => {
+  const [url, setUrl] = (0, import_react45.useState)(null);
+  (0, import_react45.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -31083,7 +31089,7 @@ function StarPrompt() {
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react47 = __toESM(require_react(), 1);
+var import_react46 = __toESM(require_react(), 1);
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
@@ -31096,9 +31102,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react47.useState)(null);
-  const [busy, setBusy] = (0, import_react47.useState)(false);
-  (0, import_react47.useEffect)(() => {
+  const [info, setInfo] = (0, import_react46.useState)(null);
+  const [busy, setBusy] = (0, import_react46.useState)(false);
+  (0, import_react46.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -31699,7 +31705,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(import_react48.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(import_react47.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(App, {}) }) })
   );
 }
 void boot();

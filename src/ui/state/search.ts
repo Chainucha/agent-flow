@@ -13,7 +13,7 @@ export function openSearch(viewStore: ViewStore, compact: boolean): void {
 export function useSearchKey(viewStore: ViewStore, compact: boolean): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector('[role=dialog]')) return
+      if (event.key !== '/' || event.defaultPrevented || isTypingTarget(event.target) || document.querySelector('[role=dialog]:not(.af-star)')) return
       event.preventDefault()
       openSearch(viewStore, compact)
     }

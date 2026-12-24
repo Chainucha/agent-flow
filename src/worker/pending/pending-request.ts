@@ -8,10 +8,9 @@ import { RISKY_CHOICE, type PendingQuestion, type PendingRequest } from '../../s
 import { redactAndTruncate } from '../../shared/redact.ts'
 import type { WorkerContext } from '../context.ts'
 import { chatSessionIdFromPaneKey, isChatOnly } from '../agents/chat-session.ts'
-import { parseScreenMenu, type ScreenMenu } from './screen-choices.ts'
+import { parseScreenMenu, SCREEN_LINES, type ScreenMenu } from './screen-choices.ts'
 import { openToolUses, type OpenToolUse } from './transcript-pending.ts'
 
-const SCREEN_LINES = 60
 const VERIFY_AFTER_MS = 700
 
 type Deps = {
@@ -44,17 +43,42 @@ function subjectOf(tool: OpenToolUse): string | null {
   return typeof pick === 'string' ? pick : null
 }
 
-const COMPARED = 60
 /** A terminal wraps long text wherever its window ends. */
 const squeeze = (text: string) => text.replace(/\s+/g, '')
 
-/** How much of the prompt on screen is about this call: 0 when it does not mention it. */
+/**
+ * How much of the prompt on screen is about this call: 0 when it does not show all of it, since calls often start or
+ * end alike. A subagent's prompt can contain its parent's Agent call, which never asks by itself.
+ */
 function mentioned(tool: OpenToolUse, prompt: string): number {
-  const questions = tool.name === 'AskUserQuestion' ? questionsOf(tool).map((q) => q.question) : []
-  const subject = subjectOf(tool)
+  if (tool.name === 'Agent' || tool.name === 'Task') return 0
+  const asked = tool.name === 'AskUserQuestion' && Array.isArray(tool.input.questions) ? (tool.input.questions as Record<string, unknown>[]).map((q) => String(q?.question ?? '')) : []
   const path = tool.input.file_path ?? tool.input.path
-  const names = [...questions, subject ?? tool.name.split('__').pop()!, ...(typeof path === 'string' ? [path.split(/[\\/]/).pop()!] : [])].map(squeeze).filter(Boolean)
-  return Math.max(0, ...names.map((name) => (prompt.includes(name.slice(0, COMPARED)) || prompt.includes(name.slice(-COMPARED)) ? name.length : 0)))
+  const names = [...asked, subjectOf(tool) ?? tool.name.split('__').pop()!, ...(typeof path === 'string' ? [path.split(/[\\/]/).pop()!] : [])].map(squeeze)
+  return Math.max(0, ...names.map((name) => (prompt.includes(name) ? name.length : 0)))
+}
+
+/** `text` with the terminal's line breaks inside `part` undone, so that a secret cut in two is still seen as one. */
+function unwrap(text: string, part: string): string {
+  const wanted = squeeze(part)
+  const start = wanted ? squeeze(text).indexOf(wanted) : -1
+  if (start < 0) return text
+  const at = [...text.matchAll(/\S/g)].map((match) => match.index)
+  return text.slice(0, at[start]) + part.trim() + text.slice(at[start + wanted.length - 1] + 1)
+}
+
+const MAX_TITLE = 200
+const MAX_DETAIL = 4000
+
+/**
+ * What the choices are about, in the terminal's words: they are what gets allowed. The transcript can only name the
+ * tool, because another agent in the same terminal may ask for something that looks like one of its calls.
+ */
+function detailOf(menu: ScreenMenu, tool: OpenToolUse | null): string | null {
+  const inTitle = !tool && (menu.question?.length ?? 0) <= MAX_TITLE
+  const text = inTitle ? menu.subject : tool ? menu.context.replace(/(?:^|\n)[^\n]*\?$/, '') : menu.context
+  const said = redactAndTruncate(unwrap(text, (tool && subjectOf(tool)) ?? ''), MAX_DETAIL)
+  return [said, menu.cut ? 'This may not be the whole question. Check the agent’s terminal.' : ''].filter(Boolean).join('\n\n') || null
 }
 
 type Asked = { tool: OpenToolUse | null; menu: ScreenMenu | null; error: string | null; fingerprint: string | null }
@@ -71,7 +95,7 @@ async function readAsked(deps: Deps, agent: AgentRecord): Promise<Asked> {
   const prompt = squeeze(menu.context)
   const [best] = tools.map((tool) => ({ tool, score: mentioned(tool, prompt) })).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score)
   const tool = best?.tool ?? null
-  const fingerprint = createHash('sha1').update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.context])).digest('hex').slice(0, 16)
+  const fingerprint = createHash('sha1').update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.identity])).digest('hex').slice(0, 16)
   return { tool, menu, error, fingerprint }
 }
 
@@ -105,7 +129,7 @@ export async function readPending(deps: Deps, agent: AgentRecord): Promise<Pendi
   if (!tool && !menu) return null
   const kind = tool?.name === 'AskUserQuestion' ? 'question' : tool ? 'permission' : 'menu'
   const choices = (menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }))
-  const title = kind === 'question' ? 'Asks you a question' : kind === 'permission' ? `Wants to use ${tool!.name}` : redactAndTruncate(menu?.question ?? 'Waiting for your choice', 200)
+  const title = kind === 'question' ? 'Asks you a question' : kind === 'permission' ? `Wants to use ${tool!.name}` : redactAndTruncate(menu?.question ?? 'Waiting for your choice', MAX_TITLE)
   let answer: PendingRequest['answer'] = { can: true }
   if (!choices.length) {
     answer = isChatOnly(agent)
@@ -117,7 +141,7 @@ export async function readPending(deps: Deps, agent: AgentRecord): Promise<Pendi
   return {
     kind,
     title,
-    detail: kind === 'question' ? null : tool ? redacted(subjectOf(tool)) : redacted(menu?.subject ?? null),
+    detail: kind === 'question' ? null : menu ? detailOf(menu, tool) : redacted(subjectOf(tool!)),
     questions: tool && kind === 'question' ? questionsOf(tool) : [],
     choices,
     target: fingerprint ? { kind: 'terminal', fingerprint } : null,

@@ -2,19 +2,20 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import { Menu, type MenuEntry } from '../../components/ui/Menu.tsx'
-import { useApp, useViewState } from '../../state/app-context.tsx'
+import { useApp, useFlowView, useViewState } from '../../state/app-context.tsx'
 import { useProjectList } from '../ProjectPicker.tsx'
 import type { ToolbarAction } from './use-toolbar-actions.tsx'
 
 export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAction[] }) {
   const { viewStore } = useApp()
   const view = useViewState()
+  const replaying = useFlowView().mode === 'replay'
   const projects = useProjectList()
-  const choice = (label: string, on: boolean, onSelect: () => void): MenuEntry => ({ label, icon: on ? 'check' : undefined, onSelect })
+  const choice = (label: string, on: boolean, onSelect: () => void) => ({ label, icon: on ? 'check' : undefined, onSelect })
   const groups: MenuEntry[][] = []
   if (level >= 5)
     groups.push([
-      choice('Active agents only', view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })),
+      { ...choice('Active agents only', view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
       choice('All agents', !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false }))
     ])
   if (level >= 3) {

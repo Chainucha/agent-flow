@@ -1818,7 +1818,7 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-main:has(.af-scroll-chat .af-toasts) > .af-toasts {
   display: none;
 }
-:root:has([role=dialog]) .af-app > .af-main > .af-toasts {
+:root:has([role=dialog]:not(.af-star)) .af-app > .af-main > .af-toasts {
   display: grid;
   position: fixed;
   inset: 8px auto auto 8px;

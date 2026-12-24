@@ -65,6 +65,7 @@ export function Toolbar({ onFit }: { onFit?: () => void }) {
       {level < 5 ? (
         <Segmented
           ariaLabel="Which agents"
+          disabled={flow.mode === 'replay'}
           value={view.filters.activeOnly ? 'active' : 'all'}
           onChange={(v) => viewStore.setFilters({ activeOnly: v === 'active' })}
           options={[

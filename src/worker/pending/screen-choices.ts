@@ -8,6 +8,10 @@ export type ScreenMenu = {
   context: string
   /** The context without the question; empty when the question is all of it. */
   subject: string
+  /** The prompt's first line was not found: it may say more than `context`. */
+  cut: boolean
+  /** What makes this prompt another one: its words, or everything read above the choices when they may be cut. */
+  identity: string
   choices: { key: string; label: string }[]
 }
 
@@ -17,9 +21,18 @@ const MAX_LINES_AFTER = 6
 const MAX_QUESTION_LINES = 3
 /** Without a border above it, a prompt is the paragraph over the choices and this many more. */
 const MORE_PARAGRAPHS = 2
-const BORDER = /^[╭┌├]?[─━═]{3,}/
+/** At the edge of the window only: a command may contain lines like these, and prompts indent it. */
+const BORDER = /^[╭┌]?[─━═]{3,}/
+const BOX_END = /^[╰└]/
+/** How a prompt without a border starts (Codex: "Would you like to run the following command?"). */
+const OPENER = /^(?:would you like to|do you want to|allow)\b.*\?$/i
+/** Agents blink these in front of what they are doing. */
+const BULLET = /^[•◦●○◉∙·✢✳✶✻✽⏺\u2800-\u28ff]\s*/
 /** "Working… (12s · esc to interrupt)" changes every second and is not part of the prompt. */
 const CLOCK = /\b\d+s\b.*\binterrupt\b/i
+
+/** How much of the terminal is read. */
+export const SCREEN_LINES = 60
 
 /** Box-drawing borders and padding removed, so a line can be read as text. */
 function clean(line: string): string {
@@ -55,28 +68,50 @@ export function parseScreenMenu(rawLines: string[]): ScreenMenu | null {
   }
   if (found.length < 2 || found[0].key !== 1) return null
   const questionLines: string[] = []
+  let questionTop = first
   for (let i = first - 1; i >= 0 && questionLines.length < MAX_QUESTION_LINES; i--) {
     if (!lines[i]) {
       if (questionLines.length) break
       continue
     }
     questionLines.unshift(lines[i])
+    questionTop = i
   }
   const question = questionLines.join(' ').trim() || null
   const choices = found.map((option) => ({ key: String(option.key), label: option.label }))
-  const above = promptAbove(rawLines, lines, first)
-  return { question, context: above.join('\n'), subject: above.slice(0, -questionLines.length || undefined).join('\n'), choices }
+  const start = promptStart(rawLines, lines, first, questionTop)
+  const top = start ?? lastParagraphs(lines, first)
+  const said = (from: number) => lines.slice(from, first).filter((line) => line && !CLOCK.test(line))
+  const above = said(top)
+  // Shorter than what was asked for: the terminal has nothing above it.
+  const cut = start === null && (top > 0 || rawLines.length >= SCREEN_LINES)
+  return {
+    question,
+    context: above.join('\n'),
+    subject: above.slice(0, -questionLines.length || undefined).join('\n'),
+    cut,
+    identity: (cut ? said(0).map((line) => line.replace(BULLET, '')) : above).join('\n'),
+    choices
+  }
 }
 
-/** The prompt's own lines above the choices: from its top border, or the last few paragraphs when it has none. */
-function promptAbove(rawLines: string[], lines: string[], first: number): string[] {
-  let top = first
-  while (top > 0 && !BORDER.test(stripAnsi(rawLines[top - 1]).trim())) top--
-  if (top === 0) {
-    top = first
-    for (let paragraphs = 0; top > 0; top--) {
-      if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break
-    }
+/** The first line of the prompt above the choices, or null when nothing on the screen marks it. */
+function promptStart(rawLines: string[], lines: string[], first: number, questionTop: number): number | null {
+  for (let i = first - 1; i >= 0; i--) {
+    const raw = stripAnsi(rawLines[i])
+    // A box that ends above the choices holds something else, like the agent's start-up banner.
+    if (BOX_END.test(raw)) break
+    if (BORDER.test(raw)) return i + 1
   }
-  return lines.slice(top, first).filter((line) => line && !CLOCK.test(line))
+  // The highest one: showing an older line too is better than hiding a part of the command.
+  const opener = lines.findIndex((line, i) => i < questionTop && OPENER.test(line))
+  return opener < 0 ? null : opener
+}
+
+function lastParagraphs(lines: string[], first: number): number {
+  let top = first
+  for (let paragraphs = 0; top > 0; top--) {
+    if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break
+  }
+  return top
 }

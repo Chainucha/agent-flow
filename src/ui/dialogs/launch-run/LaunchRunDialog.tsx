@@ -30,6 +30,8 @@ export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWor
   const [chosenWorkspace, setWorkspace] = useState<string | null>(null)
   // Where the person is right now, then where they started the last run.
   const [suggested] = useState(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? '']?.workspaceId, loadWorkspace()])
+  // Kept: the newest workspace may become another one while the person types.
+  const [firstSuggested, setFirstSuggested] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -50,7 +52,8 @@ export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWor
   }, [client])
 
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))
-  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested])
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, firstSuggested, ...suggested])
+  if (!firstSuggested && workspaceId) setFirstSuggested(workspaceId)
   const workers = team.agents.filter((id) => id !== team.primary)
   const plan = { prompt, primary: team.primary, workers }
   const built = buildTeamPrompt(plan)
