@@ -210,6 +210,6 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
     { name: 'Tap a card: the inspector covers the board', act: () => b.clickCard('Worker: docs'), expect: `!!T.tab('Chat')` },
     { name: 'Esc closes it, and the keyboard is on the card', act: () => b.key('Escape'), expect: `!T.tab('Chat') && (document.activeElement.getAttribute('aria-label') || '').includes('Worker: docs')` },
     { name: 'Back to the list: the search is still there', act: () => b.click('radio', /^Agents/), expect: `T.label('Find an agent').value === 'docs' && T.all('.af-list-row').length === 1 && !T.css('.react-flow')` },
-    { name: 'The focused agent is answered: focus moves on', act: async () => { b.evaluate(`(T.css('.af-list-row').focus(), true)`); await server.setAgentState('w_block', 'working') }, expect: `!T.css('#af-section-attention') && document.activeElement.closest('.af-side-section') && T.css('#af-section-working').innerText.includes('Worker: docs')`, settle: 3000 }
+    { name: 'The focused agent is answered: focus goes with it', act: async () => { b.evaluate(`(T.css('.af-list-row').focus(), true)`); await server.setAgentState('w_block', 'working') }, expect: `!T.css('#af-section-attention') && document.activeElement.dataset.row === 'w_block' && !!document.activeElement.closest('#af-section-working')`, settle: 3000 }
   ]
 }

@@ -13,14 +13,15 @@ type SectionProps = { id: SectionId; count: number; open: boolean; onOpen: (open
 export function Section({ id, count, open, onOpen, children }: SectionProps) {
   const title = sectionTitle(id)
   const element = useRef<HTMLElement>(null)
-  // "Needs you" and "Waiting" leave with their last row. If the keyboard was there, it goes to the next header.
+  // "Needs you" and "Waiting" leave with their last row. If the keyboard was there, it goes to the next header, and
+  // from a row on to where that row went (useRowKeys).
   useLayoutEffect(() => {
     const section = element.current!
     return () => {
       if (!section.contains(document.activeElement)) return
-      const header = (section.nextElementSibling ?? section.previousElementSibling)?.querySelector('button')
-      if (header) return header.focus()
-      // It was the only one, as in a search: the group its row went to is drawn in this same update.
+      const next = [section.nextElementSibling, section.previousElementSibling].find((el) => el?.matches('.af-side-section'))
+      if (next) return next.querySelector('button')?.focus()
+      // It was the only one, as in a search. Another can be drawn in this same update.
       requestAnimationFrame(() => document.activeElement === document.body && document.querySelector<HTMLElement>('.af-side-section > h3 button')?.focus())
     }
   }, [])
@@ -44,14 +45,11 @@ type Control = ReturnType<RowKeys['control']>
 export type SideRow = { id: string; render: (control: Control) => ReactNode; /** Rows to show under it while it is open. */ under?: SideRow[] }
 
 /** `first` rows, then twenty more at a time. A new `resetKey` starts at the first rows again. */
-export function RowList({ section, rows, first = 8, resetKey = '', nested }: { section: SectionId; rows: SideRow[]; first?: number; resetKey?: string; nested?: Nested }) {
+export function RowList({ rows, first = 8, resetKey = '', nested }: { rows: SideRow[]; first?: number; resetKey?: string; nested?: Nested }) {
   const [page, setPage] = useState({ resetKey, limit: first })
   const limit = page.resetKey === resetKey ? page.limit : first
   const shown = rows.slice(0, limit)
-  const keys = useRowKeys(
-    shown.flatMap((row) => [row.id, ...(nested?.keys(row.id, row.under ?? []) ?? [])]),
-    () => document.querySelector<HTMLElement>(`#af-section-${section} > h3 button`)?.focus()
-  )
+  const keys = useRowKeys(shown.flatMap((row) => [row.id, ...(nested?.keys(row.id, row.under ?? []) ?? [])]))
   const left = rows.length - limit
   return (
     <div className="af-side-list">

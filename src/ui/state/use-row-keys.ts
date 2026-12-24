@@ -2,6 +2,7 @@
 // Usage: spread `list` on the element around the rows, and `control(key)` on each button in a row, the
 // main one first. Only the current row's buttons can be reached with Tab.
 import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { followRow } from './focus.ts'
 
 export type RowKeys = {
   list: {
@@ -16,13 +17,13 @@ export type RowKeys = {
 }
 
 /**
- * `keys` are the rows from top to bottom, each one unique. When the focused row goes away, focus moves
- * to the row that took its place; `onEmptied` runs when none is left (focus the list's header there).
+ * `keys` are the rows from top to bottom, each one unique. When the focused row goes away, focus follows it to
+ * another section of the sidebar, or stays on the list; in the bottom panel it moves to the row that took its place.
  */
-export function useRowKeys(keys: readonly string[], onEmptied?: () => void): RowKeys {
+export function useRowKeys(keys: readonly string[]): RowKeys {
   const element = useRef<HTMLElement | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const focused = useRef<{ key: string; index: number } | null>(null)
+  const focused = useRef<{ key: string; index: number; section: Element | null } | null>(null)
   const wanted = useRef<string | null>(null)
   const current = active !== null && keys.includes(active) ? active : keys[0]
 
@@ -48,9 +49,22 @@ export function useRowKeys(keys: readonly string[], onEmptied?: () => void): Row
       return
     }
     focused.current = null
-    if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)])
-    else onEmptied?.()
+    const list = element.current
+    if (last.section) followRow(last.key, last.section)
+    else if (list?.closest('.af-side')) {
+      list.tabIndex = -1
+      list.focus({ preventScroll: true })
+    } else if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)])
   })
+
+  // The last row of a section takes the whole list with it. Its new row is drawn in this same update, but not yet.
+  useLayoutEffect(
+    () => () => {
+      const last = focused.current
+      if (last?.section) queueMicrotask(() => followRow(last.key, last.section!))
+    },
+    []
+  )
 
   return {
     list: {
@@ -68,7 +82,7 @@ export function useRowKeys(keys: readonly string[], onEmptied?: () => void): Row
       onFocus: (event) => {
         const key = rowOf(event.target)
         if (key === null) return
-        focused.current = { key, index: keys.indexOf(key) }
+        focused.current = { key, index: keys.indexOf(key), section: event.currentTarget.closest('.af-side-section') }
         setActive(key)
       },
       onBlur: (event) => {

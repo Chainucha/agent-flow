@@ -45,7 +45,7 @@ export function Explorer() {
             {section(
               'projects',
               lists.projects.length ? (
-                <RowList section="projects" rows={lists.projects.map((p) => filterRow('projectKey', p.key, { status: p.live ? 'running' : 'idle', label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined }))} />
+                <RowList rows={lists.projects.map((p) => filterRow('projectKey', p.key, { status: p.live ? 'running' : 'idle', label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined }))} />
               ) : (
                 <p className="af-side-note">No projects yet.</p>
               )
@@ -53,7 +53,7 @@ export function Explorer() {
             {section(
               'runs',
               lists.runs.length ? (
-                <RowList section="runs" rows={lists.runs.map((run) => filterRow('runId', run.id, { status: run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state, label: run.objective, meta: `${run.taskCount}` }))} />
+                <RowList rows={lists.runs.map((run) => filterRow('runId', run.id, { status: run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state, label: run.objective, meta: `${run.taskCount}` }))} />
               ) : (
                 <p className="af-side-note">No orchestration runs.</p>
               )
@@ -62,7 +62,6 @@ export function Explorer() {
               'tasks',
               lists.tasks.length ? (
                 <RowList
-                  section="tasks"
                   rows={lists.tasks.map((task) => ({
                     id: task.id,
                     render: (control) => (

@@ -99,9 +99,9 @@ export function AgentSections({ groups, onHistory }: { groups: AgentGroups; onHi
     <>
       {filter}
       <MatchCount search={search} total={total} />
-      {groups.attention.length ? section('attention', <RowList section="attention" first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
-      {groups.working.length || !search ? section('working', groups.working.length ? <RowList section="working" nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
-      {groups.waiting.length ? section('waiting', <RowList section="waiting" nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
+      {groups.attention.length ? section('attention', <RowList first={5} resetKey={search} rows={groups.attention.map(attentionRow)} />) : null}
+      {groups.working.length || !search ? section('working', groups.working.length ? <RowList nested={nested} resetKey={search} rows={groups.working.map(agentRow)} /> : <p className="af-side-note">Nothing is running.</p>) : null}
+      {groups.waiting.length ? section('waiting', <RowList nested={nested} first={5} resetKey={search} rows={groups.waiting.map(agentRow)} />) : null}
       {groups.finished.length || !search ? section('finished', <FinishedList items={groups.finished} query={search} onQuery={(next) => viewStore.setFilters({ search: next })} bundle onOpen={open} currentId={view.selectedId} onHistory={onHistory} />) : null}
     </>
   )
