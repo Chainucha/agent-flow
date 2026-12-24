@@ -1743,7 +1743,14 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   padding: 10px 16px 14px;
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.af-form-hint {
+  margin-right: auto;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
 }
 .af-field {
   display: grid;

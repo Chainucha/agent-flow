@@ -11,6 +11,7 @@ import { Select } from '../../components/ui/Select.tsx'
 import { useApp, useFlowView } from '../../state/app-context.tsx'
 import { AgentPicker } from './AgentPicker.tsx'
 import { initialTeam, loadTeam, saveTeam } from './last-team.ts'
+import { keepTypedTask, loadWorkspace, saveWorkspace, stillNeeded, suggestWorkspace, typedTask } from './run-draft.ts'
 import { selectWhenLaunched } from './select-when-launched.ts'
 import { useLaunchBlocked } from './use-launch-blocked.ts'
 
@@ -18,15 +19,17 @@ const labelOf = (id: string) => TEAM_AGENTS.find((agent) => agent.id === id)?.la
 
 type Props = { prompt?: string; workspaceId?: string | null; onClose: () => void; onLaunched?: () => void }
 
-export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initialWorkspace, onClose, onLaunched }: Props) {
+export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace, onClose, onLaunched }: Props) {
   const { client, viewStore, runCommand } = useApp()
   const { state } = useFlowView()
   const blocked = useLaunchBlocked()
   const [statuses, setStatuses] = useState<TeamAgentStatus[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [team, setTeam] = useState({ agents: [] as string[], primary: '' })
-  const [prompt, setPrompt] = useState(initialPrompt)
-  const [chosenWorkspace, setWorkspace] = useState(initialWorkspace ?? '')
+  const [prompt, setPrompt] = useState(initialPrompt ?? typedTask())
+  const [chosenWorkspace, setWorkspace] = useState<string | null>(null)
+  // Where the person is right now, then where they started the last run.
+  const [suggested] = useState(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? '']?.workspaceId, loadWorkspace()])
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -47,14 +50,19 @@ export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initi
   }, [client])
 
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))
-  const workspaceId = worktrees.some((w) => w.id === chosenWorkspace) ? chosenWorkspace : ''
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested])
   const workers = team.agents.filter((id) => id !== team.primary)
   const plan = { prompt, primary: team.primary, workers }
   const built = buildTeamPrompt(plan)
   const tooLong = built.length - MAX_PROMPT
-  const ready = !blocked && !busy && Boolean(prompt.trim() && workspaceId && team.primary) && tooLong <= 0
+  const missing = blocked || !statuses ? null : stillNeeded({ prompt, primary: team.primary, workspaceId })
+  const ready = Boolean(statuses) && !blocked && !busy && !missing && tooLong <= 0
 
   const pick = (agents: string[]) => setTeam({ agents, primary: agents.includes(team.primary) ? team.primary : (agents[0] ?? '') })
+  const write = (text: string) => {
+    setPrompt(text)
+    if (initialPrompt === undefined) keepTypedTask(text)
+  }
   const launch = async () => {
     setBusy(true)
     try {
@@ -66,6 +74,8 @@ export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initi
       })
       if (!response?.ok) return
       saveTeam(team)
+      saveWorkspace(workspaceId)
+      if (initialPrompt === undefined) keepTypedTask('')
       selectWhenLaunched(client, viewStore, (response.result as { terminalId: string }).terminalId)
       onLaunched?.()
       onClose()
@@ -81,6 +91,7 @@ export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initi
       onClose={onClose}
       footer={
         <>
+          <span className="af-form-hint" role="status">{missing}</span>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" icon="play" disabled={!ready} onClick={() => void launch()}>
             Start run
@@ -91,7 +102,7 @@ export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initi
       {blocked ? <div className="af-note warn">{blocked}</div> : null}
       {loadError ? <div className="af-note warn" role="alert">Could not check which agents are available: {loadError}</div> : null}
       <Field label="What should the team do?">
-        <textarea className="af-textarea" aria-label="What should the team do?" rows={5} maxLength={MAX_PROMPT} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+        <textarea className="af-textarea" aria-label="What should the team do?" rows={5} maxLength={MAX_PROMPT} value={prompt} onChange={(e) => write(e.target.value)} />
       </Field>
       <div className="af-field">
         <span>Agents</span>
