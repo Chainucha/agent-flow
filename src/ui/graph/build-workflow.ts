@@ -8,7 +8,7 @@ import { isFinished, taskStatus } from './status.ts'
 import type { FlowEdge, FlowNode, Graph, VisualStatus } from './types.ts'
 import { matchesSearch, visibleTasks } from './visibility.ts'
 import { isCollapsed } from './build-hierarchy.ts'
-import { FINISHED_GROUP_MIN, finishedCardId, finishedTask, type Finished } from './finished.ts'
+import { FINISHED_GROUP_MIN, finishedCardId, finishedTask, oldRuns, type Finished } from './finished.ts'
 import type { BoardOptions } from './members.ts'
 
 /**
@@ -29,7 +29,8 @@ export function foldableTasks(tasks: TaskRecord[], state: FlowState, now: number
 export function buildWorkflow(state: FlowState, view: ViewState, activity: ActivityIndex, now: number, { foldFinished = true, keepId = null }: BoardOptions = {}): Graph {
   const nodes: FlowNode[] = []
   const edges: FlowEdge[] = []
-  const tasks = visibleTasks(state, view.filters, keepId)
+  const old = foldFinished && view.filters.runId === 'all' && !view.filters.activeOnly ? oldRuns(state, now, keepId) : null
+  const tasks = visibleTasks(state, view.filters, keepId).filter((task) => !old?.has(task.runId))
   const byRun = new Map<string, TaskRecord[]>()
   for (const task of tasks) {
     const list = byRun.get(task.runId)

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isSensitiveKey, redact, redactAndTruncate, redactLines, redactNullable, stripAnsi, truncate } from '../src/shared/redact.ts'
+import { isSensitiveKey, redact, redactAndTruncate, redactJson, redactLines, redactNullable, stripAnsi, truncate } from '../src/shared/redact.ts'
 
 describe('redact', () => {
   it('redacts Anthropic and OpenAI style keys', () => {
@@ -159,6 +159,79 @@ describe('redact: prose is not over-redacted', () => {
       'Notes on secrets: rotate weekly',
       'PWD=/home/user/project',
       'run --model opus --worktree new-child'
+    ]) assert.equal(redact(text), text)
+  })
+})
+
+describe('redact: tokens and logins of other tools', () => {
+  it('redacts GitLab, npm, Hugging Face and temporary AWS keys', () => {
+    assert.equal(redact('glpat-' + 'a1'.repeat(10)), '[redacted-token]')
+    assert.equal(redact('npm_' + 'a1'.repeat(18)), '[redacted-token]')
+    assert.equal(redact('hf_' + 'a1'.repeat(17)), '[redacted-token]')
+    assert.equal(redact('ASIA' + 'AB12'.repeat(4)), '[redacted-aws-key]')
+  })
+
+  it('redacts AWS secrets printed as a table', () => {
+    assert.equal(redact('aws_secret_access_key     wJalrXUtnFEMI/K7MDENG'), 'aws_secret_access_key     [redacted]')
+    assert.equal(redact('|  SecretAccessKey |  wJalrXUtnFEMI/K7MDENG  |'), '|  SecretAccessKey |  [redacted]  |')
+  })
+
+  it('redacts passwords in connection strings', () => {
+    assert.doesNotMatch(redact('Server=db;Uid=sa;Pwd=hunter22;'), /hunter22/)
+    assert.doesNotMatch(redact('DRIVER={SQL Server};UID=sa;PWD=hunter22'), /hunter22/)
+    assert.doesNotMatch(redact('AccountName=a;AccountKey=aHVudGVyMjI=;'), /aHVudGVy/)
+    assert.equal(redact('DB_PWD=hunter22'), 'DB_PWD=[redacted]')
+    assert.equal(redact('{"pwd":"hunter22"}'), '{"pwd":"[redacted]"}')
+  })
+
+  it('keeps PWD when it is the working directory', () => {
+    for (const text of ['PWD=/home/user/project', 'PWD=C:\\work\\project', 'OLDPWD=/home/user', '{"pwd":"/home/user"}', 'PWD=~/project', 'pwd=$(pwd)/dist']) assert.equal(redact(text), text)
+  })
+
+  it('redacts Basic logins and cookies', () => {
+    assert.equal(redact('Authorization: Basic YWRtaW46aHVudGVyMjI='), 'Authorization: Basic [redacted]')
+    assert.equal(redact('Cookie: session=abc123; theme=dark'), 'Cookie: [redacted]')
+    assert.equal(redact('set-cookie: id="a b"; HttpOnly'), 'set-cookie: [redacted]')
+    assert.equal(redact("curl -H 'Cookie: session=abc123' https://x.dev"), "curl -H 'Cookie: [redacted]' https://x.dev")
+    assert.equal(redact('{"cookie":"session=abc123"}'), '{"cookie":"[redacted]"}')
+  })
+
+  it('redacts passwords given to curl, mysql and net use', () => {
+    assert.equal(redact('curl -u admin:hunter22 https://x.dev'), 'curl -u [redacted] https://x.dev')
+    assert.equal(redact('curl -sSu "admin:hunter 22" https://x.dev'), 'curl -sSu [redacted] https://x.dev')
+    assert.equal(redact("curl https://x.dev --user='admin:hunter22'"), 'curl https://x.dev --user=[redacted]')
+    assert.equal(redact('curl https://x.dev \\\n  -u admin:hunter22'), 'curl https://x.dev \\\n  -u [redacted]')
+    assert.equal(redact('mysql -uroot -phunter22 shop'), 'mysql -uroot -p[redacted] shop')
+    assert.equal(redact("mysqldump -p'hunter 22' shop"), 'mysqldump -p[redacted] shop')
+    assert.equal(redact('net use \\\\srv\\c$ /user:SYN\\adm hunter22 /persistent:no'), 'net use \\\\srv\\c$ /user:SYN\\adm [redacted] /persistent:no')
+    assert.equal(redact('net use Z: \\\\srv\\c$ hunter22 /user:adm'), 'net use Z: \\\\srv\\c$ [redacted] /user:adm')
+  })
+
+  it('keeps a tool call valid JSON', () => {
+    for (const command of ['curl -u "admin:hunter22" https://x.dev', 'curl -u admin:hunter22', 'mysql -phunter22', 'net use \\\\srv\\c$ /user:adm hunter22', 'net use \\\\srv\\c$ /user:adm', "curl -H 'Authorization: Basic aHVudGVyMjI='", 'curl -b x -H "Cookie: a=hunter22"']) {
+      for (const text of [redactJson({ command, description: 'Map the drive' }), redact(JSON.stringify({ command, description: 'Map the drive' }))]) {
+        assert.doesNotMatch(text, /hunter22|aHVudGVy/, command)
+        assert.equal((JSON.parse(text) as { description: string }).description, 'Map the drive', command)
+      }
+    }
+    assert.deepEqual(JSON.parse(redactJson({ command: 'sqlcmd "Uid=sa;Pwd=hunter22"' })), { command: 'sqlcmd "Uid=sa;Pwd=[redacted]"' })
+  })
+
+  it('keeps commands and sentences without a secret', () => {
+    for (const text of [
+      'curl -o out.txt https://x.dev:8080/a',
+      'curl docs: -u takes a user name',
+      'docker run -u 1000:1000 -p 8080:80 nginx',
+      'docker run --name mysql -p3306:3306 mysql:8',
+      'mysql -u root -p shop',
+      'mysql -h db -P3306',
+      'net use \\\\srv\\share',
+      'net use Z: \\\\srv\\share /user:adm',
+      'net use Z: /delete',
+      'Basic authentication is off',
+      'Cookie: the banner is hidden',
+      'npm_config_registry and npm_lifecycle_event are set',
+      'accounts and keys'
     ]) assert.equal(redact(text), text)
   })
 })
