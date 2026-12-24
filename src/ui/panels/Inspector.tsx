@@ -2,7 +2,7 @@
 // marked unavailable, inferred ones are labelled as inferred.
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
-import { actionsFor, type EntityAction } from '../actions/entity-actions.ts'
+import { actionsFor, whyNoActions, type EntityAction } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
@@ -10,7 +10,7 @@ import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, asksYou, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
@@ -130,7 +130,9 @@ function questionTab(id: string | null, state: FlowState): Tab | null {
   const entity = resolveEntity(id, state)
   if (entity?.type === 'gate' || (entity?.type === 'task' && state.tasks[entity.id].state === 'FAILED')) return 'overview'
   const agent = entity?.type === 'agent' ? state.agents[entity.id] : undefined
-  return agent?.live && agent.state === 'blocked' ? 'output' : null
+  if (!agent) return null
+  if (asksYou(agent)) return 'output'
+  return failureOf(agent, state.tasks[agent.taskId ?? '']) ? 'overview' : null
 }
 
 function resolveEntity(id: string | null, state: FlowState): EntityRef | null {
@@ -240,8 +242,7 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
     requestFocus(agent.parentId)
   }
   const actions = useActions({ type: 'agent', id: agent.id }, state)
-  // Its task may have gone to another worker since: then nothing is left to do here.
-  const failed = !agent.live && (task ? task.state === 'FAILED' : agent.state === 'failed')
+  const failed = failureOf(agent, task)
   const cost = estimateCostUsd(agent.tokens, agent.model) != null
   const first: Fact[] = [
     ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
@@ -279,7 +280,7 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
     <>
       {failed ? (
         <div className="af-section">
-          <FailureCard title={task ? 'Its task failed' : 'This agent failed'} reason={failureReason(task)} actions={actions.filter((action) => ['retry', 'resume'].includes(action.id))} onChat={onChat} />
+          <FailureCard title={failed === 'task' ? 'Its task failed' : 'This agent failed'} reason={failed === 'task' ? failureReason(task) : null} actions={actions.filter((action) => ['retry', 'resume'].includes(action.id))} onChat={onChat} />
         </div>
       ) : null}
       {isSubagent && agent.parentId ? (
@@ -298,7 +299,7 @@ function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentR
           <div className="af-pre">{agent.description}</div>
         </div>
       ) : null}
-      {task ? <TaskText task={task} /> : null}
+      {task ? <TaskText task={task} reasonShown={failed === 'task'} /> : null}
       <MoreFacts facts={rest} unknown={[...first, ...rest].filter(([, value]) => value === null || value === '')} />
     </>
   )
@@ -340,7 +341,7 @@ function TaskOverview({ task, state, onChat }: OverviewProps & { task: TaskRecor
           ]}
         />
       </div>
-      <TaskText task={task} />
+      <TaskText task={task} reasonShown={task.state === 'FAILED'} />
       <MoreFacts facts={details} unknown={details.filter(([, value]) => value === null)} />
     </>
   )
@@ -348,15 +349,14 @@ function TaskOverview({ task, state, onChat }: OverviewProps & { task: TaskRecor
 
 const failureReason = (task: TaskRecord | undefined) => (task?.result?.message ? { text: task.result.message, detailKey: `result:${task.id}` } : null)
 
-/** What the task gave, and what it asked for. Why it failed is in the card at the top. */
-function TaskText({ task }: { task: TaskRecord }) {
-  const failed = task.state === 'FAILED'
+/** What the task gave, and what it asked for. `reasonShown`: why it failed is in the card at the top. */
+function TaskText({ task, reasonShown }: { task: TaskRecord; reasonShown: boolean }) {
   return (
     <>
-      {task.result && (!failed || task.result.filesModified.length) ? (
+      {task.result && (!reasonShown || task.result.filesModified.length) ? (
         <div className="af-section">
           <h4>Result {task.result.outcome ? <Chip tone={task.result.outcome === 'succeeded' ? 'success' : 'danger'}>{task.result.outcome}</Chip> : null}</h4>
-          {task.result.message && !failed ? <FullText preview={task.result.message} detailKey={`result:${task.id}`} bare /> : null}
+          {task.result.message && !reasonShown ? <FullText key={`result:${task.id}`} preview={task.result.message} detailKey={`result:${task.id}`} bare /> : null}
           {task.result.filesModified.length ? (
             <>
               <h4 style={{ marginTop: 8 }}>Files modified</h4>
@@ -365,7 +365,7 @@ function TaskText({ task }: { task: TaskRecord }) {
           ) : null}
         </div>
       ) : null}
-      {task.spec ? <FullText title="Spec and acceptance criteria" preview={task.spec} detailKey={`task:${task.id}`} /> : null}
+      {task.spec ? <FullText key={`task:${task.id}`} title="Spec and acceptance criteria" preview={task.spec} detailKey={`task:${task.id}`} /> : null}
     </>
   )
 }
@@ -424,7 +424,7 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
 
 function useActions(entity: EntityRef, state: FlowState): EntityAction[] {
   const { client } = useApp()
-  return actionsFor(entity, state, client.transport.kind === 'http' && state.capabilities.dashboardControls !== true)
+  return actionsFor(entity, state, whyNoActions(useFlowView(), client.transport.kind))
 }
 
 function Controls({ entity, state }: { entity: EntityRef; state: FlowState }) {

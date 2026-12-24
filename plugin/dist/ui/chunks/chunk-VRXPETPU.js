@@ -2299,6 +2299,13 @@ function taskStatus(task) {
   }
 }
 var asksYou = (agent) => agent.live && agent.state === "blocked";
+var CLOSED = ["DONE", "APPROVED", "MERGED", "CANCELLED", "FAILED"];
+function failureOf(agent, task) {
+  if (!task) return agent.state === "failed" ? "agent" : null;
+  if (task.assigneeAgentId !== agent.id) return null;
+  if (task.state === "FAILED") return agent.live ? null : "task";
+  return agent.state === "failed" && !CLOSED.includes(task.state) ? "agent" : null;
+}
 var STATUS_LABEL = {
   running: "Running",
   waiting: "Waiting",
@@ -10797,6 +10804,7 @@ export {
   agentStatus,
   taskStatus,
   asksYou,
+  failureOf,
   STATUS_LABEL,
   isAnimatedStatus,
   isFinished,

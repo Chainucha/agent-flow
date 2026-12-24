@@ -1,17 +1,14 @@
 // A text Orca reported. The worker sends only the start of a long one; the rest is loaded on request.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { newRequestId } from '../../../shared/commands.ts'
 import { Button } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
 
+/** Give it a `key` when the item can change: a load that ends late must not fill in for another one. */
 export function FullText({ title, preview, detailKey, bare }: { title?: string; preview: string; detailKey: string; bare?: boolean }) {
   const { client } = useApp()
   const [full, setFull] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    setFull(null)
-    setError(null)
-  }, [detailKey])
   const truncated = preview.endsWith('…')
   const load = async () => {
     const response = await client.transport.command({ requestId: newRequestId(), kind: 'entity.detail', params: { key: detailKey } })

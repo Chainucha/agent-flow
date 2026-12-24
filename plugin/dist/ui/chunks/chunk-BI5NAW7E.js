@@ -29,7 +29,7 @@ import {
   useId,
   useLayoutEffect2,
   usePortalRegistry
-} from "./chunk-BEQRT75Z.js";
+} from "./chunk-VRXPETPU.js";
 
 // node_modules/@radix-ui/react-select/dist/index.mjs
 var React = __toESM(require_react(), 1);
