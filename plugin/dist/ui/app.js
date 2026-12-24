@@ -65,7 +65,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-CVHPSM2Y.js";
+} from "./chunks/chunk-2V7LVZAW.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -26992,7 +26992,7 @@ var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-CHXA6TMG.js
 var ShortcutsDialog = lazyNamed(() => import("./chunks/ShortcutsDialog-IK7WE2DV.js"), "ShortcutsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-64DVS7ZQ.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-OTUEQMAO.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-QMCBZI4J.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-TSKIWT2A.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);

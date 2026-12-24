@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compareRuns, earlierFirst, runTotals } from '../src/ui/graph/compare-runs.ts'
+import type { TaskState } from '../src/shared/model.ts'
 import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
 const min = 60_000
@@ -47,8 +48,9 @@ test('the earlier run comes first, whichever was picked first', () => {
 })
 
 test('a cancelled or blocked task is not called failed', () => {
-  const run = (state: 'DONE' | 'CANCELLED' | 'BLOCKED') => ({ run: makeRun('r'), agents: [], tasks: [makeTask('t', { title: 'Docs', state })] })
+  const run = (state: TaskState) => ({ run: makeRun('r'), agents: [], tasks: [makeTask('t', { title: 'Docs', state })] })
   assert.equal(compareRuns(run('DONE'), run('CANCELLED'))[0].change, 'changed')
   assert.equal(compareRuns(run('BLOCKED'), run('DONE'))[0].change, 'changed')
   assert.equal(runTotals(run('BLOCKED')).failed, 0)
+  assert.equal(compareRuns(run('READY'), run('PENDING'))[0].change, 'same', 'both read "Ready"')
 })

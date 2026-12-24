@@ -1,6 +1,7 @@
 // Side-by-side comparison of two saved runs. Tasks are matched by their name (display name or
 // title, case- and space-insensitive); each row says what changed between the two runs.
 import type { AgentRecord, RunRecord, TaskRecord, TaskState } from '../../shared/model.ts'
+import { taskStatus } from './status.ts'
 
 export type ComparableRun = { run: RunRecord; tasks: TaskRecord[]; agents: AgentRecord[]; savedAt?: number }
 
@@ -35,7 +36,8 @@ function changeOf(a: CompareRow['a'], b: CompareRow['b']): RowChange {
   if (!b) return 'removed'
   if (a.state === 'FAILED' && OK.has(b.state)) return 'fixed'
   if (OK.has(a.state) && b.state === 'FAILED') return 'broke'
-  if (a.state !== b.state) return 'changed'
+  // As the cells say it: "Ready" twice is no change, whatever Orca calls it.
+  if (taskStatus(a) !== taskStatus(b)) return 'changed'
   if (a.durationMs != null && b.durationMs != null) {
     const diff = b.durationMs - a.durationMs
     if (Math.abs(diff) >= 30_000 && Math.abs(diff) / Math.max(a.durationMs, 1) >= SPEED_THRESHOLD) return diff > 0 ? 'slower' : 'faster'
@@ -43,7 +45,7 @@ function changeOf(a: CompareRow['a'], b: CompareRow['b']): RowChange {
   return 'same'
 }
 
-/** What changed only makes sense from the earlier run to the later one. */
+/** What changed only makes sense from the earlier run to the later one. Without both start times the order is a guess. */
 export function earlierFirst([a, b]: [ComparableRun, ComparableRun]): [ComparableRun, ComparableRun] {
   const at = ({ run, savedAt }: ComparableRun) => run.startedAt ?? run.endedAt ?? savedAt ?? 0
   return at(a) <= at(b) ? [a, b] : [b, a]

@@ -1301,7 +1301,7 @@ function formatCostUsd(usd) {
 
 // src/ui/graph/run-summary.ts
 var DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
-var FAILED = /* @__PURE__ */ new Set(["FAILED", "CANCELLED"]);
+var FAILED = /* @__PURE__ */ new Set(["FAILED"]);
 var RUNNING = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "RETRYING"]);
 function summarizeRun(state, runId, now) {
   const run = state.runs[runId];

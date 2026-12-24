@@ -14,7 +14,7 @@ import {
   singleRow,
   timelineEntries,
   useRowKeys
-} from "./chunk-CVHPSM2Y.js";
+} from "./chunk-2V7LVZAW.js";
 import "./chunk-HN2DOHH4.js";
 import "./chunk-ME2I4Y7J.js";
 import "./chunk-QASC44GJ.js";
@@ -66,7 +66,7 @@ function changeOf(a, b) {
   if (!b) return "removed";
   if (a.state === "FAILED" && OK.has(b.state)) return "fixed";
   if (OK.has(a.state) && b.state === "FAILED") return "broke";
-  if (a.state !== b.state) return "changed";
+  if (taskStatus(a) !== taskStatus(b)) return "changed";
   if (a.durationMs != null && b.durationMs != null) {
     const diff = b.durationMs - a.durationMs;
     if (Math.abs(diff) >= 3e4 && Math.abs(diff) / Math.max(a.durationMs, 1) >= SPEED_THRESHOLD) return diff > 0 ? "slower" : "faster";
@@ -162,9 +162,10 @@ function CompareRunsDialog({ runs, onClose }) {
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-muted", children: total(tb) })
       ] })
     ] }),
+    a.run.startedAt === null || b.run.startedAt === null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-note warn", children: "Orca did not report when both runs started, so which one came first is a guess." }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-muted af-small", children: [
       rows.length,
-      " tasks matched by name \xB7 ",
+      " tasks, matched by name \xB7 ",
       changed,
       " differ"
     ] }),
