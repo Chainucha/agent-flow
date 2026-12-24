@@ -243,3 +243,39 @@ describe('the Finished list', () => {
     assert.deepEqual(groups.map((g) => [g.title, g.items.map((i) => i.id)]), [['Last hour', ['a']], ['Earlier today', ['b']], ['Yesterday', ['c']], ['Older', ['d']]])
   })
 })
+
+describe('old runs leave the board', () => {
+  const setup = (endedAgo: number | null, run: Partial<Parameters<typeof makeRun>[1]> = {}, worker: Partial<AgentRecord> = {}) => {
+    const ago = endedAgo ?? 9 * HOUR
+    const state = stateOf(agent('lead:r', ago, { role: 'lead', runId: 'r', state: 'unknown' }), agent('w', ago, { role: 'worker', runId: 'r', taskId: 't', parentId: 'lead:r', attempt: 'over', ...worker }))
+    state.runs.r = makeRun('r', { state: 'completed', endedAt: endedAgo === null ? null : NOW - endedAgo, ...run })
+    state.tasks.t = makeTask('t', { runId: 'r', state: 'DONE', assigneeAgentId: 'w', completedAt: NOW - ago })
+    return state
+  }
+  const cards = (state: FlowState, filters: Partial<ViewState['filters']> = {}, options = {}) =>
+    (['hierarchy', 'workflow'] as const).map((mode) => {
+      const view = defaultView(false)
+      return buildRawGraph(state, [], { ...view, mode, filters: { ...view.filters, activeOnly: false, ...filters } }, NOW, options).nodes.some((node) => node.id === 'lead:r')
+    })
+
+  it('in both views, completed or failed', () => {
+    assert.deepEqual(cards(setup(3 * HOUR)), [false, false])
+    assert.deepEqual(cards(setup(3 * HOUR, { state: 'failed' })), [false, false])
+  })
+
+  it('not before two hours, and not while the run is open or has no end time', () => {
+    assert.deepEqual(cards(setup(HOUR)), [true, true])
+    assert.deepEqual(cards(setup(3 * HOUR, { state: 'active' })), [true, true])
+    assert.deepEqual(cards(setup(null)), [true, true])
+  })
+
+  it('not while one of its agents still works', () => {
+    assert.deepEqual(cards(setup(3 * HOUR, {}, { live: true, state: 'working', attempt: 'open' })), [true, true])
+  })
+
+  it('and come back when picked in the run list, opened, or replayed', () => {
+    assert.deepEqual(cards(setup(3 * HOUR), { runId: 'r' }), [true, true])
+    for (const keepId of ['lead:r', 'w', 't']) assert.deepEqual(cards(setup(3 * HOUR), {}, { keepId }), [true, true], keepId)
+    assert.deepEqual(cards(setup(3 * HOUR), {}, { foldFinished: false }), [true, true])
+  })
+})
