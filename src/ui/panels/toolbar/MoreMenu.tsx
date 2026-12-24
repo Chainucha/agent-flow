@@ -16,7 +16,7 @@ export function MoreMenu({ level, actions }: { level: number; actions: ToolbarAc
   if (level >= 5)
     groups.push([
       { ...choice('Active agents only', view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: true })), disabled: replaying },
-      choice('All agents', !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false }))
+      { ...choice('All agents', !view.filters.activeOnly, () => viewStore.setFilters({ activeOnly: false })), disabled: replaying }
     ])
   if (level >= 3) {
     groups.push([

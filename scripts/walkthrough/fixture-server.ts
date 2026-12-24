@@ -71,7 +71,7 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
           return { pending: { kind: 'question', title: 'Asks you a question', detail: null, choices: [], target: null, answer: { can: false, why: 'Orca does not let plugins answer chat sessions. Answer it in the chat in Orca.' }, questions: [
             { question: '[Test fixture] Which database?', header: 'Database', multiSelect: false, options: [{ label: 'Postgres', description: 'Relational, with migrations' }, { label: 'SQLite', description: 'One file, no server' }] }
           ] } }
-        return { pending: { kind: 'permission', title: 'Wants to use Bash', detail: 'npm run docs:build', questions: [], choices: [{ key: '1', label: 'Yes', risky: false }, { key: '2', label: "Yes, and don't ask again for npm run commands", risky: true }, { key: '3', label: 'No, and tell Claude what to do differently (esc)', risky: false }], target: { kind: 'terminal', fingerprint: '0123456789abcdef' }, answer: { can: true } } }
+        return { pending: { kind: 'menu', title: 'Do you want to proceed?', detail: 'Bash command\nnpm run docs:build\nBuild the docs', questions: [], choices: [{ key: '1', label: 'Yes', risky: false }, { key: '2', label: "Yes, and don't ask again for npm run commands", risky: true }, { key: '3', label: 'No, and tell Claude what to do differently (esc)', risky: false }], target: { kind: 'terminal', fingerprint: '0123456789abcdef' }, answer: { can: true } } }
       case 'agent.answer':
         return { answered: true, message: 'Answered: Yes' }
       case 'team.agents':
