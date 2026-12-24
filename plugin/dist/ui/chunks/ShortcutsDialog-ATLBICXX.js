@@ -5,7 +5,7 @@ import {
   require_jsx_runtime,
   useApp,
   useViewState
-} from "./chunk-ALKCYMEZ.js";
+} from "./chunk-ZMJD33XF.js";
 
 // src/ui/dialogs/ShortcutsDialog.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);

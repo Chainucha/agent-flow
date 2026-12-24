@@ -52,7 +52,7 @@ same dialog.
   An open task or decision marks the card of the agent that has it.
   Agents outside an orchestration run are grouped by worktree. Finished agents fold into one
   "Finished (N)" card: select it for a list you can search, or press **+N** to put them on the board.
-- **Workflow**: how work flows. Run → tasks as a dependency DAG → worktrees, with decision gates as
+- **Workflow**: how work flows. Run → tasks as a dependency DAG → worktrees, with open decisions as
   blocker nodes. Finished tasks that nothing waits on fold away.
 
 A run that ended more than 2 hours ago leaves both views once none of its agents work. Pick it in the

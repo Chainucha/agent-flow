@@ -1,5 +1,5 @@
 // Mode B: how work flows. Run lead → tasks (dependency DAG, parent tasks) → worktrees,
-// with decision gates as blocker nodes. Kinds (review/test/merge) are inferred from titles.
+// with open decisions as blocker nodes. Kinds (review/test/merge) are inferred from titles.
 import type { FlowState, TaskRecord } from '../../shared/model.ts'
 import type { ViewState } from '../state/view-store.ts'
 import type { ActivityIndex } from './activity.ts'
@@ -81,7 +81,7 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
       } else if (lead) {
         edges.push(edge(leadId, task.id, 'assignment', status, activity, liveOwner, 'delegate'))
       }
-      // Blockers: pending decision gates.
+      // Blockers: open decisions.
       for (const gateId of task.gateIds) {
         const gate = state.gates[gateId]
         if (!gate || gate.status !== 'pending') continue
@@ -92,11 +92,12 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
           position: { x: 0, y: 0 },
           data: {
             kind: 'blocker',
-            title: 'Decision gate',
+            title: 'Decision needed',
             subtitle: gate.question,
             status: 'blocked',
             entity: { type: 'gate', id: gateId },
             live: false,
+            asksYou: true,
             chips: [],
             since: gate.createdAt,
             until: null,

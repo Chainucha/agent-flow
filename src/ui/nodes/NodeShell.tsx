@@ -17,7 +17,7 @@ const KIND_ICON: Record<FlowNodeData['kind'], IconName> = {
   review: 'review',
   test: 'test',
   worktree: 'branch',
-  blocker: 'block',
+  blocker: 'task',
   project: 'folder'
 }
 

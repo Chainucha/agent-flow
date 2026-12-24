@@ -11,7 +11,7 @@ import { isAbout, nextAttention } from '../graph/attention.ts'
 import { closeInspector, onShowQuestion, requestFocus } from '../state/focus.ts'
 import { agentLog } from '../graph/agent-log.ts'
 import { agentName } from '../graph/agent-name.ts'
-import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskStatus } from '../graph/status.ts'
+import { agentKindLabel, agentStatus, asksYou, failureOf, formatTokens, shortModel, taskAsksYou, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { useKept } from '../state/kept.ts'
@@ -344,7 +344,7 @@ function TaskOverview({ task, state, onChat }: OverviewProps & { task: TaskRecor
       <div className="af-section">
         <Facts
           facts={[
-            ['Status', <StatusText status={taskStatus(task)} />],
+            ['Status', <StatusText status={taskStatus(task)} label={taskAsksYou(task, state) ? 'Needs you' : undefined} />],
             ['Title', task.displayName && task.displayName !== task.title ? task.title : undefined],
             ['Worker', owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : <span className="af-unavailable">Not dispatched</span>],
             ['Depends on', dependsOn(task, state)],

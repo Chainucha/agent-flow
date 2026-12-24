@@ -1,7 +1,7 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-I54VZM2Q.js";
+} from "./chunk-ZPZDV7PA.js";
 import {
   followRow
 } from "./chunk-J2NGHOWN.js";
@@ -19,13 +19,14 @@ import {
   require_jsx_runtime,
   require_react,
   shortModel,
+  taskAsksYou,
   taskStatus,
   timeAgo,
   useApp,
   useFlowView,
   useNow,
   useViewState
-} from "./chunk-ALKCYMEZ.js";
+} from "./chunk-ZMJD33XF.js";
 
 // src/ui/graph/event-text.ts
 var WORDING = {
@@ -872,7 +873,7 @@ function taskNode(task, state, extra = {}) {
   if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
   if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
   if (task.retryCount > 0) chips.push({ label: `retry \xD7${task.retryCount}`, tone: "warning" });
-  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? "s" : ""}`, tone: "muted" });
+  if (task.deps.length) chips.push({ label: `after ${task.deps.length} task${task.deps.length > 1 ? "s" : ""}`, tone: "muted", title: `Starts after: ${task.deps.map((id) => state.tasks[id]?.displayName ?? state.tasks[id]?.title ?? id).join(", ")}` });
   return {
     id: task.id,
     type: kind,
@@ -884,6 +885,7 @@ function taskNode(task, state, extra = {}) {
       status: taskStatus(task),
       entity: { type: "task", id: task.id },
       live: Boolean(owner?.live),
+      asksYou: taskAsksYou(task, state),
       chips,
       details,
       since: owner?.startedAt ?? task.createdAt,

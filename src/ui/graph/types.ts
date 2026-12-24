@@ -15,6 +15,8 @@ export type FlowNodeData = {
   status: VisualStatus
   entity: EntityRef
   live: boolean
+  /** A task or a decision that stands still until the person answers. */
+  asksYou?: boolean
   /** Short chips: model, effort, account, branch… Missing values are simply absent. */
   chips: { label: string; tone?: 'muted' | 'accent' | 'warning' | 'danger' | 'success'; title?: string }[]
   /** Labelled rows with room for full values (model, branch, account); never squeezed into chips. */

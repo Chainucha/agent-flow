@@ -1,4 +1,4 @@
-import type { AgentRecord, TaskRecord } from '../../shared/model.ts'
+import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
 import type { FlowNodeData, VisualStatus } from './types.ts'
 
 export function agentStatus(agent: AgentRecord): VisualStatus {
@@ -171,18 +171,26 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
   review: 'Review',
   test: 'Testing',
   worktree: 'Worktree',
-  blocker: 'Blocker',
+  blocker: 'Decision',
   project: 'Project'
 }
 
-/** The state a card prints. An agent that waits for an answer says so; other blocked cards wait for something else. */
-export function cardStatus(data: Pick<FlowNodeData, 'kind' | 'status'> & Partial<Pick<FlowNodeData, 'live'>>): string {
+/** Whether a task stands still until the person answers: its worker asks something, or a decision is open. */
+export function taskAsksYou(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): boolean {
+  const worker = state.agents[task.assigneeAgentId ?? '']
+  return task.state === 'BLOCKED' && ((worker !== undefined && asksYou(worker)) || task.gateIds.some((id) => state.gates[id]?.status === 'pending'))
+}
+
+/** The state a card prints. What waits for the person says so; other blocked cards wait for something else. */
+export function cardStatus(data: Pick<FlowNodeData, 'kind' | 'status'> & Partial<Pick<FlowNodeData, 'live' | 'asksYou'>>): string {
   const agent = data.kind === 'agent' || data.kind === 'subagent' || data.kind === 'lead'
-  return agent && data.live && data.status === 'blocked' ? 'Needs you' : STATUS_LABEL[data.status]
+  return data.asksYou || (agent && data.live && data.status === 'blocked') ? 'Needs you' : STATUS_LABEL[data.status]
 }
 
 /** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running, Claude". */
-export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle' | 'live'>>): string {
+export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle' | 'live' | 'asksYou'>>): string {
   if (data.groupKind === 'finished') return `${data.title}: ${data.subtitle}`
+  // Its title says what the kind says; the question is what tells two of them apart.
+  if (data.kind === 'blocker') return `${KIND_LABEL.blocker}: ${data.subtitle ?? 'no question reported'}, ${cardStatus(data)}`
   return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
 }

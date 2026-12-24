@@ -2398,15 +2398,20 @@ var KIND_LABEL = {
   review: "Review",
   test: "Testing",
   worktree: "Worktree",
-  blocker: "Blocker",
+  blocker: "Decision",
   project: "Project"
 };
+function taskAsksYou(task, state) {
+  const worker = state.agents[task.assigneeAgentId ?? ""];
+  return task.state === "BLOCKED" && (worker !== void 0 && asksYou(worker) || task.gateIds.some((id) => state.gates[id]?.status === "pending"));
+}
 function cardStatus(data) {
   const agent = data.kind === "agent" || data.kind === "subagent" || data.kind === "lead";
-  return agent && data.live && data.status === "blocked" ? "Needs you" : STATUS_LABEL[data.status];
+  return data.asksYou || agent && data.live && data.status === "blocked" ? "Needs you" : STATUS_LABEL[data.status];
 }
 function cardLabel(data) {
   if (data.groupKind === "finished") return `${data.title}: ${data.subtitle}`;
+  if (data.kind === "blocker") return `${KIND_LABEL.blocker}: ${data.subtitle ?? "no question reported"}, ${cardStatus(data)}`;
   return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
 
@@ -10829,6 +10834,7 @@ export {
   roughDuration,
   formatTokens,
   KIND_LABEL,
+  taskAsksYou,
   cardStatus,
   cardLabel,
   Icon,

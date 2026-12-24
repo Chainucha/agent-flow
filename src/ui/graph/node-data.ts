@@ -4,7 +4,7 @@ import type { ActivityIndex } from './activity.ts'
 import { pairActivity } from './activity.ts'
 import { agentName, cardTitle, ownName, subagentTypeWorthPrinting } from './agent-name.ts'
 import { OUTCOMES, outcomeSummary, type Finished } from './finished.ts'
-import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, shortModel, taskStatus } from './status.ts'
+import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, shortModel, taskAsksYou, taskStatus } from './status.ts'
 import type { EdgeCategory, FlowEdge, FlowNode, FlowNodeData, FlowNodeKind, NodeDetail, VisualStatus } from './types.ts'
 
 export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<FlowNodeData> = {}): FlowNode {
@@ -63,7 +63,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
   if (task.kind === 'merge') chips.push({ label: 'merge', tone: 'muted', title: 'Kind inferred from the title' })
   if (task.kind === 'plan') chips.push({ label: 'plan', tone: 'muted', title: 'Kind inferred from the title' })
   if (task.retryCount > 0) chips.push({ label: `retry ×${task.retryCount}`, tone: 'warning' })
-  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? 's' : ''}`, tone: 'muted' })
+  if (task.deps.length) chips.push({ label: `after ${task.deps.length} task${task.deps.length > 1 ? 's' : ''}`, tone: 'muted', title: `Starts after: ${task.deps.map((id) => state.tasks[id]?.displayName ?? state.tasks[id]?.title ?? id).join(', ')}` })
   return {
     id: task.id,
     type: kind,
@@ -75,6 +75,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
       status: taskStatus(task),
       entity: { type: 'task', id: task.id },
       live: Boolean(owner?.live),
+      asksYou: taskAsksYou(task, state),
       chips,
       details,
       since: owner?.startedAt ?? task.createdAt,
