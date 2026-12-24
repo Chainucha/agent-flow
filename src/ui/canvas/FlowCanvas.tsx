@@ -229,6 +229,14 @@ function CanvasInner() {
     // One thing is open, or several cards are selected: never both, or the bar would act on other cards than the Inspector shows.
     setSelection((several) => (several.size > 1 ? new Set() : several))
   }, [view.selectedId])
+  // A selected card can leave the board, with an agent that finishes: the bar counts what is still there, and one is not several.
+  useEffect(() => {
+    const drawn = new Set(nodes.map((node) => node.id))
+    setSelection((several) => {
+      const left = new Set([...several].filter((id) => drawn.has(id)))
+      return left.size === several.size ? several : left.size > 1 ? left : new Set()
+    })
+  }, [nodes])
   // Panels opening or closing change the canvas size: refit until the person pans, zooms or selects. After that,
   // only a selected card that the new size would hide moves the board.
   useEffect(() => {
@@ -285,7 +293,8 @@ function CanvasInner() {
       const selects = changes.filter((change) => change.type === 'select')
       if (selects.length) {
         const current = viewStore.get().selectedId
-        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current ? [current] : [])
+        // What is open may have no card here (a finished agent, a task): then no card was selected before this click.
+        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current && rf.getNode(current) ? [current] : [])
         const next = new Set(shown)
         for (const change of selects) if (change.type === 'select') change.selected ? next.add(change.id) : next.delete(change.id)
         if (!sameSet(next, selectionRef.current)) setSelection(next)
@@ -317,7 +326,7 @@ function CanvasInner() {
         })
       }
     },
-    [viewStore]
+    [rf, viewStore]
   )
 
   const onNodeDragStop = useCallback(
@@ -356,6 +365,8 @@ function CanvasInner() {
       // A menu, dialog or list that used the key has already prevented its default. So has React Flow for every Space, its key for panning.
       if ((event.defaultPrevented && !(card && event.key === ' ')) || isTypingTarget(event.target)) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'a') {
+        // Someone reading in the Inspector does not mean the board.
+        if (event.target instanceof Element && event.target.closest('.af-side.right')) return
         // Every card the filters show (for batch actions); project boxes are not selectable work.
         event.preventDefault()
         setSelection(new Set(cardIds.current))
@@ -471,6 +482,12 @@ function CanvasInner() {
             onNodeDragStop={onNodeDragStop}
             onNodeContextMenu={onNodeContextMenu}
             onPaneClick={() => setMenu(null)}
+            onNodeClick={(event, node) => {
+              // React Flow reports nothing for a plain click on one of several selected cards: that one is opened.
+              if (event.shiftKey || event.metaKey || event.ctrlKey || selectionRef.current.size < 2 || node.type === 'project') return
+              setSelection(new Set())
+              viewStore.set({ selectedId: node.id })
+            }}
             onMoveStart={(event) => {
               // Only a person's pan or zoom (with an input event) stops the automatic refit.
               if (event) userMoved.current = true

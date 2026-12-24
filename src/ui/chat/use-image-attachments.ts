@@ -88,18 +88,10 @@ export function useImageAttachments(agentId: string) {
     })
   }, [setItems])
 
-  const clear = useCallback(() => {
-    setItems((list) => {
-      for (const item of list) URL.revokeObjectURL(item.url)
-      return NONE
-    })
-  }, [setItems])
-
   return {
     items,
     add,
     remove,
-    clear,
     readyIds: items.filter((i) => i.state === 'ready').map((i) => i.attachmentId!),
     uploading: items.some((i) => i.state === 'uploading'),
     failed: items.some((i) => i.state === 'error')

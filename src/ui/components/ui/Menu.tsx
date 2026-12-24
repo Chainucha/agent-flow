@@ -12,6 +12,8 @@ export type MenuEntry =
       disabled?: boolean
       title?: string
       danger?: boolean
+      /** For an entry that is on or off: a tick instead of its icon, and said by a screen reader. */
+      checked?: boolean
       /** Second line under the label. */
       description?: string
       /** Right-aligned note, e.g. "5m ago". */
@@ -24,24 +26,32 @@ export type MenuEntry =
 function Entries({ items, onChoose }: { items: MenuEntry[]; onChoose?: () => void }) {
   return (
     <>
-      {items.map((item, index) =>
-        item === 'separator' ? (
-          <DM.Separator key={`sep-${index}`} className="af-ui-separator" />
-        ) : (
-          <DM.Item key={`${item.label}-${index}`} className={`af-ui-item ${item.danger ? 'danger' : ''} ${item.description ? 'rich' : ''}`} disabled={item.disabled} title={item.title} onSelect={() => {
-              onChoose?.()
-              item.onSelect?.()
-            }}
-            data-status={item.status}>
-            <span className="af-ui-item-lead">{item.icon ? <Icon name={item.icon} size={14} /> : null}</span>
+      {items.map((item, index) => {
+        if (item === 'separator') return <DM.Separator key={`sep-${index}`} className="af-ui-separator" />
+        const icon = item.checked ? 'check' : item.icon
+        const props = {
+          className: `af-ui-item ${item.danger ? 'danger' : ''} ${item.description ? 'rich' : ''}`,
+          disabled: item.disabled,
+          title: item.title,
+          'data-status': item.status,
+          onSelect: () => {
+            onChoose?.()
+            item.onSelect?.()
+          }
+        }
+        const body = (
+          <>
+            <span className="af-ui-item-lead">{icon ? <Icon name={icon} size={14} /> : null}</span>
             <span className="af-ui-item-text">
               <span className="af-ui-item-label">{item.label}</span>
               {item.description ? <span className="af-ui-item-hint">{item.description}</span> : null}
             </span>
             {item.meta ? <span className="af-ui-item-meta">{item.meta}</span> : null}
-          </DM.Item>
+          </>
         )
-      )}
+        const key = `${item.label}-${index}`
+        return item.checked === undefined ? <DM.Item key={key} {...props}>{body}</DM.Item> : <DM.CheckboxItem key={key} checked={item.checked} {...props}>{body}</DM.CheckboxItem>
+      })}
     </>
   )
 }
