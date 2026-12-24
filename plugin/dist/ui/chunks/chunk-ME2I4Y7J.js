@@ -9,16 +9,23 @@ function onFocusRequest(listener) {
   return () => window.removeEventListener(EVENT, handler);
 }
 var QUESTION = "agent-flow:show-question";
-function showQuestion() {
+function showQuestion(toAnswer) {
   window.dispatchEvent(new Event(QUESTION));
   requestAnimationFrame(() => {
     const decision = shown(".af-decision");
-    (decision?.querySelector("textarea") ?? decision)?.focus();
+    (toAnswer && decision?.querySelector("textarea") || decision)?.focus();
   });
 }
 function onShowQuestion(listener) {
   window.addEventListener(QUESTION, listener);
   return () => window.removeEventListener(QUESTION, listener);
+}
+function goOnInInspector() {
+  requestAnimationFrame(
+    () => requestAnimationFrame(() => {
+      if (document.activeElement === document.body) shown(".af-side.right [role=tab][data-state=active]")?.focus();
+    })
+  );
 }
 var givingBack = false;
 var isGivingFocusBack = () => givingBack;
@@ -48,6 +55,7 @@ export {
   onFocusRequest,
   showQuestion,
   onShowQuestion,
+  goOnInInspector,
   isGivingFocusBack,
   closeInspector,
   followRow

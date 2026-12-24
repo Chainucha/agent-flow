@@ -67,7 +67,7 @@ export function Messages({ state, messages, query, onClearFilter, limit, onMore,
 }
 
 /** The board carries only the start of a long message; the rest is read when it is opened. */
-function MessageText({ message }: { message: MessageRecord }) {
+export function MessageText({ message }: { message: MessageRecord }) {
   const { client } = useApp()
   const [full, setFull] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)

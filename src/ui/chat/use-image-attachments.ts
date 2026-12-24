@@ -1,8 +1,9 @@
 // Images added to the message box (paste, drop or the attach button): previewed at once, uploaded
 // to the worker in chunks (agent.attach), and sent by id with the message.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback } from 'react'
 import { newRequestId } from '../../shared/commands.ts'
 import { useApp } from '../state/app-context.tsx'
+import { useKept } from '../state/kept.ts'
 
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -25,11 +26,13 @@ function readBase64(file: File): Promise<string> {
   })
 }
 
-export function useImageAttachments() {
+const NONE: AttachmentItem[] = []
+
+/** They stay with the message until it is sent or they are removed; an upload goes on while its field is away. */
+export function useImageAttachments(agentId: string) {
   const { client } = useApp()
-  const [items, setItems] = useState<AttachmentItem[]>([])
-  const urls = useRef(new Set<string>())
-  const patch = (key: string, change: Partial<AttachmentItem>) => setItems((list) => list.map((item) => (item.key === key ? { ...item, ...change } : item)))
+  const [items, setItems] = useKept(`images:${agentId}`, NONE)
+  const patch = useCallback((key: string, change: Partial<AttachmentItem>) => setItems((list) => list.map((item) => (item.key === key ? { ...item, ...change } : item))), [setItems])
 
   const upload = useCallback(
     async (key: string, file: File) => {
@@ -50,7 +53,7 @@ export function useImageAttachments() {
         patch(key, { state: 'error', error: (error as Error).message })
       }
     },
-    [client]
+    [client, patch]
   )
 
   /** Adds images; returns a message for anything refused (wrong type, too big, too many). */
@@ -66,7 +69,6 @@ export function useImageAttachments() {
         else {
           room--
           const url = URL.createObjectURL(file)
-          urls.current.add(url)
           const item: AttachmentItem = { key: crypto.randomUUID(), name: file.name || 'Pasted image', url, state: 'uploading' }
           accepted.push(item)
           void upload(item.key, file)
@@ -75,37 +77,21 @@ export function useImageAttachments() {
       if (accepted.length) setItems((list) => [...list, ...accepted])
       return problems.length ? [...new Set(problems)].join(' ') : null
     },
-    [items.length, upload]
+    [items.length, setItems, upload]
   )
 
   const remove = useCallback((key: string) => {
     setItems((list) => {
-      const item = list.find((i) => i.key === key)
-      if (item) {
-        URL.revokeObjectURL(item.url)
-        urls.current.delete(item.url)
-      }
-      return list.filter((i) => i.key !== key)
+      for (const item of list) if (item.key === key) URL.revokeObjectURL(item.url)
+      const rest = list.filter((i) => i.key !== key)
+      return rest.length ? rest : NONE
     })
-  }, [])
-
-  const clear = useCallback(() => {
-    setItems((list) => {
-      for (const item of list) {
-        URL.revokeObjectURL(item.url)
-        urls.current.delete(item.url)
-      }
-      return []
-    })
-  }, [])
-
-  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), [])
+  }, [setItems])
 
   return {
     items,
     add,
     remove,
-    clear,
     readyIds: items.filter((i) => i.state === 'ready').map((i) => i.attachmentId!),
     uploading: items.some((i) => i.state === 'uploading'),
     failed: items.some((i) => i.state === 'error')

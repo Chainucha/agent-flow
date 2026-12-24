@@ -1,12 +1,20 @@
 import {
   ProjectResolver,
   useProjectList
-} from "./chunk-5F6N5HDF.js";
+} from "./chunk-3E5IQV6D.js";
 import {
   followRow
-} from "./chunk-3EX4BZDP.js";
+} from "./chunk-ME2I4Y7J.js";
+import {
+  newRequestId,
+  useApp,
+  useFlowView,
+  useViewState
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
+  Chip,
+  EmptyState,
   __toESM,
   agentKindLabel,
   agentStatus,
@@ -15,13 +23,253 @@ import {
   kindWorthPrinting,
   require_jsx_runtime,
   require_react,
+  runTime,
   shortModel,
+  taskAsksYou,
+  taskStanding,
   taskStatus,
-  useApp,
-  useFlowView,
-  useNow,
-  useViewState
-} from "./chunk-X6DLXWGX.js";
+  taskTime,
+  timeAgo,
+  useNow
+} from "./chunk-3PZJK6H4.js";
+
+// src/ui/graph/agent-name.ts
+function agentName(agent, state) {
+  const own = ownName(agent, state);
+  if (agent.role === "lead") return own ? `Lead: ${own}` : "Lead orchestrator";
+  const label = roleLabel(agent, state);
+  if (label) return own && own !== label ? `${label}: ${own}` : label;
+  return own ?? unnamed(agent);
+}
+function cardTitle(agent, state) {
+  if (agent.role === "lead") return "Lead orchestrator";
+  return roleLabel(agent, state) ?? ownName(agent, state) ?? unnamed(agent);
+}
+function ownName(agent, state) {
+  const first = (...values) => values.find((value) => value?.trim() && !namesOnlyTheKind(value, agent)) ?? null;
+  if (agent.role === "lead") return first(state.runs[agent.runId ?? ""]?.objective, agent.description);
+  if (agent.role === "subagent") return first(agent.description, agent.title, subagentTypeWorthPrinting(agent));
+  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
+  return first(agent.title, agent.description, task?.displayName, task?.title);
+}
+function subagentTypeWorthPrinting(agent) {
+  const type = agent.subagentType?.trim();
+  return type && type !== "general-purpose" && type !== "workflow-subagent" && !namesOnlyTheKind(type, agent) ? type : null;
+}
+function roleLabel(agent, state) {
+  if (agent.role === "subagent") return null;
+  const roles = state.labels.agentRoles;
+  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
+}
+function namesOnlyTheKind(value, agent) {
+  const rest = value.trim().toLowerCase().replace(/(^| )(code|cli|agent|subagent)$/, "");
+  return rest === "" || rest === agent.agent?.toLowerCase() || rest === agentKindLabel(agent.agent).toLowerCase();
+}
+function unnamed(agent) {
+  return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
+}
+
+// src/ui/graph/event-text.ts
+var WORDING = {
+  "agent.created": { text: "Started", status: "running" },
+  "agent.started": { text: "Started", status: "running" },
+  "agent.status_changed": { text: "Changed state", status: "ready" },
+  "agent.completed": { text: "Finished", status: "done", result: true },
+  "agent.failed": { text: "Failed", status: "failed", result: true, error: true },
+  "subagent.spawned": { text: "Subagent started", status: "running" },
+  "subagent.completed": { text: "Subagent finished", status: "done", result: true },
+  "task.created": { text: "Task added", status: "ready" },
+  "task.assigned": { text: "Task assigned", status: "ready" },
+  "task.started": { text: "Task started", status: "running" },
+  "task.updated": { text: "Task changed", status: "ready" },
+  "task.completed": { text: "Finished", status: "done", result: true },
+  "task.failed": { text: "Failed", status: "failed", result: true, error: true },
+  "task.blocked": { text: "Task blocked", status: "blocked", result: true, error: true },
+  "task.retried": { text: "Trying again", status: "running" },
+  "review.started": { text: "Review started", status: "review" },
+  "review.completed": { text: "Review finished", status: "done", result: true },
+  "test.started": { text: "Tests started", status: "review" },
+  "test.completed": { text: "Tests finished", status: "done", result: true },
+  "worktree.created": { text: "Worktree added", status: "ready" },
+  "worktree.updated": { text: "Worktree changed", status: "ready" },
+  "worktree.removed": { text: "Worktree removed", status: "ready" },
+  "message.sent": { text: "Message sent", status: "ready" },
+  "tool.called": { text: "Used a tool", status: "ready" },
+  "orchestration.started": { text: "Run started", status: "running" },
+  "orchestration.completed": { text: "Run finished", status: "done", result: true },
+  "command.executed": { text: "Your action worked", status: "ready" },
+  "command.failed": { text: "Your action failed", status: "failed", result: true, error: true }
+};
+var STATE_WORDING = {
+  working: { text: "Working", status: "running" },
+  waiting: { text: "Waiting for input", status: "waiting" },
+  blocked: { text: "Blocked", status: "blocked", result: true },
+  idle: { text: "Idle", status: "idle" },
+  done: { text: "Finished", status: "done", result: true },
+  failed: { text: "Failed", status: "failed", result: true }
+};
+var NEW_STATE = /:\s*(?:[\w ]+→\s*)?(\w+)(?:\s*\([^)]*\))?\s*$/;
+function wordingOf(event) {
+  const words = WORDING[event.kind];
+  switch (event.kind) {
+    case "agent.status_changed":
+      return STATE_WORDING[NEW_STATE.exec(event.summary)?.[1].toLowerCase() ?? ""] ?? words;
+    // One kind covers both endings; the summary says which it was.
+    case "subagent.completed":
+      return / failed$/.test(event.summary) ? { text: "Subagent failed", status: "failed", result: true } : words;
+    case "orchestration.completed":
+      return event.summary.startsWith("Run failed") ? { text: "Run failed", status: "failed", result: true } : words;
+    case "tool.called":
+      return event.summary ? { ...words, text: `Used ${event.summary}` } : words;
+    default:
+      return words;
+  }
+}
+function eventText(event, state) {
+  const { text } = wordingOf(event);
+  const why = reason(event, state);
+  return why ? `${text}: ${why}` : text;
+}
+function isError(event) {
+  return wordingOf(event).error === true;
+}
+function isFailureOf({ targetId, ts }, workerId, { agents }) {
+  if (targetId === workerId) return true;
+  const startedAt = agents[workerId]?.startedAt ?? null;
+  if (!targetId) return startedAt === null || ts >= startedAt;
+  const before = agents[targetId]?.startedAt ?? null;
+  return startedAt !== null && before !== null && before < startedAt && ts >= startedAt;
+}
+function reason(event, state) {
+  switch (event.kind) {
+    case "command.failed":
+      return after(event.summary, ": ");
+    case "task.blocked":
+      return after(event.summary, "Decision gate: ");
+    case "task.failed":
+    case "agent.failed": {
+      const task = state.tasks[state.agents[event.entityId]?.taskId ?? event.entityId];
+      const last = task?.assigneeAgentId;
+      if (last && (event.kind === "agent.failed" ? event.entityId !== last : !isFailureOf(event, last, state))) return null;
+      return task?.state === "FAILED" && task.result?.message?.trim().split("\n")[0] || null;
+    }
+    default:
+      return null;
+  }
+}
+function after(text, mark) {
+  const at = text.indexOf(mark);
+  return at >= 0 && text.slice(at + mark.length).trim() || null;
+}
+function nameFromSummary({ summary }) {
+  return (summary.includes("\u2192") ? summary.replace(NEW_STATE, "") : summary).trim() || "Unknown agent";
+}
+var MESSAGE_TYPE = { worker_done: "Done", escalation: "Needs help", question: "Question", handoff: "Handoff" };
+function messageTypeText(type) {
+  const words = type.replaceAll("_", " ").trim();
+  return MESSAGE_TYPE[type] ?? (words ? words[0].toUpperCase() + words.slice(1) : "Message");
+}
+
+// src/ui/graph/timeline-groups.ts
+var BUCKETS = ["recent", "hour", "today", "yesterday", "older"];
+var MIN = 6e4;
+function timelineEntries(events, state) {
+  const names = /* @__PURE__ */ new Map();
+  const nameOf = (agent) => {
+    const name = names.get(agent.id) ?? agentName(agent, state);
+    names.set(agent.id, name);
+    return name;
+  };
+  return events.map((event) => {
+    const { status, result = false } = wordingOf(event);
+    const owner = ownerOf(event, state, nameOf);
+    const agent = state.agents[event.entityId];
+    const task = state.tasks[event.entityId];
+    const subagentId = agent?.role === "subagent" || event.kind.startsWith("subagent.") ? event.entityId : null;
+    const about = event.entityId === owner.id ? null : task ? { name: task.displayName ?? task.title, selectId: task.id } : agent ? { name: nameOf(agent), selectId: agent.id } : null;
+    return { event, text: eventText(event, state), status, result, owner, about, subagentId };
+  }).sort((a, b) => b.event.ts - a.event.ts || b.event.seq - a.event.seq);
+}
+function ownerOf(event, state, nameOf) {
+  const { entityId } = event;
+  const target = state.agents[event.targetId ?? ""];
+  const task = state.tasks[entityId];
+  const worker = task ? target ?? state.agents[task.assigneeAgentId ?? ""] : void 0;
+  const agent = state.agents[entityId] ?? worker ?? (event.kind.startsWith("subagent.") ? target : void 0);
+  if (agent) {
+    const top = topParent(agent, state);
+    return { id: top.id, name: nameOf(top), selectId: top.id };
+  }
+  if (task) return { id: task.id, name: task.displayName ?? task.title, selectId: task.id };
+  const worktree = state.worktrees[entityId];
+  if (worktree) return { id: worktree.id, name: worktree.name, selectId: worktree.id };
+  const run = state.runs[entityId];
+  if (run) return { id: run.id, name: run.objective, selectId: null };
+  if (event.kind.startsWith("command.")) return { id: "you", name: "You", selectId: null };
+  return { id: entityId, name: nameFromSummary(event), selectId: null };
+}
+function topParent(agent, state) {
+  const seen = /* @__PURE__ */ new Set();
+  let top = agent;
+  while (top.role === "subagent" && top.parentId && state.agents[top.parentId] && !seen.has(top.id)) {
+    seen.add(top.id);
+    top = state.agents[top.parentId];
+  }
+  return top;
+}
+function entryMatches(entry, query) {
+  const q = query.trim().toLowerCase();
+  return !q || [entry.owner.name, entry.text, entry.about?.name].some((value) => value?.toLowerCase().includes(q));
+}
+function bucketOf(ts, now) {
+  if (now - ts <= 5 * MIN) return "recent";
+  if (now - ts <= 60 * MIN) return "hour";
+  const day = new Date(now);
+  day.setHours(0, 0, 0, 0);
+  if (ts >= day.getTime()) return "today";
+  day.setDate(day.getDate() - 1);
+  return ts >= day.getTime() ? "yesterday" : "older";
+}
+function groupTimeline(entries, now) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const bucket = bucketOf(entry.event.ts, now);
+    const key = `${bucket}:${entry.owner.id}`;
+    const group = groups.get(key);
+    if (group) group.entries.push(entry);
+    else groups.set(key, { bucket, entries: [entry] });
+  }
+  return [...groups].map(([key, group]) => ({ key, ...group, owner: group.entries[0].owner, ...headline(group.entries) })).sort((a, b) => BUCKETS.indexOf(a.bucket) - BUCKETS.indexOf(b.bucket) || b.ts - a.ts);
+}
+function singleRow(entry, now) {
+  return { key: entry.event.id, bucket: bucketOf(entry.event.ts, now), owner: entry.owner, entries: [entry], ...headline([entry]) };
+}
+function headline(entries) {
+  const own = entries.filter((entry) => !entry.subagentId);
+  const subagents = subagentSummary(entries.filter((entry) => entry.subagentId));
+  const ending = own.find((entry, i) => entry.result && (entry.status !== "blocked" || i === 0));
+  const main = ending ?? own[0];
+  if (!main) return subagents;
+  if (!subagents) return { ts: main.event.ts, text: main.text, status: main.status };
+  return { ts: ending ? ending.event.ts : Math.max(main.event.ts, subagents.ts), text: `${main.text} \xB7 ${subagents.text}`, status: main.status };
+}
+function subagentSummary(entries) {
+  if (!entries.length) return null;
+  const last = /* @__PURE__ */ new Map();
+  for (const entry of entries) if (!last.has(entry.subagentId)) last.set(entry.subagentId, entry);
+  const { ts } = entries[0].event;
+  if (last.size === 1) {
+    const [only] = entries;
+    return { ts, text: only.about ? `${only.text}: ${only.about.name}` : only.text, status: only.status };
+  }
+  const statuses = [...last.values()].map((entry) => entry.status);
+  const failed = statuses.filter((status) => status === "failed").length;
+  const finished = statuses.filter((status) => status === "done").length;
+  const counts = [[failed, "failed"], [finished, "finished"], [statuses.length - failed - finished, "started"]];
+  const [first, ...rest] = counts.filter(([n]) => n > 0);
+  const text = [`${first[0]} ${first[0] === 1 ? "subagent" : "subagents"} ${first[1]}`, ...rest.map(([n, word]) => `${n} ${word}`)].join(", ");
+  return { ts, text, status: failed ? "failed" : finished ? "done" : "running" };
+}
 
 // src/ui/state/view-store.ts
 var CLOSED_AT_FIRST = /* @__PURE__ */ new Set(["finished", "projects", "runs", "tasks", "resources"]);
@@ -177,67 +425,160 @@ function LoadingRows({ label, rows = 4 }) {
   ] });
 }
 
-// src/ui/graph/agent-name.ts
-function agentName(agent, state) {
-  const own = ownName(agent, state);
-  if (agent.role === "lead") return own ? `Lead: ${own}` : "Lead orchestrator";
-  const label = roleLabel(agent, state);
-  if (label) return own && own !== label ? `${label}: ${own}` : label;
-  return own ?? unnamed(agent);
-}
-function cardTitle(agent, state) {
-  if (agent.role === "lead") return "Lead orchestrator";
-  return roleLabel(agent, state) ?? ownName(agent, state) ?? unnamed(agent);
-}
-function ownName(agent, state) {
-  const first = (...values) => values.find((value) => value?.trim() && !namesOnlyTheKind(value, agent)) ?? null;
-  if (agent.role === "lead") return first(state.runs[agent.runId ?? ""]?.objective, agent.description);
-  if (agent.role === "subagent") return first(agent.description, agent.title, subagentTypeWorthPrinting(agent));
-  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
-  return first(agent.title, agent.description, task?.displayName, task?.title);
-}
-function subagentTypeWorthPrinting(agent) {
-  const type = agent.subagentType?.trim();
-  return type && type !== "general-purpose" && type !== "workflow-subagent" && !namesOnlyTheKind(type, agent) ? type : null;
-}
-function roleLabel(agent, state) {
-  if (agent.role === "subagent") return null;
-  const roles = state.labels.agentRoles;
-  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
-}
-function namesOnlyTheKind(value, agent) {
-  const rest = value.trim().toLowerCase().replace(/(^| )(code|cli|agent|subagent)$/, "");
-  return rest === "" || rest === agent.agent?.toLowerCase() || rest === agentKindLabel(agent.agent).toLowerCase();
-}
-function unnamed(agent) {
-  return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
-}
+// src/ui/panels/bottom/Messages.tsx
+var import_react2 = __toESM(require_react(), 1);
 
-// src/ui/panels/explorer-data.ts
+// src/ui/state/use-row-keys.ts
 var import_react = __toESM(require_react(), 1);
-
-// src/ui/graph/agent-facts.ts
-function agentFacts(agent, state, resolver) {
-  const name = agentName(agent, state);
-  const task = state.tasks[agent.taskId ?? ""];
-  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) };
-}
-function placeAndModel(agent, state, resolver) {
-  const project = projectOf(agent, state, resolver);
+function useRowKeys(keys) {
+  const element = (0, import_react.useRef)(null);
+  const [active, setActive] = (0, import_react.useState)(null);
+  const focused = (0, import_react.useRef)(null);
+  const wanted = (0, import_react.useRef)(null);
+  const current = active !== null && keys.includes(active) ? active : keys[0];
+  const focus = (key) => {
+    const control = [...element.current?.querySelectorAll("[data-row]") ?? []].find((el) => el.dataset.row === key);
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "nearest" });
+  };
+  (0, import_react.useLayoutEffect)(() => {
+    if (wanted.current !== null && keys.includes(wanted.current)) {
+      const key = wanted.current;
+      wanted.current = null;
+      focus(key);
+      return;
+    }
+    const last = focused.current;
+    if (!last) return;
+    const index = keys.indexOf(last.key);
+    if (index >= 0) {
+      last.index = index;
+      return;
+    }
+    focused.current = null;
+    const list = element.current;
+    if (last.section) followRow(last.key, last.section);
+    else if (list?.closest(".af-side")) {
+      list.tabIndex = -1;
+      list.focus({ preventScroll: true });
+    } else if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
+  });
+  (0, import_react.useLayoutEffect)(
+    () => () => {
+      const last = focused.current;
+      if (last?.section) queueMicrotask(() => followRow(last.key, last.section));
+    },
+    []
+  );
   return {
-    project: { key: project.key, name: project.name },
-    print: { kind: kindWorthPrinting(agent?.agent ?? null), project: project.path || project.source === "rule" ? project.name : null, model: shortModel(agent?.model ?? null) }
+    list: {
+      ref: (0, import_react.useCallback)((el) => void (element.current = el), []),
+      onKeyDown: (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const key = rowOf(event.target);
+        const next = key === null ? null : nextRow(keys, key, event.key);
+        if (next === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        focus(next);
+      },
+      onFocus: (event) => {
+        const key = rowOf(event.target);
+        if (key === null) return;
+        focused.current = { key, index: keys.indexOf(key), section: event.currentTarget.closest(".af-side-section") };
+        setActive(key);
+      },
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) focused.current = null;
+      }
+    },
+    control: (key) => ({ "data-row": key, tabIndex: key === current ? 0 : -1 }),
+    focusRow: (key) => {
+      if (keys.includes(key)) focus(key);
+      else wanted.current = key;
+    }
   };
 }
-function searchText(agent, state, resolver, names) {
-  return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join("\n").toLowerCase();
+function rowOf(target) {
+  return target instanceof Element ? target.closest("[data-row]")?.dataset.row ?? null : null;
 }
-function matchesWords(text, query) {
-  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+function nextRow(keys, from, pressed) {
+  const at = keys.indexOf(from);
+  if (at < 0) return null;
+  switch (pressed) {
+    case "ArrowDown":
+      return keys[Math.min(at + 1, keys.length - 1)];
+    case "ArrowUp":
+      return keys[Math.max(at - 1, 0)];
+    case "Home":
+      return keys[0];
+    case "End":
+      return keys[keys.length - 1];
+    default:
+      return null;
+  }
 }
-function projectOf(agent, state, resolver) {
-  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent;
-  return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
+
+// src/ui/panels/bottom/Messages.tsx
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+function messageRows(messages, state, query) {
+  const name = (id, handle) => id && state.agents[id] ? agentName(state.agents[id], state) : handle ?? "Unknown agent";
+  const q = query.trim().toLowerCase();
+  return messages.map((m) => ({ m, type: messageTypeText(m.type), who: `${name(m.fromAgentId, m.fromHandle)} to ${name(m.toAgentId, m.toHandle)}` })).filter(({ m, type, who }) => [type, who, m.subject, m.body].some((value) => value?.toLowerCase().includes(q))).reverse();
+}
+function Messages({ state, messages, query, onClearFilter, limit, onMore, opened, onOpen }) {
+  const { viewStore } = useApp();
+  const rows = messageRows(messages, state, query);
+  const shown = rows.slice(0, limit);
+  const keys = useRowKeys(shown.map(({ m }) => m.id));
+  if (!messages.length) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(EmptyState, { icon: "message", title: "No agent messages", children: "Messages between the lead and its workers (handoffs, results, questions) appear here." });
+  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(NothingMatches, { query, onClearFilter });
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "af-list", ...keys.list, children: shown.map(({ m, type, who }) => {
+      const open = Boolean(opened[m.id]);
+      const textId = `af-message-${m.id}`;
+      const agentId = [m.fromAgentId, m.toAgentId].find((id) => id && state.agents[id]);
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-event-row", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "af-list-main message", ...keys.control(m.id), "aria-expanded": open, "aria-controls": open ? textId : void 0, onClick: () => onOpen(m.id, open ? 0 : 1), title: `${who}
+${new Date(m.createdAt).toLocaleString()}
+${m.type}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Chip, { title: m.type, tone: m.type === "worker_done" ? "success" : m.type === "escalation" || m.type === "question" ? "warning" : "accent", children: type }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "who", children: who }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "what", children: m.subject ?? m.body }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "when", children: timeAgo(m.createdAt) })
+        ] }) }),
+        open ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-list-text", id: textId, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MessageText, { message: m }),
+          agentId ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { size: "sm", ...keys.control(m.id), onClick: () => viewStore.set({ selectedId: agentId }), children: "Go to agent" }) : null
+        ] }) : null
+      ] }, m.id);
+    }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MoreButton, { total: rows.length, limit, onMore, next: () => keys.focusRow(rows[limit].m.id) })
+  ] });
+}
+function MessageText({ message }) {
+  const { client } = useApp();
+  const [full, setFull] = (0, import_react2.useState)(null);
+  const [failed, setFailed] = (0, import_react2.useState)(false);
+  const cut = message.body?.endsWith("\u2026") ?? false;
+  (0, import_react2.useEffect)(() => {
+    if (!cut) return;
+    let gone = false;
+    void client.transport.command({ requestId: newRequestId(), kind: "entity.detail", params: { key: `message:${message.id}` } }).then((response) => {
+      if (gone) return;
+      const text = response.ok ? response.result.text : void 0;
+      if (text) setFull(text);
+      else setFailed(true);
+    });
+    return () => {
+      gone = true;
+    };
+  }, [client, cut, message.id]);
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+    message.subject ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", { children: message.subject }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { children: full ?? message.body ?? "This message has no more text." }),
+    failed ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", children: "Couldn\u2019t load the rest of this message." }) : null
+  ] });
 }
 
 // src/ui/graph/attempts.ts
@@ -283,8 +624,41 @@ function attentionItems(state, now) {
   }
   return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0));
 }
+function nextAttention(items, openId) {
+  const at = items.findIndex((item2) => isAbout(item2, openId));
+  const next = items[(at + 1) % items.length];
+  return !next || isAbout(next, openId) ? null : next;
+}
+var isAbout = (item2, id) => item2.selectId === id || item2.covers.includes(id ?? "");
 var failedAt = (task) => task.completedAt ?? task.createdAt;
 var ranTask = (agent, task) => agent.taskId === task.id || agent.id === task.assigneeAgentId;
+
+// src/ui/panels/explorer-data.ts
+var import_react3 = __toESM(require_react(), 1);
+
+// src/ui/graph/agent-facts.ts
+function agentFacts(agent, state, resolver) {
+  const name = agentName(agent, state);
+  const task = state.tasks[agent.taskId ?? ""];
+  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType, task?.title, task?.displayName]) };
+}
+function placeAndModel(agent, state, resolver) {
+  const project = projectOf(agent, state, resolver);
+  return {
+    project: { key: project.key, name: project.name },
+    print: { kind: kindWorthPrinting(agent?.agent ?? null), project: project.path || project.source === "rule" ? project.name : null, model: shortModel(agent?.model ?? null) }
+  };
+}
+function searchText(agent, state, resolver, names) {
+  return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join("\n").toLowerCase();
+}
+function matchesWords(text, query) {
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+function projectOf(agent, state, resolver) {
+  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent;
+  return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
+}
 
 // src/ui/graph/finished.ts
 var OUTCOMES = [
@@ -471,6 +845,7 @@ function agentNode(agent, state, extra = {}) {
   if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
   const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
   const title = cardTitle(agent, state);
+  const status = workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent);
   const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? distinct(title, subagentTypeWorthPrinting(agent)) : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state));
   return {
     id: agent.id,
@@ -480,14 +855,13 @@ function agentNode(agent, state, extra = {}) {
       kind,
       title,
       subtitle: subtitle ?? null,
-      status: workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent),
+      status,
       entity: { type: "agent", id: agent.id },
       live: agent.live,
       chips,
       details,
       // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
-      since: agent.live ? agent.stateSince ?? agent.startedAt : agent.startedAt,
-      until: agent.live ? null : agent.endedAt,
+      ...agent.live ? { since: agent.stateSince ?? agent.startedAt, until: null } : runTime(agent, status === "running"),
       tokens: agent.tokens,
       progress: kind === "lead" ? runProgress(agent.runId, state) : null,
       childCount: 0,
@@ -511,7 +885,7 @@ function taskNode(task, state, extra = {}) {
   if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
   if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
   if (task.retryCount > 0) chips.push({ label: `retry \xD7${task.retryCount}`, tone: "warning" });
-  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? "s" : ""}`, tone: "muted" });
+  if (task.deps.length) chips.push({ label: `after ${task.deps.length} task${task.deps.length > 1 ? "s" : ""}`, tone: "muted", title: `Starts after: ${task.deps.map((id) => state.tasks[id]?.displayName ?? state.tasks[id]?.title ?? id).join(", ")}` });
   return {
     id: task.id,
     type: kind,
@@ -520,13 +894,13 @@ function taskNode(task, state, extra = {}) {
       kind,
       title: task.displayName ?? task.title,
       subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
+      status: taskStanding(task, state).status,
       entity: { type: "task", id: task.id },
       live: Boolean(owner?.live),
+      asksYou: taskAsksYou(task, state),
       chips,
       details,
-      since: owner?.startedAt ?? task.createdAt,
-      until: task.completedAt,
+      ...taskTime(task, state),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,
@@ -801,13 +1175,13 @@ function useAgentGroups() {
   const { state, mode } = useFlowView();
   const { search, runId, projectKey } = useViewState().filters;
   const now = useNow(true, 3e4);
-  return (0, import_react.useMemo)(() => agentGroups(state, { search, runId, projectKey, now, replay: mode === "replay" }), [state, search, runId, projectKey, now, mode]);
+  return (0, import_react3.useMemo)(() => agentGroups(state, { search, runId, projectKey, now, replay: mode === "replay" }), [state, search, runId, projectKey, now, mode]);
 }
 function useBoardLists() {
   const { state } = useFlowView();
   const { filters } = useViewState();
   const projects = useProjectList();
-  return (0, import_react.useMemo)(() => {
+  return (0, import_react3.useMemo)(() => {
     const found = (...names) => matchesWords(names.join("\n").toLowerCase(), filters.search.trim());
     return {
       projects: projects.filter((p) => found(p.name)),
@@ -822,7 +1196,7 @@ function useSectionFolds() {
   const { viewStore } = useApp();
   const { panels, filters } = useViewState();
   const search = filters.search.trim();
-  const [folded, setFolded] = (0, import_react.useState)({ search: "", ids: [] });
+  const [folded, setFolded] = (0, import_react3.useState)({ search: "", ids: [] });
   if (!search) return (id) => ({ open: !isSectionClosed(panels, id), onOpen: (open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } }) });
   const ids = folded.search === search ? folded.ids : [];
   return (id) => ({ open: !ids.includes(id), onOpen: (open) => setFolded({ search, ids: open ? ids.filter((x) => x !== id) : [...ids, id] }) });
@@ -849,97 +1223,6 @@ function openSection(viewStore, id) {
     section?.scrollIntoView({ block: "start" });
     section?.querySelector("button")?.focus({ preventScroll: true });
   });
-}
-
-// src/ui/state/use-row-keys.ts
-var import_react2 = __toESM(require_react(), 1);
-function useRowKeys(keys) {
-  const element = (0, import_react2.useRef)(null);
-  const [active, setActive] = (0, import_react2.useState)(null);
-  const focused = (0, import_react2.useRef)(null);
-  const wanted = (0, import_react2.useRef)(null);
-  const current = active !== null && keys.includes(active) ? active : keys[0];
-  const focus = (key) => {
-    const control = [...element.current?.querySelectorAll("[data-row]") ?? []].find((el) => el.dataset.row === key);
-    control?.focus({ preventScroll: true });
-    control?.scrollIntoView({ block: "nearest" });
-  };
-  (0, import_react2.useLayoutEffect)(() => {
-    if (wanted.current !== null && keys.includes(wanted.current)) {
-      const key = wanted.current;
-      wanted.current = null;
-      focus(key);
-      return;
-    }
-    const last = focused.current;
-    if (!last) return;
-    const index = keys.indexOf(last.key);
-    if (index >= 0) {
-      last.index = index;
-      return;
-    }
-    focused.current = null;
-    const list = element.current;
-    if (last.section) followRow(last.key, last.section);
-    else if (list?.closest(".af-side")) {
-      list.tabIndex = -1;
-      list.focus({ preventScroll: true });
-    } else if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
-  });
-  (0, import_react2.useLayoutEffect)(
-    () => () => {
-      const last = focused.current;
-      if (last?.section) queueMicrotask(() => followRow(last.key, last.section));
-    },
-    []
-  );
-  return {
-    list: {
-      ref: (0, import_react2.useCallback)((el) => void (element.current = el), []),
-      onKeyDown: (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const key = rowOf(event.target);
-        const next = key === null ? null : nextRow(keys, key, event.key);
-        if (next === null) return;
-        event.preventDefault();
-        event.stopPropagation();
-        focus(next);
-      },
-      onFocus: (event) => {
-        const key = rowOf(event.target);
-        if (key === null) return;
-        focused.current = { key, index: keys.indexOf(key), section: event.currentTarget.closest(".af-side-section") };
-        setActive(key);
-      },
-      onBlur: (event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) focused.current = null;
-      }
-    },
-    control: (key) => ({ "data-row": key, tabIndex: key === current ? 0 : -1 }),
-    focusRow: (key) => {
-      if (keys.includes(key)) focus(key);
-      else wanted.current = key;
-    }
-  };
-}
-function rowOf(target) {
-  return target instanceof Element ? target.closest("[data-row]")?.dataset.row ?? null : null;
-}
-function nextRow(keys, from, pressed) {
-  const at = keys.indexOf(from);
-  if (at < 0) return null;
-  switch (pressed) {
-    case "ArrowDown":
-      return keys[Math.min(at + 1, keys.length - 1)];
-    case "ArrowUp":
-      return keys[Math.max(at - 1, 0)];
-    case "Home":
-      return keys[0];
-    case "End":
-      return keys[keys.length - 1];
-    default:
-      return null;
-  }
 }
 
 // src/shared/pricing.ts
@@ -1028,7 +1311,7 @@ function formatCostUsd(usd) {
 
 // src/ui/graph/run-summary.ts
 var DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
-var FAILED = /* @__PURE__ */ new Set(["FAILED", "CANCELLED"]);
+var FAILED = /* @__PURE__ */ new Set(["FAILED"]);
 var RUNNING = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "RETRYING"]);
 function summarizeRun(state, runId, now) {
   const run = state.runs[runId];
@@ -1072,11 +1355,21 @@ function formatElapsed(ms) {
 
 export {
   agentName,
+  isError,
+  isFailureOf,
+  messageTypeText,
+  timelineEntries,
+  entryMatches,
+  bucketOf,
+  groupTimeline,
+  singleRow,
+  attentionItems,
+  nextAttention,
+  isAbout,
   estimateCostUsd,
   formatCostUsd,
   summarizeRun,
   formatElapsed,
-  attentionItems,
   OUTCOMES,
   finishedAgents,
   finishedTask,
@@ -1119,5 +1412,8 @@ export {
   PAGE,
   MoreButton,
   NothingMatches,
-  LoadingRows
+  LoadingRows,
+  messageRows,
+  Messages,
+  MessageText
 };

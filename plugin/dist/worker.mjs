@@ -2645,7 +2645,7 @@ function shellQuote(arg) {
 import { createHash } from "node:crypto";
 
 // src/shared/pending.ts
-var RISKY_CHOICE = /don.?t ask again|always|for (this|the) session|all edits|allow all|auto-accept|bypass|yolo/i;
+var RISKY_CHOICE = /don.?t ask again|always|(this|the) session|all edits|allow all|auto-accept|bypass|yolo/i;
 
 // src/worker/agents/chat-session.ts
 var STRUCTURED_PREFIX = "structured-agent-session-";
@@ -2659,68 +2659,87 @@ function isChatOnly(agent) {
 }
 
 // src/worker/pending/screen-choices.ts
+var SCREEN_LINES = 400;
 var OPTION = /^(?:[❯›>▶●○◉◯]\s*)?(?:\[[ x✓]\]\s*)?([1-9])[.)]\s+(.+?)$/;
 var MAX_LINES_AFTER = 6;
-var MAX_QUESTION_LINES = 3;
 var MORE_PARAGRAPHS = 2;
-var BORDER = /^[╭┌├]?[─━═]{3,}/;
+var MARGIN = 6;
+var BORDER = /^(?:[╭┌][─━═]|[─━═]{3})/;
+var BOX_END = /^[╰└]/;
+var BULLET = /^[•◦●○◉∙·✢✳✶✻✽⏺\u2800-\u28ff]\s*/;
 var CLOCK = /\b\d+s\b.*\binterrupt\b/i;
+var OPENER = /^would you like to (?:run the following command|make the following edits|grant these permissions)\?$/i;
 function clean(line) {
-  return stripAnsi(line).replace(/[│┃║╭╮╰╯─━═┌┐└┘├┤]/g, " ").trim();
+  return /^[\s│┃║╭╮╰╯─━═┌┐└┘├┤]*$/.test(line) ? "" : line.replace(/^\s*[│┃║]|[│┃║]$/g, "").trim();
 }
 function parseScreenMenu(rawLines) {
-  const lines = rawLines.map(clean);
-  let end = lines.length - 1;
-  while (end >= 0 && !lines[end]) end--;
-  let last = -1;
-  for (let i = end, seen = 0; i >= 0 && seen <= MAX_LINES_AFTER; i--) {
-    if (!lines[i]) continue;
-    if (OPTION.test(lines[i])) {
-      last = i;
-      break;
-    }
-    seen++;
-  }
+  const raw = rawLines.map((line) => stripAnsi(line).trimEnd());
+  const lines = raw.map(clean);
+  let last = lines.length - 1;
+  for (let seen = 0; last >= 0 && !OPTION.test(lines[last]); last--) if (lines[last] && ++seen > MAX_LINES_AFTER) return null;
   if (last < 0) return null;
   const found = [];
-  let first = last;
   for (let i = last; i >= 0 && i >= last - 40; i--) {
-    const match = OPTION.exec(lines[i]);
-    if (!match) continue;
-    const key = Number(match[1]);
+    const key = Number(OPTION.exec(lines[i])?.[1]);
+    if (!key) continue;
     if (found.length && key !== found[0].key - 1) break;
-    found.unshift({ key, label: match[2].trim() });
-    first = i;
+    found.unshift({ key, at: i });
     if (key === 1) break;
   }
   if (found.length < 2 || found[0].key !== 1) return null;
-  const questionLines = [];
-  for (let i = first - 1; i >= 0 && questionLines.length < MAX_QUESTION_LINES; i--) {
-    if (!lines[i]) {
-      if (questionLines.length) break;
-      continue;
+  const width = Math.max(...raw.map((line) => line.length));
+  const ends = raw.map((line) => line.replace(/\s*[│┃║]$/, "").length);
+  const wraps = (i) => Boolean(lines[i] && lines[i + 1]) && ends[i] + 1 + lines[i + 1].split(/\s/, 1)[0].length > width - MARGIN;
+  const choices = found.map(({ key, at }) => {
+    let label = OPTION.exec(lines[at])[2].trim();
+    let said = label;
+    for (let i = at, same = true; lines[i + 1] && !OPTION.test(lines[i + 1]); i++) {
+      said += ` ${lines[i + 1]}`;
+      if (same &&= wraps(i)) label = said;
     }
-    questionLines.unshift(lines[i]);
+    return { key: String(key), label, said };
+  });
+  const first = found[0].at;
+  const border = borderAbove(raw, first);
+  const opener = border === null ? openerAbove(lines, first) : null;
+  const start = border ?? opener?.at ?? null;
+  const shown = indexes(start ?? lastParagraphs(lines, first), first).filter((i) => lines[i]);
+  let question = null;
+  if (opener) question = { from: "first", count: opener.count };
+  else if (lines[shown.at(-1)]?.endsWith("?")) {
+    let top = shown.at(-1);
+    while (wraps(top - 1)) top--;
+    question = { from: "last", count: lines[top - 1] || top === start ? 1 : shown.at(-1) - top + 1 };
   }
-  const question = questionLines.join(" ").trim() || null;
-  const choices = found.map((option) => ({ key: String(option.key), label: option.label }));
-  const above = promptAbove(rawLines, lines, first);
-  return { question, context: above.join("\n"), subject: above.slice(0, -questionLines.length || void 0).join("\n"), choices };
+  return {
+    lines: shown.map((i) => ({ text: lines[i], full: ends[i] >= width - MARGIN })),
+    question,
+    cut: start === null,
+    identity: indexes(start ?? 0, first).filter((i) => lines[i] && !(BULLET.test(raw[i]) && CLOCK.test(raw[i]))).map((i) => BULLET.test(raw[i]) ? raw[i].replace(BULLET, "") : lines[i]).join("\n"),
+    choices
+  };
 }
-function promptAbove(rawLines, lines, first) {
-  let top = first;
-  while (top > 0 && !BORDER.test(stripAnsi(rawLines[top - 1]).trim())) top--;
-  if (top === 0) {
-    top = first;
-    for (let paragraphs = 0; top > 0; top--) {
-      if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break;
-    }
+var indexes = (from, to) => Array.from({ length: to - from }, (_, i) => from + i);
+function borderAbove(raw, first) {
+  for (let i = first - 1; i >= 0; i--) {
+    if (BOX_END.test(raw[i])) return null;
+    if (BORDER.test(raw[i])) return i + 1;
   }
-  return lines.slice(top, first).filter((line) => line && !CLOCK.test(line));
+  return null;
+}
+function openerAbove(lines, first) {
+  for (let at = 0; at < first; at++)
+    for (let count = 1; count <= 4 && at + count < first && lines[at + count - 1]; count++)
+      if (!lines[at + count] && OPENER.test(lines.slice(at, at + count).join(" "))) return { at, count };
+  return null;
+}
+function lastParagraphs(lines, first) {
+  let top = first;
+  for (let paragraphs = 0; top > 0; top--) if (lines[top - 1] && !lines[top] && ++paragraphs > MORE_PARAGRAPHS) break;
+  return top;
 }
 
 // src/worker/pending/pending-request.ts
-var SCREEN_LINES = 60;
 var VERIFY_AFTER_MS = 700;
 async function readScreen(ctx, agent) {
   if (!agent.terminalId || !ctx.orca.host.has("terminal.read")) return { menu: null, error: null };
@@ -2735,25 +2754,44 @@ function subjectOf(tool) {
   const pick = ["command", "file_path", "path", "url", "pattern", "query", "description", "prompt"].map((key) => tool.input[key]).find((v) => typeof v === "string" && v.trim());
   return typeof pick === "string" ? pick : null;
 }
-var COMPARED = 60;
 var squeeze = (text) => text.replace(/\s+/g, "");
-function mentioned(tool, prompt) {
-  const questions = tool.name === "AskUserQuestion" ? questionsOf(tool).map((q) => q.question) : [];
-  const subject = subjectOf(tool);
-  const path = tool.input.file_path ?? tool.input.path;
-  const names = [...questions, subject ?? tool.name.split("__").pop(), ...typeof path === "string" ? [path.split(/[\\/]/).pop()] : []].map(squeeze).filter(Boolean);
-  return Math.max(0, ...names.map((name) => prompt.includes(name.slice(0, COMPARED)) || prompt.includes(name.slice(-COMPARED)) ? name.length : 0));
+function questionOnScreen(tools, menu) {
+  const prompt = squeeze(menu.lines.map((line) => line.text).join(""));
+  const shown = (q) => Boolean(q.question && q.options.length) && prompt.includes(squeeze(q.question)) && squeeze(menu.choices[0].label).startsWith(squeeze(q.options[0].label));
+  return tools.find((tool) => tool.name === "AskUserQuestion" && questionsOf(tool).some(shown)) ?? null;
+}
+var RANDOM = /^(?=[\w+/=-]*\d)(?=[\w+/=-]*[a-z])[\w+/=-]{20,}/i;
+function joinSplitSecrets(lines) {
+  const out = [];
+  for (const line of lines) {
+    const before = out.at(-1);
+    const [, , half, rest] = /^((?:\d+\s+)?[+-]\s+)?(\S+)\s*(.*)$/.exec(line.text) ?? [];
+    if (before && half && (before.full || RANDOM.test(half)) && redact(before.text + half) !== redact(before.text) + redact(half)) {
+      before.text += half;
+      before.full = !rest && line.full;
+      if (rest) out.push({ text: rest, full: line.full });
+    } else out.push({ ...line });
+  }
+  return out.map((line) => line.text);
+}
+var MAX_TITLE = 200;
+var MAX_DETAIL = 4e3;
+function wordsOf(menu) {
+  const { question, lines } = menu;
+  const asked = !question ? [] : question.from === "first" ? lines.slice(0, question.count) : lines.slice(-question.count);
+  const title = asked.map((line) => line.text).join(" ");
+  const inTitle = title !== "" && title.length <= MAX_TITLE;
+  const rest = !inTitle ? lines : question.from === "first" ? lines.slice(question.count) : lines.slice(0, -question.count);
+  const detail = redactLines(joinSplitSecrets(rest)).join("\n");
+  return { title: inTitle ? redact(title) : "Waiting for your choice", detail: truncate(detail, MAX_DETAIL) || null, partial: menu.cut || detail.length > MAX_DETAIL };
 }
 async function readAsked(deps, agent) {
   const path = await deps.transcriptPath(agent);
   const tools = path ? await openToolUses(path) : [];
   const { menu, error } = await readScreen(deps.ctx, agent);
   if (!menu) return { tool: tools.at(-1) ?? null, menu, error, fingerprint: null };
-  const prompt = squeeze(menu.context);
-  const [best] = tools.map((tool2) => ({ tool: tool2, score: mentioned(tool2, prompt) })).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
-  const tool = best?.tool ?? null;
-  const fingerprint = createHash("sha1").update(JSON.stringify([menu.question, menu.choices, tool?.id ?? null, menu.context])).digest("hex").slice(0, 16);
-  return { tool, menu, error, fingerprint };
+  const fingerprint = createHash("sha1").update(JSON.stringify([menu.choices, menu.identity])).digest("hex").slice(0, 16);
+  return { tool: questionOnScreen(tools, menu), menu, error, fingerprint };
 }
 function questionsOf(tool) {
   const list = Array.isArray(tool.input.questions) ? tool.input.questions : [];
@@ -2781,16 +2819,15 @@ async function readPending(deps, agent) {
   const { tool, menu, error, fingerprint } = await readAsked(deps, agent);
   if (!tool && !menu) return null;
   const kind = tool?.name === "AskUserQuestion" ? "question" : tool ? "permission" : "menu";
-  const choices = (menu?.choices ?? []).map((choice) => ({ ...choice, label: redactAndTruncate(choice.label, 160), risky: RISKY_CHOICE.test(choice.label) }));
-  const title = kind === "question" ? "Asks you a question" : kind === "permission" ? `Wants to use ${tool.name}` : redactAndTruncate(menu?.question ?? "Waiting for your choice", 200);
+  const choices = (menu?.choices ?? []).map(({ key, label, said }) => ({ key, label: redactAndTruncate(label, 160), risky: RISKY_CHOICE.test(said) }));
+  const words = kind === "question" ? { title: "Asks you a question", detail: null } : tool ? { title: `Wants to use ${tool.name}`, detail: redacted(subjectOf(tool)) } : wordsOf(menu);
   let answer = { can: true };
   if (!choices.length) {
     answer = isChatOnly(agent) ? { can: false, why: deps.chat ? "Orca did not report this question as waiting in the chat yet. Answer it in Orca if it stays." : "Orca does not let plugins answer chat sessions. Answer it in the chat in Orca." } : !agent.terminalId ? { can: false, why: "Orca reports no terminal for this agent, so the choices cannot be read here." } : { can: false, why: error ? `Orca did not let Agent Flow read the terminal: ${redactAndTruncate(error, 160)}` : "The choices are not on the agent\u2019s screen. Answer it in its terminal." };
   } else if (!ctx.orca.host.has("terminal.sendText")) answer = { can: false, why: "This Orca does not let plugins type into terminals." };
   return {
     kind,
-    title,
-    detail: kind === "question" ? null : tool ? redacted(subjectOf(tool)) : redacted(menu?.subject ?? null),
+    ...words,
     questions: tool && kind === "question" ? questionsOf(tool) : [],
     choices,
     target: fingerprint ? { kind: "terminal", fingerprint } : null,
@@ -2815,7 +2852,7 @@ async function answerPending(deps, agent, key, fingerprint, confirmed) {
   if (!before.menu || before.fingerprint !== fingerprint) return { ok: false, code: "stale", message: "The agent\u2019s question changed or was already answered. Look again before choosing." };
   const choice = before.menu.choices.find((c) => c.key === key);
   if (!choice) return { ok: false, code: "invalid_params", message: "That choice is not on the agent\u2019s screen." };
-  if (RISKY_CHOICE.test(choice.label) && !confirmed) return { ok: false, code: "confirmation_required", message: "Confirm this choice first: it keeps allowing similar actions." };
+  if (RISKY_CHOICE.test(choice.said) && !confirmed) return { ok: false, code: "confirmation_required", message: "Confirm this choice first: it keeps allowing similar actions." };
   const sent = await ctx.orca.host.call("terminal.sendText", { terminalId: agent.terminalId, text: key, enter: false });
   if (!sent.accepted) return { ok: false, code: "action_failed", message: "Orca did not accept the key for that terminal." };
   await (deps.sleep ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms))))(VERIFY_AFTER_MS);
@@ -3710,7 +3747,7 @@ import { promisify } from "node:util";
 import { brotliCompress, constants as constants3 } from "node:zlib";
 import { extname, resolve as resolve2, sep as sep3 } from "node:path";
 var MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
-var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "layout-worker.js"]);
+var STATIC_FILES = /* @__PURE__ */ new Set(["dashboard.html", "app.js", "app.css", "icon.svg", "icon-needs-you.svg", "layout-worker.js"]);
 var CHUNK_FILE = /^chunks\/[A-Za-z0-9_-]{1,80}\.js$/;
 var MAX_BODY = 128 * 1024;
 var MAX_DRAIN = 4 * 1024 * 1024;

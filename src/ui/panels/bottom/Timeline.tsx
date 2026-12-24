@@ -2,7 +2,6 @@
 import { Fragment, useMemo } from 'react'
 import { Icon } from '../../components/Icon.tsx'
 import { EmptyState } from '../../components/primitives.tsx'
-import { isError } from '../../graph/event-text.ts'
 import { bucketOf, entryMatches, groupTimeline, singleRow, timelineEntries, type Bucket, type TimelineEntry, type TimelineRow } from '../../graph/timeline-groups.ts'
 import { useApp, useViewState } from '../../state/app-context.tsx'
 import type { ClientView } from '../../state/flow-client.ts'
@@ -51,13 +50,14 @@ export function Timeline({ flow, now, held, query, onClearFilter, resultsOnly, l
   )
 }
 
+/** `flow.events`: failures only. */
 export function Errors({ flow, now, query, onClearFilter, limit, onMore }: ErrorsProps) {
   const { events, state } = flow
-  const entries = useMemo(() => timelineEntries(events.filter(isError), state), [events, state])
+  const entries = useMemo(() => timelineEntries(events, state), [events, state])
   const rows = useMemo(() => entries.filter((entry) => entryMatches(entry, query)).map((entry) => singleRow(entry, now)), [entries, query, now])
   const shown = rows.slice(0, limit)
   const keys = useRowKeys(shown.map((row) => row.key))
-  if (!entries.length) return <EmptyState icon="alert" title="No failures or blockers" />
+  if (!entries.length) return <EmptyState icon="check" title="No failures">Failed agents and tasks appear here, and tasks that wait for a decision.</EmptyState>
   if (!rows.length) return <NothingMatches query={query} onClearFilter={onClearFilter} />
   return (
     <>
@@ -135,7 +135,7 @@ const moreKey = (row: TimelineRow): string => `${row.key}/more`
 
 /** The full name, and the raw facts behind the plain words. */
 function tooltip(name: string, { event }: TimelineEntry): string {
-  return `${name}\n${new Date(event.ts).toLocaleString()}\n${event.summary}\n${event.kind}, from ${event.source}`
+  return `${name}\n${event.ts ? new Date(event.ts).toLocaleString() : 'Orca did not report when'}\n${event.summary}\n${event.kind}, from ${event.source}`
 }
 
 const BUCKET_LABEL: Record<Bucket, string> = { recent: 'Last 5 minutes', hour: 'Last hour', today: 'Earlier today', yesterday: 'Yesterday', older: 'Older' }
@@ -155,6 +155,7 @@ function timeIn(bucket: Bucket, ts: number): string {
 
 /** For a list without headings: a time alone would hide that a failure is from yesterday. */
 function dayAndTime(ts: number, now: number): string {
+  if (!ts) return 'No time'
   if (new Date(ts).toDateString() === new Date(now).toDateString()) return hourMinute(ts)
   return `${bucketOf(ts, now) === 'older' ? timeIn('older', ts) : BUCKET_LABEL.yesterday}, ${hourMinute(ts)}`
 }

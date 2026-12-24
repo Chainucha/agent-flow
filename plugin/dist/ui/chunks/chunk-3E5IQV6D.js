@@ -1,15 +1,17 @@
 import {
   Select
-} from "./chunk-B5GBJTGH.js";
+} from "./chunk-4EPY5YPN.js";
+import {
+  useApp,
+  useFlowView,
+  useViewState
+} from "./chunk-OQ2OND7C.js";
 import {
   Segmented,
   __toESM,
   require_jsx_runtime,
-  require_react,
-  useApp,
-  useFlowView,
-  useViewState
-} from "./chunk-X6DLXWGX.js";
+  require_react
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/graph/projects.ts
 var OTHER_PROJECT = "project:other";

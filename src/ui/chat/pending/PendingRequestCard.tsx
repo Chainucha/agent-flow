@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { AgentRecord } from '../../../shared/model.ts'
 import type { PendingChoice, PendingRequest } from '../../../shared/pending.ts'
 import { Icon } from '../../components/Icon.tsx'
-import { Button, isTypingTarget } from '../../components/primitives.tsx'
+import { Button } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
+import { shortcutKey, useSingleKeys } from '../../state/shortcuts.ts'
 import { choiceForKey, choiceLabel } from './choice-keys.ts'
 import { QuestionPicker } from './QuestionPicker.tsx'
 
@@ -14,6 +15,7 @@ type Props = { agent: AgentRecord; pending: PendingRequest; onAnswered: () => vo
 
 export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
   const { runCommand, toast } = useApp()
+  const singleKeys = useSingleKeys()
   const [busy, setBusy] = useState(false)
   const target = pending.target
   const targetKey = target ? (target.kind === 'chat' ? `${target.itemId}@${target.revision}` : target.fingerprint) : ''
@@ -22,12 +24,9 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
   useEffect(() => {
     // On the document, so before the board, which listens on the window and has its own use for 1 and 2.
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return
-      const index = choiceForKey(event.key, pending)
+      const index = choiceForKey(shortcutKey(event) ?? '', pending)
       if (index < 0) return
       event.preventDefault()
-      // An open dialog or menu keeps the keyboard.
-      if (event.target instanceof Element && event.target.closest('[role=dialog],[role=menu],[role=listbox]')) return
       choices.current?.querySelectorAll('button')[index]?.focus()
     }
     document.addEventListener('keydown', onKey)
@@ -64,6 +63,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
         <span className="af-pending-tag">Needs your answer</span>
       </header>
       {pending.detail ? <pre className="af-pre af-pending-detail">{pending.detail}</pre> : null}
+      {pending.partial ? <p className="af-pending-partial">This may not be the whole question. Check the agent’s terminal before you answer.</p> : null}
       {pickQuestions ? (
         <QuestionPicker questions={pending.questions} disabled={!canAnswer || busy} resetKey={targetKey} onSubmit={(optionIds, labels) => void send({ optionIds }, labels.join(', '), false)} />
       ) : (
@@ -94,7 +94,7 @@ export function PendingRequestCard({ agent, pending, onAnswered }: Props) {
           ))}
         </div>
       ) : null}
-      {canAnswer && target?.kind === 'terminal' ? <div className="af-pending-note">Press a number, then Enter to answer.</div> : null}
+      {canAnswer && singleKeys && target?.kind === 'terminal' ? <div className="af-pending-note">Press a number, then Enter to answer.</div> : null}
       {pending.answer.can ? null : (
         <div className="af-pending-note">
           <span>{pending.answer.why}</span>

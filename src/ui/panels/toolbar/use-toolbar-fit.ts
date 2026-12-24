@@ -2,8 +2,8 @@
 // fits its real width. Measured, not guessed from the window, so it works in any panel or font size.
 import { useLayoutEffect, useRef, useState } from 'react'
 
-/** 0 everything · 1 short labels · 2 icon buttons in More · 3 views in More · 4 projects in More · 5 Active/All in More · 6 no logo, tighter gaps */
-export const MAX_FIT = 6
+/** 0 everything · 1 short labels · 2 views in More · 3 projects in More · 4 Active/All in More · 5 no logo, tighter gaps */
+export const MAX_FIT = 5
 
 /** `content` changes whenever the row's natural width may have changed (names, counts…). */
 export function useToolbarFit(content: string) {

@@ -1,5 +1,5 @@
 // Forms for actions that need input. Each submits one validated command; the worker re-validates.
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { CommandKind } from '../../shared/commands.ts'
 import { Dialog } from '../components/overlays.tsx'
 import { Button, Field } from '../components/primitives.tsx'
@@ -62,20 +62,33 @@ export function RetryDialog({ taskId, runId, mode, onClose }: { taskId: string; 
   const [model, setModel] = useState(last?.model ?? '')
   const [effort, setEffort] = useState(last?.effort ?? '')
   const [worktree, setWorktree] = useState('new-child')
+  const ids = useId()
+  // A model belongs to its agent: Codex cannot run the Claude model of the last attempt.
+  const pickAgent = (next: string) => {
+    const same = next === last?.agent
+    setAgent(next)
+    setModel((same && last.model) || '')
+    setEffort((same && last.effort) || '')
+  }
+  const known = [...new Set(Object.values(state.agents).flatMap((a) => (a.agent === agent && a.model ? [a.model] : [])))].sort()
   const kind: CommandKind = mode === 'retry' ? 'task.retry' : 'task.dispatch'
   const submit = () => void form.send(kind, { taskId, runId, agent, ...(model ? { model } : {}), ...(model && effort ? { effort } : {}), worktree })
   return (
     <Dialog title={`${mode === 'retry' ? 'Retry' : 'Dispatch'}: ${task?.displayName ?? task?.title ?? taskId}`} onClose={onClose} footer={<Footer {...form} onClose={onClose} onSubmit={submit} label={mode === 'retry' ? 'Retry' : 'Dispatch'} />}>
       <CoordinatorNote kind={kind} />
       <Field label="Agent">
-        <Select ariaLabel="Agent" value={agent} onChange={setAgent} options={agentOptions([...new Set([agent, ...AGENTS])])} />
+        <Select ariaLabel="Agent" value={agent} onChange={pickAgent} options={agentOptions([...new Set([agent, ...AGENTS])])} />
       </Field>
-      <Field label="Model id (optional, e.g. claude-opus-5-5). Orca checks it is available.">
-        <input className="af-input" value={model} onChange={(e) => setModel(e.target.value.trim())} placeholder="Agent default" />
+      <Field label="Model">
+        <input className="af-input" value={model} onChange={(e) => setModel(e.target.value.trim())} placeholder={`Default of ${agentKindLabel(agent)}`} list={`${ids}models`} aria-describedby={`${ids}hint`} />
       </Field>
-      <Field label="Effort (needs a model)">
-        <Select ariaLabel="Effort" value={effort} onChange={setEffort} disabled={!model} options={[{ value: '', label: 'Default' }, ...EFFORTS.map((e) => ({ value: e, label: e }))]} />
+      <datalist id={`${ids}models`}>
+        {known.map((id) => <option key={id} value={id} />)}
+      </datalist>
+      <Field label="Effort">
+        <Select ariaLabel="Effort" value={model ? effort : ''} onChange={setEffort} disabled={!model} options={[{ value: '', label: 'Default' }, ...EFFORTS.map((e) => ({ value: e, label: e }))]} />
       </Field>
+      <p className="af-field-hint" id={`${ids}hint`}>Write the full id of a model, or leave it empty for the default. The effort can be set once a model is named.</p>
       <Field label="Worktree">
         <Select
           ariaLabel="Worktree"

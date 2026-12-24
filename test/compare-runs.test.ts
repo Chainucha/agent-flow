@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareRuns, runTotals } from '../src/ui/graph/compare-runs.ts'
+import { compareRuns, earlierFirst, runTotals } from '../src/ui/graph/compare-runs.ts'
+import type { TaskState } from '../src/shared/model.ts'
 import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
 const min = 60_000
@@ -36,4 +37,20 @@ test('matches tasks by name and classifies each change', () => {
   assert.equal(runTotals(active).durationMs, 7 * min, 'an active run counts up to when it was saved')
   assert.equal(runTotals(active).ongoing, true)
   assert.equal(runTotals(b).tokens, null, 'no counts reported stays unknown')
+})
+
+test('the earlier run comes first, whichever was picked first', () => {
+  const run = (id: string, startedAt: number | null, savedAt = 0) => ({ run: makeRun(id, { startedAt }), tasks: [], agents: [], savedAt })
+  const ids = (a: ReturnType<typeof run>, b: ReturnType<typeof run>) => earlierFirst([a, b]).map((r) => r.run.id)
+  assert.deepEqual(ids(run('today', 200), run('yesterday', 100)), ['yesterday', 'today'])
+  assert.deepEqual(ids(run('yesterday', 100), run('today', 200)), ['yesterday', 'today'])
+  assert.deepEqual(ids(run('today', null, 300), run('yesterday', 100)), ['yesterday', 'today'], 'without a start time, when it was saved')
+})
+
+test('a cancelled or blocked task is not called failed', () => {
+  const run = (state: TaskState) => ({ run: makeRun('r'), agents: [], tasks: [makeTask('t', { title: 'Docs', state })] })
+  assert.equal(compareRuns(run('DONE'), run('CANCELLED'))[0].change, 'changed')
+  assert.equal(compareRuns(run('BLOCKED'), run('DONE'))[0].change, 'changed')
+  assert.equal(runTotals(run('BLOCKED')).failed, 0)
+  assert.equal(compareRuns(run('READY'), run('PENDING'))[0].change, 'same', 'both read "Ready"')
 })

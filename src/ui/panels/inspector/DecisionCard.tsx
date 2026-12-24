@@ -1,16 +1,18 @@
 // A decision that waits for the person: the question, and the answer right under it.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { GateRecord } from '../../../shared/model.ts'
 import type { EntityAction } from '../../actions/entity-actions.ts'
 import { Icon } from '../../components/Icon.tsx'
 import { Button, Field } from '../../components/primitives.tsx'
 import { useApp } from '../../state/app-context.tsx'
+import { caretAtEnd, useKept } from '../../state/kept.ts'
 
 /** `action`: how to answer it, from `actionsFor`; undefined when its task is not known. */
 export function DecisionCard({ gate, action }: { gate: GateRecord; action: EntityAction | undefined }) {
   const { runCommand } = useApp()
-  const [text, setText] = useState('')
-  const [sent, setSent] = useState<string | null>(null)
+  const [text, setText] = useKept(`answer:${gate.id}`, '')
+  // The answer on its way: Orca takes a moment to report it.
+  const [sent, setSent] = useKept<string | null>(`answered:${gate.id}`, null)
   const card = useRef<HTMLElement>(null)
   const open = gate.status === 'pending'
   const answer = open ? sent : gate.resolution
@@ -24,10 +26,16 @@ export function DecisionCard({ gate, action }: { gate: GateRecord; action: Entit
     could.current = canAnswer
   }, [canAnswer])
 
+  useEffect(() => {
+    if (!open) setSent(null)
+  }, [open, setSent])
+
   const send = async () => {
     const response = await runCommand('gate.resolve', { ...action!.params, resolution: text })
     // Otherwise the text stays: Orca said no, or the coordinator has to run the command first.
-    if (response?.ok) setSent(text)
+    if (!response?.ok) return
+    setSent(text)
+    setText('')
   }
   const note = waits
     ? (action ? action.reason : 'Agent Flow cannot answer this one, because it does not know which task it belongs to. Answer it in the run’s coordinator.')
@@ -46,6 +54,7 @@ export function DecisionCard({ gate, action }: { gate: GateRecord; action: Entit
         <>
           <Field label="Your answer">
             <textarea
+              ref={caretAtEnd}
               className="af-textarea"
               rows={3}
               maxLength={4000}

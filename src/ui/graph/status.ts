@@ -1,4 +1,4 @@
-import type { AgentRecord, TaskRecord } from '../../shared/model.ts'
+import type { AgentRecord, FlowState, TaskRecord } from '../../shared/model.ts'
 import type { FlowNodeData, VisualStatus } from './types.ts'
 
 export function agentStatus(agent: AgentRecord): VisualStatus {
@@ -20,7 +20,7 @@ export function agentStatus(agent: AgentRecord): VisualStatus {
   }
 }
 
-export function taskStatus(task: TaskRecord): VisualStatus {
+export function taskStatus(task: Pick<TaskRecord, 'state'>): VisualStatus {
   switch (task.state) {
     case 'RUNNING':
       return 'running'
@@ -48,6 +48,20 @@ export function taskStatus(task: TaskRecord): VisualStatus {
 
 /** A blocked agent waits for the person's answer. A blocked task waits for other tasks. */
 export const asksYou = (agent: Pick<AgentRecord, 'live' | 'state'>) => agent.live && agent.state === 'blocked'
+
+const CLOSED: readonly TaskRecord['state'][] = ['DONE', 'APPROVED', 'MERGED', 'CANCELLED', 'FAILED']
+
+/**
+ * What failed, when this agent's page should offer a way on: its task, or the agent itself with the task still open.
+ * A subagent and an earlier attempt carry the task too, but it is not theirs to fail.
+ */
+export function failureOf(agent: AgentRecord, task: TaskRecord | undefined): 'task' | 'agent' | null {
+  if (!task) return agent.state === 'failed' ? 'agent' : null
+  if (task.assigneeAgentId !== agent.id) return null
+  // An agent that still runs may be on its way to a second result.
+  if (task.state === 'FAILED') return agent.live ? null : 'task'
+  return agent.state === 'failed' && !CLOSED.includes(task.state) ? 'agent' : null
+}
 
 export const STATUS_LABEL: Record<VisualStatus, string> = {
   running: 'Running',
@@ -117,9 +131,35 @@ export function kindWorthPrinting(kind: string | null): string | null {
 /** "claude-opus-5-5" → "Opus 5.5"; unknown ids pass through. */
 export function shortModel(model: string | null): string | null {
   if (!model) return null
-  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/i.exec(model)
+  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/i.exec(model)
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? '.' + claude[3] : ''}`
   return model.length > 24 ? model.slice(0, 23) + '…' : model
+}
+
+type Span = { since: number | null; until: number | null }
+const UNKNOWN: Span = { since: null, until: null }
+
+/**
+ * How long an agent has run, or ran. A worker that died has no end time of its own: it ended when it failed. For one
+ * that was only lost from sight no end is known; after a restart its last change is the restart.
+ */
+export function runTime(agent: AgentRecord, atWork = agent.live): Span {
+  const { startedAt, endedAt, stateSince } = agent
+  if (startedAt === null) return UNKNOWN
+  if (atWork) return { since: startedAt, until: null }
+  const end = [endedAt, agent.state === 'done' || agent.state === 'failed' ? stateSince : null].find((at) => at !== null && at >= startedAt)
+  return end == null ? UNKNOWN : { since: startedAt, until: end }
+}
+
+/** The same for a task: from when its worker started, or else from when it was added. One that waits for the person: since it asked. */
+export function taskTime(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): Span {
+  const owner = state.agents[task.assigneeAgentId ?? '']
+  const since = owner?.startedAt ?? task.createdAt
+  if (CLOSED.includes(task.state)) return task.completedAt === null ? UNKNOWN : { since, until: task.completedAt }
+  if (!taskAsksYou(task, state)) return { since, until: null }
+  if (owner && asksYou(owner)) return { since: owner.stateSince, until: null }
+  const asked = task.gateIds.map((id) => state.gates[id]).filter((gate) => gate?.status === 'pending').map((gate) => gate.createdAt ?? Infinity)
+  return { since: Number.isFinite(Math.min(...asked)) ? Math.min(...asked) : null, until: null }
 }
 
 export function formatDuration(ms: number): string {
@@ -157,18 +197,35 @@ export const KIND_LABEL: Record<FlowNodeData['kind'], string> = {
   review: 'Review',
   test: 'Testing',
   worktree: 'Worktree',
-  blocker: 'Blocker',
+  blocker: 'Decision',
   project: 'Project'
 }
 
-/** The state a card prints. An agent that waits for an answer says so; other blocked cards wait for something else. */
-export function cardStatus(data: Pick<FlowNodeData, 'kind' | 'status'> & Partial<Pick<FlowNodeData, 'live'>>): string {
+/** Whether a task stands still until the person answers: its worker asks something, or a decision is open. */
+export function taskAsksYou(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): boolean {
+  const worker = state.agents[task.assigneeAgentId ?? '']
+  // Orca goes on calling the task running while its worker waits for an answer.
+  if (worker && asksYou(worker) && !CLOSED.includes(task.state)) return true
+  return task.state === 'BLOCKED' && task.gateIds.some((id) => state.gates[id]?.status === 'pending')
+}
+
+/** How a task stands, wherever it is named: its colour and its word. */
+export function taskStanding(task: TaskRecord, state: Pick<FlowState, 'agents' | 'gates'>): { status: VisualStatus; label: string } {
+  if (taskAsksYou(task, state)) return { status: 'blocked', label: 'Needs you' }
+  const status = taskStatus(task)
+  return { status, label: STATUS_LABEL[status] }
+}
+
+/** The state a card prints. What waits for the person says so; other blocked cards wait for something else. */
+export function cardStatus(data: Pick<FlowNodeData, 'kind' | 'status'> & Partial<Pick<FlowNodeData, 'live' | 'asksYou'>>): string {
   const agent = data.kind === 'agent' || data.kind === 'subagent' || data.kind === 'lead'
-  return agent && data.live && data.status === 'blocked' ? 'Needs you' : STATUS_LABEL[data.status]
+  return data.asksYou || (agent && data.live && data.status === 'blocked') ? 'Needs you' : STATUS_LABEL[data.status]
 }
 
 /** What a card is called for screen readers and keyboard focus: "Agent Worker: API, Running, Claude". */
-export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle' | 'live'>>): string {
+export function cardLabel(data: Pick<FlowNodeData, 'kind' | 'title' | 'status' | 'agentKind'> & Partial<Pick<FlowNodeData, 'groupKind' | 'subtitle' | 'live' | 'asksYou'>>): string {
   if (data.groupKind === 'finished') return `${data.title}: ${data.subtitle}`
+  // Its title says what the kind says; the question is what tells two of them apart.
+  if (data.kind === 'blocker') return `${KIND_LABEL.blocker}: ${data.subtitle ?? 'no question reported'}, ${cardStatus(data)}`
   return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ''}`
 }

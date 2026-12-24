@@ -4,7 +4,7 @@ import {
   agentKindLabel,
   require_jsx_runtime,
   require_react
-} from "./chunk-X6DLXWGX.js";
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/components/AgentLogo.tsx
 var import_react = __toESM(require_react(), 1);

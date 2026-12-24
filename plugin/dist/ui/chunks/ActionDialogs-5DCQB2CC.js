@@ -1,10 +1,14 @@
 import {
   AgentLogo
-} from "./chunk-EONGLGZB.js";
+} from "./chunk-BWLCZTPV.js";
 import {
   Select
-} from "./chunk-B5GBJTGH.js";
-import "./chunk-2CEUFMJ6.js";
+} from "./chunk-4EPY5YPN.js";
+import "./chunk-BLZVXWDY.js";
+import {
+  useApp,
+  useFlowView
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Dialog,
@@ -13,10 +17,8 @@ import {
   __toESM,
   agentKindLabel,
   require_jsx_runtime,
-  require_react,
-  useApp,
-  useFlowView
-} from "./chunk-X6DLXWGX.js";
+  require_react
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/dialogs/ActionDialogs.tsx
 var import_react = __toESM(require_react(), 1);
@@ -63,13 +65,23 @@ function RetryDialog({ taskId, runId, mode, onClose }) {
   const [model, setModel] = (0, import_react.useState)(last?.model ?? "");
   const [effort, setEffort] = (0, import_react.useState)(last?.effort ?? "");
   const [worktree, setWorktree] = (0, import_react.useState)("new-child");
+  const ids = (0, import_react.useId)();
+  const pickAgent = (next) => {
+    const same = next === last?.agent;
+    setAgent(next);
+    setModel(same && last.model || "");
+    setEffort(same && last.effort || "");
+  };
+  const known = [...new Set(Object.values(state.agents).flatMap((a) => a.agent === agent && a.model ? [a.model] : []))].sort();
   const kind = mode === "retry" ? "task.retry" : "task.dispatch";
   const submit = () => void form.send(kind, { taskId, runId, agent, ...model ? { model } : {}, ...model && effort ? { effort } : {}, worktree });
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, { title: `${mode === "retry" ? "Retry" : "Dispatch"}: ${task?.displayName ?? task?.title ?? taskId}`, onClose, footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, { ...form, onClose, onSubmit: submit, label: mode === "retry" ? "Retry" : "Dispatch" }), children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoordinatorNote, { kind }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Agent", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Select, { ariaLabel: "Agent", value: agent, onChange: setAgent, options: agentOptions([.../* @__PURE__ */ new Set([agent, ...AGENTS])]) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Model id (optional, e.g. claude-opus-5-5). Orca checks it is available.", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input", value: model, onChange: (e) => setModel(e.target.value.trim()), placeholder: "Agent default" }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Effort (needs a model)", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Select, { ariaLabel: "Effort", value: effort, onChange: setEffort, disabled: !model, options: [{ value: "", label: "Default" }, ...EFFORTS.map((e) => ({ value: e, label: e }))] }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Agent", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Select, { ariaLabel: "Agent", value: agent, onChange: pickAgent, options: agentOptions([.../* @__PURE__ */ new Set([agent, ...AGENTS])]) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Model", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { className: "af-input", value: model, onChange: (e) => setModel(e.target.value.trim()), placeholder: `Default of ${agentKindLabel(agent)}`, list: `${ids}models`, "aria-describedby": `${ids}hint` }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", { id: `${ids}models`, children: known.map((id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: id }, id)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Effort", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Select, { ariaLabel: "Effort", value: model ? effort : "", onChange: setEffort, disabled: !model, options: [{ value: "", label: "Default" }, ...EFFORTS.map((e) => ({ value: e, label: e }))] }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "af-field-hint", id: `${ids}hint`, children: "Write the full id of a model, or leave it empty for the default. The effort can be set once a model is named." }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, { label: "Worktree", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       Select,
       {

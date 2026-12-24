@@ -1,6 +1,7 @@
 // Floating bar for several selected cards: batch stop, retry and cancel, and clear.
 import { useMemo } from 'react'
 import { batchActionsFor } from '../actions/batch-actions.ts'
+import { whyNoActions } from '../actions/entity-actions.ts'
 import { useBatchRunner } from '../actions/use-batch-runner.ts'
 import { Button } from '../components/primitives.tsx'
 import { Tip } from '../components/ui/Controls.tsx'
@@ -10,8 +11,8 @@ import { useApp, useFlowView } from '../state/app-context.tsx'
 export function SelectionBar({ entities, onClear }: { entities: EntityRef[]; onClear: () => void }) {
   const { client } = useApp()
   const flow = useFlowView()
-  const viewOnly = client.transport.kind === 'http' && flow.state.capabilities.dashboardControls !== true
-  const actions = useMemo(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === 'replay'), [entities, flow.state, viewOnly, flow.mode])
+  const off = whyNoActions(flow, client.transport.kind)
+  const actions = useMemo(() => batchActionsFor(entities, flow.state, off), [entities, flow.state, off])
   const { run, busy } = useBatchRunner()
   if (entities.length < 2) return null
   return (

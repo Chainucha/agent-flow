@@ -86,6 +86,17 @@ for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
       assert.ok(ratio >= 4.5, `${name} ${status}: ${ratio.toFixed(2)}`)
     }
   })
+  test(`${name}: every coloured label is readable on its own tint (4.5:1)`, () => {
+    const labels = [...css.matchAll(/^\.af-chip\.([a-z]+) \{ background: color-mix\(in srgb, var\(--(af-[a-z]+)\) (\d+)%, transparent\); color: color-mix\(in srgb, var\(--(af-[a-z-]+)\) (\d+)%, var\(--af-fg\)\); \}/gm)]
+    assert.equal(labels.length, 4, 'the labels mix their colours another way now')
+    for (const [, tone, tint, share, text, strength] of labels) {
+      // On a card, in a dialog, and in a list row that is selected.
+      for (const bg of ['af-card', 'af-popover', 'af-accent']) {
+        const ratio = contrast(mix(theme[text], theme['af-fg'], Number(strength) / 100), mix(theme[tint], theme[bg], Number(share) / 100))
+        assert.ok(ratio >= 4.5, `${name} ${tone} on ${bg}: ${ratio.toFixed(2)}`)
+      }
+    }
+  })
   test(`${name}: a switch that is off can be seen, and so can its knob (3:1)`, () => {
     const off = ui.match(/^\.af-ui-switch \{.*background: color-mix\(in srgb, var\(--af-muted-fg\) (\d+)%, var\(--af-card\)\)/m)
     assert.ok(off, 'the switch mixes its colours another way now')

@@ -2299,6 +2299,13 @@ function taskStatus(task) {
   }
 }
 var asksYou = (agent) => agent.live && agent.state === "blocked";
+var CLOSED = ["DONE", "APPROVED", "MERGED", "CANCELLED", "FAILED"];
+function failureOf(agent, task) {
+  if (!task) return agent.state === "failed" ? "agent" : null;
+  if (task.assigneeAgentId !== agent.id) return null;
+  if (task.state === "FAILED") return agent.live ? null : "task";
+  return agent.state === "failed" && !CLOSED.includes(task.state) ? "agent" : null;
+}
 var STATUS_LABEL = {
   running: "Running",
   waiting: "Waiting",
@@ -2356,9 +2363,26 @@ function kindWorthPrinting(kind) {
 }
 function shortModel(model) {
   if (!model) return null;
-  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/i.exec(model);
+  const claude = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/i.exec(model);
   if (claude) return `${claude[1][0].toUpperCase()}${claude[1].slice(1)} ${claude[2]}${claude[3] ? "." + claude[3] : ""}`;
   return model.length > 24 ? model.slice(0, 23) + "\u2026" : model;
+}
+var UNKNOWN = { since: null, until: null };
+function runTime(agent, atWork = agent.live) {
+  const { startedAt, endedAt, stateSince } = agent;
+  if (startedAt === null) return UNKNOWN;
+  if (atWork) return { since: startedAt, until: null };
+  const end = [endedAt, agent.state === "done" || agent.state === "failed" ? stateSince : null].find((at2) => at2 !== null && at2 >= startedAt);
+  return end == null ? UNKNOWN : { since: startedAt, until: end };
+}
+function taskTime(task, state) {
+  const owner = state.agents[task.assigneeAgentId ?? ""];
+  const since = owner?.startedAt ?? task.createdAt;
+  if (CLOSED.includes(task.state)) return task.completedAt === null ? UNKNOWN : { since, until: task.completedAt };
+  if (!taskAsksYou(task, state)) return { since, until: null };
+  if (owner && asksYou(owner)) return { since: owner.stateSince, until: null };
+  const asked = task.gateIds.map((id) => state.gates[id]).filter((gate) => gate?.status === "pending").map((gate) => gate.createdAt ?? Infinity);
+  return { since: Number.isFinite(Math.min(...asked)) ? Math.min(...asked) : null, until: null };
 }
 function formatDuration(ms) {
   if (ms < 0) ms = 0;
@@ -2391,15 +2415,26 @@ var KIND_LABEL = {
   review: "Review",
   test: "Testing",
   worktree: "Worktree",
-  blocker: "Blocker",
+  blocker: "Decision",
   project: "Project"
 };
+function taskAsksYou(task, state) {
+  const worker = state.agents[task.assigneeAgentId ?? ""];
+  if (worker && asksYou(worker) && !CLOSED.includes(task.state)) return true;
+  return task.state === "BLOCKED" && task.gateIds.some((id) => state.gates[id]?.status === "pending");
+}
+function taskStanding(task, state) {
+  if (taskAsksYou(task, state)) return { status: "blocked", label: "Needs you" };
+  const status = taskStatus(task);
+  return { status, label: STATUS_LABEL[status] };
+}
 function cardStatus(data) {
   const agent = data.kind === "agent" || data.kind === "subagent" || data.kind === "lead";
-  return agent && data.live && data.status === "blocked" ? "Needs you" : STATUS_LABEL[data.status];
+  return data.asksYou || agent && data.live && data.status === "blocked" ? "Needs you" : STATUS_LABEL[data.status];
 }
 function cardLabel(data) {
   if (data.groupKind === "finished") return `${data.title}: ${data.subtitle}`;
+  if (data.kind === "blocker") return `${KIND_LABEL.blocker}: ${data.subtitle ?? "no question reported"}, ${cardStatus(data)}`;
   return `${KIND_LABEL[data.kind]} ${data.title}, ${cardStatus(data)}${data.agentKind ? `, ${agentKindLabel(data.agentKind)}` : ""}`;
 }
 
@@ -2456,6 +2491,7 @@ var PATHS = {
   download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
   send: "M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z",
   model: "M12 2l9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5",
+  keyboard: "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10",
   eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
 };
 function Icon({ name, size: size4 = 16, style, title }) {
@@ -7890,8 +7926,8 @@ function TabStrip({ tabs, value, onChange, fill, label, panelId }) {
     tab.badge ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-chip", style: { marginLeft: 6 }, children: tab.badge }) : null
   ] }, tab.id)) }) });
 }
-function Segmented({ value, onChange, options, ariaLabel }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
+function Segmented({ value, onChange, options, ariaLabel, disabled }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { disabled, type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
 }
 function Switch3({ checked, onChange, label, title }) {
   return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("label", { className: "af-ui-switch-row", title, children: [
@@ -7940,15 +7976,28 @@ function Field({ label, children }) {
     children
   ] });
 }
+var heldAt = null;
+var boardTime = () => heldAt ?? Date.now();
+var tick = () => {
+  for (const listener of clockListeners) listener(boardTime());
+};
+function holdClock(at2) {
+  heldAt = at2;
+  tick();
+  return () => {
+    heldAt = null;
+    tick();
+  };
+}
 var clockListeners = /* @__PURE__ */ new Set();
 var clockTimer = null;
 function useNow(active = true, step = 1e3) {
-  const [now, setNow] = (0, import_react4.useState)(() => Math.floor(Date.now() / step) * step);
+  const [now, setNow] = (0, import_react4.useState)(() => Math.floor(boardTime() / step) * step);
   (0, import_react4.useEffect)(() => {
     if (!active) return;
     const listener = (t) => setNow(Math.floor(t / step) * step);
     clockListeners.add(listener);
-    if (!clockTimer) clockTimer = setInterval(() => clockListeners.forEach((fn) => fn(Date.now())), 1e3);
+    if (!clockTimer) clockTimer = setInterval(tick, 1e3);
     return () => {
       clockListeners.delete(listener);
       if (!clockListeners.size && clockTimer) {
@@ -7963,9 +8012,10 @@ function useNow(active = true, step = 1e3) {
 var Duration = (0, import_react4.memo)(function Duration2({ since, until }) {
   const now = useNow(since !== null && until === null);
   if (since === null) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: new Date(since).toLocaleString(), children: formatDuration((until ?? now) - since) });
+  const at2 = (ts) => new Date(ts).toLocaleString();
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { title: until === null ? `Since ${at2(since)}` : `From ${at2(since)} to ${at2(until)}`, children: formatDuration((until ?? now) - since) });
 });
-function timeAgo(ts, now = Date.now()) {
+function timeAgo(ts, now = boardTime()) {
   const diff = now - ts;
   if (diff < 5e3) return "just now";
   return `${formatDuration(diff)} ago`;
@@ -10025,30 +10075,30 @@ var DropdownMenuSeparator = /* @__PURE__ */ React43.forwardRef(/* @__PURE__ */ _
 // src/ui/components/ui/Menu.tsx
 var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
 function Entries({ items, onChoose }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_jsx_runtime24.Fragment, { children: items.map(
-    (item, index2) => item === "separator" ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`) : /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
-      DropdownMenuItem,
-      {
-        className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`,
-        disabled: item.disabled,
-        title: item.title,
-        onSelect: () => {
-          onChoose?.();
-          item.onSelect?.();
-        },
-        "data-status": item.status,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: item.icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: item.icon, size: 14 }) : null }),
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
-            item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
-          ] }),
-          item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
-        ]
-      },
-      `${item.label}-${index2}`
-    )
-  ) });
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_jsx_runtime24.Fragment, { children: items.map((item, index2) => {
+    if (item === "separator") return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuSeparator, { className: "af-ui-separator" }, `sep-${index2}`);
+    const icon = item.checked ? "check" : item.icon;
+    const props = {
+      className: `af-ui-item ${item.danger ? "danger" : ""} ${item.description ? "rich" : ""}`,
+      disabled: item.disabled,
+      title: item.title,
+      "data-status": item.status,
+      onSelect: () => {
+        onChoose?.();
+        item.onSelect?.();
+      }
+    };
+    const body = /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-lead", children: icon ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Icon, { name: icon, size: 14 }) : null }),
+      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-ui-item-text", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-label", children: item.label }),
+        item.description ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-hint", children: item.description }) : null
+      ] }),
+      item.meta ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("span", { className: "af-ui-item-meta", children: item.meta }) : null
+    ] });
+    const key = `${item.label}-${index2}`;
+    return item.checked === void 0 ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuItem, { ...props, children: body }, key) : /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(DropdownMenuCheckboxItem, { checked: item.checked, ...props, children: body }, key);
+  }) });
 }
 function Menu2({ trigger, items, label, align = "start", open, onOpenChange, wide }) {
   return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(DropdownMenu, { open, onOpenChange, children: [
@@ -10616,149 +10666,6 @@ function ResizeHandle({ label, direction, onResize, getSize, invert = false, min
   );
 }
 
-// src/shared/prompt-actions/agents.ts
-var TEAM_AGENTS = [
-  { id: "claude", label: "Claude", binaries: ["claude"] },
-  { id: "codex", label: "Codex", binaries: ["codex"] },
-  { id: "antigravity", label: "Antigravity (agy)", binaries: ["agy", "antigravity"] },
-  { id: "gemini", label: "Gemini", binaries: ["gemini"] },
-  { id: "cursor", label: "Cursor", binaries: ["cursor-agent"] },
-  { id: "opencode", label: "OpenCode", binaries: ["opencode"] },
-  { id: "copilot", label: "Copilot", binaries: ["copilot"] }
-];
-var TEAM_AGENT_IDS = TEAM_AGENTS.map((agent) => agent.id);
-var isLocalHost = (hostId) => hostId === null || hostId === "local";
-
-// src/shared/commands.ts
-var DESTRUCTIVE_COMMANDS = /* @__PURE__ */ new Set(["agent.stop", "task.cancel", "team.launch"]);
-function newRequestId() {
-  const bytes = new Uint8Array(12);
-  globalThis.crypto.getRandomValues(bytes);
-  return "req_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-// src/ui/state/app-context.tsx
-var import_react8 = __toESM(require_react(), 1);
-var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
-var AppContext = (0, import_react8.createContext)(null);
-var ToastContext = (0, import_react8.createContext)({ toasts: [], dismiss: () => {
-} });
-var useToasts = () => (0, import_react8.useContext)(ToastContext);
-function AppProvider({ client, viewStore, surface, children }) {
-  const [toasts, setToasts] = (0, import_react8.useState)([]);
-  const [confirm, setConfirm] = (0, import_react8.useState)(null);
-  const [manual, setManual] = (0, import_react8.useState)(null);
-  const [dialog, setDialog] = (0, import_react8.useState)(null);
-  const counter = (0, import_react8.useRef)(0);
-  const inFlight = (0, import_react8.useRef)(/* @__PURE__ */ new Set());
-  const toast = (0, import_react8.useCallback)((text, tone = "running", action) => {
-    const id = ++counter.current;
-    setToasts((list) => [...list.filter((t) => t.action || t.text !== text).slice(-4), { id, tone, text, action }]);
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), action ? 15e3 : tone === "failed" ? 9e3 : 5e3);
-  }, []);
-  const runCommand = (0, import_react8.useCallback)(
-    async (kind, params, confirmSpec) => {
-      const key = `${kind}:${JSON.stringify(params)}`;
-      if (inFlight.current.has(key)) return null;
-      const needsConfirm = DESTRUCTIVE_COMMANDS.has(kind) || Boolean(confirmSpec);
-      if (needsConfirm) {
-        const spec = confirmSpec ?? { title: "Confirm", message: "Run this action?", label: "Continue", danger: true };
-        const ok = await new Promise((resolve) => setConfirm({ ...spec, resolve }));
-        setConfirm(null);
-        if (!ok) return null;
-      }
-      inFlight.current.add(key);
-      try {
-        const response = await client.transport.command({ requestId: newRequestId(), kind, params, confirmed: needsConfirm });
-        if (response.ok) toast(`${labelFor(kind)}: done`, "done");
-        else if (response.manual) setManual(response.manual);
-        else toast(`${labelFor(kind)}: ${response.error.message}`, "failed");
-        return response;
-      } finally {
-        inFlight.current.delete(key);
-      }
-    },
-    [client, toast]
-  );
-  const confirmAction = (0, import_react8.useCallback)(async (spec) => {
-    const ok = await new Promise((resolve) => setConfirm({ ...spec, resolve }));
-    setConfirm(null);
-    return ok;
-  }, []);
-  const openDialog = (0, import_react8.useCallback)((render) => {
-    const close = () => setDialog(null);
-    setDialog(render(close));
-  }, []);
-  const shown = (0, import_react8.useMemo)(() => ({ toasts, dismiss: (id) => setToasts((list) => list.filter((t) => t.id !== id)) }), [toasts]);
-  const value = (0, import_react8.useMemo)(() => ({ client, viewStore, surface, runCommand, toast, openDialog, confirmAction, showManual: setManual }), [client, viewStore, surface, runCommand, toast, openDialog, confirmAction]);
-  return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AppContext.Provider, { value, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(TooltipProvider2, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ToastContext.Provider, { value: shown, children }),
-    dialog,
-    confirm ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ConfirmDialog, { title: confirm.title, message: confirm.message, confirmLabel: confirm.label, danger: confirm.danger, dismissLabel: confirm.dismiss, onConfirm: () => confirm.resolve(true), onCancel: () => confirm.resolve(false) }) : null,
-    manual ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(ManualStepDialog, { step: manual, onClose: () => setManual(null), onCopied: () => toast("Command copied", "done") }) : null
-  ] }) });
-}
-function ManualStepDialog({ step, onClose, onCopied }) {
-  const copy = () => {
-    const area = document.getElementById("af-manual-cmd");
-    area?.select();
-    const done = document.execCommand?.("copy");
-    if (done) onCopied();
-  };
-  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(
-    Dialog2,
-    {
-      title: "Run this in the Run\u2019s coordinator",
-      onClose,
-      footer: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { onClick: onClose, children: "Close" }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { variant: "primary", icon: "copy", onClick: copy, children: "Copy command" })
-      ] }),
-      children: [
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-note warn", children: step.reason }),
-        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("textarea", { id: "af-manual-cmd", className: "af-textarea", readOnly: true, rows: 5, value: step.command, onFocus: (e) => e.currentTarget.select() })
-      ]
-    }
-  );
-}
-function useApp() {
-  const value = (0, import_react8.useContext)(AppContext);
-  if (!value) throw new Error("AppProvider missing");
-  return value;
-}
-function useFlowView() {
-  const { client } = useApp();
-  return (0, import_react8.useSyncExternalStore)(client.subscribe, client.getView);
-}
-function useViewState() {
-  const { viewStore } = useApp();
-  return (0, import_react8.useSyncExternalStore)(viewStore.subscribe, viewStore.get);
-}
-var LABELS = {
-  "terminal.focus": "Open terminal",
-  "agent.prompt": "Send message",
-  "agent.launch": "Launch agent",
-  "team.launch": "Start agent team",
-  "agent.answer": "Answer",
-  "agent.resume": "Resume session",
-  "agent.stop": "Stop agent",
-  "task.create": "Create task",
-  "task.update": "Update task",
-  "task.cancel": "Cancel task",
-  "task.retry": "Retry task",
-  "task.dispatch": "Dispatch task",
-  "gate.resolve": "Send answer",
-  "worktree.create": "Create worktree",
-  "worktree.open": "Open worktree",
-  "dashboard.info": "Open full board",
-  "dashboard.enable": "Turn on browser dashboard",
-  "message.send": "Send message",
-  "labels.update": "Save labels"
-};
-function labelFor(kind) {
-  return LABELS[kind] ?? kind;
-}
-
 export {
   __commonJS,
   __export,
@@ -10794,6 +10701,7 @@ export {
   agentStatus,
   taskStatus,
   asksYou,
+  failureOf,
   STATUS_LABEL,
   isAnimatedStatus,
   isFinished,
@@ -10801,9 +10709,13 @@ export {
   AGENT_BRAND,
   kindWorthPrinting,
   shortModel,
+  runTime,
+  taskTime,
   roughDuration,
   formatTokens,
   KIND_LABEL,
+  taskAsksYou,
+  taskStanding,
   cardStatus,
   cardLabel,
   Icon,
@@ -10815,6 +10727,7 @@ export {
   PopperAnchor,
   PopperContent,
   VISUALLY_HIDDEN_STYLES,
+  TooltipProvider2 as TooltipProvider,
   Tip,
   Segmented,
   Switch3 as Switch,
@@ -10826,6 +10739,7 @@ export {
   Tabs3 as Tabs,
   EmptyState,
   Field,
+  holdClock,
   useNow,
   Duration,
   timeAgo,
@@ -10835,14 +10749,7 @@ export {
   MultiSelect,
   useReturnFocus,
   Dialog2 as Dialog,
+  ConfirmDialog,
   ContextMenu,
-  ResizeHandle,
-  TEAM_AGENTS,
-  isLocalHost,
-  newRequestId,
-  useToasts,
-  AppProvider,
-  useApp,
-  useFlowView,
-  useViewState
+  ResizeHandle
 };

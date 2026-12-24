@@ -1,10 +1,10 @@
 // Mode B: how work flows. Run lead → tasks (dependency DAG, parent tasks) → worktrees,
-// with decision gates as blocker nodes. Kinds (review/test/merge) are inferred from titles.
+// with open decisions as blocker nodes. Kinds (review/test/merge) are inferred from titles.
 import type { FlowState, TaskRecord } from '../../shared/model.ts'
 import type { ViewState } from '../state/view-store.ts'
 import type { ActivityIndex } from './activity.ts'
 import { agentNode, edge, finishedNode, taskNode, worktreeNode } from './node-data.ts'
-import { isFinished, taskStatus } from './status.ts'
+import { isFinished, taskStanding, taskStatus } from './status.ts'
 import type { FlowEdge, FlowNode, Graph, VisualStatus } from './types.ts'
 import { matchesSearch, visibleTasks } from './visibility.ts'
 import { isCollapsed } from './build-hierarchy.ts'
@@ -67,21 +67,21 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
       const node = taskNode(task, state)
       highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent)
       nodes.push(node)
-      const status = taskStatus(task)
+      const { status } = taskStanding(task, state)
       const liveOwner = Boolean(owner?.live)
       const deps = task.deps.filter((dep) => ids.has(dep))
       if (deps.length) {
         for (const dep of deps) {
           const depTask = state.tasks[dep]
           const category = task.kind === 'review' ? 'review' : task.kind === 'test' ? 'testing' : task.kind === 'merge' ? 'merge' : 'dependency'
-          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task), activity, liveOwner))
+          edges.push(edge(dep, task.id, category, depEdgeStatus(depTask, task, state), activity, liveOwner))
         }
       } else if (task.parentId && ids.has(task.parentId)) {
         edges.push(edge(task.parentId, task.id, 'hierarchy', status, activity, liveOwner))
       } else if (lead) {
         edges.push(edge(leadId, task.id, 'assignment', status, activity, liveOwner, 'delegate'))
       }
-      // Blockers: pending decision gates.
+      // Blockers: open decisions.
       for (const gateId of task.gateIds) {
         const gate = state.gates[gateId]
         if (!gate || gate.status !== 'pending') continue
@@ -92,11 +92,12 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
           position: { x: 0, y: 0 },
           data: {
             kind: 'blocker',
-            title: 'Decision gate',
+            title: 'Decision needed',
             subtitle: gate.question,
             status: 'blocked',
             entity: { type: 'gate', id: gateId },
             live: false,
+            asksYou: true,
             chips: [],
             since: gate.createdAt,
             until: null,
@@ -136,13 +137,13 @@ export function buildWorkflow(state: FlowState, view: ViewState, activity: Activ
   return { nodes, edges }
 }
 
-function depEdgeStatus(dep: TaskRecord | undefined, task: TaskRecord): VisualStatus {
+function depEdgeStatus(dep: TaskRecord | undefined, task: TaskRecord, state: FlowState): VisualStatus {
   if (!dep) return 'ready'
   const depStatus = taskStatus(dep)
   if (depStatus === 'failed') return 'failed'
   if (depStatus === 'cancelled') return 'cancelled'
   if (depStatus !== 'done') return 'blocked'
-  return taskStatus(task) === 'done' ? 'done' : taskStatus(task)
+  return taskStanding(task, state).status
 }
 
 function highlight(node: FlowNode, search: string, ...values: (string | null | undefined)[]): void {

@@ -8,13 +8,17 @@ import { Explorer } from './panels/Explorer.tsx'
 import { ExplorerRail } from './panels/ExplorerRail.tsx'
 import { Inspector } from './panels/Inspector.tsx'
 import { Toolbar } from './panels/Toolbar.tsx'
+import { ConnectionNotice } from './components/ConnectionNotice.tsx'
 import { LiveAnnouncer } from './components/LiveAnnouncer.tsx'
 import { StarPrompt } from './components/StarPrompt.tsx'
 import { Toasts } from './components/Toasts.tsx'
 import { UpdateNotice } from './components/UpdateNotice.tsx'
 import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
+import { useNextKey } from './panels/AttentionButton.tsx'
 import { useSearchKey } from './state/search.ts'
 import { useLayout } from './state/use-layout.ts'
+import { useShortcutListKey } from './state/use-shortcut-list.tsx'
+import { useTabTitle } from './state/use-tab-title.ts'
 
 const MEDIUM_INSPECTOR_PX = 340
 /** Width of the collapsed sidebar (icon rail). */
@@ -29,17 +33,21 @@ export function App() {
   const layout = useLayout()
   const compact = layout === 'compact'
   useSearchKey(viewStore, compact)
+  useNextKey(viewStore)
+  useShortcutListKey()
+  useTabTitle()
   const { panels } = view
   const showRight = !compact && panels.right && Boolean(view.selectedId)
   const maxRight = layout === 'medium' ? MEDIUM_INSPECTOR_PX : 760
   const rightWidth = Math.min(panels.rightWidth, maxRight)
   const caps = flow.state.capabilities
   return (
-    <div className={`af-app ${compact ? 'af-compact' : ''}`}>
+    <div className={`af-app ${compact ? 'af-compact' : ''}`} data-lost={(flow.mode === 'live' && flow.lost !== null) || undefined}>
       <LiveAnnouncer />
       <StarPrompt />
       <div>
         <Toolbar />
+        <ConnectionNotice />
         <ReplayBar />
         <UpdateNotice />
         {flow.loaded && !caps.cliAvailable ? (

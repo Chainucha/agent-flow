@@ -69,6 +69,23 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   )
 }
 
+let heldAt: number | null = null
+/** The time on the board: now, or the moment it stopped following Orca. */
+const boardTime = () => heldAt ?? Date.now()
+const tick = () => {
+  for (const listener of clockListeners) listener(boardTime())
+}
+
+/** Stops every timer on the board at `at`, until the returned function is called. */
+export function holdClock(at: number): () => void {
+  heldAt = at
+  tick()
+  return () => {
+    heldAt = null
+    tick()
+  }
+}
+
 /** One shared 1 s clock, so many timers re-render together. */
 let clockListeners = new Set<(now: number) => void>()
 let clockTimer: ReturnType<typeof setInterval> | null = null
@@ -77,12 +94,12 @@ let clockTimer: ReturnType<typeof setInterval> | null = null
  * value changes, so a 2 s step costs half the renders of the 1 s clock.
  */
 export function useNow(active = true, step = 1000): number {
-  const [now, setNow] = useState(() => Math.floor(Date.now() / step) * step)
+  const [now, setNow] = useState(() => Math.floor(boardTime() / step) * step)
   useEffect(() => {
     if (!active) return
     const listener = (t: number) => setNow(Math.floor(t / step) * step)
     clockListeners.add(listener)
-    if (!clockTimer) clockTimer = setInterval(() => clockListeners.forEach((fn) => fn(Date.now())), 1000)
+    if (!clockTimer) clockTimer = setInterval(tick, 1000)
     return () => {
       clockListeners.delete(listener)
       if (!clockListeners.size && clockTimer) {
@@ -98,10 +115,11 @@ export function useNow(active = true, step = 1000): number {
 export const Duration = memo(function Duration({ since, until }: { since: number | null; until: number | null }) {
   const now = useNow(since !== null && until === null)
   if (since === null) return null
-  return <span title={new Date(since).toLocaleString()}>{formatDuration((until ?? now) - since)}</span>
+  const at = (ts: number) => new Date(ts).toLocaleString()
+  return <span title={until === null ? `Since ${at(since)}` : `From ${at(since)} to ${at(until)}`}>{formatDuration((until ?? now) - since)}</span>
 })
 
-export function timeAgo(ts: number, now = Date.now()): string {
+export function timeAgo(ts: number, now = boardTime()): string {
   const diff = now - ts
   if (diff < 5000) return 'just now'
   return `${formatDuration(diff)} ago`

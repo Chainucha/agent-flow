@@ -26,6 +26,7 @@ export const MessageDialog = lazyNamed<Close & { runId: string; to: string }>(di
 export const GateDialog = lazyNamed<Close & { gateId: string; runId: string }>(dialogs, 'GateDialog')
 export const LabelsDialog = lazyNamed<Close>(() => import('./dialogs/LabelsDialog.tsx'), 'LabelsDialog')
 export const ProjectsDialog = lazyNamed<Close>(() => import('./dialogs/ProjectsDialog.tsx'), 'ProjectsDialog')
+export const ShortcutsDialog = lazyNamed<Close>(() => import('./dialogs/ShortcutsDialog.tsx'), 'ShortcutsDialog')
 export const LaunchRunDialog = lazyNamed<Close & { prompt?: string; workspaceId?: string | null; onLaunched?: () => void }>(() => import('./dialogs/launch-run/LaunchRunDialog.tsx'), 'LaunchRunDialog')
 export const GitPanel = lazyNamed<{ path: string }>(() => import('./panels/inspector/GitPanel.tsx'), 'GitPanel')
 export const BottomPanel = lazyNamed<{ whole: boolean }>(() => import('./panels/BottomPanel.tsx'), 'BottomPanel')

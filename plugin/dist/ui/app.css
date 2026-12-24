@@ -770,13 +770,13 @@ strong {
   flex: 0 1 auto;
   min-width: 124px;
 }
-.af-toolbar:is([data-fit="5"], [data-fit="6"]) > .af-ui-select {
+.af-toolbar:is([data-fit="4"], [data-fit="5"]) > .af-ui-select {
   min-width: 60px;
 }
-.af-toolbar[data-fit="6"] {
+.af-toolbar[data-fit="5"] {
   gap: 4px;
 }
-.af-toolbar[data-fit="6"] > .af-brand {
+.af-toolbar[data-fit="5"] > .af-brand {
   display: none;
 }
 .af-toolbar:not([data-fit="0"]) .af-attention-label {
@@ -914,19 +914,19 @@ strong {
 }
 .af-chip.accent {
   background: color-mix(in srgb, var(--af-running) 15%, transparent);
-  color: var(--af-running-text);
+  color: color-mix(in srgb, var(--af-running-text) 75%, var(--af-fg));
 }
 .af-chip.warning {
-  background: color-mix(in srgb, var(--af-blocked) 18%, transparent);
-  color: var(--af-blocked-text);
+  background: color-mix(in srgb, var(--af-blocked) 15%, transparent);
+  color: color-mix(in srgb, var(--af-blocked-text) 75%, var(--af-fg));
 }
 .af-chip.danger {
   background: color-mix(in srgb, var(--af-failed) 15%, transparent);
-  color: var(--af-failed-text);
+  color: color-mix(in srgb, var(--af-failed-text) 75%, var(--af-fg));
 }
 .af-chip.success {
   background: color-mix(in srgb, var(--af-done) 15%, transparent);
-  color: var(--af-done-text);
+  color: color-mix(in srgb, var(--af-done-text) 75%, var(--af-fg));
 }
 .af-dot {
   width: 8px;
@@ -964,6 +964,16 @@ strong {
   padding: 24px;
   color: var(--af-muted-fg);
   gap: 8px;
+}
+.af-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.af-empty-actions .af-btn {
+  height: 28px;
 }
 .af-empty h3 {
   margin: 0;
@@ -1340,6 +1350,19 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.af-more-facts > summary {
+  cursor: pointer;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
+}
+.af-more-facts[open] > summary {
+  margin-bottom: 8px;
+}
+.af-more-facts > summary:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
 .af-unreported {
   margin: 8px 0 0;
   color: var(--af-muted-fg);
@@ -1619,6 +1642,41 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.af-agent-log li:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.af-agent-log {
+  padding: 6px 0;
+  font-size: var(--af-text-sm);
+}
+.af-agent-log li {
+  display: grid;
+  grid-template-columns: 76px 8px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 10px;
+  overflow-wrap: anywhere;
+}
+.af-agent-log .af-dot {
+  align-self: start;
+  margin-top: 6px;
+}
+.af-agent-log summary {
+  cursor: pointer;
+}
+.af-agent-log summary:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.af-agent-log-message {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 6px 12px;
+  white-space: pre-wrap;
+}
 .af-list-run {
   display: flex;
   align-items: center;
@@ -1661,10 +1719,21 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
     gap: 6px;
   }
   .af-list.dated .af-list-main {
-    grid-template-columns: 8px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    row-gap: 2px;
+    padding-block: 5px;
   }
-  .af-list.dated .af-list-main .when {
-    display: none;
+  .af-list.dated .af-list-main > .af-dot {
+    grid-area: 1 / 1;
+  }
+  .af-list.dated .af-list-main > .who {
+    grid-area: 1 / 2;
+  }
+  .af-list.dated .af-list-main > .when {
+    grid-area: 1 / 3;
+  }
+  .af-list.dated .af-list-main > .what {
+    grid-area: 2 / 2 / auto / span 2;
   }
   .af-list-main.message {
     grid-template-columns: 76px minmax(0, 1fr) auto;
@@ -1728,6 +1797,43 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   border-radius: calc(var(--af-radius) + 4px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
 }
+.af-keys h4 {
+  margin: 0 0 4px;
+  color: var(--af-muted-fg);
+  font-size: var(--af-text-xs);
+  font-weight: 600;
+}
+.af-keys dl {
+  margin: 0;
+}
+.af-keys dl > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 28px;
+}
+.af-keys dt {
+  display: flex;
+  gap: 4px;
+}
+.af-keys dd {
+  margin: 0;
+}
+.af-keys kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--af-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--af-muted);
+  font: inherit;
+  font-size: var(--af-text-xs);
+  text-align: center;
+}
+.af-keys [data-off] {
+  color: var(--af-muted-fg);
+}
 .af-dialog header {
   padding: 14px 16px 6px;
   font-weight: 600;
@@ -1760,6 +1866,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   display: grid;
   gap: 4px;
   font-size: var(--af-text-sm);
+}
+.af-field-hint {
+  margin: 0;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
 }
 .af-field > span {
   color: var(--af-muted-fg);
@@ -1818,7 +1929,7 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-main:has(.af-scroll-chat .af-toasts) > .af-toasts {
   display: none;
 }
-:root:has([role=dialog]) .af-app > .af-main > .af-toasts {
+:root:has([role=dialog]:not(.af-star)) .af-app > .af-main > .af-toasts {
   display: grid;
   position: fixed;
   inset: 8px auto auto 8px;
@@ -1859,6 +1970,15 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-compact .af-replay-bar .name {
   flex: 1 1 calc(100% - 70px);
   max-width: none;
+}
+.af-banner.af-lost {
+  border-left: 3px solid var(--af-failed);
+}
+.af-app[data-lost] :is(.react-flow__viewport, .react-flow__minimap, .af-side.left .af-dot) {
+  filter: grayscale(1);
+}
+.af-app[data-lost] :is(.react-flow__viewport, .af-side) * {
+  animation-play-state: paused !important;
 }
 .af-banner {
   padding: 6px 10px;
@@ -2250,6 +2370,9 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .react-flow__controls-button svg {
   fill: currentColor;
 }
+.react-flow__controls-button svg[stroke] {
+  fill: none;
+}
 .react-flow__minimap {
   background: var(--af-card);
   border: 1px solid var(--af-border);
@@ -2306,10 +2429,6 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-node:hover {
   box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
 }
-.react-flow__node.selected .af-node {
-  border-color: var(--af-running);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-running) 25%, transparent);
-}
 .af-node.live[data-status=running] {
   border-color: color-mix(in srgb, var(--af-running) 55%, var(--af-border));
 }
@@ -2324,6 +2443,9 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 }
 .af-node.highlighted {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-blocked) 45%, transparent);
+}
+.react-flow__node:is(.selected, .stands-for-open) .af-node {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--af-fg) 55%, transparent);
 }
 .af-node-icon {
   width: 40px;
@@ -3436,9 +3558,8 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-pending header b {
   font-weight: 600;
   color: var(--chat-strong);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .af-pending-tag {
   margin-left: auto;
@@ -3447,11 +3568,29 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   color: var(--af-blocked-text, var(--af-blocked));
 }
 .af-pending-detail {
-  max-height: 140px;
+  max-height: min(40vh, 320px);
   margin: 0;
+}
+.af-pending-partial {
+  margin: 0;
+  font-weight: 500;
+  color: var(--af-blocked-text);
 }
 .af-pending-question p {
   margin: 0;
+}
+.af-failure {
+  border-color: color-mix(in srgb, var(--af-failed) 45%, transparent);
+  background: color-mix(in srgb, var(--af-failed) 6%, var(--af-card));
+}
+.af-failure header svg {
+  color: var(--af-failed-text);
+}
+.af-failure p {
+  margin: 0;
+}
+.af-failure .af-pre {
+  max-height: 240px;
 }
 .af-decision p {
   margin: 0;
@@ -4097,12 +4236,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   font-size: var(--af-text-xs);
 }
 .af-compare-head b {
-  display: inline-block;
-  max-width: calc(100% - 30px);
+  display: block;
+  margin-top: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: bottom;
 }
 .af-compare-table {
   display: grid;
@@ -4129,7 +4267,7 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   background: var(--af-popover);
 }
 .af-compare-table [role=row].same {
-  opacity: .65;
+  color: var(--af-muted-fg);
 }
 .af-compare-table [role=cell] {
   min-width: 0;
@@ -4140,6 +4278,18 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 @media (max-width: 640px) {
   .af-compare-head {
     grid-template-columns: 1fr;
+  }
+  .af-compare-table [role=row] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 96px;
+    row-gap: 3px;
+  }
+  .af-compare-table [role=row] > :first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+  .af-compare-table [role=cell] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 .af-count {
@@ -4357,7 +4507,7 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   font-size: var(--af-text-xs);
   color: var(--af-muted-fg);
 }
-.af-agent-option:hover:not(:disabled) {
+.af-agent-option:hover {
   background: var(--af-accent);
 }
 .af-agent-option:focus-visible {
@@ -4369,9 +4519,10 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   background: var(--af-accent);
   box-shadow: inset 0 0 0 1px var(--af-focus);
 }
-.af-agent-option:disabled {
-  opacity: .55;
-  cursor: not-allowed;
+.af-agent-others {
+  margin: 4px 0 0;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
 }
 .af-cost-estimate {
   white-space: nowrap;

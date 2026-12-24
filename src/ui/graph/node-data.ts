@@ -4,7 +4,7 @@ import type { ActivityIndex } from './activity.ts'
 import { pairActivity } from './activity.ts'
 import { agentName, cardTitle, ownName, subagentTypeWorthPrinting } from './agent-name.ts'
 import { OUTCOMES, outcomeSummary, type Finished } from './finished.ts'
-import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, shortModel, taskStatus } from './status.ts'
+import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, runTime, shortModel, taskAsksYou, taskStanding, taskTime } from './status.ts'
 import type { EdgeCategory, FlowEdge, FlowNode, FlowNodeData, FlowNodeKind, NodeDetail, VisualStatus } from './types.ts'
 
 export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<FlowNodeData> = {}): FlowNode {
@@ -17,6 +17,7 @@ export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<F
   if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? 's' : ''} working`, tone: 'accent', title: 'Its own reply is finished; sub-agents it started are still working' })
   const task = agent.taskId ? state.tasks[agent.taskId] : undefined
   const title = cardTitle(agent, state)
+  const status = workingSubagents ? 'running' : kind === 'lead' ? leadStatus(agent, state) : agentStatus(agent)
   const subtitle =
     kind === 'lead'
       ? state.runs[agent.runId ?? '']?.objective ?? agent.description
@@ -31,14 +32,13 @@ export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<F
       kind,
       title,
       subtitle: subtitle ?? null,
-      status: workingSubagents ? 'running' : kind === 'lead' ? leadStatus(agent, state) : agentStatus(agent),
+      status,
       entity: { type: 'agent', id: agent.id },
       live: agent.live,
       chips,
       details,
       // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
-      since: agent.live ? (agent.stateSince ?? agent.startedAt) : agent.startedAt,
-      until: agent.live ? null : agent.endedAt,
+      ...(agent.live ? { since: agent.stateSince ?? agent.startedAt, until: null } : runTime(agent, status === 'running')),
       tokens: agent.tokens,
       progress: kind === 'lead' ? runProgress(agent.runId, state) : null,
       childCount: 0,
@@ -63,7 +63,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
   if (task.kind === 'merge') chips.push({ label: 'merge', tone: 'muted', title: 'Kind inferred from the title' })
   if (task.kind === 'plan') chips.push({ label: 'plan', tone: 'muted', title: 'Kind inferred from the title' })
   if (task.retryCount > 0) chips.push({ label: `retry ×${task.retryCount}`, tone: 'warning' })
-  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? 's' : ''}`, tone: 'muted' })
+  if (task.deps.length) chips.push({ label: `after ${task.deps.length} task${task.deps.length > 1 ? 's' : ''}`, tone: 'muted', title: `Starts after: ${task.deps.map((id) => state.tasks[id]?.displayName ?? state.tasks[id]?.title ?? id).join(', ')}` })
   return {
     id: task.id,
     type: kind,
@@ -72,13 +72,13 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
       kind,
       title: task.displayName ?? task.title,
       subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
+      status: taskStanding(task, state).status,
       entity: { type: 'task', id: task.id },
       live: Boolean(owner?.live),
+      asksYou: taskAsksYou(task, state),
       chips,
       details,
-      since: owner?.startedAt ?? task.createdAt,
-      until: task.completedAt,
+      ...taskTime(task, state),
       tokens: owner?.tokens ?? null,
       progress: null,
       childCount: 0,

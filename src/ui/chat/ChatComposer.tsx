@@ -1,12 +1,13 @@
 // The message box, shaped like Orca's: a rounded card with attached images on top, the text
 // field, and a toolbar (attach, how the message is delivered, the agent's model and effort, and a
 // round send button). Images come from paste, drag and drop, or the attach button.
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import type { AgentRecord } from '../../shared/model.ts'
 import { buildParallelPrompt, MAX_PROMPT } from '../../shared/prompt-actions/build.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Tip } from '../components/ui/Controls.tsx'
 import { shortModel } from '../graph/status.ts'
+import { caretAtEnd, useKept } from '../state/kept.ts'
 import { PendingRequestCard } from './pending/PendingRequestCard.tsx'
 import { usePendingRequest } from './pending/use-pending-request.ts'
 import { PromptActions, PromptPreview, usePromptAction } from './PromptActions.tsx'
@@ -24,38 +25,38 @@ function routeLabel(agent: AgentRecord): string {
 const imagesOf = (list: FileList | null | undefined) => [...(list ?? [])].filter((file) => file.type.startsWith('image/'))
 
 export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: SendFn | null; note: string }) {
-  const [text, setText] = useState('')
-  const [state, setState] = useState<{ sending: boolean; error: string | null }>({ sending: false, error: null })
+  const [text, setText] = useKept(`message:${agent.id}`, '')
+  // Known when the person comes back before Orca has answered, so the same message is not sent twice.
+  const [sending, setSending] = useKept(`sending:${agent.id}`, false)
+  const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const images = useImageAttachments()
+  const images = useImageAttachments(agent.id)
   const fileInput = useRef<HTMLInputElement>(null)
   const action = usePromptAction(agent)
   const request = usePendingRequest(agent)
   const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim()
   const name = agent.title ?? 'this agent'
-  // A tap belongs to the message being written, not to the next agent shown here.
-  const resetAction = action.reset
-  useEffect(() => resetAction(), [agent.id, resetAction])
-  const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length)
+  const canSend = Boolean(send) && !sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length)
 
   const addImages = (files: File[]) => {
-    const problem = images.add(files)
-    setState((s) => ({ ...s, error: problem }))
+    setError(images.add(files))
   }
   const submit = async () => {
     if (!send || !canSend) return
-    if (outgoing.length > MAX_PROMPT) return setState({ sending: false, error: `Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.` })
-    setState({ sending: true, error: null })
+    if (outgoing.length > MAX_PROMPT) return setError(`Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.`)
+    setSending(true)
+    setError(null)
     try {
       const ok = await send(outgoing, images.readyIds)
-      if (ok) {
-        setText('')
-        images.clear()
-        action.reset()
-      }
-      setState({ sending: false, error: ok ? null : 'Not sent. The reason is in the notification; your message is kept.' })
+      if (!ok) return setError('Not sent. The reason is in the notification; your message is kept.')
+      // Only what was sent: the next message may have been started since.
+      setText((now) => (now === text ? '' : now))
+      for (const item of images.items) images.remove(item.key)
+      action.reset()
     } catch (error) {
-      setState({ sending: false, error: (error as Error).message })
+      setError((error as Error).message)
+    } finally {
+      setSending(false)
     }
   }
   const onDrop = (event: DragEvent) => {
@@ -70,7 +71,7 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
     <div className="af-chat-composer">
       {request.pending ? <PendingRequestCard agent={agent} pending={request.pending} onAnswered={request.reload} /> : null}
       <div
-        className={`af-chat-composer-card ${send ? '' : 'disabled'} ${state.sending ? 'sending' : ''} ${dragging ? 'dragging' : ''}`}
+        className={`af-chat-composer-card ${send ? '' : 'disabled'} ${sending ? 'sending' : ''} ${dragging ? 'dragging' : ''}`}
         onDragOver={(e) => {
           if (!send || ![...(e.dataTransfer?.types ?? [])].includes('Files')) return
           e.preventDefault()
@@ -95,6 +96,7 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
         ) : null}
         {send ? (
           <textarea
+            ref={caretAtEnd}
             className="af-chat-input"
             rows={2}
             maxLength={20000}
@@ -140,7 +142,10 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
                   e.currentTarget.value = ''
                 }}
               />
-              <PromptActions agent={agent} action={action} text={text} hasImages={images.items.length > 0} onTeamLaunched={() => setText('')} />
+              <PromptActions agent={agent} action={action} text={text} hasImages={images.items.length > 0} onTeamLaunched={() => {
+                  setText('')
+                  action.reset()
+                }} />
             </>
           ) : null}
           <Tip content={note}>
@@ -161,14 +166,14 @@ export function ChatComposer({ agent, send, note }: { agent: AgentRecord; send: 
             {send ? (
               <Tip content={images.uploading ? 'Waiting for images to upload…' : 'Enter to send · Shift+Enter for a new line'}>
                 <button type="button" className="af-chat-send" onClick={() => void submit()} disabled={!canSend} aria-label="Send message">
-                  {state.sending ? <span className="af-chat-spinner" aria-hidden="true" /> : <Icon name="arrowUp" size={16} />}
+                  {sending ? <span className="af-chat-spinner" aria-hidden="true" /> : <Icon name="arrowUp" size={16} />}
                 </button>
               </Tip>
             ) : null}
           </span>
         </div>
       </div>
-      {state.error ? <div className="af-chat-composer-error" role="alert">{state.error}</div> : null}
+      {error ? <div className="af-chat-composer-error" role="alert">{error}</div> : null}
       {images.items
         .filter((item) => item.state === 'error')
         .map((item) => (

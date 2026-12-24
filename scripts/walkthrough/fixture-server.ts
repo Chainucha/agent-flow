@@ -27,6 +27,8 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
   let updateOn = false
   /** The blocked worker asks a chat-session question instead (read-only), after /__test/chat-question. */
   let chatQuestion = false
+  /** Nothing under /api answers until then, after /__test/outage?ms=…, as when Orca is closed. */
+  let outageUntil = 0
   const initiallyLive = new Set(Object.values(state.agents).filter((a) => a.live).map((a) => a.id))
   const initialState = new Map(Object.values(state.agents).map((a) => [a.id, a.state]))
   /** The live worker "writes" a reply: the next read includes it, and views are told at once. */
@@ -71,7 +73,7 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
           return { pending: { kind: 'question', title: 'Asks you a question', detail: null, choices: [], target: null, answer: { can: false, why: 'Orca does not let plugins answer chat sessions. Answer it in the chat in Orca.' }, questions: [
             { question: '[Test fixture] Which database?', header: 'Database', multiSelect: false, options: [{ label: 'Postgres', description: 'Relational, with migrations' }, { label: 'SQLite', description: 'One file, no server' }] }
           ] } }
-        return { pending: { kind: 'permission', title: 'Wants to use Bash', detail: 'npm run docs:build', questions: [], choices: [{ key: '1', label: 'Yes', risky: false }, { key: '2', label: "Yes, and don't ask again for npm run commands", risky: true }, { key: '3', label: 'No, and tell Claude what to do differently (esc)', risky: false }], target: { kind: 'terminal', fingerprint: '0123456789abcdef' }, answer: { can: true } } }
+        return { pending: { kind: 'menu', title: 'Do you want to proceed?', detail: 'Bash command\nnpm run docs:build\nBuild the docs', questions: [], choices: [{ key: '1', label: 'Yes', risky: false }, { key: '2', label: "Yes, and don't ask again for npm run commands", risky: true }, { key: '3', label: 'No, and tell Claude what to do differently (esc)', risky: false }], target: { kind: 'terminal', fingerprint: '0123456789abcdef' }, answer: { can: true } } }
       case 'agent.answer':
         return { answered: true, message: 'Answered: Yes' }
       case 'team.agents':
@@ -127,6 +129,12 @@ export async function startFixtureServer(uiDir: string, options: { data?: 'small
       push([{ entity: 'capabilities', id: 'capabilities', value: { ...state.capabilities, dashboardControls: url.searchParams.get('on') === '1' } }])
       return json(res, { ok: true })
     }
+    if (url.pathname === '/__test/outage' && req.method === 'POST') {
+      outageUntil = Date.now() + Number(url.searchParams.get('ms'))
+      for (const stream of streams) stream.end()
+      return json(res, { ok: true })
+    }
+    if (url.pathname.startsWith('/api/') && Date.now() < outageUntil) return void req.socket.destroy()
     // One agent changes state (e.g. becomes blocked), as a single live update.
     if (url.pathname === '/__test/agent-state' && req.method === 'POST') {
       const agent = state.agents[url.searchParams.get('id') ?? '']

@@ -1,25 +1,51 @@
 // Toolbar button that counts what needs the person (blocked agents, open decisions, recent
 // failures) and jumps to each one: selects it, opens the inspector on it and centers its card.
-import { forwardRef, useMemo, type ComponentPropsWithoutRef } from 'react'
+import { forwardRef, useEffect, useMemo, type ComponentPropsWithoutRef } from 'react'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { timeAgo, useNow } from '../components/primitives.tsx'
 import { Menu } from '../components/ui/Menu.tsx'
-import { attentionItems, type AttentionItem, type AttentionKind } from '../graph/attention.ts'
+import { attentionItems, nextAttention, type AttentionItem, type AttentionKind } from '../graph/attention.ts'
 import type { VisualStatus } from '../graph/types.ts'
 import { useApp, useFlowView } from '../state/app-context.tsx'
 import { requestFocus, showQuestion } from '../state/focus.ts'
+import { shortcutKey } from '../state/shortcuts.ts'
 import type { ViewStore } from '../state/view-store.ts'
 
 export const ATTENTION_ICON: Record<AttentionKind, IconName> = { blocked: 'alert', gate: 'task', 'failed-task': 'block', 'failed-agent': 'block' }
 export const ATTENTION_STATUS: Record<AttentionKind, VisualStatus> = { blocked: 'blocked', gate: 'review', 'failed-task': 'failed', 'failed-agent': 'failed' }
 
-export function openAttention(viewStore: ViewStore, item: AttentionItem): void {
+/** Everything that needs the person now, the most urgent first. */
+export function useAttention(): AttentionItem[] {
+  const { state, mode } = useFlowView()
+  const now = useNow(true, 30_000)
+  return useMemo(() => (mode === 'live' ? attentionItems(state, now) : []), [state, mode, now])
+}
+
+/** `n` opens the next thing that needs the person, from anywhere but a text field, a menu or a dialog. */
+export function useNextKey(viewStore: ViewStore): void {
+  const items = useAttention()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (shortcutKey(event) !== 'n' || event.repeat) return
+      const next = nextAttention(items, viewStore.get().selectedId)
+      if (!next) return
+      event.preventDefault()
+      // A focused select would also jump to its first choice with an "n".
+      event.stopPropagation()
+      // The next "n" must not land in an answer.
+      openAttention(viewStore, next, { toAnswer: false })
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [items, viewStore])
+}
+
+export function openAttention(viewStore: ViewStore, item: AttentionItem, { toAnswer = true } = {}): void {
   // Failures are not "active": show everything so the card is on the canvas.
   if (item.kind === 'failed-task' || item.kind === 'failed-agent') viewStore.setFilters({ activeOnly: false })
   viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }))
-  // The hierarchy has no cards for tasks and decisions: there it is the card of the agent they are about.
-  requestFocus((viewStore.get().mode === 'hierarchy' && item.agentId) || item.selectId)
-  showQuestion()
+  requestFocus(item.selectId)
+  showQuestion(toAnswer)
 }
 
 const AttentionTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'> & { count: number; urgent: boolean }>(function AttentionTrigger({ count, urgent, ...rest }, ref) {
@@ -35,9 +61,8 @@ const AttentionTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<
 
 export function AttentionButton() {
   const { viewStore } = useApp()
-  const flow = useFlowView()
+  const items = useAttention()
   const now = useNow(true, 30_000)
-  const items = useMemo(() => (flow.mode === 'live' ? attentionItems(flow.state, now) : []), [flow.state, flow.mode, now])
   if (!items.length) return null
   const urgent = items.some((item) => item.kind === 'blocked' || item.kind === 'gate')
   return (

@@ -14,11 +14,16 @@ export type ReplayRecord = {
   savedAt: number
 }
 
+/** `since`: when the worker was last heard, so how old the state is. `noticedAt` can be much later, after a sleep. */
+export type Lost = { since: number; noticedAt: number }
+
 export type ClientView = {
   state: FlowState
   events: FlowEvent[]
   status: ConnectionStatus
   error: string | null
+  /** Set while the state shown is no longer kept up to date; null before anything was loaded. */
+  lost: Lost | null
   mode: 'live' | 'replay'
   replay: { runId: string; cursor: number; total: number; savedAt: number } | null
   /** True once the first snapshot arrived; before that nothing is shown as live or missing. */
@@ -29,24 +34,33 @@ export type ClientView = {
 
 export class FlowClient {
   private live: { state: FlowState; events: FlowEvent[] } = { state: emptyState(), events: [] }
-  private view: ClientView = { state: emptyState(), events: [], status: 'connecting', error: null, mode: 'live', replay: null, loaded: false, revision: 0 }
+  private view: ClientView = { state: emptyState(), events: [], status: 'connecting', error: null, lost: null, mode: 'live', replay: null, loaded: false, revision: 0 }
+  /** Two things keep the state right, and each can fail alone: the news stream and the last full copy. Orca's panel has no word on its stream. */
+  private stream: ConnectionStatus = 'live'
+  private copyFailed = false
+  private heardAt = 0
   private listeners = new Set<() => void>()
   private unsubscribe: (() => void) | null = null
   private resyncing = false
   /** A resync was asked for while one was running: run another when it ends (no delta is lost). */
   private resyncAgain = false
+  private retry: ReturnType<typeof setTimeout> | undefined
   private replayRecord: ReplayRecord | null = null
   private outputListeners = new Set<(agentId: string) => void>()
 
   constructor(readonly transport: Transport) {}
 
   start(): void {
-    const stopPing = startViewerPing(this.transport)
+    const stopPing = startViewerPing(this.transport, (answered) => (answered ? this.heard() : void this.resync()))
     const unsubscribe = this.transport.subscribe({
       delta: (delta) => this.onDelta(delta),
       resync: () => void this.resync(),
       output: (agentId) => this.outputListeners.forEach((listener) => listener(agentId)),
-      status: (status) => this.update({ status: status === 'live' && !this.view.loaded ? 'connecting' : status })
+      heard: () => this.heard(),
+      status: (status) => {
+        this.stream = status
+        this.update({})
+      }
     })
     this.unsubscribe = () => {
       unsubscribe()
@@ -57,6 +71,7 @@ export class FlowClient {
 
   stop(): void {
     this.unsubscribe?.()
+    clearTimeout(this.retry)
   }
 
   getView = (): ClientView => this.view
@@ -78,15 +93,19 @@ export class FlowClient {
       return
     }
     this.resyncing = true
+    clearTimeout(this.retry)
     this.resyncAgain = false
     try {
       const snapshot = await this.transport.snapshot()
       this.live = { state: snapshot.state, events: snapshot.events }
-      if (this.view.mode === 'live') this.update({ state: snapshot.state, events: snapshot.events, error: null, status: 'live', loaded: true })
-      else this.update({ status: 'live', loaded: true })
+      this.copyFailed = false
+      this.heard()
+      if (this.view.mode === 'live') this.update({ state: snapshot.state, events: snapshot.events, error: null, loaded: true })
+      else this.update({ error: null, loaded: true })
     } catch (error) {
-      this.update({ error: (error as Error).message, status: 'offline' })
-      setTimeout(() => void this.resync(), 3000)
+      this.copyFailed = true
+      this.update({ error: (error as Error).message })
+      this.retry = setTimeout(() => void this.resync(), 3000)
     } finally {
       this.resyncing = false
       if (this.resyncAgain) void this.resync()
@@ -138,7 +157,12 @@ export class FlowClient {
     return { state, events: shown }
   }
 
+  private heard(): void {
+    this.heardAt = Date.now()
+  }
+
   private onDelta(delta: FlowDelta): void {
+    this.heard()
     const current = this.live.state
     if (delta.fromSeq !== current.seq) {
       void this.resync()
@@ -163,8 +187,12 @@ export class FlowClient {
     if (this.view.mode === 'live') this.update({ state: next, events })
   }
 
-  private update(partial: Partial<ClientView>): void {
-    this.view = { ...this.view, ...partial, revision: this.view.revision + 1 }
+  private update(partial: Partial<Omit<ClientView, 'status' | 'lost'>>): void {
+    const next = { ...this.view, ...partial, revision: this.view.revision + 1 }
+    const status = this.copyFailed ? 'offline' : next.loaded ? this.stream : 'connecting'
+    // "connecting" is the very first try of the stream: a copy that has just arrived is not out of date.
+    const upToDate = status === 'live' || status === 'connecting'
+    this.view = { ...next, status, lost: upToDate || !next.loaded ? null : (next.lost ?? { since: this.heardAt, noticedAt: Date.now() }) }
     for (const listener of this.listeners) listener()
   }
 }

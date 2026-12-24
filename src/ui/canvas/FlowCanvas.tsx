@@ -1,8 +1,8 @@
 // The interactive React Flow canvas: live graph, drag with persisted positions, multi-select,
 // minimap, controls, context menu and keyboard shortcuts.
-import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
+import { Background, BackgroundVariant, ControlButton, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type NodeChange } from '@xyflow/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { actionsFor } from '../actions/entity-actions.ts'
+import { actionsFor, whyNoActions } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
 import { useAutoLayout } from '../actions/use-auto-layout.ts'
 import { ContextMenu, type MenuItem } from '../components/overlays.tsx'
@@ -24,11 +24,14 @@ import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { CanvasActionsContext } from '../state/canvas-actions.ts'
 import { createMotion, MotionContext, prefersReducedMotion } from '../state/motion.ts'
 import { layoutKey } from '../state/view-store.ts'
+import { shortcutKey, useKeyHint } from '../state/shortcuts.ts'
 import { isGivingFocusBack, onFocusRequest } from '../state/focus.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { EmptyBoard } from './EmptyBoard.tsx'
 import { SelectionBar } from './SelectionBar.tsx'
 import { firstBox, nextInDirection, type Box, type Direction } from '../graph/spatial-nav.ts'
+import { Icon } from '../components/Icon.tsx'
+import { cardOf } from '../graph/card-of.ts'
 import { cardLabel, isFinished, taskStatus } from '../graph/status.ts'
 import type { FlowState } from '../../shared/model.ts'
 
@@ -88,6 +91,7 @@ function CanvasInner() {
   const view = useViewState()
   // Activity windows are 15 s; re-evaluate every 2 s (the canvas itself never re-renders per second).
   const nowBucket = useNow(true, 2000)
+  const keyHint = useKeyHint()
   const rf = useReactFlow()
   const far = useStore((s) => s.transform[2] < FAR_ZOOM)
   const runAction = useActionRunner()
@@ -134,6 +138,14 @@ function CanvasInner() {
     return { nodes: raw.nodes.map((n) => sized({ ...n, position: flatPositions?.get(n.id) ?? n.position })), edges: raw.edges }
   }, [raw, assignment, boxLayout, flatPositions, flow.state])
 
+  // The card of what is open, which may be a task or a decision without one.
+  const openCard = useMemo(() => {
+    const ids = new Set(graph.nodes.map((node) => node.id))
+    return view.selectedId ? cardOf(view.selectedId, flow.state, (id) => ids.has(id)) : null
+  }, [graph.nodes, view.selectedId, flow.state])
+  const openCardRef = useRef(openCard)
+  openCardRef.current = openCard
+
   // Rebuilds produce fresh objects; keep the old ones where nothing changed so only the cards and
   // edges that really changed re-render.
   const nodeCache = useRef(emptyCache<FlowNode>())
@@ -148,12 +160,14 @@ function CanvasInner() {
           ...(resizing[node.id] ? { width: resizing[node.id].width, height: resizing[node.id].height, style: { ...node.style, ...resizing[node.id] } } : {}),
           // Several cards: the multi-selection. One or none: whatever is selected anywhere (explorer too).
           selected: selection.size > 1 ? selection.has(node.id) : node.id === view.selectedId,
+          // The agent of an open task: marked, but not selected, or the Inspector would go to the agent.
+          className: node.id === openCard && node.id !== view.selectedId ? 'stands-for-open' : undefined,
           // The focusable card wrapper gets the same name screen readers hear inside the card.
           ...(node.type === 'project' ? {} : { ariaLabel: cardLabel(node.data) }),
           data: { ...node.data, direction: 'LR' }
         }))
       ),
-    [graph.nodes, drag, resizing, view.mode, selection, view.selectedId]
+    [graph.nodes, drag, resizing, view.mode, selection, view.selectedId, openCard]
   )
   // Commit-to-paint of a graph update: from the fresh node list to the frame after React committed
   // it. Recorded as 'paint' so the walkthrough can tell React render cost from layout cost.
@@ -210,10 +224,21 @@ function CanvasInner() {
     userMoved.current = Boolean(viewStore.get().selectedId)
     fit()
   }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit, viewStore])
-  // Whoever selects a card is reading that part of the board: the Inspector opening and closing must not move it.
   useEffect(() => {
-    if (view.selectedId) userMoved.current = true
+    if (!view.selectedId) return
+    // Whoever selects a card is reading that part of the board: the Inspector opening and closing must not move it.
+    userMoved.current = true
+    // One thing is open, or several cards are selected: never both, or the bar would act on other cards than the Inspector shows.
+    setSelection((several) => (several.size > 1 ? new Set() : several))
   }, [view.selectedId])
+  // A selected card can leave the board, with an agent that finishes: the bar counts what is still there, and one is not several.
+  useEffect(() => {
+    const drawn = new Set(nodes.map((node) => node.id))
+    setSelection((several) => {
+      const left = new Set([...several].filter((id) => drawn.has(id)))
+      return left.size === several.size ? several : left.size > 1 ? left : new Set()
+    })
+  }, [nodes])
   // Panels opening or closing change the canvas size: refit until the person pans, zooms or selects. After that,
   // only a selected card that the new size would hide moves the board.
   useEffect(() => {
@@ -225,7 +250,7 @@ function CanvasInner() {
       const before = size
       size = { width: el.clientWidth, height: el.clientHeight }
       if (!userMoved.current) return fit()
-      const selected = rf.getNode(viewStore.get().selectedId ?? '')
+      const selected = rf.getNode(openCardRef.current ?? '')
       const camera = selected ? keepInView(rf.getNodesBounds([selected]), rf.getViewport(), before, size) : null
       if (camera) void rf.setViewport(camera, { duration: 200 })
     }
@@ -246,17 +271,18 @@ function CanvasInner() {
       onFocusRequest((id) => {
         // The card may appear a moment later (a filter was just changed to show it).
         const attempt = (left: number) => {
-          if (!rf.getNode(id)) {
+          const card = cardOf(id, client.getView().state, (each) => Boolean(rf.getNode(each)))
+          if (!card) {
             if (left > 0) setTimeout(() => attempt(left - 1), 120)
             return
           }
           userMoved.current = true
           // The second frame knows the board's new width, when the Inspector has just taken a column.
-          requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })))
+          requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id: card }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })))
         }
         attempt(6)
       }),
-    [rf]
+    [rf, client]
   )
 
   const onNodesChange = useCallback(
@@ -269,11 +295,12 @@ function CanvasInner() {
       const selects = changes.filter((change) => change.type === 'select')
       if (selects.length) {
         const current = viewStore.get().selectedId
-        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current ? [current] : [])
+        // What is open may have no card here (a finished agent, a task): then no card was selected before this click.
+        const shown = selectionRef.current.size > 1 ? selectionRef.current : new Set(current && rf.getNode(current) ? [current] : [])
         const next = new Set(shown)
         for (const change of selects) if (change.type === 'select') change.selected ? next.add(change.id) : next.delete(change.id)
         if (!sameSet(next, selectionRef.current)) setSelection(next)
-        const id = next.size === 1 ? [...next][0] : next.size === 0 ? null : current
+        const id = next.size === 1 ? [...next][0] : null
         if (id !== current) viewStore.set({ selectedId: id })
       }
       for (const change of changes) {
@@ -301,7 +328,7 @@ function CanvasInner() {
         })
       }
     },
-    [viewStore]
+    [rf, viewStore]
   )
 
   const onNodeDragStop = useCallback(
@@ -318,8 +345,8 @@ function CanvasInner() {
     (event: React.MouseEvent, node: FlowNode) => {
       event.preventDefault()
       viewStore.set({ selectedId: node.id })
-      const state = client.getView().state
-      const actions = actionsFor(node.data.entity, state, client.transport.kind === 'http' && state.capabilities.dashboardControls !== true)
+      const shown = client.getView()
+      const actions = actionsFor(node.data.entity, shown.state, whyNoActions(shown, client.transport.kind))
       const items: MenuItem[] = [
         { label: 'Inspect', icon: 'eye', onSelect: () => viewStore.set({ selectedId: node.id, panels: { ...viewStore.get().panels, right: true } }) },
         ...(node.data.collapsible ? [{ label: node.data.collapsed ? 'Expand group' : 'Collapse group', icon: 'down' as const, onSelect: () => viewStore.toggleCollapsed(node.id, node.data.collapsed) }] : []),
@@ -340,19 +367,23 @@ function CanvasInner() {
       // A menu, dialog or list that used the key has already prevented its default. So has React Flow for every Space, its key for panning.
       if ((event.defaultPrevented && !(card && event.key === ' ')) || isTypingTarget(event.target)) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'a') {
+        // Someone reading in the Inspector does not mean the board.
+        if (event.target instanceof Element && event.target.closest('.af-side.right')) return
         // Every card the filters show (for batch actions); project boxes are not selectable work.
         event.preventDefault()
         setSelection(new Set(cardIds.current))
+        viewStore.set({ selectedId: cardIds.current.length === 1 ? cardIds.current[0] : null })
         return
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.key === 'f') {
+      const single = shortcutKey(event)
+      if (single === 'f') {
         userMoved.current = true
         void rf.fitView({ padding: 0.15, duration: 300 })
       }
-      else if (event.key === 'l') autoLayout()
-      else if (event.key === '1') viewStore.set({ mode: 'hierarchy' })
-      else if (event.key === '2') viewStore.set({ mode: 'workflow' })
+      else if (single === 'l') autoLayout()
+      else if (single === '1') viewStore.set({ mode: 'hierarchy' })
+      else if (single === '2') viewStore.set({ mode: 'workflow' })
       else if (event.key === 'Escape') {
         setSelection(new Set())
         viewStore.set({ selectedId: null })
@@ -454,6 +485,12 @@ function CanvasInner() {
             onNodeDragStop={onNodeDragStop}
             onNodeContextMenu={onNodeContextMenu}
             onPaneClick={() => setMenu(null)}
+            onNodeClick={(event, node) => {
+              // React Flow reports nothing for a plain click on one of several selected cards: that one is opened.
+              if (event.shiftKey || event.metaKey || event.ctrlKey || selectionRef.current.size < 2 || node.type === 'project') return
+              setSelection(new Set())
+              viewStore.set({ selectedId: node.id })
+            }}
             onMoveStart={(event) => {
               // Only a person's pan or zoom (with an input event) stops the automatic refit.
               if (event) userMoved.current = true
@@ -489,7 +526,11 @@ function CanvasInner() {
               onFitView={() => {
                 userMoved.current = true
               }}
-            />
+            >
+              <ControlButton title={`Auto-layout${keyHint('l')}`} aria-label="Auto-layout" onClick={autoLayout}>
+                <Icon name="layout" size={12} />
+              </ControlButton>
+            </Controls>
           </ReactFlow>
         </CanvasActionsContext.Provider>
       </MotionContext.Provider>

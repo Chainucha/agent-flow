@@ -141,8 +141,12 @@ export function useFlowView() {
 }
 
 export function useViewState() {
-  const { viewStore } = useApp()
-  return useSyncExternalStore(viewStore.subscribe, viewStore.get)
+  const { client, viewStore } = useApp()
+  const view = useSyncExternalStore(viewStore.subscribe, viewStore.get)
+  const replaying = useSyncExternalStore(client.subscribe, () => client.getView().mode === 'replay')
+  // No agent of a saved run is live: “Active” would leave the board empty. The choice itself stays for afterwards.
+  const filters = useMemo(() => (replaying && view.filters.activeOnly ? { ...view.filters, activeOnly: false } : view.filters), [view.filters, replaying])
+  return useMemo(() => (filters === view.filters ? view : { ...view, filters }), [view, filters])
 }
 
 const LABELS: Partial<Record<CommandKind, string>> = {

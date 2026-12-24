@@ -121,4 +121,23 @@ describe('the kind of AI on cards', () => {
     assert.match(logo({ agent: 'codex', decorative: true }), /^<span[^>]*aria-hidden="true"/)
     assert.doesNotMatch(logo({ agent: 'codex', decorative: true }), /role="img"/)
   })
+
+  it('says when a task or a decision waits for the person', () => {
+    const state = emptyState()
+    state.runs.r = makeRun('r')
+    state.agents.w = makeAgent('w', { live: true, state: 'blocked' })
+    state.tasks.asks = makeTask('asks', { title: 'Asks', state: 'BLOCKED', assigneeAgentId: 'w' })
+    state.tasks.waits = makeTask('waits', { title: 'Waits', state: 'BLOCKED', deps: ['asks'] })
+    state.tasks.decide = makeTask('decide', { title: 'Decide', state: 'BLOCKED', gateIds: ['g'] })
+    state.gates.g = { id: 'g', taskId: 'decide', question: 'Which format?', status: 'pending', resolution: null, createdAt: 1 }
+    const says = () => Object.values(state.tasks).map((task) => cardLabel(taskNode(task, state).data))
+    assert.deepEqual(says(), ['Task Asks, Needs you', 'Task Waits, Blocked', 'Task Decide, Needs you'])
+    state.gates.g.status = 'resolved'
+    assert.equal(says()[2], 'Task Decide, Blocked')
+    for (const task of ['asks', 'waits']) state.tasks[task] = { ...state.tasks[task], state: 'RUNNING' }
+    assert.deepEqual(says().slice(0, 2), ['Task Asks, Needs you', 'Task Waits, Running'], 'Orca says running while the worker waits for an answer')
+    state.tasks.asks.state = 'DONE'
+    assert.equal(says()[0], 'Task Asks, Done')
+    assert.equal(cardLabel({ kind: 'blocker', title: 'Decision needed', subtitle: 'Which format?', status: 'blocked', asksYou: true, agentKind: null }), 'Decision: Which format?, Needs you')
+  })
 })

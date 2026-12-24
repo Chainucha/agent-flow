@@ -3,32 +3,34 @@ import {
   buildTeamPrompt,
   teamWorkers,
   useLaunchBlocked
-} from "./chunk-IJENCQRB.js";
+} from "./chunk-55XQRTNK.js";
 import {
   AgentLogo
-} from "./chunk-EONGLGZB.js";
+} from "./chunk-BWLCZTPV.js";
 import {
   requestFocus
-} from "./chunk-3EX4BZDP.js";
+} from "./chunk-ME2I4Y7J.js";
 import {
   Select
-} from "./chunk-B5GBJTGH.js";
-import "./chunk-2CEUFMJ6.js";
+} from "./chunk-4EPY5YPN.js";
+import "./chunk-BLZVXWDY.js";
+import {
+  TEAM_AGENTS,
+  isLocalHost,
+  newRequestId,
+  useApp,
+  useFlowView
+} from "./chunk-OQ2OND7C.js";
 import {
   Button,
   Dialog,
   Field,
-  TEAM_AGENTS,
   ToggleGroup,
   ToggleGroupItem,
   __toESM,
-  isLocalHost,
-  newRequestId,
   require_jsx_runtime,
-  require_react,
-  useApp,
-  useFlowView
-} from "./chunk-X6DLXWGX.js";
+  require_react
+} from "./chunk-3PZJK6H4.js";
 
 // src/ui/dialogs/launch-run/LaunchRunDialog.tsx
 var import_react = __toESM(require_react(), 1);
@@ -36,16 +38,24 @@ var import_react = __toESM(require_react(), 1);
 // src/ui/dialogs/launch-run/AgentPicker.tsx
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 function AgentPicker({ statuses, values, onChange }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroup, { type: "multiple", className: "af-agent-picker", "aria-label": "Agents in this run", value: values, onValueChange: onChange, children: TEAM_AGENTS.map(({ id, label }) => {
-    const status = statuses.find((s) => s.id === id);
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToggleGroupItem, { value: id, className: "af-agent-option", disabled: !status?.available, "aria-label": `${label}: ${status?.note ?? "unknown"}`, children: [
+  const agents = TEAM_AGENTS.map(({ id, label }) => ({ id, label, available: false, note: "Not checked", ...statuses.find((status) => status.id === id) }));
+  const usable = agents.filter((agent) => agent.available);
+  const others = agents.filter((agent) => !agent.available);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+    usable.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleGroup, { type: "multiple", className: "af-agent-picker", "aria-label": "Agents in this run", value: values, onValueChange: onChange, children: usable.map(({ id, label, note }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToggleGroupItem, { value: id, className: "af-agent-option", "aria-label": `${label}: ${note}`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AgentLogo, { agent: id, size: 18, decorative: true }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: status?.note })
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })
       ] })
-    ] }, id);
-  }) });
+    ] }, id)) }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "af-note warn", children: "None of these agents can start here. Install one of them, or add an account in Orca." }),
+    [...new Set(others.map((agent) => agent.note))].map((note) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "af-agent-others", children: [
+      others.filter((agent) => agent.note === note).map((agent) => agent.label).join(", "),
+      ": ",
+      note.charAt(0).toLowerCase() + note.slice(1),
+      "."
+    ] }, note))
+  ] });
 }
 
 // src/ui/dialogs/launch-run/last-team.ts
@@ -143,6 +153,7 @@ function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace,
   const [prompt, setPrompt] = (0, import_react.useState)(initialPrompt ?? typedTask());
   const [chosenWorkspace, setWorkspace] = (0, import_react.useState)(null);
   const [suggested] = (0, import_react.useState)(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? ""]?.workspaceId, loadWorkspace()]);
+  const [keptWorkspace, setKeptWorkspace] = (0, import_react.useState)("");
   const [busy, setBusy] = (0, import_react.useState)(false);
   (0, import_react.useEffect)(() => {
     let alive = true;
@@ -161,7 +172,8 @@ function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace,
     };
   }, [client]);
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0));
-  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested]);
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, initialWorkspace, keptWorkspace, ...suggested]);
+  if (workspaceId !== keptWorkspace) setKeptWorkspace(workspaceId);
   const workers = team.agents.filter((id) => id !== team.primary);
   const plan = { prompt, primary: team.primary, workers };
   const built = buildTeamPrompt(plan);
@@ -215,13 +227,11 @@ function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWorkspace,
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: "Agents" }),
           statuses ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentPicker, { statuses, values: team.agents, onChange: pick }) : loadError ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-muted", children: "Checking which agents are available\u2026" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14, decorative: true }) })) }) }),
-        team.primary && !workers.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-note", children: [
-          "Only ",
+        workers.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Primary agent (leads, splits the work and merges)", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Primary agent", value: team.primary, disabled: !team.agents.length, onChange: (primary) => setTeam({ ...team, primary }), options: team.agents.map((id) => ({ value: id, label: labelOf(id), icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(AgentLogo, { agent: id, size: 14, decorative: true }) })) }) }) : team.primary ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "af-note", children: [
           labelOf(team.primary),
-          " is chosen, so its workers are more ",
+          " leads: it splits the work, starts more ",
           labelOf(team.primary),
-          " agents."
+          " agents as workers, and merges."
         ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Field, { label: "Workspace the lead starts in", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Select, { ariaLabel: "Workspace", value: workspaceId, onChange: setWorkspace, placeholder: worktrees.length ? "Choose a workspace\u2026" : "No workspaces reported by Orca", options: worktrees.map((w) => ({ value: w.id, label: w.name, hint: [w.project, w.branch].filter(Boolean).join(" \xB7 ") || w.path })) }) }),
         state.worktrees[workspaceId]?.kind === "folder" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "af-note warn", children: "This is a plain folder, not a Git project, so workers cannot get their own worktrees. Expect a read-only or lead-only run; choose a Git workspace for code changes." }) : null,

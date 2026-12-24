@@ -30,6 +30,8 @@ export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWor
   const [chosenWorkspace, setWorkspace] = useState<string | null>(null)
   // Where the person is right now, then where they started the last run.
   const [suggested] = useState(() => [initialWorkspace, state.agents[viewStore.get().selectedId ?? '']?.workspaceId, loadWorkspace()])
+  // Kept: the newest workspace may become another one while the person types.
+  const [keptWorkspace, setKeptWorkspace] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -50,7 +52,8 @@ export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWor
   }, [client])
 
   const worktrees = Object.values(state.worktrees).filter((w) => isLocalHost(w.hostId)).sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))
-  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, ...suggested])
+  const workspaceId = suggestWorkspace(worktrees, [chosenWorkspace, initialWorkspace, keptWorkspace, ...suggested])
+  if (workspaceId !== keptWorkspace) setKeptWorkspace(workspaceId)
   const workers = team.agents.filter((id) => id !== team.primary)
   const plan = { prompt, primary: team.primary, workers }
   const built = buildTeamPrompt(plan)
@@ -108,10 +111,13 @@ export function LaunchRunDialog({ prompt: initialPrompt, workspaceId: initialWor
         <span>Agents</span>
         {statuses ? <AgentPicker statuses={statuses} values={team.agents} onChange={pick} /> : loadError ? null : <div className="af-muted">Checking which agents are available…</div>}
       </div>
-      <Field label="Primary agent (leads, splits the work and merges)">
-        <Select ariaLabel="Primary agent" value={team.primary} disabled={!team.agents.length} onChange={(primary) => setTeam({ ...team, primary })} options={team.agents.map((id) => ({ value: id, label: labelOf(id), icon: <AgentLogo agent={id} size={14} decorative /> }))} />
-      </Field>
-      {team.primary && !workers.length ? <div className="af-note">Only {labelOf(team.primary)} is chosen, so its workers are more {labelOf(team.primary)} agents.</div> : null}
+      {workers.length ? (
+        <Field label="Primary agent (leads, splits the work and merges)">
+          <Select ariaLabel="Primary agent" value={team.primary} disabled={!team.agents.length} onChange={(primary) => setTeam({ ...team, primary })} options={team.agents.map((id) => ({ value: id, label: labelOf(id), icon: <AgentLogo agent={id} size={14} decorative /> }))} />
+        </Field>
+      ) : team.primary ? (
+        <div className="af-note">{labelOf(team.primary)} leads: it splits the work, starts more {labelOf(team.primary)} agents as workers, and merges.</div>
+      ) : null}
       <Field label="Workspace the lead starts in">
         <Select ariaLabel="Workspace" value={workspaceId} onChange={setWorkspace} placeholder={worktrees.length ? 'Choose a workspace…' : 'No workspaces reported by Orca'} options={worktrees.map((w) => ({ value: w.id, label: w.name, hint: [w.project, w.branch].filter(Boolean).join(' · ') || w.path }))} />
       </Field>

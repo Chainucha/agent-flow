@@ -25,13 +25,18 @@ export function fixtureState(now: number): FlowState {
     makeAgent(id, { role: 'worker', agent: 'claude', runId: 'run_fx', taskId: task, dispatchId: `d_${id}`, model: 'claude-sonnet-5-5', branch: `fx/${task}`, account, lastSeenAt: now, startedAt: now - 30 * MIN, ...extra })
   state.agents['lead:run_fx'] = makeAgent('lead:run_fx', { role: 'lead', agent: 'claude', title: '[Test fixture] Coordinator', runId: 'run_fx', live: true, state: 'working', account, tokens: 52_000, lastSeenAt: now })
   state.agents.w_done = worker('w_done', 't_ui', { title: 'Worker: UI', state: 'done', live: false, tokens: 180_000, parentId: 'lead:run_fx' })
-  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead:run_fx', failureCount: 1 })
+  state.agents.w_fail = worker('w_fail', 't_tests', { title: 'Worker: tests', state: 'failed', live: false, tokens: 95_000, parentId: 'lead:run_fx', failureCount: 1, stateSince: now - 8 * MIN })
   state.agents.w_live = worker('w_live', 't_api', { title: 'Worker: API', state: 'working', live: true, tokens: 240_000, parentId: 'lead:run_fx', terminalId: 'term_fx', stateSince: now - 5 * MIN })
   state.agents.w_block = worker('w_block', 't_docs', { title: 'Worker: docs', state: 'blocked', live: true, terminalId: 'term_fx_docs', tokens: 12_000, parentId: 'lead:run_fx', stateSince: now - 3 * MIN })
   state.tasks.t_ui = makeTask('t_ui', { runId: 'run_fx', title: 'Build login form', state: 'DONE', orcaStatus: 'completed', assigneeAgentId: 'w_done', createdAt: now - 40 * MIN, completedAt: now - 20 * MIN })
-  state.tasks.t_tests = makeTask('t_tests', { runId: 'run_fx', title: 'Write login tests', state: 'FAILED', orcaStatus: 'failed', assigneeAgentId: 'w_fail', deps: ['t_ui'], createdAt: now - 19 * MIN, completedAt: now - 8 * MIN })
+  state.tasks.t_tests = makeTask('t_tests', { runId: 'run_fx', title: 'Write login tests', state: 'FAILED', orcaStatus: 'failed', assigneeAgentId: 'w_fail', deps: ['t_ui'], createdAt: now - 19 * MIN, completedAt: now - 8 * MIN, result: { outcome: 'failed', message: '2 of 14 tests fail\nThe login form has no error message for a wrong password, so “shows an error” and “keeps the email” cannot pass.', filesModified: ['test/login.test.ts'], raw: null } })
   state.tasks.t_api = makeTask('t_api', { runId: 'run_fx', title: 'Session API', state: 'RUNNING', orcaStatus: 'dispatched', assigneeAgentId: 'w_live', createdAt: now - 30 * MIN })
   state.tasks.t_docs = makeTask('t_docs', { runId: 'run_fx', title: 'Update docs', state: 'BLOCKED', orcaStatus: 'blocked', assigneeAgentId: 'w_block', deps: ['t_api'], createdAt: now - 6 * MIN })
+  state.toolCalls.push(
+    { id: 'call_1', agentId: 'w_live', terminalId: 'term_fx', tool: 'Read', summary: 'src/login/session.ts', at: now - 4 * MIN, phase: 'finished' },
+    { id: 'call_2', agentId: 'w_live', terminalId: 'term_fx', tool: 'Bash', summary: 'npm test -- session', at: now - MIN, phase: 'started' }
+  )
+  state.messages.push(makeMessage('msg_fx', { runId: 'run_fx', fromAgentId: 'w_live', toAgentId: 'lead:run_fx', type: 'question', subject: 'Where do sessions live?', body: 'I can keep them in memory or in the database.\nMemory is simpler, but a restart signs everyone out.', taskId: 't_api', createdAt: now - 2 * MIN }))
   // A Claude Workflow run under the live worker: four Review subagents, then two Verify ones (one group card).
   for (const [i, phase] of ['Review', 'Review', 'Review', 'Review', 'Verify', 'Verify'].entries()) {
     const id = `sub_wf_${i + 1}`

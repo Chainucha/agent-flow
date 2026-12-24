@@ -157,10 +157,15 @@
 .af-pending { max-width: 46rem; margin: 0 auto 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--af-blocked) 55%, transparent); background: color-mix(in srgb, var(--af-blocked) 9%, var(--af-card)); display: grid; gap: 8px; font-size: var(--af-text-sm); color: var(--chat-fg); }
 .af-pending header { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .af-pending header svg { color: var(--af-blocked-text, var(--af-blocked)); flex: none; }
-.af-pending header b { font-weight: 600; color: var(--chat-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-pending header b { font-weight: 600; color: var(--chat-strong); overflow-wrap: anywhere; min-width: 0; }
 .af-pending-tag { margin-left: auto; flex: none; font-size: var(--af-text-xs); color: var(--af-blocked-text, var(--af-blocked)); }
-.af-pending-detail { max-height: 140px; margin: 0; }
+.af-pending-detail { max-height: min(40vh, 320px); margin: 0; }
+.af-pending-partial { margin: 0; font-weight: 500; color: var(--af-blocked-text); }
 .af-pending-question p { margin: 0; }
+.af-failure { border-color: color-mix(in srgb, var(--af-failed) 45%, transparent); background: color-mix(in srgb, var(--af-failed) 6%, var(--af-card)); }
+.af-failure header svg { color: var(--af-failed-text); }
+.af-failure p { margin: 0; }
+.af-failure .af-pre { max-height: 240px; }
 .af-decision p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .af-decision[data-settled] { border-color: var(--af-border); background: var(--af-card); }
 .af-decision[data-settled] header svg { color: var(--af-done); }

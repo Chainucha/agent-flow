@@ -10,7 +10,7 @@ export type AttentionItem = {
   kind: AttentionKind
   /** The node / entity to select. */
   selectId: string
-  /** The agent it is about, if any: its logo, what a search finds the item by, and its card where the item has none. */
+  /** The agent it is about, if any: its logo, and what a search finds the item by. */
   agentId: string | null
   /** Agents that need no row of their own because of this item. A worker that failed at a task is in the task's. */
   covers: string[]
@@ -61,6 +61,15 @@ export function attentionItems(state: FlowState, now: number): AttentionItem[] {
   }
   return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0))
 }
+
+/** The item after the one that is open, round and round; the most urgent one when another thing is open. Null when nothing else needs the person. */
+export function nextAttention(items: AttentionItem[], openId: string | null): AttentionItem | null {
+  const at = items.findIndex((item) => isAbout(item, openId))
+  const next = items[(at + 1) % items.length]
+  return !next || isAbout(next, openId) ? null : next
+}
+
+export const isAbout = (item: AttentionItem, id: string | null) => item.selectId === id || item.covers.includes(id ?? '')
 
 const failedAt = (task: TaskRecord) => task.completedAt ?? task.createdAt
 const ranTask = (agent: AgentRecord, task: TaskRecord) => agent.taskId === task.id || agent.id === task.assigneeAgentId

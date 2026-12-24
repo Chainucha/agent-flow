@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { emptyState, type AgentRecord, type FlowState, type TaskRecord } from '../src/shared/model.ts'
-import { attentionItems, RECENT_FAILURE_MS } from '../src/ui/graph/attention.ts'
+import { attentionItems, nextAttention, RECENT_FAILURE_MS, type AttentionItem } from '../src/ui/graph/attention.ts'
 import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
 const NOW = 1_800_000_000_000
@@ -72,5 +72,22 @@ describe('attentionItems', () => {
     state.tasks.t1 = makeTask('t1', { runId: 'r1', state: 'FAILED', completedAt: NOW - 5000 })
     state.agents.b = makeAgent('b', { live: true, state: 'waiting' })
     assert.deepEqual(attentionItems(state, NOW), [])
+  })
+})
+
+describe('nextAttention', () => {
+  const item = (selectId: string, covers: string[] = []) => ({ kind: 'blocked', selectId, covers }) as unknown as AttentionItem
+  const items = [item('a'), item('gate:g'), item('t', ['worker'])]
+  const next = (list: AttentionItem[], open: string | null) => nextAttention(list, open)?.selectId ?? null
+
+  it('goes round, and starts with the most urgent', () => {
+    assert.deepEqual(['a', 'gate:g', 't', null, 'answered'].map((open) => next(items, open)), ['gate:g', 't', 'a', 'a', 'a'])
+  })
+  it('counts the worker of a failed task as that task', () => {
+    assert.equal(next(items, 'worker'), 'a')
+    assert.equal(next([item('t', ['worker'])], 'worker'), null)
+  })
+  it('is nothing when only the open one is left, or none', () => {
+    assert.deepEqual([next([item('a')], 'a'), next([], 'a'), next([], null)], [null, null, null])
   })
 })
