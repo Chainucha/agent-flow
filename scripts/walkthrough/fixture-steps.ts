@@ -15,19 +15,29 @@ export function fixtureSteps(b: Browser, server: Server) {
   }
   return [
     { name: 'Dashboard loaded with test data', act: () => {}, expect: `T.css('.af-toolbar').offsetHeight <= 46 && T.all('.react-flow__node').length > 0 && T.text().includes('[Test fixture]')` },
-    // Regression: a selected card vanishing and coming back (agents going idle under “Active”) used
-    // to make the selection flip forever and crash the page.
-    { name: 'Right-click the lead card', act: () => b.rightClick('.react-flow__node:not(.react-flow__node-project)'), expect: `T.open('menu')` },
-    { name: 'All agents go idle (canvas empties)', act: () => server.setLive(false), expect: `T.all('.react-flow__node').length === 0` },
+    // The card a person has open stays when its agent goes idle under “Active”; the rest leaves. Cards
+    // leaving and coming back once made the selection flip forever and crash the page.
+    { name: 'Right-click an agent’s card', act: () => b.rightClick('.react-flow__node:not(.react-flow__node-project)'), expect: `T.open('menu')` },
+    { name: 'All agents go idle (only the open one stays)', act: () => server.setLive(false), expect: `T.all('.react-flow__node.selected').length === 1 && T.all('.react-flow__node').filter((n) => /^Agent /.test(n.getAttribute('aria-label'))).length === 1` },
     { name: 'They start working again (no crash)', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0 && !!T.btn('Workflow') && (window.__afErrors || []).length === 0`, settle: 2000 },
+    { name: 'Esc closes the menu and nothing else', act: () => b.key('Escape'), expect: `!T.open('menu') && T.all('.react-flow__node.selected').length === 1` },
     { name: 'Esc clears the selection', act: () => b.key('Escape'), expect: `T.all('.react-flow__node.selected').length === 0 && T.text().includes('Nothing selected')` },
+    { name: 'All agents go idle again (canvas empties)', act: () => server.setLive(false), expect: `T.all('.react-flow__node').length === 0` },
+    { name: 'And come back', act: () => server.setLive(true), expect: `T.all('.react-flow__node').length > 0` },
     // Left sidebar: collapse to an icon rail from its own header; a rail icon reopens on that section.
     { name: 'Collapse the sidebar («)', act: () => b.click('button', 'Collapse sidebar'), expect: `!!T.css('.af-rail') && !T.css('.af-side.left:not(.rail)') && T.css('.af-side.left.rail').getBoundingClientRect().width <= 48` },
     { name: 'Hover a rail icon (tooltip)', act: async () => { b.hover('button', /^Tasks, /); await sleep(700) }, expect: `T.open('tooltip') && /Tasks: \\d+/.test(T.text())` },
     { name: 'Click “Tasks” in the rail', act: () => b.click('button', /^Tasks, /), expect: `!T.css('.af-rail') && !!document.getElementById('af-section-tasks')` },
-    { name: 'Fold the “Projects” section', act: () => b.click('button', 'Collapse Projects'), expect: `!!T.btn('Expand Projects')` },
-    { name: 'Reload: fold is remembered', act: () => b.reload(), expect: `!!T.btn('Expand Projects') && !!T.css('.react-flow__node')`, settle: 6000 },
-    { name: 'Unfold “Projects” again', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
+    { name: 'Open the “Projects” section (closed at first)', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
+    { name: 'Reload: it is still open', act: () => b.reload(), expect: `!!T.btn('Collapse Projects') && !!T.css('.react-flow__node')`, settle: 6000 },
+    { name: 'Fold “Projects” again', act: () => b.click('button', 'Collapse Projects'), expect: `!!T.btn('Expand Projects')` },
+    // The agents by how they stand. "Needs you" is the toolbar's number.
+    { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]` },
+    { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
+    { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
+    { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
+    { name: 'Tab to the first row, ↓ to the next, Enter opens it', act: () => { b.click('button', 'Collapse Working'); b.click('button', 'Expand Working'); b.key('Tab'); b.key('ArrowDown'); b.key('Enter') }, expect: `document.activeElement.getAttribute('aria-current') === 'true' && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText === document.activeElement.querySelector('.af-list-name').innerText` },
+    { name: 'Closing the inspector goes back to the row', act: () => b.click('button', 'Close inspector'), expect: `document.activeElement.classList.contains('af-list-row') && T.text().includes('Nothing selected')` },
     // Keyboard: arrow keys move between cards by position; focus follows (with a visible ring).
     { name: 'Press → (first card)', act: () => { b.evaluate('(document.activeElement.blur(), true)'); b.key('ArrowRight') }, expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Lead ')` },
     { name: 'Press → (next card to the right)', act: () => b.key('ArrowRight'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Team ')` },
@@ -37,6 +47,9 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Press ↓ (the worker below)', act: () => { b.evaluate(`(window.__was = (document.activeElement.getAttribute('aria-label') || ''), true)`); b.key('ArrowDown') }, expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Agent Worker') && (document.activeElement.getAttribute('aria-label') || '') !== window.__was && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText.startsWith('Worker') && document.querySelector('.af-canvas').dataset.kbd === '1'` },
     { name: 'Press ← (back toward the lead)', act: () => b.key('ArrowLeft'), expect: `(document.activeElement.getAttribute('aria-label') || '').startsWith('Team ')` },
     { name: 'Esc clears it', act: () => b.key('Escape'), expect: `T.text().includes('Nothing selected')` },
+    { name: 'Space selects the focused card again', act: () => b.key('Space'), expect: `T.all('.react-flow__node.selected').length === 1 && T.css('.react-flow__node.selected') === document.activeElement` },
+    { name: 'Esc clears it, Enter selects it too', act: () => { b.key('Escape'); b.key('Enter') }, expect: `T.all('.react-flow__node.selected').length === 1 && T.css('.react-flow__node.selected') === document.activeElement` },
+    { name: 'Esc clears it once more', act: () => b.key('Escape'), expect: `T.all('.react-flow__node.selected').length === 0` },
     { name: 'Open “needs you”', act: () => b.click('button', /needs? you$/), expect: `T.open('menu') && T.all('[role=menuitem]').length >= 2` },
     { name: 'Pick the blocked worker', act: () => b.click('menuitem', /Worker: docs/), expect: `!T.open('menu') && (document.querySelector('.af-side.right .af-panel-head') || {}).innerText === 'Worker: docs'` },
     { name: 'Its Chat tab: “Needs your answer”', act: () => b.click('tab', /^Chat/), expect: `!!T.css('.af-pending') && T.css('.af-pending').innerText.includes('npm run docs:build') && T.all('.af-pending-choices button').length === 3`, settle: 2500 },
@@ -52,6 +65,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Close the inspector', act: () => b.click('button', 'Close inspector'), expect: `T.text().includes('Nothing selected')` },
     { name: 'Open the run dropdown', act: () => b.click('combobox', 'Orchestration run'), expect: `T.open('listbox') && T.text().includes('done')` },
     { name: 'Pick the test run (totals appear)', act: () => b.click('option', /Build the login page/), expect: `!T.open('listbox') && !!T.css('.af-run-summary') && T.css('.af-run-summary').innerText.includes('1/4')` },
+    { name: 'The sidebar names the run it is narrowed to', act: () => {}, expect: `T.css('.af-side.left .af-side-filter').innerText.includes('Build the login page')` },
     { name: 'Hover the run totals (details)', act: async () => { b.hover('generic', /^Run progress/); await sleep(700) }, expect: `T.open('tooltip') && T.text().includes('tasks done') && T.text().includes('Tokens')` },
     { name: 'Show all agents', act: () => b.click('radio', 'All'), expect: `T.btn('All').getAttribute('data-state') === 'on'` },
     { name: 'Ctrl+A selects every card (batch bar)', act: () => b.key('Control+a'), expect: `!!T.css('.af-selection-bar') && /\\d+ selected/.test(T.css('.af-selection-bar').innerText)` },
@@ -97,8 +111,23 @@ export function fixtureSteps(b: Browser, server: Server) {
     },
     { name: 'Type a caption and send with the image', act: async () => { b.click('textbox', /^Message /); b.type('[Test fixture] what is wrong here?'); await sleep(200); b.click('button', 'Send message') }, expect: `!T.css('.af-chat-attachment')`, check: async () => (await sent('agent.attach', (c) => c.params.done === true)).length >= 1 && (await sent('agent.prompt', (c) => Array.isArray(c.params.attachments) && c.params.attachments.length === 2 && String(c.params.text).includes('what is wrong'))).length === 1, settle: 3000 },
     ...promptActionSteps(b, sent),
-    { name: 'Open the timeline panel', act: () => b.toolbar('Toggle timeline'), expect: `!!T.tab('History')`, optional: `!T.tab('History')` },
-    { name: 'Open the History tab', act: () => b.click('tab', /^History/), expect: `T.text().includes('Pick two runs')`, settle: 3000 },
+    { name: 'The bottom panel starts as a bar of tabs', act: () => {}, expect: `T.css('.af-bottom').offsetHeight === 36 && !!T.tab('History') && !T.css('.af-bottom-body')` },
+    { name: 'Open it from the toolbar', act: () => b.toolbar('Toggle timeline'), expect: `!!T.css('.af-bottom-body') && T.tab('Timeline').getAttribute('data-state') === 'active'` },
+    { name: 'Close it with its own button', act: () => b.click('button', 'Close panel'), expect: `T.css('.af-bottom').offsetHeight === 36` },
+    { name: 'A click on “History” opens it there', act: () => b.click('tab', /^History/), expect: `T.text().includes('Pick two runs')`, settle: 3000 },
+    {
+      name: 'Agents change while a run in History has focus (no “new” button there)',
+      act: async () => {
+        b.evaluate(`(T.css('.af-bottom-body [data-row]').focus({ focusVisible: true }), true)`)
+        await server.setAgentState('w_live', 'waiting')
+        await server.setAgentState('w_live', 'working')
+        await sleep(1000) // the button came with the live update
+      },
+      expect: `!!T.css('.af-bottom-body [data-row]:focus') && !T.all('.af-bottom-tools button').some((e) => / new$/.test(e.innerText))`
+    },
+    { name: 'Replay a past run: the board offers “Show all”', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active'); b.click('button', 'Replay') }, expect: `T.css('.af-canvas').innerText.includes('Nothing is running right now.') && !T.css('.af-side-filter')` },
+    { name: 'Press it: the run’s cards show', act: () => b.click('button', 'Show all'), expect: `T.all('.react-flow__node').length > 1 && T.btn('All').getAttribute('data-state') === 'on'` },
+    { name: 'Back to live', act: () => b.click('button', 'Back to live'), expect: `!!T.btn('Collapse Working') && T.all('.react-flow__node').length > 1` },
     { name: 'Pick run A', act: () => b.click('checkbox', /yesterday/), expect: `T.text().includes('Pick one more run')` },
     { name: 'Pick run B', act: () => b.click('checkbox', /Compare: \[Test fixture\] Build the login page$/), expect: `T.text().includes('2 runs picked')` },
     { name: 'Click “Compare”', act: () => b.click('button', 'Compare'), expect: `T.open('dialog') && T.text().includes('Now failing') && T.text().includes('Fixed')`, settle: 3000 },
@@ -124,7 +153,17 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Star prompt appears (after real use)', act: async () => { await server.starOn(); await b.reload() }, expect: `!!T.css('.af-star') && T.text().includes('Enjoying Agent Flow?')`, settle: 6000 },
     { name: 'Click “Later” (asks again in 30 days)', act: () => b.click('button', 'Later'), expect: `!T.css('.af-star')`, check: async () => (await sent('star.answer', (c) => c.params.answer === 'later')).length === 1 },
     // Library scrollbars (Radix Scroll Area): the long sidebar shows a thin themed scrollbar on hover.
-    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.hover('button', 'Collapse Subagents'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` }
+    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` },
+    {
+      name: 'A search typed further down starts at its first match',
+      act: () => {
+        const scroller = `T.css('.af-side.left .af-ui-scroll-viewport')`
+        b.evaluate(`(${scroller}.scrollTop = 9999, window.__was = ${scroller}.scrollTop, true)`)
+        b.click('searchbox', 'Find an agent')
+        b.type('fixture')
+      },
+      expect: `window.__was > 0 && T.css('.af-side.left .af-ui-scroll-viewport').scrollTop === 0 && T.all('.af-side.left .af-list-row').length > 5`
+    }
   ]
 }
 
@@ -145,5 +184,32 @@ export function compactSteps(b: Browser) {
     { name: 'Pick the test run', act: () => b.click('option', /Build the login page/), expect: `!T.open('listbox')` },
     { name: 'Ctrl+A shows the batch bar', act: () => b.key('Control+a'), expect: `!!T.css('.af-selection-bar') && T.css('.af-selection-bar').getBoundingClientRect().right <= innerWidth + 1 && T.css('.af-selection-bar').scrollWidth <= T.css('.af-selection-bar').clientWidth + 1` },
     { name: 'Esc clears it', act: () => b.key('Escape'), expect: `!T.css('.af-selection-bar')` }
+  ]
+}
+
+export const PANEL = { width: 420, height: 860, ready: '[data-row]' }
+
+/** Orca's side panel (panel.html): the agents as a list, with the board one press away. */
+export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
+  const row = `document.activeElement.closest('[data-row]')`
+  return [
+    { name: 'A new person starts on the list', act: async () => { await sleep(800); b.evaluate('(localStorage.clear(), true)'); await b.reload(PANEL) }, expect: `document.documentElement.dataset.surface === 'panel' && T.btn('Board').getAttribute('data-state') === 'off' && !T.css('.react-flow') && !!T.btn('Collapse Working')`, settle: 6000 },
+    { name: 'The switch says how many need you', act: () => {}, expect: `T.css('.af-compact-count').innerText === T.css('#af-section-count-attention').innerText + (T.css('#af-section-count-attention').innerText === '1' ? ' needs you' : ' need you')` },
+    { name: 'Nothing scrolls sideways', act: () => {}, expect: `document.documentElement.scrollWidth <= innerWidth && T.all('.af-ui-scroll-viewport').every((v) => v.scrollWidth <= v.clientWidth)` },
+    { name: 'Rows are 44 px and every button is at least 24 px', act: () => {}, expect: `T.all('.af-list-row').every((r) => r.offsetHeight >= 44) && T.all('button, input').every((e) => { const r = e.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 })` },
+    // Kept from an earlier visit; in the panel only the More menu has the project picker.
+    { name: 'A saved project filter is named above the groups', act: async () => { b.evaluate(`(() => { const key = 'agent-flow:dashboard-view'; const view = JSON.parse(localStorage.getItem(key) || '{}'); localStorage.setItem(key, JSON.stringify({ ...view, filters: { ...view.filters, projectKey: 'project:gone' } })); return true })()`); await b.reload(PANEL) }, expect: `T.css('.af-side-filter').innerText.includes('a project that is gone') && T.css('#af-section-count-working').innerText === '0'`, settle: 6000 },
+    { name: '“Show all” clears it', act: () => b.click('button', 'Show all projects and runs'), expect: `!T.css('.af-side-filter') && Number(T.css('#af-section-count-working').innerText) > 0 && document.activeElement.closest('.af-side-section')` },
+    { name: 'Type “docs” in “Find an agent”', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-list-row').length === 1` },
+    { name: 'Tab to it and press Enter', act: () => { b.key('Tab'); b.key('Tab'); b.key('Enter') }, expect: `!!T.tab('Chat') && T.css('.af-side.right').innerText.startsWith('Worker: docs') && !!document.activeElement.closest('.af-side.right')` },
+    { name: 'Esc goes back to the row', act: () => b.key('Escape'), expect: `!T.tab('Chat') && ${row} && ${row}.innerText.includes('Worker: docs')` },
+    { name: 'Open the inspector from “needs you”', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.click('menuitem', /Worker: docs/) }, expect: `!T.open('menu') && !!T.tab('Chat')` },
+    { name: 'Esc in a menu over it closes only the menu', act: async () => { b.click('button', /needs? you$/); await sleep(300); b.key('Escape') }, expect: `!T.open('menu') && !!T.tab('Chat')` },
+    { name: 'Esc closes the inspector from the toolbar too', act: () => b.key('Escape'), expect: `!T.tab('Chat') && !!T.css('.af-list-row')` },
+    { name: 'Show the board', act: () => b.click('radio', 'Board'), expect: `T.all('.react-flow__node').length > 0 && !T.css('.af-list-row')`, settle: 3000 },
+    { name: 'Tap a card: the inspector covers the board', act: () => b.clickCard('Worker: docs'), expect: `!!T.tab('Chat')` },
+    { name: 'Esc closes it, and the keyboard is on the card', act: () => b.key('Escape'), expect: `!T.tab('Chat') && (document.activeElement.getAttribute('aria-label') || '').includes('Worker: docs')` },
+    { name: 'Back to the list: the search is still there', act: () => b.click('radio', /^Agents/), expect: `T.label('Find an agent').value === 'docs' && T.all('.af-list-row').length === 1 && !T.css('.react-flow')` },
+    { name: 'The focused agent is answered: focus goes with it', act: async () => { b.evaluate(`(T.css('.af-list-row').focus(), true)`); await server.setAgentState('w_block', 'working') }, expect: `!T.css('#af-section-attention') && document.activeElement.dataset.row === 'w_block' && !!document.activeElement.closest('#af-section-working')`, settle: 3000 }
   ]
 }

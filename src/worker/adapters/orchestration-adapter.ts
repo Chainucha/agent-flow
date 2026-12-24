@@ -2,13 +2,15 @@
 // `orca orchestration … --json` commands. Polled adaptively; every record keeps its source.
 import type { FlowEventKind } from '../../shared/events.ts'
 import type { AgentRuntimeState, GateRecord, MessageRecord, RunRecord, TaskRecord, TaskState } from '../../shared/model.ts'
-import { redact, redactNullable, truncate } from '../../shared/redact.ts'
+import { redact, redactAndTruncate, redactNullable, truncate } from '../../shared/redact.ts'
 import { inferTaskKind, mapOrcaTaskStatus, TERMINAL_TASK_STATES } from '../../shared/task-states.ts'
 import { newAgent, parseTime, str, type WorkerContext } from '../context.ts'
 import { dedupeAgent, mergeDuplicatesOf } from '../state/merge-agents.ts'
 
 type RawTask = Record<string, unknown> & { id: string }
-type RawWorkerRow = { dispatchId: string; taskId: string; state: string; liveness?: string; terminal?: string; workspace?: string; host?: string }
+/** `outcome` is all Orca says about how an unsupervised worker (`orchestration dispatch`) ended: its state never changes. */
+type WorkerStatus = { state: string; liveness?: string; outcome?: string }
+type RawWorkerRow = WorkerStatus & { dispatchId: string; taskId: string; terminal?: string; workspace?: string; host?: string }
 type RawMessage = Record<string, unknown> & { id: string }
 
 const STOPPED_STATES = new Set(['stopped', 'abandoned', 'fenced', 'cancelled'])
@@ -95,9 +97,10 @@ export class OrchestrationAdapter {
     const out: RunRecord[] = []
     for (const raw of result.result.runs.filter((run) => !run.legacy).slice(0, MAX_RUNS)) {
       const previous = this.ctx.store.read().runs[raw.id]
+      const objective = redactNullable(raw.objective)
       const record: RunRecord = previous
-        ? { ...previous, objective: raw.objective ?? previous.objective }
-        : { id: raw.id, objective: raw.objective ?? raw.id, legacy: false, coordinatorHandle: null, state: 'idle', startedAt: null, endedAt: null, taskCount: 0, version: 0 }
+        ? { ...previous, objective: objective ?? previous.objective }
+        : { id: raw.id, objective: objective ?? raw.id, legacy: false, coordinatorHandle: null, state: 'idle', startedAt: null, endedAt: null, taskCount: 0, version: 0 }
       this.ctx.store.put({ entity: 'run', id: raw.id, value: record })
       this.ensureLead(record)
       if (!previous) this.ctx.store.emit({ id: `run:${raw.id}`, ts: this.ctx.now(), kind: 'orchestration.started', source: 'cli-poll', entityId: raw.id, runId: raw.id, summary: `Run: ${truncate(record.objective, 120)}` })
@@ -184,7 +187,7 @@ export class OrchestrationAdapter {
       parentId: str(raw.parent_id),
       title: redact(title),
       displayName: redactNullable(str(raw.display_name)),
-      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redact(truncate(String(raw.spec), SPEC_LIMIT)), SPEC_PREVIEW) : null,
+      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redactAndTruncate(String(raw.spec), SPEC_LIMIT), SPEC_PREVIEW) : null,
       kind,
       orcaStatus: str(raw.status) ?? 'pending',
       state: taskState,
@@ -233,7 +236,7 @@ export class OrchestrationAdapter {
     const priority = (row: RawWorkerRow) => (isLiveWorker(row) ? 0 : mapWorkerState(row) === 'failed' ? 1 : 2)
     for (const row of [...known].sort((a, b) => priority(a) - priority(b))) {
       if (detailBudget <= 0) break
-      const fingerprint = `${row.state}|${row.liveness ?? ''}|${row.terminal ?? ''}`
+      const fingerprint = `${row.state}|${row.liveness ?? ''}|${row.outcome ?? ''}|${row.terminal ?? ''}`
       if (this.detailed.get(row.dispatchId) === fingerprint && !isLiveWorker(row)) continue
       detailBudget--
       await this.pollWorkerDetail(row.dispatchId)
@@ -248,9 +251,12 @@ export class OrchestrationAdapter {
     const previous = this.ctx.store.read().agents[id]
     const [projectId, worktreePath] = splitWorkspace(row.workspace)
     const polled = mapWorkerState(row)
-    // Host status events are the precise live signal; a durable poll only overrides them to settle.
-    const hostDriven = previous?.evidence.includes('host-event') && polled !== 'done' && polled !== 'failed'
+    // Host status events are the precise live signal; a durable poll only overrides them to settle. An
+    // outcome alone does not: an unsupervised terminal belongs to the person and goes on after its dispatch.
+    const hostDriven = previous?.evidence.includes('host-event') && previous.state !== 'unknown' && !isSettled(mapWorkerState({ ...row, outcome: undefined }))
     const state = hostDriven ? previous.state : polled
+    // The last event can say "working" for good: nothing guarantees one when a process dies.
+    const died = Boolean(previous?.live) && hasExited(row)
     const record = this.ctx.store.upsertAgent(
       id,
       now,
@@ -267,7 +273,10 @@ export class OrchestrationAdapter {
         branch: Object.values(this.ctx.store.read().worktrees).find((w) => w.path === worktreePath)?.branch ?? undefined,
         title: previous?.title ?? task?.displayName ?? task?.title ?? 'Worker',
         state,
-        live: hostDriven ? previous.live : isLiveWorker(row),
+        live: hostDriven ? previous.live && !died : isLiveWorker(row),
+        // The poll carries no time of its own, so the change happened when it was first seen.
+        stateSince: died || (previous && previous.state !== state) ? now : undefined,
+        attempt: polled === 'failed' ? 'failed' : polled === 'done' || hasExited(row) ? 'over' : 'open',
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? 'cancellation' : undefined,
         evidence: ['cli-poll']
@@ -363,7 +372,7 @@ export class OrchestrationAdapter {
         toAgentId,
         type: str(raw.type) ?? 'message',
         subject: redactNullable(str(raw.subject)),
-        body: raw.body ? this.keepFull(`message:${raw.id}`, redact(truncate(String(raw.body), SPEC_LIMIT)), BODY_PREVIEW) : null,
+        body: raw.body ? this.keepFull(`message:${raw.id}`, redactAndTruncate(String(raw.body), SPEC_LIMIT), BODY_PREVIEW) : null,
         taskId: str(payload.taskId),
         createdAt: parseTime(raw.created_at) ?? this.ctx.now()
       }
@@ -422,20 +431,30 @@ export class OrchestrationAdapter {
   }
 }
 
-export function mapWorkerState(row: { state: string; liveness?: string }): AgentRuntimeState {
+export function mapWorkerState(row: WorkerStatus): AgentRuntimeState {
   const state = row.state.toLowerCase()
   if (state === 'succeeded' || state === 'completed' || state === 'settled') return 'done'
   if (state === 'failed' || state === 'outcome_unknown') return 'failed'
-  if (state === 'stopped' || state === 'abandoned' || state === 'fenced' || state === 'cancelled') return 'done'
+  if (STOPPED_STATES.has(state)) return 'done'
+  const outcome = isLiveWorker(row) ? undefined : row.outcome?.toLowerCase()
+  if (outcome === 'succeeded') return 'done'
+  if (outcome === 'failed') return 'failed'
   if (state === 'blocked' || state === 'permission') return 'blocked'
   if (state === 'ready') return isLiveWorker(row) ? 'waiting' : 'idle'
   if (state === 'starting' || state === 'running' || state === 'working' || state === 'dispatched') return 'working'
   return 'unknown'
 }
 
-export function isLiveWorker(row: { state: string; liveness?: string }): boolean {
+const isSettled = (state: AgentRuntimeState) => state === 'done' || state === 'failed'
+
+function hasExited(row: WorkerStatus): boolean {
+  const liveness = row.liveness?.toLowerCase()
+  return liveness === 'exited' || liveness === 'stopped'
+}
+
+export function isLiveWorker(row: WorkerStatus): boolean {
+  if (hasExited(row)) return false
   const liveness = (row.liveness ?? '').toLowerCase()
-  if (liveness === 'exited' || liveness === 'stopped') return false
   if (liveness === 'alive' || liveness === 'running' || liveness === 'live') return true
   const state = row.state.toLowerCase()
   return liveness !== 'unverifiable' && (state === 'starting' || state === 'running' || state === 'working')
@@ -471,12 +490,12 @@ function parseResult(value: unknown): TaskRecord['result'] {
     // Orca's documented cancel is `--status failed --result cancelled`: a plain-text result.
     const text = String(value).trim()
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? 'cancelled' : null
-    return { outcome, message: redact(truncate(text, 4000)), filesModified: [], raw: null }
+    return { outcome, message: redactAndTruncate(text, 4000), filesModified: [], raw: null }
   }
   const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f): f is string => typeof f === 'string').slice(0, 200) : []
   return {
     outcome: str(parsed.outcome),
-    message: parsed.message ? redact(truncate(String(parsed.message), 4000)) : null,
+    message: parsed.message ? redactAndTruncate(String(parsed.message), 4000) : null,
     filesModified: files,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null

@@ -20,6 +20,7 @@ describe('attentionItems', () => {
     state.gates.g2 = { id: 'g2', taskId: 't2', question: 'Old', status: 'resolved', resolution: 'yes', createdAt: NOW - 9000 }
     const items = attentionItems(state, NOW)
     assert.deepEqual(items.map((i) => [i.kind, i.selectId]), [['blocked', 'a'], ['gate', 't2'], ['failed-task', 't1'], ['failed-agent', 'c']])
+    assert.equal(items[0].detail, 'Needs your answer')
     assert.equal(items[1].detail, 'Decision: Ship it?')
     assert.equal(items[2].detail, 'Failed: tests broke')
   })

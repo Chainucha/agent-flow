@@ -2,6 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { emptyState } from '../src/shared/model.ts'
 import { visibleAgents, visibleTasks } from '../src/ui/graph/visibility.ts'
+import { hiddenByActive } from '../src/ui/graph/project-filter.ts'
 import { defaultView } from '../src/ui/state/view-store.ts'
 import { makeAgent, makeTask } from './helpers/fixtures.ts'
 
@@ -34,5 +35,25 @@ describe('active-only view', () => {
 
   it('workflow keeps only tasks in progress', () => {
     assert.deepEqual(visibleTasks(state, defaultView(false).filters).map((t) => t.id), ['t1'])
+  })
+})
+
+describe('an empty board says which filter to change', () => {
+  const state = emptyState()
+  state.agents.a = makeAgent('a', { role: 'agent', live: false, state: 'done', lastSeenAt: 1000 })
+  const hides = (filters: Partial<ReturnType<typeof defaultView>['filters']>) => {
+    const view = defaultView(false)
+    return hiddenByActive(state, { ...view, filters: { ...view.filters, ...filters } }, 1000)
+  }
+
+  it('"Active", when "All" would show cards of the chosen project', () => {
+    assert.equal(hides({}), true)
+    assert.equal(hides({ projectKey: 'project:other' }), true)
+  })
+
+  it('the run or project, when "All" would not help either', () => {
+    assert.equal(hides({ projectKey: 'project:gone' }), false)
+    assert.equal(hides({ runId: 'gone' }), false)
+    assert.equal(hides({ activeOnly: false }), false)
   })
 })

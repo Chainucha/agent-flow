@@ -1,0 +1,966 @@
+import {
+  ProjectResolver,
+  useProjectList
+} from "./chunk-J3YNQIU4.js";
+import {
+  followRow
+} from "./chunk-AVKX6X52.js";
+import {
+  Button,
+  __toESM,
+  agentKindLabel,
+  agentStatus,
+  isAnimatedStatus,
+  isFinished,
+  kindWorthPrinting,
+  require_jsx_runtime,
+  require_react,
+  shortModel,
+  taskStatus,
+  useFlowView,
+  useNow,
+  useViewState
+} from "./chunk-F7IR66B5.js";
+
+// src/ui/panels/bottom/ListParts.tsx
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var PAGE = 20;
+function MoreButton({ total, limit, onMore, next }) {
+  if (total <= limit) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    Button,
+    {
+      variant: "ghost",
+      className: "af-list-more",
+      onClick: () => {
+        next();
+        onMore();
+      },
+      children: [
+        "Show ",
+        Math.min(PAGE, total - limit),
+        " more"
+      ]
+    }
+  );
+}
+function NothingMatches({ query, onClearFilter }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-empty", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: query.trim() ? `Nothing matches \u201C${query.trim()}\u201D.` : "No results yet." }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, { onClick: onClearFilter, children: query.trim() ? "Clear filter" : "Show all changes" })
+  ] });
+}
+function LoadingRows({ label, rows = 4 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "af-list-loading", "aria-busy": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "af-sr-only", children: label }),
+    [62, 48, 70, 54, 66, 44].slice(0, rows).map((width) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { width: `${width}%` } }, width))
+  ] });
+}
+
+// src/ui/graph/agent-name.ts
+function agentName(agent, state) {
+  const own = ownName(agent, state);
+  if (agent.role === "lead") return own ? `Lead: ${own}` : "Lead orchestrator";
+  const label = roleLabel(agent, state);
+  if (label) return own && own !== label ? `${label}: ${own}` : label;
+  return own ?? unnamed(agent);
+}
+function cardTitle(agent, state) {
+  if (agent.role === "lead") return "Lead orchestrator";
+  return roleLabel(agent, state) ?? ownName(agent, state) ?? unnamed(agent);
+}
+function ownName(agent, state) {
+  const first = (...values) => values.find((value) => value?.trim() && !namesOnlyTheKind(value, agent)) ?? null;
+  if (agent.role === "lead") return first(state.runs[agent.runId ?? ""]?.objective, agent.description);
+  if (agent.role === "subagent") return first(agent.description, agent.title, subagentTypeWorthPrinting(agent));
+  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
+  return first(agent.title, agent.description, task?.displayName, task?.title);
+}
+function subagentTypeWorthPrinting(agent) {
+  const type = agent.subagentType?.trim();
+  return type && type !== "general-purpose" && type !== "workflow-subagent" && !namesOnlyTheKind(type, agent) ? type : null;
+}
+function roleLabel(agent, state) {
+  if (agent.role === "subagent") return null;
+  const roles = state.labels.agentRoles;
+  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
+}
+function namesOnlyTheKind(value, agent) {
+  const rest = value.trim().toLowerCase().replace(/(^| )(code|cli|agent|subagent)$/, "");
+  return rest === "" || rest === agent.agent?.toLowerCase() || rest === agentKindLabel(agent.agent).toLowerCase();
+}
+function unnamed(agent) {
+  return agent.role === "subagent" ? "Untitled subagent" : "Untitled agent";
+}
+
+// src/ui/panels/explorer-data.ts
+var import_react = __toESM(require_react(), 1);
+
+// src/ui/graph/agent-facts.ts
+function agentFacts(agent, state, resolver) {
+  const name = agentName(agent, state);
+  return { name, ...placeAndModel(agent, state, resolver), text: searchText(agent, state, resolver, [name, agent.description, agent.subagentType]) };
+}
+function placeAndModel(agent, state, resolver) {
+  const project = projectOf(agent, state, resolver);
+  return {
+    project: { key: project.key, name: project.name },
+    print: { kind: kindWorthPrinting(agent?.agent ?? null), project: project.path || project.source === "rule" ? project.name : null, model: shortModel(agent?.model ?? null) }
+  };
+}
+function searchText(agent, state, resolver, names) {
+  return [...names, projectOf(agent, state, resolver).name, agent?.branch, agent?.model, shortModel(agent?.model ?? null), agent?.account?.label, agent?.agent && agentKindLabel(agent.agent)].filter(Boolean).join("\n").toLowerCase();
+}
+function matchesWords(text, query) {
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+function projectOf(agent, state, resolver) {
+  const place = agent && !agent.worktreePath && !agent.projectId && agent.parentId ? state.agents[agent.parentId] : agent;
+  return resolver.resolve(place?.worktreePath, place?.repoRoot, place?.projectId);
+}
+
+// src/ui/graph/attempts.ts
+function currentAgents(state) {
+  const agents = Object.values(state.agents);
+  const replaced = new Set(agents.map((agent) => agent.retryOfDispatchId));
+  return agents.filter((agent) => !agent.dispatchId || !replaced.has(agent.dispatchId));
+}
+
+// src/ui/graph/attention.ts
+var RECENT_FAILURE_MS = 2 * 60 * 60 * 1e3;
+function lastChangeAt(agent) {
+  return Math.max(agent.endedAt ?? 0, agent.stateSince ?? 0) || agent.lastSeenAt;
+}
+var ORDER = { blocked: 0, gate: 1, "failed-task": 2, "failed-agent": 3 };
+function attentionItems(state, now) {
+  const items = [];
+  for (const agent of currentAgents(state)) {
+    const name = agentName(agent, state);
+    if (agent.live && agent.state === "blocked") {
+      items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Needs your answer", since: agent.stateSince });
+    } else if (agent.state === "failed" && agent.role !== "subagent") {
+      const at = lastChangeAt(agent);
+      if (now - at <= RECENT_FAILURE_MS) items.push({ kind: "failed-agent", selectId: agent.id, title: name, detail: "Agent failed", since: at });
+    }
+  }
+  for (const gate of Object.values(state.gates)) {
+    if (gate.status !== "pending") continue;
+    const task = gate.taskId ? state.tasks[gate.taskId] : void 0;
+    items.push({ kind: "gate", selectId: task?.id ?? gate.id, title: task ? task.displayName ?? task.title : "Decision", detail: gate.question ? `Decision: ${gate.question}` : "Waiting for a decision", since: gate.createdAt });
+  }
+  for (const task of Object.values(state.tasks)) {
+    if (task.state !== "FAILED") continue;
+    const at = task.completedAt ?? task.createdAt;
+    if (at === null || now - at > RECENT_FAILURE_MS) continue;
+    if (state.runs[task.runId]?.state !== "active") continue;
+    items.push({ kind: "failed-task", selectId: task.id, title: task.displayName ?? task.title, detail: task.result?.message ? `Failed: ${task.result.message.split("\n")[0].slice(0, 120)}` : "Task failed", since: at });
+  }
+  return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0));
+}
+
+// src/ui/graph/finished.ts
+var OUTCOMES = [
+  { id: "done", word: "done", status: "done" },
+  { id: "failed", word: "failed", status: "failed" },
+  { id: "stopped", word: "stopped", status: "cancelled" },
+  { id: "ended", word: "ended", status: "unknown" }
+];
+var REPLY_PAUSE_MS = 5 * 60 * 1e3;
+var LOST_SUBAGENT_MS = 60 * 1e3;
+var ABANDONED_MS = 3 * 24 * 60 * 60 * 1e3;
+function finishedAgents(state, now, keepId = null) {
+  const finished = /* @__PURE__ */ new Map();
+  const open = [keepId];
+  for (const agent of Object.values(state.agents)) {
+    const info = ended(agent, state, now);
+    if (info) finished.set(agent.id, info);
+    else if (agent.role !== "lead") open.push(agent.id);
+  }
+  const seen = /* @__PURE__ */ new Set();
+  for (const id of open) {
+    let agent = id ? state.agents[id] : void 0;
+    while (agent && !seen.has(agent.id)) {
+      seen.add(agent.id);
+      finished.delete(agent.id);
+      agent = agent.parentId ? state.agents[agent.parentId] : void 0;
+    }
+  }
+  return finished;
+}
+function ended(agent, state, now) {
+  if (agent.role === "lead" || agent.live) return null;
+  const at = workEndedAt(agent, state);
+  if (at === null) return abandoned(agent, state, now);
+  const quiet = now - at;
+  if (agent.role === "subagent") {
+    if (agent.state === "unknown" && quiet < LOST_SUBAGENT_MS) return null;
+  } else if (quiet < REPLY_PAUSE_MS || hasFailed(agent) && quiet <= RECENT_FAILURE_MS) return null;
+  if (agent.attempt !== "over" && (agent.state === "blocked" || agent.state === "waiting") && now - agent.lastSeenAt <= RECENT_FAILURE_MS) return null;
+  return { at, outcome: agentOutcome(agent) };
+}
+function workEndedAt(agent, state) {
+  const at = lastChangeAt(agent);
+  const task = agent.role === "worker" && (agent.attempt ?? "open") === "open" ? state.tasks[agent.taskId ?? ""] : void 0;
+  if (!task) return at;
+  const run = state.runs[task.runId];
+  if (isFinished(taskStatus(task)) || run?.state === "completed" || run?.state === "failed") return Math.max(at, task.completedAt ?? 0);
+  return null;
+}
+function abandoned(agent, state, now) {
+  if (!Number.isFinite(now)) return null;
+  const signs = [agent.stateSince, agent.endedAt, agent.startedAt, state.tasks[agent.taskId ?? ""]?.createdAt];
+  const latest = () => Math.max(...signs.map((at2) => at2 ?? 0));
+  if (now - latest() < ABANDONED_MS) return null;
+  for (const message of state.messages) if (message.fromAgentId === agent.id || message.toAgentId === agent.id) signs.push(message.createdAt);
+  for (const call of state.toolCalls) if (call.agentId === agent.id) signs.push(call.at);
+  for (const helper of Object.values(state.agents)) if (helper.parentId === agent.id) signs.push(lastChangeAt(helper));
+  const at = latest();
+  return at > 0 && now - at >= ABANDONED_MS ? { at, outcome: "ended" } : null;
+}
+var hasFailed = (agent) => agent.state === "failed" || agent.attempt === "failed";
+function agentOutcome(agent) {
+  if (hasFailed(agent)) return "failed";
+  if (agent.outcome === "cancellation" || agent.outcome === "aborted") return "stopped";
+  return agent.state === "done" ? "done" : "ended";
+}
+function finishedTask(task, run, now) {
+  const status = taskStatus(task);
+  if (!isFinished(status)) return null;
+  const at = task.completedAt ?? run?.endedAt ?? task.createdAt ?? now;
+  if (status === "failed" && run?.state === "active" && now - at <= RECENT_FAILURE_MS) return null;
+  return { at, outcome: status === "failed" ? "failed" : status === "cancelled" ? "stopped" : "done" };
+}
+var FINISHED_GROUP_MIN = 2;
+var FINISHED_CARD = "finished:";
+var finishedCardId = (parentNodeId) => `${FINISHED_CARD}${parentNodeId}`;
+function outcomeSummary(items) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const { outcome } of items) counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
+  return OUTCOMES.filter(({ id }) => counts.has(id)).map(({ id, word }) => `${counts.get(id)} ${word}`).join(" \xB7 ");
+}
+
+// src/ui/graph/finished-items.ts
+function agentItems(agents, finished, state) {
+  const resolver = new ProjectResolver(state);
+  const items = [];
+  for (const agent of agents) {
+    const info = finished.get(agent.id);
+    if (info) items.push(item(agent.id, agentName(agent, state), agent, info, state, resolver, [agent.description, agent.subagentType]));
+  }
+  return items.sort((a, b) => b.at - a.at);
+}
+function taskItems(tasks, state) {
+  const resolver = new ProjectResolver(state);
+  return [...tasks].map(([task, info]) => item(task.id, task.displayName ?? task.title, task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0, info, state, resolver, [task.title])).sort((a, b) => b.at - a.at);
+}
+function item(id, name, agent, info, state, resolver, more) {
+  const { project, print } = placeAndModel(agent, state, resolver);
+  const parent = agent?.role === "subagent" && agent.parentId ? state.agents[agent.parentId] : void 0;
+  return {
+    id,
+    name,
+    detail: [print.kind, print.project, print.model].filter(Boolean).join(" \xB7 "),
+    agentKind: agent?.agent ?? null,
+    project,
+    parent: parent ? { id: parent.id, name: agentName(parent, state), agentKind: parent.agent } : null,
+    outcome: info.outcome,
+    at: info.at,
+    text: searchText(agent, state, resolver, [name, ...more])
+  };
+}
+var HOUR_MS = 60 * 60 * 1e3;
+function filterFinished(items, { query = "", projectKey = "all", time = "any", result = "any" }, now) {
+  const since = time === "hour" ? now - HOUR_MS : time === "today" ? startOfDay(now) : time === "3days" ? now - 72 * HOUR_MS : -Infinity;
+  return items.filter(
+    (row) => row.at >= since && (projectKey === "all" || row.project.key === projectKey) && (result === "any" || (result === "other" ? row.outcome === "stopped" || row.outcome === "ended" : row.outcome === result)) && matchesWords(row.text, query)
+  );
+}
+var isBundle = (row) => "items" in row;
+function bundleSubagents(items) {
+  const byParent = /* @__PURE__ */ new Map();
+  for (const row of items) if (row.parent) byParent.set(row.parent.id, [...byParent.get(row.parent.id) ?? [], row]);
+  return items.flatMap((row) => {
+    const siblings = row.parent ? byParent.get(row.parent.id) : [];
+    if (siblings.length < 2) return [row];
+    return siblings[0] === row ? [{ id: `subagents-of:${row.parent.id}`, parent: row.parent, at: row.at, items: siblings }] : [];
+  });
+}
+function groupByTime(items, now) {
+  const today = startOfDay(now);
+  const yesterday = startOfDay(today - 1);
+  const groups = [];
+  for (const row of items) {
+    const title = row.at > now - HOUR_MS ? "Last hour" : row.at >= today ? "Earlier today" : row.at >= yesterday ? "Yesterday" : "Older";
+    const last = groups[groups.length - 1];
+    if (last?.title === title) last.items.push(row);
+    else groups.push({ title, items: [row] });
+  }
+  return groups;
+}
+function startOfDay(ts) {
+  return new Date(ts).setHours(0, 0, 0, 0);
+}
+
+// src/ui/graph/activity.ts
+var ACTIVE_WINDOW_MS = 15e3;
+function buildActivity(events, now) {
+  const pairs = /* @__PURE__ */ new Map();
+  const touched = /* @__PURE__ */ new Map();
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i];
+    if (now - event.ts > ACTIVE_WINDOW_MS || event.ts > now + 5e3) continue;
+    touched.set(event.entityId, Math.max(touched.get(event.entityId) ?? 0, event.seq));
+    if (event.targetId) {
+      touched.set(event.targetId, Math.max(touched.get(event.targetId) ?? 0, event.seq));
+      pairs.set(`${event.entityId}\u2192${event.targetId}`, Math.max(pairs.get(`${event.entityId}\u2192${event.targetId}`) ?? 0, event.seq));
+      pairs.set(`${event.targetId}\u2192${event.entityId}`, Math.max(pairs.get(`${event.targetId}\u2192${event.entityId}`) ?? 0, event.seq));
+    }
+  }
+  return { pairs, touched };
+}
+function pairActivity(index, a, b) {
+  return index.pairs.get(`${a}\u2192${b}`) ?? 0;
+}
+
+// src/ui/graph/node-data.ts
+function agentNode(agent, state, extra = {}) {
+  const kind = agent.role === "lead" ? "lead" : agent.role === "subagent" ? "subagent" : "agent";
+  const chips = [];
+  const details = agentDetails(agent);
+  if (agent.failureCount > 0) chips.push({ label: `${agent.failureCount} failure${agent.failureCount > 1 ? "s" : ""}`, tone: "danger" });
+  const workingSubagents = agent.live || agent.role === "subagent" ? 0 : liveSubagentsOf(agent.id, state);
+  if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
+  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
+  const title = cardTitle(agent, state);
+  const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? distinct(title, subagentTypeWorthPrinting(agent)) : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state));
+  return {
+    id: agent.id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title,
+      subtitle: subtitle ?? null,
+      status: workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent),
+      entity: { type: "agent", id: agent.id },
+      live: agent.live,
+      chips,
+      details,
+      // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
+      since: agent.live ? agent.stateSince ?? agent.startedAt : agent.startedAt,
+      until: agent.live ? null : agent.endedAt,
+      tokens: agent.tokens,
+      progress: kind === "lead" ? runProgress(agent.runId, state) : null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      // Only a real reason; the status line already says "Failed".
+      error: agent.state === "failed" && agent.outcome && !/^fail(ed|ure)?$/i.test(agent.outcome) ? agent.outcome : null,
+      highlighted: false,
+      dimmed: false,
+      agentKind: agent.agent,
+      ...extra
+    }
+  };
+}
+function taskNode(task, state, extra = {}) {
+  const kind = task.kind === "review" ? "review" : task.kind === "test" ? "test" : "task";
+  const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
+  const chips = [];
+  const details = owner ? [{ icon: "agent", text: modelText(owner) ?? agentKindLabel(owner.agent), title: `Owner: ${agentName(owner, state)} (${[agentKindLabel(owner.agent), owner.model].filter(Boolean).join(", ")})` }] : [];
+  if (owner?.branch) details.push({ icon: "branch", text: owner.branch, title: `Branch: ${owner.branch}`, mono: true });
+  if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
+  if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
+  if (task.retryCount > 0) chips.push({ label: `retry \xD7${task.retryCount}`, tone: "warning" });
+  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? "s" : ""}`, tone: "muted" });
+  return {
+    id: task.id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title: task.displayName ?? task.title,
+      subtitle: task.displayName ? task.title : null,
+      status: taskStatus(task),
+      entity: { type: "task", id: task.id },
+      live: Boolean(owner?.live),
+      chips,
+      details,
+      since: owner?.startedAt ?? task.createdAt,
+      until: task.completedAt,
+      tokens: owner?.tokens ?? null,
+      progress: null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      error: task.state === "FAILED" ? task.result?.message ?? null : null,
+      highlighted: false,
+      dimmed: false,
+      taskState: task.state,
+      agentKind: owner?.agent ?? null,
+      ...extra
+    }
+  };
+}
+function worktreeNode(id, path, worktree, status) {
+  const name = worktree?.name ?? path.split("/").filter(Boolean).pop() ?? path;
+  return {
+    id,
+    type: "worktree",
+    position: { x: 0, y: 0 },
+    data: {
+      kind: "worktree",
+      title: name,
+      subtitle: worktree?.branch ?? null,
+      status,
+      entity: { type: "worktree", id: worktree?.id ?? path },
+      live: false,
+      chips: worktree?.project ? [{ label: worktree.project, tone: "muted" }] : [],
+      since: null,
+      until: null,
+      tokens: null,
+      progress: null,
+      childCount: 0,
+      collapsible: false,
+      collapsed: false,
+      error: null,
+      highlighted: false,
+      dimmed: false,
+      path
+    }
+  };
+}
+function groupNode(id, kind, title, subtitle, status, extra = {}) {
+  return {
+    id,
+    type: kind,
+    position: { x: 0, y: 0 },
+    data: {
+      kind,
+      title,
+      subtitle,
+      status,
+      entity: { type: "team", id },
+      live: false,
+      chips: [],
+      since: null,
+      until: null,
+      tokens: null,
+      progress: null,
+      childCount: 0,
+      collapsible: true,
+      collapsed: false,
+      error: null,
+      highlighted: false,
+      dimmed: false,
+      ...extra
+    }
+  };
+}
+function finishedNode(id, title, items, foldedIds, collapsed) {
+  const has = (outcome) => items.some((item2) => item2.outcome === outcome);
+  const status = has("failed") ? "failed" : OUTCOMES.find((o) => has(o.id))?.status ?? "done";
+  return groupNode(id, "team", title, outcomeSummary(items), status, { childCount: items.length, collapsed, groupKind: "finished", foldedIds });
+}
+function agentDetails(agent) {
+  const details = [];
+  const model = modelText(agent);
+  if (model) details.push({ icon: "model", text: model, title: [agentKindLabel(agent.agent), agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(", ") });
+  if (agent.branch) details.push({ icon: "branch", text: agent.branch, title: `Branch: ${agent.branch}`, mono: true });
+  if (agent.account?.label) details.push({ icon: "account", text: agent.account.label, title: `Account (${agent.account.source === "session-file" ? "from session file" : agent.account.source})` });
+  return details;
+}
+function modelText(agent) {
+  const model = shortModel(agent.model);
+  const effort = agent.effort && (model ? agent.effort : `${agent.effort} effort`);
+  return [kindWorthPrinting(agent.agent), model, effort].filter(Boolean).join(" \xB7 ") || null;
+}
+function edge(source, target, category, status, activity, liveTarget, label = null) {
+  const pulse = pairActivity(activity, source, target);
+  return {
+    id: `${category}:${source}->${target}`,
+    source,
+    target,
+    type: "flow",
+    data: { category, status, active: isAnimatedStatus(status) && liveTarget || pulse > 0, pulseKey: pulse, label }
+  };
+}
+function aggregateStatus(statuses) {
+  const order = ["failed", "blocked", "running", "review", "testing", "waiting", "ready", "unknown", "idle", "cancelled", "done"];
+  for (const status of order) if (statuses.includes(status)) return status;
+  return "unknown";
+}
+function distinct(title, ...values) {
+  for (const value of values) if (value && value.trim() && value.trim() !== title.trim()) return value;
+  return null;
+}
+function liveSubagentsOf(agentId, state) {
+  let count = 0;
+  for (const other of Object.values(state.agents)) if (other.role === "subagent" && other.parentId === agentId && other.live) count++;
+  return count;
+}
+function leadStatus(agent, state) {
+  const run = agent.runId ? state.runs[agent.runId] : void 0;
+  if (agent.live) return agentStatus(agent);
+  if (!run) return "unknown";
+  return run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle";
+}
+function runProgress(runId, state) {
+  if (!runId) return null;
+  const tasks = Object.values(state.tasks).filter((task) => task.runId === runId);
+  if (!tasks.length) return null;
+  return { done: tasks.filter((task) => ["DONE", "MERGED", "APPROVED", "CANCELLED"].includes(task.state)).length, total: tasks.length };
+}
+
+// src/ui/graph/agent-groups.ts
+function agentGroups(state, { search, runId, projectKey, now, replay = false }) {
+  const resolver = new ProjectResolver(state);
+  const needed = replay ? [] : attentionItems(state, now);
+  const attention = attentionRows(needed, state, resolver, search);
+  const inAttention = new Set(needed.map((item2) => item2.selectId));
+  const finished = finishedAgents(state, replay ? Infinity : now);
+  const shown = currentAgents(state).filter((agent) => !inAttention.has(agent.id) && (runId === "all" || (agent.runId ?? rootOf(agent, state).runId) === runId));
+  const facts = new Map(shown.map((agent) => [agent.id, agentFacts(agent, state, resolver)]));
+  const matching = shown.filter((agent) => {
+    const { project, text } = facts.get(agent.id);
+    return (projectKey === "all" || project.key === projectKey) && matchesWords(text, search);
+  });
+  const busy = busyAgents(state);
+  const rowOf2 = (agent) => {
+    const { name, print } = facts.get(agent.id);
+    return { id: agent.id, agentKind: agent.agent, status: busy.has(agent.id) ? "running" : agent.role === "lead" ? leadStatus(agent, state) : agentStatus(agent), name, print, effort: agent.effort, since: agent.stateSince ?? agent.startedAt ?? agent.lastSeenAt, subagents: [] };
+  };
+  const active = matching.filter((agent) => !finished.has(agent.id) && (agent.role !== "lead" || state.runs[agent.runId ?? ""]?.state === "active")).sort(byRunThenStart(state));
+  const rows = new Map(active.map((agent) => [agent.id, rowOf2(agent)]));
+  const top = [];
+  const nested = { working: 0, waiting: 0 };
+  for (const agent of active) {
+    const row = rows.get(agent.id);
+    const parent = search.trim() || agent.role !== "subagent" ? void 0 : rows.get(rootOf(agent, state).id);
+    if (!parent || parent === row) {
+      top.push(row);
+      continue;
+    }
+    parent.subagents.push(row);
+    nested[parent.status === "running" ? "working" : "waiting"]++;
+  }
+  const working = top.filter((row) => row.status === "running");
+  const waiting = top.filter((row) => row.status !== "running");
+  const done = agentItems(matching, finished, state);
+  return { needYou: needed.length, attention, working, waiting, finished: done, counts: { attention: attention.length, working: working.length + nested.working, waiting: waiting.length + nested.waiting, finished: done.length } };
+}
+function attentionRows(items, state, resolver, search) {
+  const seen = /* @__PURE__ */ new Map();
+  return items.flatMap((item2) => {
+    const agent = state.agents[item2.selectId] ?? state.agents[state.tasks[item2.selectId]?.assigneeAgentId ?? ""];
+    if (!matchesWords(searchText(agent, state, resolver, [item2.title, item2.detail]), search)) return [];
+    const n = seen.get(item2.selectId) ?? 0;
+    seen.set(item2.selectId, n + 1);
+    return [{ key: `${item2.selectId}#${n}`, item: item2, agentKind: agent?.agent ?? null }];
+  });
+}
+function busyAgents(state) {
+  const busy = /* @__PURE__ */ new Set();
+  for (const agent of Object.values(state.agents)) {
+    if (!agent.live || agent.state !== "working") continue;
+    for (let at = agent; at && !busy.has(at.id); at = at.parentId ? state.agents[at.parentId] : void 0) busy.add(at.id);
+    if (agent.runId) busy.add(`lead:${agent.runId}`);
+  }
+  return busy;
+}
+function rootOf(agent, state) {
+  let at = agent;
+  for (let steps = 0; at.role === "subagent" && at.parentId && state.agents[at.parentId] && steps < 20; steps++) at = state.agents[at.parentId];
+  return at;
+}
+function byRunThenStart(state) {
+  const runStart = (agent) => (agent.runId ? state.runs[agent.runId]?.startedAt : null) ?? agent.startedAt ?? 0;
+  return (a, b) => runStart(b) - runStart(a) || (a.runId ?? "").localeCompare(b.runId ?? "") || Number(b.role === "lead") - Number(a.role === "lead") || (a.startedAt ?? 0) - (b.startedAt ?? 0) || a.id.localeCompare(b.id);
+}
+
+// src/ui/graph/visibility.ts
+var STANDALONE_STALE_MS = 2 * 60 * 60 * 1e3;
+var ACTIVE_STATES = /* @__PURE__ */ new Set(["working", "waiting", "blocked"]);
+function isActiveAgent(agent) {
+  return agent.live && ACTIVE_STATES.has(agent.state);
+}
+function visibleAgents(state, filters, now, finished = null, keepId = null) {
+  if (filters.activeOnly) return activeAgentsWithAncestors(state, filters, keepId);
+  const shown = currentAgents(state).filter((agent) => {
+    if (filters.runId !== "all" && agent.runId !== filters.runId) return false;
+    const status = agentStatus(agent);
+    if (!filters.showFinished && agent.role !== "lead" && isFinished(status) && status !== "failed") return false;
+    if (agent.role === "agent" && !agent.runId && !agent.live) {
+      if (!filters.showIdle) return false;
+      if (now - agent.lastSeenAt > STANDALONE_STALE_MS && (!finished || finished.has(agent.id))) return false;
+    }
+    if (agent.role === "lead" && filters.runId === "all" && !filters.showFinished) {
+      const run = state.runs[agent.runId ?? ""];
+      if (run && run.state !== "active") return false;
+    }
+    return true;
+  });
+  if (!finished) return shown;
+  const ids = new Set(shown.map((agent) => agent.id));
+  const stays = (agent, depth = 0) => {
+    if (!ids.has(agent.id) || depth > 20) return false;
+    const end = agent.role === "subagent" ? finished.get(agent.id) : void 0;
+    if (!end || now - end.at <= STANDALONE_STALE_MS) return true;
+    const parent = agent.parentId ? state.agents[agent.parentId] : void 0;
+    return Boolean(parent && stays(parent, depth + 1));
+  };
+  return shown.filter((agent) => stays(agent));
+}
+function activeAgentsWithAncestors(state, filters, keepId) {
+  const keep = /* @__PURE__ */ new Map();
+  for (const agent of Object.values(state.agents)) {
+    if (!isActiveAgent(agent) && agent.id !== keepId || agent.role === "lead") continue;
+    if (filters.runId !== "all" && agent.runId !== filters.runId) continue;
+    let cursor = agent;
+    while (cursor && !keep.has(cursor.id)) {
+      keep.set(cursor.id, cursor);
+      cursor = cursor.parentId ? state.agents[cursor.parentId] : void 0;
+    }
+    const lead = agent.runId ? state.agents[`lead:${agent.runId}`] : void 0;
+    if (lead) keep.set(lead.id, lead);
+  }
+  return [...keep.values()];
+}
+var ACTIVE_TASK_STATES = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "BLOCKED", "RETRYING"]);
+function visibleTasks(state, filters, keepId = null) {
+  return Object.values(state.tasks).filter((task) => {
+    if (filters.runId !== "all" && task.runId !== filters.runId) return false;
+    if (task.id === keepId) return true;
+    if (filters.activeOnly) {
+      const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
+      return ACTIVE_TASK_STATES.has(task.state) || Boolean(owner && isActiveAgent(owner));
+    }
+    if (!filters.showFinished) {
+      const status = taskStatus(task);
+      if (isFinished(status) && status !== "failed") return false;
+    }
+    return true;
+  });
+}
+function matchesSearch(search, ...values) {
+  return search.trim() !== "" && matchesWords(values.filter(Boolean).join("\n").toLowerCase(), search);
+}
+
+// src/ui/panels/explorer-data.ts
+var SECTIONS = [
+  { id: "attention", title: "Needs you", icon: "alert" },
+  { id: "working", title: "Working", icon: "play" },
+  { id: "waiting", title: "Waiting", icon: "history" },
+  { id: "finished", title: "Finished", icon: "check" },
+  { id: "projects", title: "Projects", icon: "folder" },
+  { id: "runs", title: "Runs", icon: "flow" },
+  { id: "tasks", title: "Tasks", icon: "task" },
+  { id: "resources", title: "Accounts and models", icon: "account" }
+];
+var sectionTitle = (id) => SECTIONS.find((section) => section.id === id).title;
+function useAgentGroups() {
+  const { state, mode } = useFlowView();
+  const { search, runId, projectKey } = useViewState().filters;
+  const now = useNow(true, 3e4);
+  return (0, import_react.useMemo)(() => agentGroups(state, { search, runId, projectKey, now, replay: mode === "replay" }), [state, search, runId, projectKey, now, mode]);
+}
+function useBoardLists() {
+  const { state } = useFlowView();
+  const { filters } = useViewState();
+  const projects = useProjectList();
+  return (0, import_react.useMemo)(
+    () => ({
+      projects,
+      runs: Object.values(state.runs).sort((a, b) => Number(b.state === "active") - Number(a.state === "active") || (b.startedAt ?? 0) - (a.startedAt ?? 0)),
+      tasks: visibleTasks(state, filters),
+      accounts: Object.values(state.accounts),
+      models: modelsInUse(state, filters.runId)
+    }),
+    [projects, state, filters]
+  );
+}
+function modelsInUse(state, runId) {
+  const count = /* @__PURE__ */ new Map();
+  for (const agent of Object.values(state.agents)) if (agent.live && agent.model && (runId === "all" || agent.runId === runId)) count.set(agent.model, (count.get(agent.model) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function sectionCounts({ counts }, lists) {
+  return { ...counts, projects: lists.projects.length, runs: lists.runs.length, tasks: lists.tasks.length, resources: lists.accounts.length + lists.models.length };
+}
+function setSidebarOpen(viewStore, open) {
+  viewStore.setPanels({ left: open });
+  requestAnimationFrame(() => document.querySelector(`.af-side.left [aria-label="${open ? "Collapse" : "Expand"} sidebar"]`)?.focus());
+}
+function openSection(viewStore, id) {
+  viewStore.setPanels({ left: true, closedSections: { ...viewStore.get().panels.closedSections, [id]: false } });
+  requestAnimationFrame(() => {
+    const section = document.getElementById(`af-section-${id}`);
+    section?.scrollIntoView({ block: "start" });
+    section?.querySelector("button")?.focus({ preventScroll: true });
+  });
+}
+
+// src/ui/state/use-row-keys.ts
+var import_react2 = __toESM(require_react(), 1);
+function useRowKeys(keys) {
+  const element = (0, import_react2.useRef)(null);
+  const [active, setActive] = (0, import_react2.useState)(null);
+  const focused = (0, import_react2.useRef)(null);
+  const wanted = (0, import_react2.useRef)(null);
+  const current = active !== null && keys.includes(active) ? active : keys[0];
+  const focus = (key) => {
+    const control = [...element.current?.querySelectorAll("[data-row]") ?? []].find((el) => el.dataset.row === key);
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "nearest" });
+  };
+  (0, import_react2.useLayoutEffect)(() => {
+    if (wanted.current !== null && keys.includes(wanted.current)) {
+      const key = wanted.current;
+      wanted.current = null;
+      focus(key);
+      return;
+    }
+    const last = focused.current;
+    if (!last) return;
+    const index = keys.indexOf(last.key);
+    if (index >= 0) {
+      last.index = index;
+      return;
+    }
+    focused.current = null;
+    const list = element.current;
+    if (last.section) followRow(last.key, last.section);
+    else if (list?.closest(".af-side")) {
+      list.tabIndex = -1;
+      list.focus({ preventScroll: true });
+    } else if (keys.length) focus(keys[Math.min(last.index, keys.length - 1)]);
+  });
+  (0, import_react2.useLayoutEffect)(
+    () => () => {
+      const last = focused.current;
+      if (last?.section) queueMicrotask(() => followRow(last.key, last.section));
+    },
+    []
+  );
+  return {
+    list: {
+      ref: (0, import_react2.useCallback)((el) => void (element.current = el), []),
+      onKeyDown: (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const key = rowOf(event.target);
+        const next = key === null ? null : nextRow(keys, key, event.key);
+        if (next === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        focus(next);
+      },
+      onFocus: (event) => {
+        const key = rowOf(event.target);
+        if (key === null) return;
+        focused.current = { key, index: keys.indexOf(key), section: event.currentTarget.closest(".af-side-section") };
+        setActive(key);
+      },
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) focused.current = null;
+      }
+    },
+    control: (key) => ({ "data-row": key, tabIndex: key === current ? 0 : -1 }),
+    focusRow: (key) => {
+      if (keys.includes(key)) focus(key);
+      else wanted.current = key;
+    }
+  };
+}
+function rowOf(target) {
+  return target instanceof Element ? target.closest("[data-row]")?.dataset.row ?? null : null;
+}
+function nextRow(keys, from, pressed) {
+  const at = keys.indexOf(from);
+  if (at < 0) return null;
+  switch (pressed) {
+    case "ArrowDown":
+      return keys[Math.min(at + 1, keys.length - 1)];
+    case "ArrowUp":
+      return keys[Math.max(at - 1, 0)];
+    case "Home":
+      return keys[0];
+    case "End":
+      return keys[keys.length - 1];
+    default:
+      return null;
+  }
+}
+
+// src/shared/pricing.ts
+var INPUT_SHARE = 0.8;
+var PRICES = {
+  // Anthropic (first-party API list prices)
+  "claude-fable-5-2": { input: 8, output: 40 },
+  "claude-mythos-5-2": { input: 8, output: 40 },
+  "claude-fable-5-1": { input: 10, output: 50 },
+  "claude-mythos-5-1": { input: 10, output: 50 },
+  "claude-fable-5": { input: 10, output: 50 },
+  "claude-mythos-5": { input: 10, output: 50 },
+  "claude-opus-5-5": { input: 4, output: 20 },
+  "claude-opus-5": { input: 5, output: 25 },
+  "claude-opus-4-8": { input: 5, output: 25 },
+  "claude-opus-4-7": { input: 5, output: 25 },
+  "claude-opus-4-6": { input: 5, output: 25 },
+  "claude-opus-4-5": { input: 5, output: 25 },
+  "claude-opus-4-1": { input: 15, output: 75 },
+  "claude-opus-4": { input: 15, output: 75 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-sonnet-5": { input: 2, output: 10 },
+  "claude-sonnet-4-6": { input: 3, output: 15 },
+  "claude-sonnet-4-5": { input: 3, output: 15 },
+  "claude-sonnet-4": { input: 3, output: 15 },
+  "claude-3-7-sonnet": { input: 3, output: 15 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-haiku-4-5": { input: 1, output: 5 },
+  "claude-3-5-haiku": { input: 0.8, output: 4 },
+  // OpenAI — list prices as last published; entries marked CHECK were not re-verified for 2026-12.
+  "gpt-5-2": { input: 1.75, output: 14 },
+  // CHECK: price at launch, may have moved
+  "gpt-5-1": { input: 1.25, output: 10 },
+  "gpt-5-mini": { input: 0.25, output: 2 },
+  "gpt-5-nano": { input: 0.05, output: 0.4 },
+  "gpt-5-pro": { input: 15, output: 120 },
+  "gpt-5": { input: 1.25, output: 10 },
+  // also covers gpt-5-codex (same list price)
+  "gpt-4-1-mini": { input: 0.4, output: 1.6 },
+  "gpt-4-1-nano": { input: 0.1, output: 0.4 },
+  "gpt-4-1": { input: 2, output: 8 },
+  "gpt-4o-mini": { input: 0.15, output: 0.6 },
+  "gpt-4o": { input: 2.5, output: 10 },
+  "o4-mini": { input: 1.1, output: 4.4 },
+  "o3-pro": { input: 20, output: 80 },
+  "o3": { input: 2, output: 8 },
+  // Google Gemini — standard tier, prompts up to 200k tokens (longer prompts cost more).
+  "gemini-3-pro": { input: 2, output: 12 },
+  // CHECK: launch price
+  "gemini-3-flash": { input: 0.5, output: 3 },
+  // CHECK: unverified
+  "gemini-2-5-pro": { input: 1.25, output: 10 },
+  "gemini-2-5-flash-lite": { input: 0.1, output: 0.4 },
+  "gemini-2-5-flash": { input: 0.3, output: 2.5 },
+  "gemini-2-0-flash": { input: 0.1, output: 0.4 }
+};
+var FAMILIES = Object.keys(PRICES).sort((a, b) => b.length - a.length);
+function normalizeModelId(model) {
+  let id = model.trim().toLowerCase();
+  id = id.replace(/^(models\/|publishers\/[^/]+\/models\/|[a-z]{2}\.)?anthropic\./, "").replace(/^models\//, "");
+  id = id.replace(/\[.*?\]/g, "").replace(/[._]/g, "-");
+  id = id.replace(/@\d{8}$/, "").replace(/-\d{8}$/, "").replace(/-(latest|preview)$/, "");
+  return id;
+}
+function priceFor(model) {
+  if (!model) return null;
+  const id = normalizeModelId(model);
+  const family = FAMILIES.find((key) => id === key || id.startsWith(`${key}-`));
+  return family ? PRICES[family] : null;
+}
+function blendedPricePerMillion(model) {
+  const price = priceFor(model);
+  if (!price) return null;
+  return Math.round((price.input * INPUT_SHARE + price.output * (1 - INPUT_SHARE)) * 1e6) / 1e6;
+}
+function estimateCostUsd(tokens, model) {
+  if (tokens == null || !Number.isFinite(tokens) || tokens < 0) return null;
+  const perMillion = blendedPricePerMillion(model);
+  if (perMillion == null) return null;
+  return tokens / 1e6 * perMillion;
+}
+function formatCostUsd(usd) {
+  if (usd < 0.01) return "<$0.01";
+  return `~$${usd < 10 ? usd.toFixed(2) : usd < 1e3 ? usd.toFixed(1) : Math.round(usd).toLocaleString("en-US")}`;
+}
+
+// src/ui/graph/run-summary.ts
+var DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
+var FAILED = /* @__PURE__ */ new Set(["FAILED", "CANCELLED"]);
+var RUNNING = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "RETRYING"]);
+function summarizeRun(state, runId, now) {
+  const run = state.runs[runId];
+  if (!run) return null;
+  const tasks = Object.values(state.tasks).filter((t) => t.runId === runId);
+  const agents = Object.values(state.agents).filter((a) => a.runId === runId);
+  let tokens = null;
+  let costUsd = null;
+  let missing = 0;
+  const accounts = /* @__PURE__ */ new Set();
+  for (const agent of agents) {
+    if (agent.tokens == null) missing++;
+    else tokens = (tokens ?? 0) + agent.tokens;
+    const cost = estimateCostUsd(agent.tokens, agent.model);
+    if (cost != null) costUsd = (costUsd ?? 0) + cost;
+    const label = agent.account?.label;
+    if (label) accounts.add(label);
+  }
+  const end = run.endedAt ?? (run.state === "active" ? now : null);
+  return {
+    elapsedMs: run.startedAt != null && end != null ? Math.max(0, end - run.startedAt) : null,
+    total: tasks.length || run.taskCount,
+    done: tasks.filter((t) => DONE.has(t.state)).length,
+    failed: tasks.filter((t) => FAILED.has(t.state)).length,
+    running: tasks.filter((t) => RUNNING.has(t.state)).length,
+    agents: agents.length,
+    tokens,
+    tokensPartial: tokens != null && missing > 0,
+    costUsd,
+    accounts: [...accounts].sort()
+  };
+}
+function formatElapsed(ms) {
+  if (ms == null) return null;
+  const minutes = Math.floor(ms / 6e4);
+  if (minutes < 1) return `${Math.max(1, Math.round(ms / 1e3))}s`;
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours}h ${minutes % 60}m`;
+}
+
+export {
+  agentName,
+  estimateCostUsd,
+  formatCostUsd,
+  summarizeRun,
+  formatElapsed,
+  attentionItems,
+  OUTCOMES,
+  finishedAgents,
+  finishedTask,
+  FINISHED_GROUP_MIN,
+  FINISHED_CARD,
+  finishedCardId,
+  outcomeSummary,
+  agentItems,
+  taskItems,
+  filterFinished,
+  isBundle,
+  bundleSubagents,
+  groupByTime,
+  buildActivity,
+  agentNode,
+  taskNode,
+  worktreeNode,
+  groupNode,
+  finishedNode,
+  edge,
+  aggregateStatus,
+  isActiveAgent,
+  visibleAgents,
+  visibleTasks,
+  matchesSearch,
+  SECTIONS,
+  sectionTitle,
+  useAgentGroups,
+  useBoardLists,
+  sectionCounts,
+  setSidebarOpen,
+  openSection,
+  useRowKeys,
+  PAGE,
+  MoreButton,
+  NothingMatches,
+  LoadingRows
+};

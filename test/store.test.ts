@@ -238,12 +238,16 @@ describe('FlowStore: restore', () => {
       w: makeAgent('w', { state: 'working', live: true }),
       b: makeAgent('b', { state: 'blocked', live: true }),
       q: makeAgent('q', { state: 'waiting', live: true }),
-      d: makeAgent('d', { state: 'done', live: false }),
+      d: makeAgent('d', { state: 'done', live: false, stateSince: 5 }),
       f: makeAgent('f', { state: 'failed', live: true })
     }
     store.restore({ state, events: [makeEvent('old-1')] })
     const agents = store.read().agents
-    for (const id of ['w', 'b', 'q']) assert.equal(agents[id].state, 'unknown', id)
+    for (const id of ['w', 'b', 'q']) {
+      assert.equal(agents[id].state, 'unknown', id)
+      assert.ok(Date.now() - agents[id].stateSince! < 5000, 'the change to unknown is dated now')
+    }
+    assert.equal(agents.d.stateSince, 5, 'an agent that had ended keeps its time')
     assert.equal(agents.d.state, 'done')
     assert.equal(agents.f.state, 'failed')
     for (const agent of Object.values(agents)) assert.equal(agent.live, false)

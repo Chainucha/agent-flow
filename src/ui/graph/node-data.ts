@@ -2,12 +2,13 @@
 import type { AgentRecord, FlowState, TaskRecord, WorktreeRecord } from '../../shared/model.ts'
 import type { ActivityIndex } from './activity.ts'
 import { pairActivity } from './activity.ts'
-import { agentKindLabel, agentStatus, isAnimatedStatus, shortModel, taskStatus } from './status.ts'
+import { agentName, cardTitle, ownName, subagentTypeWorthPrinting } from './agent-name.ts'
+import { OUTCOMES, outcomeSummary, type Finished } from './finished.ts'
+import { agentKindLabel, agentStatus, isAnimatedStatus, kindWorthPrinting, shortModel, taskStatus } from './status.ts'
 import type { EdgeCategory, FlowEdge, FlowNode, FlowNodeData, FlowNodeKind, NodeDetail, VisualStatus } from './types.ts'
 
 export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<FlowNodeData> = {}): FlowNode {
   const kind: FlowNodeKind = agent.role === 'lead' ? 'lead' : agent.role === 'subagent' ? 'subagent' : 'agent'
-  const role = roleLabel(agent, state)
   const chips: FlowNodeData['chips'] = []
   const details = agentDetails(agent)
   if (agent.failureCount > 0) chips.push({ label: `${agent.failureCount} failure${agent.failureCount > 1 ? 's' : ''}`, tone: 'danger' })
@@ -15,18 +16,13 @@ export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<F
   const workingSubagents = agent.live || agent.role === 'subagent' ? 0 : liveSubagentsOf(agent.id, state)
   if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? 's' : ''} working`, tone: 'accent', title: 'Its own reply is finished; sub-agents it started are still working' })
   const task = agent.taskId ? state.tasks[agent.taskId] : undefined
-  const title =
-    kind === 'lead'
-      ? 'Lead orchestrator'
-      : kind === 'subagent'
-        ? agent.subagentType && agent.subagentType !== 'general-purpose' ? agent.subagentType : 'Subagent'
-        : role ?? agent.title ?? agentKindLabel(agent.agent)
+  const title = cardTitle(agent, state)
   const subtitle =
     kind === 'lead'
       ? state.runs[agent.runId ?? '']?.objective ?? agent.description
       : kind === 'subagent'
-        ? agent.description ?? agent.title
-        : distinct(title, task?.displayName, task?.title, agent.description, role ? agent.title : null) ?? agentKindLabel(agent.agent)
+        ? distinct(title, subagentTypeWorthPrinting(agent))
+        : distinct(title, task?.displayName, task?.title, agent.description, ownName(agent, state))
   return {
     id: agent.id,
     type: kind,
@@ -40,7 +36,8 @@ export function agentNode(agent: AgentRecord, state: FlowState, extra: Partial<F
       live: agent.live,
       chips,
       details,
-      since: agent.startedAt,
+      // The status and the time are read together, "Waiting 6m", as in the lists. A finished one shows how long it ran.
+      since: agent.live ? (agent.stateSince ?? agent.startedAt) : agent.startedAt,
       until: agent.live ? null : agent.endedAt,
       tokens: agent.tokens,
       progress: kind === 'lead' ? runProgress(agent.runId, state) : null,
@@ -61,7 +58,7 @@ export function taskNode(task: TaskRecord, state: FlowState, extra: Partial<Flow
   const kind: FlowNodeKind = task.kind === 'review' ? 'review' : task.kind === 'test' ? 'test' : 'task'
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
   const chips: FlowNodeData['chips'] = []
-  const details: NodeDetail[] = owner ? [{ icon: 'agent', text: [agentKindLabel(owner.agent), shortModel(owner.model), owner.effort].filter(Boolean).join(' · '), title: `Owner: ${owner.title ?? owner.id}${owner.model ? ` (${owner.model})` : ''}` }] : []
+  const details: NodeDetail[] = owner ? [{ icon: 'agent', text: modelText(owner) ?? agentKindLabel(owner.agent), title: `Owner: ${agentName(owner, state)} (${[agentKindLabel(owner.agent), owner.model].filter(Boolean).join(', ')})` }] : []
   if (owner?.branch) details.push({ icon: 'branch', text: owner.branch, title: `Branch: ${owner.branch}`, mono: true })
   if (task.kind === 'merge') chips.push({ label: 'merge', tone: 'muted', title: 'Kind inferred from the title' })
   if (task.kind === 'plan') chips.push({ label: 'plan', tone: 'muted', title: 'Kind inferred from the title' })
@@ -154,14 +151,28 @@ export function groupNode(id: string, kind: 'team', title: string, subtitle: str
   }
 }
 
+/** The one card that stands for several finished agents or tasks. Selecting it opens their list. */
+export function finishedNode(id: string, title: string, items: Finished[], foldedIds: string[], collapsed: boolean): FlowNode {
+  const has = (outcome: Finished['outcome']) => items.some((item) => item.outcome === outcome)
+  const status = has('failed') ? 'failed' : (OUTCOMES.find((o) => has(o.id))?.status ?? 'done')
+  return groupNode(id, 'team', title, outcomeSummary(items), status, { childCount: items.length, collapsed, groupKind: 'finished', foldedIds })
+}
+
 /** Model + effort, branch and account as full rows; missing values are simply left out. */
 export function agentDetails(agent: AgentRecord): NodeDetail[] {
   const details: NodeDetail[] = []
-  const model = shortModel(agent.model)
-  if (model || agent.effort) details.push({ icon: 'model', text: [model ?? agentKindLabel(agent.agent), agent.effort].filter(Boolean).join(' · '), title: [agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(', ') })
+  const model = modelText(agent)
+  if (model) details.push({ icon: 'model', text: model, title: [agentKindLabel(agent.agent), agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(', ') })
   if (agent.branch) details.push({ icon: 'branch', text: agent.branch, title: `Branch: ${agent.branch}`, mono: true })
   if (agent.account?.label) details.push({ icon: 'account', text: agent.account.label, title: `Account (${agent.account.source === 'session-file' ? 'from session file' : agent.account.source})` })
   return details
+}
+
+/** "Opus 5.5 · high", led by the kind when the logo cannot tell it; null when nothing is known. */
+function modelText(agent: AgentRecord): string | null {
+  const model = shortModel(agent.model)
+  const effort = agent.effort && (model ? agent.effort : `${agent.effort} effort`)
+  return [kindWorthPrinting(agent.agent), model, effort].filter(Boolean).join(' · ') || null
 }
 
 export function edge(source: string, target: string, category: EdgeCategory, status: VisualStatus, activity: ActivityIndex, liveTarget: boolean, label: string | null = null): FlowEdge {
@@ -194,7 +205,8 @@ function liveSubagentsOf(agentId: string, state: FlowState): number {
   return count
 }
 
-function leadStatus(agent: AgentRecord, state: FlowState): VisualStatus {
+/** Every run has a lead, but Orca does not always name its terminal; then the run says how the lead stands. */
+export function leadStatus(agent: AgentRecord, state: FlowState): VisualStatus {
   const run = agent.runId ? state.runs[agent.runId] : undefined
   if (agent.live) return agentStatus(agent)
   if (!run) return 'unknown'
@@ -206,9 +218,4 @@ function runProgress(runId: string | null, state: FlowState): { done: number; to
   const tasks = Object.values(state.tasks).filter((task) => task.runId === runId)
   if (!tasks.length) return null
   return { done: tasks.filter((task) => ['DONE', 'MERGED', 'APPROVED', 'CANCELLED'].includes(task.state)).length, total: tasks.length }
-}
-
-function roleLabel(agent: AgentRecord, state: FlowState): string | null {
-  const roles = state.labels.agentRoles
-  return (agent.model && roles[agent.model]) || (agent.title && roles[agent.title]) || (agent.agent && roles[agent.agent]) || null
 }

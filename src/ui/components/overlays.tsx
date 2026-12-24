@@ -5,9 +5,11 @@ import { useState, type ReactNode } from 'react'
 import { Button } from './primitives.tsx'
 import { Icon } from './Icon.tsx'
 import { MenuAt, type MenuEntry } from './ui/Menu.tsx'
+import { useReturnFocus } from '../state/use-return-focus.ts'
 
 export function Dialog({ title, children, footer, onClose, wide }: { title: string; children: ReactNode; footer?: ReactNode; onClose: () => void; wide?: boolean }) {
-  // Radix Dialog: focus trap, Esc and outside click close, focus returns to the opener.
+  // Radix Dialog: focus trap, Esc and outside click close.
+  const returnFocus = useReturnFocus()
   return (
     <RDialog.Root open onOpenChange={(open) => !open && onClose()}>
       <RDialog.Portal>
@@ -15,6 +17,7 @@ export function Dialog({ title, children, footer, onClose, wide }: { title: stri
         <RDialog.Content
           className={`af-dialog${wide ? ' wide' : ''}`}
           aria-describedby={undefined}
+          onCloseAutoFocus={returnFocus}
           onOpenAutoFocus={(event) => {
             // Start in the first field (or the main button), not on the close button.
             const target = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.body input, .body textarea, .body button.af-ui-select, footer button.primary')
@@ -64,8 +67,8 @@ export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm,
 export type MenuItem = MenuEntry
 
 /** Right-click menu at a pointer position (Radix DropdownMenu anchored to that point). */
-export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
-  return <MenuAt x={x} y={y} items={items} onClose={onClose} />
+export function ContextMenu(props: { x: number; y: number; items: MenuItem[]; onChoose: () => void; onClose: () => void }) {
+  return <MenuAt {...props} />
 }
 
 export type Toast = { id: number; tone: 'running' | 'done' | 'failed' | 'blocked'; text: string }

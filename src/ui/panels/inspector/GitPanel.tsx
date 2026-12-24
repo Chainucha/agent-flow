@@ -60,7 +60,7 @@ export function GitPanel({ path }: { path: string }) {
         <h4>Changed files <span className="af-chip">{data.changedFiles.length}</span></h4>
         {data.changedFiles.length ? (
           data.changedFiles.slice(0, 200).map((file) => (
-            <div key={file.path} style={{ display: 'flex', gap: 6, fontSize: 12 }} className="af-mono">
+            <div key={file.path} style={{ display: 'flex', gap: 6 }} className="af-mono">
               <Chip tone={file.status.includes('D') ? 'danger' : file.status === '??' || file.status.includes('A') ? 'success' : 'warning'}>{file.status}</Chip>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={file.path}>{file.path}</span>
             </div>
@@ -73,10 +73,10 @@ export function GitPanel({ path }: { path: string }) {
       <div className="af-section">
         <h4>Recent commits</h4>
         {data.commits.map((commit) => (
-          <div key={commit.hash} style={{ fontSize: 12, padding: '2px 0', display: 'flex', gap: 6 }}>
+          <div key={commit.hash} style={{ padding: '2px 0', display: 'flex', gap: 6 }}>
             <span className="af-mono af-muted">{commit.hash}</span>
             <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={commit.subject}>{commit.subject}</span>
-            <span className="af-muted">{timeAgo(commit.at)}</span>
+            <span className="af-muted af-small">{timeAgo(commit.at)}</span>
           </div>
         ))}
       </div>

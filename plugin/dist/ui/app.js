@@ -1,43 +1,70 @@
 import {
+  MAX_PROMPT,
+  buildParallelPrompt,
+  useLaunchBlocked
+} from "./chunks/chunk-7S2MS4FX.js";
+import {
+  AgentLogo
+} from "./chunks/chunk-5E7X6QFW.js";
+import {
+  FINISHED_CARD,
+  FINISHED_GROUP_MIN,
+  LoadingRows,
+  OUTCOMES,
+  SECTIONS,
+  agentItems,
+  agentName,
+  agentNode,
+  aggregateStatus,
+  attentionItems,
+  buildActivity,
+  bundleSubagents,
+  edge,
+  estimateCostUsd,
+  filterFinished,
+  finishedAgents,
+  finishedCardId,
+  finishedNode,
+  finishedTask,
+  formatCostUsd,
+  formatElapsed,
+  groupByTime,
+  groupNode,
+  isActiveAgent,
+  isBundle,
+  matchesSearch,
+  openSection,
+  outcomeSummary,
+  sectionCounts,
+  sectionTitle,
+  setSidebarOpen,
+  summarizeRun,
+  taskItems,
+  taskNode,
+  useAgentGroups,
+  useBoardLists,
+  useRowKeys,
+  visibleAgents,
+  visibleTasks,
+  worktreeNode
+} from "./chunks/chunk-7QO6OCVJ.js";
+import {
   GroupingToggle,
   OTHER_PROJECT,
   ProjectResolver,
   ProjectSelect,
   useProjectList
-} from "./chunks/chunk-CAH3ZH7C.js";
+} from "./chunks/chunk-J3YNQIU4.js";
 import {
+  closeInspector,
+  isGivingFocusBack,
   onFocusRequest,
   requestFocus
-} from "./chunks/chunk-DJAI4ORW.js";
-import {
-  AgentLogo
-} from "./chunks/chunk-BQCZ5AIY.js";
+} from "./chunks/chunk-AVKX6X52.js";
 import {
   Select
-} from "./chunks/chunk-72OGCJDH.js";
-import {
-  estimateCostUsd,
-  formatCostUsd,
-  formatElapsed,
-  summarizeRun
-} from "./chunks/chunk-6EWA2EYU.js";
-import {
-  BottomPanel,
-  ChatComposer,
-  GateDialog,
-  GitPanel,
-  LabelsDialog,
-  LaunchDialog,
-  LaunchRunDialog,
-  MessageDialog,
-  ProjectsDialog,
-  RetryDialog,
-  TaskDialog
-} from "./chunks/chunk-IUDZAJKW.js";
-import {
-  useLaunchBlocked
-} from "./chunks/chunk-PGRQR6FI.js";
-import "./chunks/chunk-S55PLOZO.js";
+} from "./chunks/chunk-7UGZMZQZ.js";
+import "./chunks/chunk-Z65NKEJY.js";
 import {
   AppProvider,
   Button,
@@ -58,6 +85,8 @@ import {
   Switch,
   Tabs,
   Tip,
+  ToggleGroup,
+  ToggleGroupItem,
   Value,
   __commonJS,
   __toESM,
@@ -66,13 +95,13 @@ import {
   cardLabel,
   clock,
   formatTokens,
-  isAnimatedStatus,
   isFinished,
   isTypingTarget,
   newRequestId,
   require_jsx_runtime,
   require_react,
   require_react_dom,
+  roughDuration,
   shortModel,
   taskStatus,
   timeAgo,
@@ -80,36 +109,13880 @@ import {
   useFlowView,
   useNow,
   useViewState
-} from "./chunks/chunk-UPTCAOHL.js";
+} from "./chunks/chunk-F7IR66B5.js";
 
-// node_modules/react-dom/client.js
-var require_client = __commonJS({
-  "node_modules/react-dom/client.js"(exports) {
+// node_modules/scheduler/cjs/scheduler.production.js
+var require_scheduler_production = __commonJS({
+  "node_modules/scheduler/cjs/scheduler.production.js"(exports) {
     "use strict";
-    var m = require_react_dom();
-    if (true) {
-      exports.createRoot = m.createRoot;
-      exports.hydrateRoot = m.hydrateRoot;
+    /**
+     * @license React
+     * scheduler.production.js
+     *
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
+     *
+     * This source code is licensed under the MIT license found in the
+     * LICENSE file in the root directory of this source tree.
+     */
+    function push2(heap, node) {
+      var index2 = heap.length;
+      heap.push(node);
+      a: for (; 0 < index2; ) {
+        var parentIndex = index2 - 1 >>> 1, parent = heap[parentIndex];
+        if (0 < compare(parent, node))
+          heap[parentIndex] = node, heap[index2] = parent, index2 = parentIndex;
+        else break a;
+      }
+    }
+    function peek(heap) {
+      return 0 === heap.length ? null : heap[0];
+    }
+    function pop(heap) {
+      if (0 === heap.length) return null;
+      var first = heap[0], last = heap.pop();
+      if (last !== first) {
+        heap[0] = last;
+        a: for (var index2 = 0, length = heap.length, halfLength = length >>> 1; index2 < halfLength; ) {
+          var leftIndex = 2 * (index2 + 1) - 1, left = heap[leftIndex], rightIndex = leftIndex + 1, right = heap[rightIndex];
+          if (0 > compare(left, last))
+            rightIndex < length && 0 > compare(right, left) ? (heap[index2] = right, heap[rightIndex] = last, index2 = rightIndex) : (heap[index2] = left, heap[leftIndex] = last, index2 = leftIndex);
+          else if (rightIndex < length && 0 > compare(right, last))
+            heap[index2] = right, heap[rightIndex] = last, index2 = rightIndex;
+          else break a;
+        }
+      }
+      return first;
+    }
+    function compare(a, b) {
+      var diff = a.sortIndex - b.sortIndex;
+      return 0 !== diff ? diff : a.id - b.id;
+    }
+    exports.unstable_now = void 0;
+    if ("object" === typeof performance && "function" === typeof performance.now) {
+      localPerformance = performance;
+      exports.unstable_now = function() {
+        return localPerformance.now();
+      };
     } else {
-      i = m.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
-      exports.createRoot = function(c, o) {
-        i.usingClientEntryPoint = true;
+      localDate = Date, initialTime = localDate.now();
+      exports.unstable_now = function() {
+        return localDate.now() - initialTime;
+      };
+    }
+    var localPerformance;
+    var localDate;
+    var initialTime;
+    var taskQueue = [];
+    var timerQueue = [];
+    var taskIdCounter = 1;
+    var currentTask = null;
+    var currentPriorityLevel = 3;
+    var isPerformingWork = false;
+    var isHostCallbackScheduled = false;
+    var isHostTimeoutScheduled = false;
+    var needsPaint = false;
+    var localSetTimeout = "function" === typeof setTimeout ? setTimeout : null;
+    var localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null;
+    var localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
+    function advanceTimers(currentTime) {
+      for (var timer2 = peek(timerQueue); null !== timer2; ) {
+        if (null === timer2.callback) pop(timerQueue);
+        else if (timer2.startTime <= currentTime)
+          pop(timerQueue), timer2.sortIndex = timer2.expirationTime, push2(taskQueue, timer2);
+        else break;
+        timer2 = peek(timerQueue);
+      }
+    }
+    function handleTimeout(currentTime) {
+      isHostTimeoutScheduled = false;
+      advanceTimers(currentTime);
+      if (!isHostCallbackScheduled)
+        if (null !== peek(taskQueue))
+          isHostCallbackScheduled = true, isMessageLoopRunning || (isMessageLoopRunning = true, schedulePerformWorkUntilDeadline());
+        else {
+          var firstTimer = peek(timerQueue);
+          null !== firstTimer && requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
+        }
+    }
+    var isMessageLoopRunning = false;
+    var taskTimeoutID = -1;
+    var frameInterval = 5;
+    var startTime = -1;
+    function shouldYieldToHost() {
+      return needsPaint ? true : exports.unstable_now() - startTime < frameInterval ? false : true;
+    }
+    function performWorkUntilDeadline() {
+      needsPaint = false;
+      if (isMessageLoopRunning) {
+        var currentTime = exports.unstable_now();
+        startTime = currentTime;
+        var hasMoreWork = true;
         try {
-          return m.createRoot(c, o);
+          a: {
+            isHostCallbackScheduled = false;
+            isHostTimeoutScheduled && (isHostTimeoutScheduled = false, localClearTimeout(taskTimeoutID), taskTimeoutID = -1);
+            isPerformingWork = true;
+            var previousPriorityLevel = currentPriorityLevel;
+            try {
+              b: {
+                advanceTimers(currentTime);
+                for (currentTask = peek(taskQueue); null !== currentTask && !(currentTask.expirationTime > currentTime && shouldYieldToHost()); ) {
+                  var callback = currentTask.callback;
+                  if ("function" === typeof callback) {
+                    currentTask.callback = null;
+                    currentPriorityLevel = currentTask.priorityLevel;
+                    var continuationCallback = callback(
+                      currentTask.expirationTime <= currentTime
+                    );
+                    currentTime = exports.unstable_now();
+                    if ("function" === typeof continuationCallback) {
+                      currentTask.callback = continuationCallback;
+                      advanceTimers(currentTime);
+                      hasMoreWork = true;
+                      break b;
+                    }
+                    currentTask === peek(taskQueue) && pop(taskQueue);
+                    advanceTimers(currentTime);
+                  } else pop(taskQueue);
+                  currentTask = peek(taskQueue);
+                }
+                if (null !== currentTask) hasMoreWork = true;
+                else {
+                  var firstTimer = peek(timerQueue);
+                  null !== firstTimer && requestHostTimeout(
+                    handleTimeout,
+                    firstTimer.startTime - currentTime
+                  );
+                  hasMoreWork = false;
+                }
+              }
+              break a;
+            } finally {
+              currentTask = null, currentPriorityLevel = previousPriorityLevel, isPerformingWork = false;
+            }
+            hasMoreWork = void 0;
+          }
         } finally {
-          i.usingClientEntryPoint = false;
+          hasMoreWork ? schedulePerformWorkUntilDeadline() : isMessageLoopRunning = false;
+        }
+      }
+    }
+    var schedulePerformWorkUntilDeadline;
+    if ("function" === typeof localSetImmediate)
+      schedulePerformWorkUntilDeadline = function() {
+        localSetImmediate(performWorkUntilDeadline);
+      };
+    else if ("undefined" !== typeof MessageChannel) {
+      channel = new MessageChannel(), port = channel.port2;
+      channel.port1.onmessage = performWorkUntilDeadline;
+      schedulePerformWorkUntilDeadline = function() {
+        port.postMessage(null);
+      };
+    } else
+      schedulePerformWorkUntilDeadline = function() {
+        localSetTimeout(performWorkUntilDeadline, 0);
+      };
+    var channel;
+    var port;
+    function requestHostTimeout(callback, ms) {
+      taskTimeoutID = localSetTimeout(function() {
+        callback(exports.unstable_now());
+      }, ms);
+    }
+    exports.unstable_IdlePriority = 5;
+    exports.unstable_ImmediatePriority = 1;
+    exports.unstable_LowPriority = 4;
+    exports.unstable_NormalPriority = 3;
+    exports.unstable_Profiling = null;
+    exports.unstable_UserBlockingPriority = 2;
+    exports.unstable_cancelCallback = function(task) {
+      task.callback = null;
+    };
+    exports.unstable_forceFrameRate = function(fps) {
+      0 > fps || 125 < fps ? console.error(
+        "forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported"
+      ) : frameInterval = 0 < fps ? Math.floor(1e3 / fps) : 5;
+    };
+    exports.unstable_getCurrentPriorityLevel = function() {
+      return currentPriorityLevel;
+    };
+    exports.unstable_next = function(eventHandler) {
+      switch (currentPriorityLevel) {
+        case 1:
+        case 2:
+        case 3:
+          var priorityLevel = 3;
+          break;
+        default:
+          priorityLevel = currentPriorityLevel;
+      }
+      var previousPriorityLevel = currentPriorityLevel;
+      currentPriorityLevel = priorityLevel;
+      try {
+        return eventHandler();
+      } finally {
+        currentPriorityLevel = previousPriorityLevel;
+      }
+    };
+    exports.unstable_requestPaint = function() {
+      needsPaint = true;
+    };
+    exports.unstable_runWithPriority = function(priorityLevel, eventHandler) {
+      switch (priorityLevel) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+          break;
+        default:
+          priorityLevel = 3;
+      }
+      var previousPriorityLevel = currentPriorityLevel;
+      currentPriorityLevel = priorityLevel;
+      try {
+        return eventHandler();
+      } finally {
+        currentPriorityLevel = previousPriorityLevel;
+      }
+    };
+    exports.unstable_scheduleCallback = function(priorityLevel, callback, options) {
+      var currentTime = exports.unstable_now();
+      "object" === typeof options && null !== options ? (options = options.delay, options = "number" === typeof options && 0 < options ? currentTime + options : currentTime) : options = currentTime;
+      switch (priorityLevel) {
+        case 1:
+          var timeout2 = -1;
+          break;
+        case 2:
+          timeout2 = 250;
+          break;
+        case 5:
+          timeout2 = 1073741823;
+          break;
+        case 4:
+          timeout2 = 1e4;
+          break;
+        default:
+          timeout2 = 5e3;
+      }
+      timeout2 = options + timeout2;
+      priorityLevel = {
+        id: taskIdCounter++,
+        callback,
+        priorityLevel,
+        startTime: options,
+        expirationTime: timeout2,
+        sortIndex: -1
+      };
+      options > currentTime ? (priorityLevel.sortIndex = options, push2(timerQueue, priorityLevel), null === peek(taskQueue) && priorityLevel === peek(timerQueue) && (isHostTimeoutScheduled ? (localClearTimeout(taskTimeoutID), taskTimeoutID = -1) : isHostTimeoutScheduled = true, requestHostTimeout(handleTimeout, options - currentTime))) : (priorityLevel.sortIndex = timeout2, push2(taskQueue, priorityLevel), isHostCallbackScheduled || isPerformingWork || (isHostCallbackScheduled = true, isMessageLoopRunning || (isMessageLoopRunning = true, schedulePerformWorkUntilDeadline())));
+      return priorityLevel;
+    };
+    exports.unstable_shouldYield = shouldYieldToHost;
+    exports.unstable_wrapCallback = function(callback) {
+      var parentPriorityLevel = currentPriorityLevel;
+      return function() {
+        var previousPriorityLevel = currentPriorityLevel;
+        currentPriorityLevel = parentPriorityLevel;
+        try {
+          return callback.apply(this, arguments);
+        } finally {
+          currentPriorityLevel = previousPriorityLevel;
         }
       };
-      exports.hydrateRoot = function(c, h, o) {
-        i.usingClientEntryPoint = true;
+    };
+  }
+});
+
+// node_modules/scheduler/index.js
+var require_scheduler = __commonJS({
+  "node_modules/scheduler/index.js"(exports, module) {
+    "use strict";
+    if (true) {
+      module.exports = require_scheduler_production();
+    } else {
+      module.exports = null;
+    }
+  }
+});
+
+// node_modules/react-dom/cjs/react-dom-client.production.js
+var require_react_dom_client_production = __commonJS({
+  "node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
+    "use strict";
+    /**
+     * @license React
+     * react-dom-client.production.js
+     *
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
+     *
+     * This source code is licensed under the MIT license found in the
+     * LICENSE file in the root directory of this source tree.
+     */
+    var Scheduler = require_scheduler();
+    var React = require_react();
+    var ReactDOM = require_react_dom();
+    function formatProdErrorMessage(code) {
+      var url = "https://react.dev/errors/" + code;
+      if (1 < arguments.length) {
+        url += "?args[]=" + encodeURIComponent(arguments[1]);
+        for (var i = 2; i < arguments.length; i++)
+          url += "&args[]=" + encodeURIComponent(arguments[i]);
+      }
+      return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+    }
+    function isValidContainer(node) {
+      return !(!node || 1 !== node.nodeType && 9 !== node.nodeType && 11 !== node.nodeType);
+    }
+    function getNearestMountedFiber(fiber) {
+      for (var node = fiber, nextNode = node; nextNode && !nextNode.alternate; )
+        node = nextNode, 0 !== (node.flags & 4098) && (fiber = node.return), nextNode = node.return;
+      for (; node.return; ) node = node.return;
+      return 3 === node.tag ? fiber : null;
+    }
+    function getSuspenseInstanceFromFiber(fiber) {
+      if (13 === fiber.tag) {
+        var suspenseState = fiber.memoizedState;
+        null === suspenseState && (fiber = fiber.alternate, null !== fiber && (suspenseState = fiber.memoizedState));
+        if (null !== suspenseState) return suspenseState.dehydrated;
+      }
+      return null;
+    }
+    function getActivityInstanceFromFiber(fiber) {
+      if (31 === fiber.tag) {
+        var activityState = fiber.memoizedState;
+        null === activityState && (fiber = fiber.alternate, null !== fiber && (activityState = fiber.memoizedState));
+        if (null !== activityState) return activityState.dehydrated;
+      }
+      return null;
+    }
+    function assertIsMounted(fiber) {
+      if (getNearestMountedFiber(fiber) !== fiber)
+        throw Error(formatProdErrorMessage(188));
+    }
+    function findCurrentFiberUsingSlowPath(fiber) {
+      var alternate = fiber.alternate;
+      if (!alternate) {
+        alternate = getNearestMountedFiber(fiber);
+        if (null === alternate) throw Error(formatProdErrorMessage(188));
+        return alternate !== fiber ? null : fiber;
+      }
+      for (var a = fiber, b = alternate; ; ) {
+        var parentA = a.return;
+        if (null === parentA) break;
+        var parentB = parentA.alternate;
+        if (null === parentB) {
+          b = parentA.return;
+          if (null !== b) {
+            a = b;
+            continue;
+          }
+          break;
+        }
+        if (parentA.child === parentB.child) {
+          for (parentB = parentA.child; parentB; ) {
+            if (parentB === a) return assertIsMounted(parentA), fiber;
+            if (parentB === b) return assertIsMounted(parentA), alternate;
+            parentB = parentB.sibling;
+          }
+          throw Error(formatProdErrorMessage(188));
+        }
+        if (a.return !== b.return) a = parentA, b = parentB;
+        else {
+          for (var didFindChild = false, child$0 = parentA.child; child$0; ) {
+            if (child$0 === a) {
+              didFindChild = true;
+              a = parentA;
+              b = parentB;
+              break;
+            }
+            if (child$0 === b) {
+              didFindChild = true;
+              b = parentA;
+              a = parentB;
+              break;
+            }
+            child$0 = child$0.sibling;
+          }
+          if (!didFindChild) {
+            for (child$0 = parentB.child; child$0; ) {
+              if (child$0 === a) {
+                didFindChild = true;
+                a = parentB;
+                b = parentA;
+                break;
+              }
+              if (child$0 === b) {
+                didFindChild = true;
+                b = parentB;
+                a = parentA;
+                break;
+              }
+              child$0 = child$0.sibling;
+            }
+            if (!didFindChild) throw Error(formatProdErrorMessage(189));
+          }
+        }
+        if (a.alternate !== b) throw Error(formatProdErrorMessage(190));
+      }
+      if (3 !== a.tag) throw Error(formatProdErrorMessage(188));
+      return a.stateNode.current === a ? fiber : alternate;
+    }
+    function findCurrentHostFiberImpl(node) {
+      var tag = node.tag;
+      if (5 === tag || 26 === tag || 27 === tag || 6 === tag) return node;
+      for (node = node.child; null !== node; ) {
+        tag = findCurrentHostFiberImpl(node);
+        if (null !== tag) return tag;
+        node = node.sibling;
+      }
+      return null;
+    }
+    function traverseVisibleInstancesAndTextInstances(child, searchWithinHosts, fn, a, b, c) {
+      for (; null !== child; ) {
+        if ((5 === child.tag || 27 === child.tag || 6 === child.tag) && fn(child, a, b, c) || (22 !== child.tag || null === child.memoizedState) && (searchWithinHosts || 5 !== child.tag && 27 !== child.tag) && traverseVisibleInstancesAndTextInstances(
+          child.child,
+          searchWithinHosts,
+          fn,
+          a,
+          b,
+          c
+        ))
+          return true;
+        child = child.sibling;
+      }
+      return false;
+    }
+    function getFragmentParentInstanceOrContainerFiber(fiber) {
+      for (fiber = fiber.return; null !== fiber; ) {
+        if (3 === fiber.tag || 5 === fiber.tag || 27 === fiber.tag) return fiber;
+        fiber = fiber.return;
+      }
+      return null;
+    }
+    function fiberIsPortaledIntoHost(fiber) {
+      var foundPortalParent = false;
+      for (fiber = fiber.return; null !== fiber; ) {
+        4 === fiber.tag && (foundPortalParent = true);
+        if (3 === fiber.tag || 5 === fiber.tag || 27 === fiber.tag) break;
+        fiber = fiber.return;
+      }
+      return foundPortalParent;
+    }
+    function getFragmentInstanceOrTextInstanceSiblings(fiber) {
+      var result = [null, null], parentHostFiber = getFragmentParentInstanceOrContainerFiber(fiber);
+      if (null === parentHostFiber) return result;
+      findFragmentInstanceOrTextInstanceSiblings(
+        result,
+        fiber,
+        parentHostFiber.child,
+        { foundSelf: false }
+      );
+      return result;
+    }
+    function findFragmentInstanceOrTextInstanceSiblings(result, self, child, state) {
+      for (; null !== child; ) {
+        if (child === self) state.foundSelf = true;
+        else if (5 === child.tag || 27 === child.tag || 6 === child.tag) {
+          if (state.foundSelf) return result[1] = child, true;
+          result[0] = child;
+        } else if ((22 !== child.tag || null === child.memoizedState) && findFragmentInstanceOrTextInstanceSiblings(
+          result,
+          self,
+          child.child,
+          state
+        ))
+          return true;
+        child = child.sibling;
+      }
+      return false;
+    }
+    function getInstanceFromHostFiber(fiber) {
+      switch (fiber.tag) {
+        case 5:
+        case 27:
+        case 6:
+          return fiber.stateNode;
+        case 3:
+          return fiber.stateNode.containerInfo;
+        default:
+          throw Error(formatProdErrorMessage(559));
+      }
+    }
+    var searchTarget = null;
+    var searchBoundary = null;
+    function isFiberPrecedingCheck(child, target, boundary) {
+      return child === boundary ? true : child === target ? (searchTarget = child, true) : false;
+    }
+    function isFiberFollowingCheck(child, target, boundary) {
+      return child === boundary ? (searchBoundary = child, false) : child === target ? (null !== searchBoundary && (searchTarget = child), true) : false;
+    }
+    function getParentForFragmentAncestors(inst) {
+      if (null === inst) return null;
+      do
+        inst = null === inst ? null : inst.return;
+      while (inst && 5 !== inst.tag && 27 !== inst.tag && 3 !== inst.tag);
+      return inst ? inst : null;
+    }
+    function getLowestCommonAncestor(instA, instB, getParent2) {
+      for (var depthA = 0, tempA = instA; tempA; tempA = getParent2(tempA)) depthA++;
+      tempA = 0;
+      for (var tempB = instB; tempB; tempB = getParent2(tempB)) tempA++;
+      for (; 0 < depthA - tempA; ) instA = getParent2(instA), depthA--;
+      for (; 0 < tempA - depthA; ) instB = getParent2(instB), tempA--;
+      for (; depthA--; ) {
+        if (instA === instB || null !== instB && instA === instB.alternate)
+          return instA;
+        instA = getParent2(instA);
+        instB = getParent2(instB);
+      }
+      return null;
+    }
+    var assign = Object.assign;
+    var REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element");
+    var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+    var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+    var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+    var REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode");
+    var REACT_PROFILER_TYPE = Symbol.for("react.profiler");
+    var REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
+    var REACT_CONTEXT_TYPE = Symbol.for("react.context");
+    var REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
+    var REACT_SUSPENSE_TYPE = Symbol.for("react.suspense");
+    var REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list");
+    var REACT_MEMO_TYPE = Symbol.for("react.memo");
+    var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+    Symbol.for("react.scope");
+    var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
+    var REACT_LEGACY_HIDDEN_TYPE = Symbol.for("react.legacy_hidden");
+    Symbol.for("react.tracing_marker");
+    var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
+    var REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition");
+    var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+    var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+    function getIteratorFn(maybeIterable) {
+      if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
+      maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
+      return "function" === typeof maybeIterable ? maybeIterable : null;
+    }
+    var REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference");
+    function getComponentNameFromType(type) {
+      if (null == type) return null;
+      if ("function" === typeof type)
+        return type.$$typeof === REACT_CLIENT_REFERENCE ? null : type.displayName || type.name || null;
+      if ("string" === typeof type) return type;
+      switch (type) {
+        case REACT_FRAGMENT_TYPE:
+          return "Fragment";
+        case REACT_PROFILER_TYPE:
+          return "Profiler";
+        case REACT_STRICT_MODE_TYPE:
+          return "StrictMode";
+        case REACT_SUSPENSE_TYPE:
+          return "Suspense";
+        case REACT_SUSPENSE_LIST_TYPE:
+          return "SuspenseList";
+        case REACT_ACTIVITY_TYPE:
+          return "Activity";
+        case REACT_VIEW_TRANSITION_TYPE:
+          return "ViewTransition";
+      }
+      if ("object" === typeof type)
+        switch (type.$$typeof) {
+          case REACT_PORTAL_TYPE:
+            return "Portal";
+          case REACT_CONTEXT_TYPE:
+            return type.displayName || "Context";
+          case REACT_CONSUMER_TYPE:
+            return (type._context.displayName || "Context") + ".Consumer";
+          case REACT_FORWARD_REF_TYPE:
+            var innerType = type.render;
+            type = type.displayName;
+            type || (type = innerType.displayName || innerType.name || "", type = "" !== type ? "ForwardRef(" + type + ")" : "ForwardRef");
+            return type;
+          case REACT_MEMO_TYPE:
+            return innerType = type.displayName || null, null !== innerType ? innerType : getComponentNameFromType(type.type) || "Memo";
+          case REACT_LAZY_TYPE:
+            innerType = type._payload;
+            type = type._init;
+            try {
+              return getComponentNameFromType(type(innerType));
+            } catch (x) {
+            }
+        }
+      return null;
+    }
+    var isArrayImpl = Array.isArray;
+    var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    var sharedNotPendingObject = {
+      pending: false,
+      data: null,
+      method: null,
+      action: null
+    };
+    var valueStack = [];
+    var index2 = -1;
+    function createCursor(defaultValue) {
+      return { current: defaultValue };
+    }
+    function pop(cursor) {
+      0 > index2 || (cursor.current = valueStack[index2], valueStack[index2] = null, index2--);
+    }
+    function push2(cursor, value2) {
+      index2++;
+      valueStack[index2] = cursor.current;
+      cursor.current = value2;
+    }
+    var contextStackCursor = createCursor(null);
+    var contextFiberStackCursor = createCursor(null);
+    var rootInstanceStackCursor = createCursor(null);
+    var hostTransitionProviderCursor = createCursor(null);
+    function pushHostContainer(fiber, nextRootInstance) {
+      push2(rootInstanceStackCursor, nextRootInstance);
+      push2(contextFiberStackCursor, fiber);
+      push2(contextStackCursor, null);
+      switch (nextRootInstance.nodeType) {
+        case 9:
+        case 11:
+          fiber = (fiber = nextRootInstance.documentElement) ? (fiber = fiber.namespaceURI) ? getOwnHostContext(fiber) : 0 : 0;
+          break;
+        default:
+          if (fiber = nextRootInstance.tagName, nextRootInstance = nextRootInstance.namespaceURI)
+            nextRootInstance = getOwnHostContext(nextRootInstance), fiber = getChildHostContextProd(nextRootInstance, fiber);
+          else
+            switch (fiber) {
+              case "svg":
+                fiber = 1;
+                break;
+              case "math":
+                fiber = 2;
+                break;
+              default:
+                fiber = 0;
+            }
+      }
+      pop(contextStackCursor);
+      push2(contextStackCursor, fiber);
+    }
+    function popHostContainer() {
+      pop(contextStackCursor);
+      pop(contextFiberStackCursor);
+      pop(rootInstanceStackCursor);
+    }
+    function pushHostContext(fiber) {
+      var stateHook = fiber.memoizedState;
+      null !== stateHook && (HostTransitionContext._currentValue = stateHook.memoizedState, push2(hostTransitionProviderCursor, fiber));
+      stateHook = contextStackCursor.current;
+      var JSCompiler_inline_result = getChildHostContextProd(stateHook, fiber.type);
+      stateHook !== JSCompiler_inline_result && (push2(contextFiberStackCursor, fiber), push2(contextStackCursor, JSCompiler_inline_result));
+    }
+    function popHostContext(fiber) {
+      contextFiberStackCursor.current === fiber && (pop(contextStackCursor), pop(contextFiberStackCursor));
+      hostTransitionProviderCursor.current === fiber && (pop(hostTransitionProviderCursor), HostTransitionContext._currentValue = sharedNotPendingObject);
+    }
+    var prefix;
+    var suffix;
+    function describeBuiltInComponentFrame(name) {
+      if (void 0 === prefix)
         try {
-          return m.hydrateRoot(c, h, o);
+          throw Error();
+        } catch (x) {
+          var match = x.stack.trim().match(/\n( *(at )?)/);
+          prefix = match && match[1] || "";
+          suffix = -1 < x.stack.indexOf("\n    at") ? " (<anonymous>)" : -1 < x.stack.indexOf("@") ? "@unknown:0:0" : "";
+        }
+      return "\n" + prefix + name + suffix;
+    }
+    var reentry = false;
+    function describeNativeComponentFrame(fn, construct) {
+      if (!fn || reentry) return "";
+      reentry = true;
+      var previousPrepareStackTrace = Error.prepareStackTrace;
+      Error.prepareStackTrace = void 0;
+      try {
+        var RunInRootFrame = {
+          DetermineComponentFrameRoot: function() {
+            try {
+              if (construct) {
+                var Fake = function() {
+                  throw Error();
+                };
+                Object.defineProperty(Fake.prototype, "props", {
+                  set: function() {
+                    throw Error();
+                  }
+                });
+                if ("object" === typeof Reflect && Reflect.construct) {
+                  try {
+                    Reflect.construct(Fake, []);
+                  } catch (x) {
+                    var control = x;
+                  }
+                  Reflect.construct(fn, [], Fake);
+                } else {
+                  try {
+                    Fake.call();
+                  } catch (x$1) {
+                    control = x$1;
+                  }
+                  Fake = false;
+                  try {
+                    var prevProps = Object.getOwnPropertyDescriptor(
+                      fn.prototype,
+                      "props"
+                    );
+                    Object.defineProperty(fn.prototype, "props", {
+                      configurable: true,
+                      set: function() {
+                        throw Error();
+                      }
+                    });
+                    Fake = true;
+                    new fn();
+                  } finally {
+                    Fake && (void 0 !== prevProps ? Object.defineProperty(fn.prototype, "props", prevProps) : delete fn.prototype.props);
+                  }
+                }
+              } else {
+                try {
+                  throw Error();
+                } catch (x$2) {
+                  control = x$2;
+                }
+                (Fake = fn()) && "function" === typeof Fake.catch && Fake.catch(function() {
+                });
+              }
+            } catch (sample) {
+              if (sample && control && "string" === typeof sample.stack)
+                return [sample.stack, control.stack];
+            }
+            return [null, null];
+          }
+        };
+        RunInRootFrame.DetermineComponentFrameRoot.displayName = "DetermineComponentFrameRoot";
+        var namePropDescriptor = Object.getOwnPropertyDescriptor(
+          RunInRootFrame.DetermineComponentFrameRoot,
+          "name"
+        );
+        namePropDescriptor && namePropDescriptor.configurable && Object.defineProperty(
+          RunInRootFrame.DetermineComponentFrameRoot,
+          "name",
+          { value: "DetermineComponentFrameRoot" }
+        );
+        var _RunInRootFrame$Deter = RunInRootFrame.DetermineComponentFrameRoot(), sampleStack = _RunInRootFrame$Deter[0], controlStack = _RunInRootFrame$Deter[1];
+        if (sampleStack && controlStack) {
+          var sampleLines = sampleStack.split("\n"), controlLines = controlStack.split("\n");
+          for (namePropDescriptor = RunInRootFrame = 0; RunInRootFrame < sampleLines.length && !sampleLines[RunInRootFrame].includes("DetermineComponentFrameRoot"); )
+            RunInRootFrame++;
+          for (; namePropDescriptor < controlLines.length && !controlLines[namePropDescriptor].includes(
+            "DetermineComponentFrameRoot"
+          ); )
+            namePropDescriptor++;
+          if (RunInRootFrame === sampleLines.length || namePropDescriptor === controlLines.length)
+            for (RunInRootFrame = sampleLines.length - 1, namePropDescriptor = controlLines.length - 1; 1 <= RunInRootFrame && 0 <= namePropDescriptor && sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]; )
+              namePropDescriptor--;
+          for (; 1 <= RunInRootFrame && 0 <= namePropDescriptor; RunInRootFrame--, namePropDescriptor--)
+            if (sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
+              if (1 !== RunInRootFrame || 1 !== namePropDescriptor) {
+                do
+                  if (RunInRootFrame--, namePropDescriptor--, 0 > namePropDescriptor || sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
+                    var frame2 = "\n" + sampleLines[RunInRootFrame].replace(" at new ", " at ");
+                    fn.displayName && frame2.includes("<anonymous>") && (frame2 = frame2.replace("<anonymous>", fn.displayName));
+                    return frame2;
+                  }
+                while (1 <= RunInRootFrame && 0 <= namePropDescriptor);
+              }
+              break;
+            }
+        }
+      } finally {
+        reentry = false, Error.prepareStackTrace = previousPrepareStackTrace;
+      }
+      return (previousPrepareStackTrace = fn ? fn.displayName || fn.name : "") ? describeBuiltInComponentFrame(previousPrepareStackTrace) : "";
+    }
+    function describeFiber(fiber, childFiber) {
+      switch (fiber.tag) {
+        case 26:
+        case 27:
+        case 5:
+          return describeBuiltInComponentFrame(fiber.type);
+        case 16:
+          return describeBuiltInComponentFrame("Lazy");
+        case 13:
+          return fiber.child !== childFiber && null !== childFiber ? describeBuiltInComponentFrame("Suspense Fallback") : describeBuiltInComponentFrame("Suspense");
+        case 19:
+          return describeBuiltInComponentFrame("SuspenseList");
+        case 0:
+        case 15:
+          return describeNativeComponentFrame(fiber.type, false);
+        case 11:
+          return describeNativeComponentFrame(fiber.type.render, false);
+        case 1:
+          return describeNativeComponentFrame(fiber.type, true);
+        case 31:
+          return describeBuiltInComponentFrame("Activity");
+        case 30:
+          return describeBuiltInComponentFrame("ViewTransition");
+        default:
+          return "";
+      }
+    }
+    function getStackByFiberInDevAndProd(workInProgress2) {
+      try {
+        var info = "", previous = null;
+        do
+          info += describeFiber(workInProgress2, previous), previous = workInProgress2, workInProgress2 = workInProgress2.return;
+        while (workInProgress2);
+        return info;
+      } catch (x) {
+        return "\nError generating stack: " + x.message + "\n" + x.stack;
+      }
+    }
+    var hasOwnProperty = Object.prototype.hasOwnProperty;
+    var scheduleCallback$3 = Scheduler.unstable_scheduleCallback;
+    var cancelCallback$1 = Scheduler.unstable_cancelCallback;
+    var shouldYield = Scheduler.unstable_shouldYield;
+    var requestPaint = Scheduler.unstable_requestPaint;
+    var now3 = Scheduler.unstable_now;
+    var getCurrentPriorityLevel = Scheduler.unstable_getCurrentPriorityLevel;
+    var ImmediatePriority = Scheduler.unstable_ImmediatePriority;
+    var UserBlockingPriority = Scheduler.unstable_UserBlockingPriority;
+    var NormalPriority$1 = Scheduler.unstable_NormalPriority;
+    var LowPriority = Scheduler.unstable_LowPriority;
+    var IdlePriority = Scheduler.unstable_IdlePriority;
+    var log$1 = Scheduler.log;
+    var unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue;
+    var rendererID = null;
+    var injectedHook = null;
+    function setIsStrictModeForDevtools(newIsStrictMode) {
+      "function" === typeof log$1 && unstable_setDisableYieldValue(newIsStrictMode);
+      if (injectedHook && "function" === typeof injectedHook.setStrictMode)
+        try {
+          injectedHook.setStrictMode(rendererID, newIsStrictMode);
+        } catch (err) {
+        }
+    }
+    var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback;
+    var log = Math.log;
+    var LN2 = Math.LN2;
+    function clz32Fallback(x) {
+      x >>>= 0;
+      return 0 === x ? 32 : 31 - (log(x) / LN2 | 0) | 0;
+    }
+    var nextTransitionUpdateLane = 256;
+    var nextTransitionDeferredLane = 262144;
+    var nextRetryLane = 4194304;
+    function getHighestPriorityLanes(lanes) {
+      var pendingSyncLanes = lanes & 42;
+      if (0 !== pendingSyncLanes) return pendingSyncLanes;
+      switch (lanes & -lanes) {
+        case 1:
+          return 1;
+        case 2:
+          return 2;
+        case 4:
+          return 4;
+        case 8:
+          return 8;
+        case 16:
+          return 16;
+        case 32:
+          return 32;
+        case 64:
+          return 64;
+        case 128:
+          return 128;
+        case 256:
+        case 512:
+        case 1024:
+        case 2048:
+        case 4096:
+        case 8192:
+        case 16384:
+        case 32768:
+        case 65536:
+        case 131072:
+          return lanes & -lanes;
+        case 262144:
+        case 524288:
+        case 1048576:
+        case 2097152:
+          return lanes & 3932160;
+        case 4194304:
+        case 8388608:
+        case 16777216:
+        case 33554432:
+          return lanes & 62914560;
+        case 67108864:
+          return 67108864;
+        case 134217728:
+          return 134217728;
+        case 268435456:
+          return 268435456;
+        case 536870912:
+          return 536870912;
+        case 1073741824:
+          return 0;
+        default:
+          return lanes;
+      }
+    }
+    function getNextLanes(root3, wipLanes, rootHasPendingCommit) {
+      var pendingLanes = root3.pendingLanes;
+      if (0 === pendingLanes) return 0;
+      var nextLanes = 0, suspendedLanes = root3.suspendedLanes, pingedLanes = root3.pingedLanes;
+      root3 = root3.warmLanes;
+      var nonIdlePendingLanes = pendingLanes & 134217727;
+      0 !== nonIdlePendingLanes ? (pendingLanes = nonIdlePendingLanes & ~suspendedLanes, 0 !== pendingLanes ? nextLanes = getHighestPriorityLanes(pendingLanes) : (pingedLanes &= nonIdlePendingLanes, 0 !== pingedLanes ? nextLanes = getHighestPriorityLanes(pingedLanes) : rootHasPendingCommit || (rootHasPendingCommit = nonIdlePendingLanes & ~root3, 0 !== rootHasPendingCommit && (nextLanes = getHighestPriorityLanes(rootHasPendingCommit))))) : (nonIdlePendingLanes = pendingLanes & ~suspendedLanes, 0 !== nonIdlePendingLanes ? nextLanes = getHighestPriorityLanes(nonIdlePendingLanes) : 0 !== pingedLanes ? nextLanes = getHighestPriorityLanes(pingedLanes) : rootHasPendingCommit || (rootHasPendingCommit = pendingLanes & ~root3, 0 !== rootHasPendingCommit && (nextLanes = getHighestPriorityLanes(rootHasPendingCommit))));
+      return 0 === nextLanes ? 0 : 0 !== wipLanes && wipLanes !== nextLanes && 0 === (wipLanes & suspendedLanes) && (suspendedLanes = nextLanes & -nextLanes, rootHasPendingCommit = wipLanes & -wipLanes, suspendedLanes >= rootHasPendingCommit || 32 === suspendedLanes && 0 !== (rootHasPendingCommit & 4194048)) ? wipLanes : nextLanes;
+    }
+    function checkIfRootIsPrerendering(root3, renderLanes2) {
+      return 0 === (root3.pendingLanes & ~(root3.suspendedLanes & ~root3.pingedLanes) & renderLanes2);
+    }
+    function getEntangledLanes(root3, renderLanes2) {
+      0 !== (renderLanes2 & 8) && (renderLanes2 |= renderLanes2 & 32);
+      var allEntangledLanes = root3.entangledLanes;
+      if (0 !== allEntangledLanes)
+        for (root3 = root3.entanglements, allEntangledLanes &= renderLanes2; 0 < allEntangledLanes; ) {
+          var index$4 = 31 - clz32(allEntangledLanes), lane = 1 << index$4;
+          renderLanes2 |= root3[index$4];
+          allEntangledLanes &= ~lane;
+        }
+      return renderLanes2;
+    }
+    function computeExpirationTime(lane, currentTime) {
+      switch (lane) {
+        case 1:
+        case 2:
+        case 4:
+        case 8:
+        case 64:
+          return currentTime + 250;
+        case 16:
+        case 32:
+        case 128:
+        case 256:
+        case 512:
+        case 1024:
+        case 2048:
+        case 4096:
+        case 8192:
+        case 16384:
+        case 32768:
+        case 65536:
+        case 131072:
+        case 262144:
+        case 524288:
+        case 1048576:
+        case 2097152:
+          return currentTime + 5e3;
+        case 4194304:
+        case 8388608:
+        case 16777216:
+        case 33554432:
+          return -1;
+        case 67108864:
+        case 134217728:
+        case 268435456:
+        case 536870912:
+        case 1073741824:
+          return -1;
+        default:
+          return -1;
+      }
+    }
+    function claimNextRetryLane() {
+      var lane = nextRetryLane;
+      nextRetryLane <<= 1;
+      0 === (nextRetryLane & 62914560) && (nextRetryLane = 4194304);
+      return lane;
+    }
+    function createLaneMap(initial) {
+      for (var laneMap = [], i = 0; 31 > i; i++) laneMap.push(initial);
+      return laneMap;
+    }
+    function markRootUpdated$1(root3, updateLane) {
+      root3.pendingLanes |= updateLane;
+      268435456 !== updateLane && (root3.suspendedLanes = 0, root3.pingedLanes = 0, root3.warmLanes = 0);
+    }
+    function markRootFinished(root3, finishedLanes, remainingLanes, spawnedLane, updatedLanes, suspendedRetryLanes) {
+      var previouslyPendingLanes = root3.pendingLanes;
+      root3.pendingLanes = remainingLanes;
+      root3.suspendedLanes = 0;
+      root3.pingedLanes = 0;
+      root3.warmLanes = 0;
+      root3.expiredLanes &= remainingLanes;
+      root3.entangledLanes &= remainingLanes;
+      root3.errorRecoveryDisabledLanes &= remainingLanes;
+      root3.shellSuspendCounter = 0;
+      var entanglements = root3.entanglements, expirationTimes = root3.expirationTimes, hiddenUpdates = root3.hiddenUpdates;
+      for (remainingLanes = previouslyPendingLanes & ~remainingLanes; 0 < remainingLanes; ) {
+        var index$7 = 31 - clz32(remainingLanes), lane = 1 << index$7;
+        entanglements[index$7] = 0;
+        expirationTimes[index$7] = -1;
+        var hiddenUpdatesForLane = hiddenUpdates[index$7];
+        if (null !== hiddenUpdatesForLane)
+          for (hiddenUpdates[index$7] = null, index$7 = 0; index$7 < hiddenUpdatesForLane.length; index$7++) {
+            var update = hiddenUpdatesForLane[index$7];
+            null !== update && (update.lane &= -536870913);
+          }
+        remainingLanes &= ~lane;
+      }
+      0 !== spawnedLane && markSpawnedDeferredLane(root3, spawnedLane, 0);
+      0 !== suspendedRetryLanes && 0 === updatedLanes && 0 !== root3.tag && (root3.suspendedLanes |= suspendedRetryLanes & ~(previouslyPendingLanes & ~finishedLanes));
+    }
+    function markSpawnedDeferredLane(root3, spawnedLane, entangledLanes) {
+      root3.pendingLanes |= spawnedLane;
+      root3.suspendedLanes &= ~spawnedLane;
+      var spawnedLaneIndex = 31 - clz32(spawnedLane);
+      root3.entangledLanes |= spawnedLane;
+      root3.entanglements[spawnedLaneIndex] = root3.entanglements[spawnedLaneIndex] | 1073741824 | entangledLanes & 261930;
+    }
+    function markRootEntangled(root3, entangledLanes) {
+      var rootEntangledLanes = root3.entangledLanes |= entangledLanes;
+      for (root3 = root3.entanglements; rootEntangledLanes; ) {
+        var index$8 = 31 - clz32(rootEntangledLanes), lane = 1 << index$8;
+        lane & entangledLanes | root3[index$8] & entangledLanes && (root3[index$8] |= entangledLanes);
+        rootEntangledLanes &= ~lane;
+      }
+    }
+    function getBumpedLaneForHydration(root3, renderLanes2) {
+      var renderLane = renderLanes2 & -renderLanes2;
+      renderLane = 0 !== (renderLane & 42) ? 1 : getBumpedLaneForHydrationByLane(renderLane);
+      return 0 !== (renderLane & (root3.suspendedLanes | renderLanes2)) ? 0 : renderLane;
+    }
+    function getBumpedLaneForHydrationByLane(lane) {
+      switch (lane) {
+        case 2:
+          lane = 1;
+          break;
+        case 8:
+          lane = 4;
+          break;
+        case 32:
+          lane = 16;
+          break;
+        case 256:
+        case 512:
+        case 1024:
+        case 2048:
+        case 4096:
+        case 8192:
+        case 16384:
+        case 32768:
+        case 65536:
+        case 131072:
+        case 262144:
+        case 524288:
+        case 1048576:
+        case 2097152:
+        case 4194304:
+        case 8388608:
+        case 16777216:
+        case 33554432:
+          lane = 128;
+          break;
+        case 268435456:
+          lane = 134217728;
+          break;
+        default:
+          lane = 0;
+      }
+      return lane;
+    }
+    function lanesToEventPriority(lanes) {
+      lanes &= -lanes;
+      return 2 < lanes ? 8 < lanes ? 0 !== (lanes & 134217727) ? 32 : 268435456 : 8 : 2;
+    }
+    function resolveUpdatePriority() {
+      var updatePriority = ReactDOMSharedInternals.p;
+      if (0 !== updatePriority) return updatePriority;
+      updatePriority = window.event;
+      return void 0 === updatePriority ? 32 : getEventPriority(updatePriority.type);
+    }
+    function runWithPriority(priority, fn) {
+      var previousPriority = ReactDOMSharedInternals.p;
+      try {
+        return ReactDOMSharedInternals.p = priority, fn();
+      } finally {
+        ReactDOMSharedInternals.p = previousPriority;
+      }
+    }
+    var randomKey = Math.random().toString(36).slice(2);
+    var internalInstanceKey = "__reactFiber$" + randomKey;
+    var internalPropsKey = "__reactProps$" + randomKey;
+    var internalContainerInstanceKey = "__reactContainer$" + randomKey;
+    var internalEventHandlersKey = "__reactEvents$" + randomKey;
+    var internalEventHandlerListenersKey = "__reactListeners$" + randomKey;
+    var internalEventHandlesSetKey = "__reactHandles$" + randomKey;
+    var internalRootNodeResourcesKey = "__reactResources$" + randomKey;
+    var internalHoistableMarker = "__reactMarker$" + randomKey;
+    var internalLoadPendingKey = "__reactLoad$" + randomKey;
+    function detachDeletedInstance(node) {
+      delete node[internalInstanceKey];
+      delete node[internalPropsKey];
+      delete node[internalEventHandlerListenersKey];
+      delete node[internalEventHandlesSetKey];
+    }
+    function getClosestInstanceFromNode(targetNode) {
+      var targetInst;
+      if (targetInst = targetNode[internalInstanceKey]) return targetInst;
+      for (var parentNode = targetNode.parentNode; parentNode; ) {
+        if (targetInst = parentNode[internalContainerInstanceKey] || parentNode[internalInstanceKey]) {
+          parentNode = targetInst.alternate;
+          if (null !== targetInst.child || null !== parentNode && null !== parentNode.child)
+            for (targetNode = getParentHydrationBoundary(targetNode); null !== targetNode; ) {
+              if (parentNode = targetNode[internalInstanceKey]) return parentNode;
+              targetNode = getParentHydrationBoundary(targetNode);
+            }
+          return targetInst;
+        }
+        targetNode = parentNode;
+        parentNode = targetNode.parentNode;
+      }
+      return null;
+    }
+    function getInstanceFromNode(node) {
+      if (node = node[internalInstanceKey] || node[internalContainerInstanceKey]) {
+        var tag = node.tag;
+        if (5 === tag || 6 === tag || 13 === tag || 31 === tag || 26 === tag || 27 === tag || 3 === tag)
+          return node;
+      }
+      return null;
+    }
+    function getNodeFromInstance(inst) {
+      var tag = inst.tag;
+      if (5 === tag || 26 === tag || 27 === tag || 6 === tag) return inst.stateNode;
+      throw Error(formatProdErrorMessage(33));
+    }
+    function getResourcesFromRoot(root3) {
+      var resources = root3[internalRootNodeResourcesKey];
+      resources || (resources = root3[internalRootNodeResourcesKey] = { hoistableStyles: /* @__PURE__ */ new Map(), hoistableScripts: /* @__PURE__ */ new Map() });
+      return resources;
+    }
+    function markNodeAsHoistable(node) {
+      node[internalHoistableMarker] = true;
+    }
+    function clearPendingLoadOnNode(node) {
+      node[internalLoadPendingKey] = void 0;
+    }
+    var allNativeEvents = /* @__PURE__ */ new Set();
+    var registrationNameDependencies = {};
+    function registerTwoPhaseEvent(registrationName, dependencies) {
+      registerDirectEvent(registrationName, dependencies);
+      registerDirectEvent(registrationName + "Capture", dependencies);
+    }
+    function registerDirectEvent(registrationName, dependencies) {
+      registrationNameDependencies[registrationName] = dependencies;
+      for (registrationName = 0; registrationName < dependencies.length; registrationName++)
+        allNativeEvents.add(dependencies[registrationName]);
+    }
+    var VALID_ATTRIBUTE_NAME_REGEX = RegExp(
+      "^[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$"
+    );
+    var illegalAttributeNameCache = {};
+    var validatedAttributeNameCache = {};
+    function isAttributeNameSafe(attributeName) {
+      if (hasOwnProperty.call(validatedAttributeNameCache, attributeName))
+        return true;
+      if (hasOwnProperty.call(illegalAttributeNameCache, attributeName)) return false;
+      if (VALID_ATTRIBUTE_NAME_REGEX.test(attributeName))
+        return validatedAttributeNameCache[attributeName] = true;
+      illegalAttributeNameCache[attributeName] = true;
+      return false;
+    }
+    var viewTransitionMutationContext = false;
+    function pushMutationContext() {
+      var prev = viewTransitionMutationContext;
+      viewTransitionMutationContext = false;
+      return prev;
+    }
+    function setValueForAttribute(node, name, value2) {
+      if (isAttributeNameSafe(name))
+        if (null === value2) node.removeAttribute(name);
+        else {
+          switch (typeof value2) {
+            case "undefined":
+            case "function":
+            case "symbol":
+              node.removeAttribute(name);
+              return;
+            case "boolean":
+              var prefix$10 = name.toLowerCase().slice(0, 5);
+              if ("data-" !== prefix$10 && "aria-" !== prefix$10) {
+                node.removeAttribute(name);
+                return;
+              }
+          }
+          node.setAttribute(name, value2);
+        }
+    }
+    function setValueForKnownAttribute(node, name, value2) {
+      if (null === value2) node.removeAttribute(name);
+      else {
+        switch (typeof value2) {
+          case "undefined":
+          case "function":
+          case "symbol":
+          case "boolean":
+            node.removeAttribute(name);
+            return;
+        }
+        node.setAttribute(name, value2);
+      }
+    }
+    function setValueForNamespacedAttribute(node, namespace2, name, value2) {
+      if (null === value2) node.removeAttribute(name);
+      else {
+        switch (typeof value2) {
+          case "undefined":
+          case "function":
+          case "symbol":
+          case "boolean":
+            node.removeAttribute(name);
+            return;
+        }
+        node.setAttributeNS(namespace2, name, value2);
+      }
+    }
+    function getToStringValue(value2) {
+      switch (typeof value2) {
+        case "bigint":
+        case "boolean":
+        case "number":
+        case "string":
+        case "undefined":
+          return value2;
+        case "object":
+          return value2;
+        default:
+          return "";
+      }
+    }
+    function isCheckable(elem) {
+      var type = elem.type;
+      return (elem = elem.nodeName) && "input" === elem.toLowerCase() && ("checkbox" === type || "radio" === type);
+    }
+    function trackValueOnNode(node, valueField, currentValue) {
+      var descriptor = Object.getOwnPropertyDescriptor(
+        node.constructor.prototype,
+        valueField
+      );
+      if (!node.hasOwnProperty(valueField) && "undefined" !== typeof descriptor && "function" === typeof descriptor.get && "function" === typeof descriptor.set) {
+        var get3 = descriptor.get, set3 = descriptor.set;
+        Object.defineProperty(node, valueField, {
+          configurable: true,
+          get: function() {
+            return get3.call(this);
+          },
+          set: function(value2) {
+            currentValue = "" + value2;
+            set3.call(this, value2);
+          }
+        });
+        Object.defineProperty(node, valueField, {
+          enumerable: descriptor.enumerable
+        });
+        return {
+          getValue: function() {
+            return currentValue;
+          },
+          setValue: function(value2) {
+            currentValue = "" + value2;
+          },
+          stopTracking: function() {
+            node._valueTracker = null;
+            delete node[valueField];
+          }
+        };
+      }
+    }
+    function track(node) {
+      if (!node._valueTracker) {
+        var valueField = isCheckable(node) ? "checked" : "value";
+        node._valueTracker = trackValueOnNode(
+          node,
+          valueField,
+          "" + node[valueField]
+        );
+      }
+    }
+    function updateValueIfChanged(node) {
+      if (!node) return false;
+      var tracker = node._valueTracker;
+      if (!tracker) return true;
+      var lastValue = tracker.getValue();
+      var value2 = "";
+      node && (value2 = isCheckable(node) ? node.checked ? "true" : "false" : node.value);
+      node = value2;
+      return node !== lastValue ? (tracker.setValue(node), true) : false;
+    }
+    var escapeSelectorAttributeValueInsideDoubleQuotesRegex = /[\n"\\]/g;
+    function escapeSelectorAttributeValueInsideDoubleQuotes(value2) {
+      return value2.replace(
+        escapeSelectorAttributeValueInsideDoubleQuotesRegex,
+        function(ch) {
+          return "\\" + ch.charCodeAt(0).toString(16) + " ";
+        }
+      );
+    }
+    function updateInput(element, value2, defaultValue, lastDefaultValue, checked, defaultChecked, type, name) {
+      element.name = "";
+      null != type && "function" !== typeof type && "symbol" !== typeof type && "boolean" !== typeof type ? element.type = type : element.removeAttribute("type");
+      if (null != value2)
+        if ("number" === type) {
+          if (0 === value2 && "" === element.value || element.value != value2)
+            element.value = "" + getToStringValue(value2);
+        } else
+          element.value !== "" + getToStringValue(value2) && (element.value = "" + getToStringValue(value2));
+      else
+        "submit" !== type && "reset" !== type || element.removeAttribute("value");
+      null != value2 ? "number" === type && element.value == value2 ? setDefaultValue(element, getToStringValue(element.value)) : setDefaultValue(element, getToStringValue(value2)) : null != defaultValue ? setDefaultValue(element, getToStringValue(defaultValue)) : null != lastDefaultValue && element.removeAttribute("value");
+      null == checked && null != defaultChecked && (element.defaultChecked = !!defaultChecked);
+      null != checked && (element.checked = checked && "function" !== typeof checked && "symbol" !== typeof checked);
+      null != name && "function" !== typeof name && "symbol" !== typeof name && "boolean" !== typeof name ? element.name = "" + getToStringValue(name) : element.removeAttribute("name");
+    }
+    function initInput(element, value2, defaultValue, checked, defaultChecked, type, name, isHydrating2) {
+      null != type && "function" !== typeof type && "symbol" !== typeof type && "boolean" !== typeof type && (element.type = type);
+      if (null != value2 || null != defaultValue) {
+        if (!("submit" !== type && "reset" !== type || void 0 !== value2 && null !== value2)) {
+          track(element);
+          return;
+        }
+        defaultValue = null != defaultValue ? "" + getToStringValue(defaultValue) : "";
+        value2 = null != value2 ? "" + getToStringValue(value2) : defaultValue;
+        isHydrating2 || value2 === element.value || (element.value = value2);
+        element.defaultValue = value2;
+      }
+      checked = null != checked ? checked : defaultChecked;
+      checked = "function" !== typeof checked && "symbol" !== typeof checked && !!checked;
+      element.checked = isHydrating2 ? element.checked : !!checked;
+      element.defaultChecked = !!checked;
+      null != name && "function" !== typeof name && "symbol" !== typeof name && "boolean" !== typeof name && (element.name = name);
+      track(element);
+    }
+    function setDefaultValue(node, value2) {
+      node.defaultValue !== "" + value2 && (node.defaultValue = "" + value2);
+    }
+    function updateOptions(node, multiple, propValue, setDefaultSelected) {
+      node = node.options;
+      if (multiple) {
+        multiple = {};
+        for (var i = 0; i < propValue.length; i++)
+          multiple["$" + propValue[i]] = true;
+        for (propValue = 0; propValue < node.length; propValue++)
+          i = multiple.hasOwnProperty("$" + node[propValue].value), node[propValue].selected !== i && (node[propValue].selected = i), i && setDefaultSelected && (node[propValue].defaultSelected = true);
+      } else {
+        propValue = "" + getToStringValue(propValue);
+        multiple = null;
+        for (i = 0; i < node.length; i++) {
+          if (node[i].value === propValue) {
+            node[i].selected = true;
+            setDefaultSelected && (node[i].defaultSelected = true);
+            return;
+          }
+          null !== multiple || node[i].disabled || (multiple = node[i]);
+        }
+        null !== multiple && (multiple.selected = true);
+      }
+    }
+    function updateTextarea(element, value2, defaultValue) {
+      if (null != value2 && (value2 = "" + getToStringValue(value2), value2 !== element.value && (element.value = value2), null == defaultValue)) {
+        element.defaultValue !== value2 && (element.defaultValue = value2);
+        return;
+      }
+      element.defaultValue = null != defaultValue ? "" + getToStringValue(defaultValue) : "";
+    }
+    function initTextarea(element, value2, defaultValue, children2) {
+      if (null == value2) {
+        if (null != children2) {
+          if (null != defaultValue) throw Error(formatProdErrorMessage(92));
+          if (isArrayImpl(children2)) {
+            if (1 < children2.length) throw Error(formatProdErrorMessage(93));
+            children2 = children2[0];
+          }
+          defaultValue = children2;
+        }
+        null == defaultValue && (defaultValue = "");
+        value2 = defaultValue;
+      }
+      defaultValue = getToStringValue(value2);
+      element.defaultValue = defaultValue;
+      children2 = element.textContent;
+      children2 === defaultValue && "" !== children2 && null !== children2 && (element.value = children2);
+      track(element);
+    }
+    function setTextContent(node, text) {
+      if (text) {
+        var firstChild = node.firstChild;
+        if (firstChild && firstChild === node.lastChild && 3 === firstChild.nodeType) {
+          firstChild.nodeValue = text;
+          return;
+        }
+      }
+      node.textContent = text;
+    }
+    var unitlessNumbers = new Set(
+      "animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth boxFlex boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive flexShrink flexNegative flexOrder gridArea gridRow gridRowEnd gridRowSpan gridRowStart gridColumn gridColumnEnd gridColumnSpan gridColumnStart fontWeight lineClamp lineHeight opacity order orphans scale tabSize widows zIndex zoom fillOpacity floodOpacity stopOpacity strokeDasharray strokeDashoffset strokeMiterlimit strokeOpacity strokeWidth MozAnimationIterationCount MozBoxFlex MozBoxFlexGroup MozLineClamp msAnimationIterationCount msFlex msZoom msFlexGrow msFlexNegative msFlexOrder msFlexPositive msFlexShrink msGridColumn msGridColumnSpan msGridRow msGridRowSpan WebkitAnimationIterationCount WebkitBoxFlex WebKitBoxFlexGroup WebkitBoxOrdinalGroup WebkitColumnCount WebkitColumns WebkitFlex WebkitFlexGrow WebkitFlexPositive WebkitFlexShrink WebkitLineClamp".split(
+        " "
+      )
+    );
+    function setValueForStyle(style3, styleName, value2) {
+      var isCustomProperty = 0 === styleName.indexOf("--");
+      null == value2 || "boolean" === typeof value2 || "" === value2 ? isCustomProperty ? style3.setProperty(styleName, "") : "float" === styleName ? style3.cssFloat = "" : style3[styleName] = "" : isCustomProperty ? style3.setProperty(styleName, value2) : "number" !== typeof value2 || 0 === value2 || unitlessNumbers.has(styleName) ? "float" === styleName ? style3.cssFloat = value2 : style3[styleName] = ("" + value2).trim() : style3[styleName] = value2 + "px";
+    }
+    function setValueForStyles(node, styles, prevStyles) {
+      if (null != styles && "object" !== typeof styles)
+        throw Error(formatProdErrorMessage(62));
+      node = node.style;
+      if (null != prevStyles) {
+        for (var styleName in prevStyles)
+          !prevStyles.hasOwnProperty(styleName) || null != styles && styles.hasOwnProperty(styleName) || (0 === styleName.indexOf("--") ? node.setProperty(styleName, "") : "float" === styleName ? node.cssFloat = "" : node[styleName] = "", viewTransitionMutationContext = true);
+        for (var styleName$16 in styles)
+          styleName = styles[styleName$16], styles.hasOwnProperty(styleName$16) && prevStyles[styleName$16] !== styleName && (setValueForStyle(node, styleName$16, styleName), viewTransitionMutationContext = true);
+      } else
+        for (var styleName$17 in styles)
+          styles.hasOwnProperty(styleName$17) && setValueForStyle(node, styleName$17, styles[styleName$17]);
+    }
+    function isCustomElement(tagName) {
+      if (-1 === tagName.indexOf("-")) return false;
+      switch (tagName) {
+        case "annotation-xml":
+        case "color-profile":
+        case "font-face":
+        case "font-face-src":
+        case "font-face-uri":
+        case "font-face-format":
+        case "font-face-name":
+        case "missing-glyph":
+          return false;
+        default:
+          return true;
+      }
+    }
+    var aliases = /* @__PURE__ */ new Map([
+      ["acceptCharset", "accept-charset"],
+      ["htmlFor", "for"],
+      ["httpEquiv", "http-equiv"],
+      ["crossOrigin", "crossorigin"],
+      ["accentHeight", "accent-height"],
+      ["alignmentBaseline", "alignment-baseline"],
+      ["arabicForm", "arabic-form"],
+      ["baselineShift", "baseline-shift"],
+      ["capHeight", "cap-height"],
+      ["clipPath", "clip-path"],
+      ["clipRule", "clip-rule"],
+      ["colorInterpolation", "color-interpolation"],
+      ["colorInterpolationFilters", "color-interpolation-filters"],
+      ["colorProfile", "color-profile"],
+      ["colorRendering", "color-rendering"],
+      ["dominantBaseline", "dominant-baseline"],
+      ["enableBackground", "enable-background"],
+      ["fillOpacity", "fill-opacity"],
+      ["fillRule", "fill-rule"],
+      ["floodColor", "flood-color"],
+      ["floodOpacity", "flood-opacity"],
+      ["fontFamily", "font-family"],
+      ["fontSize", "font-size"],
+      ["fontSizeAdjust", "font-size-adjust"],
+      ["fontStretch", "font-stretch"],
+      ["fontStyle", "font-style"],
+      ["fontVariant", "font-variant"],
+      ["fontWeight", "font-weight"],
+      ["glyphName", "glyph-name"],
+      ["glyphOrientationHorizontal", "glyph-orientation-horizontal"],
+      ["glyphOrientationVertical", "glyph-orientation-vertical"],
+      ["horizAdvX", "horiz-adv-x"],
+      ["horizOriginX", "horiz-origin-x"],
+      ["imageRendering", "image-rendering"],
+      ["letterSpacing", "letter-spacing"],
+      ["lightingColor", "lighting-color"],
+      ["markerEnd", "marker-end"],
+      ["markerMid", "marker-mid"],
+      ["markerStart", "marker-start"],
+      ["maskType", "mask-type"],
+      ["overlinePosition", "overline-position"],
+      ["overlineThickness", "overline-thickness"],
+      ["paintOrder", "paint-order"],
+      ["panose-1", "panose-1"],
+      ["pointerEvents", "pointer-events"],
+      ["renderingIntent", "rendering-intent"],
+      ["shapeRendering", "shape-rendering"],
+      ["stopColor", "stop-color"],
+      ["stopOpacity", "stop-opacity"],
+      ["strikethroughPosition", "strikethrough-position"],
+      ["strikethroughThickness", "strikethrough-thickness"],
+      ["strokeDasharray", "stroke-dasharray"],
+      ["strokeDashoffset", "stroke-dashoffset"],
+      ["strokeLinecap", "stroke-linecap"],
+      ["strokeLinejoin", "stroke-linejoin"],
+      ["strokeMiterlimit", "stroke-miterlimit"],
+      ["strokeOpacity", "stroke-opacity"],
+      ["strokeWidth", "stroke-width"],
+      ["textAnchor", "text-anchor"],
+      ["textDecoration", "text-decoration"],
+      ["textRendering", "text-rendering"],
+      ["transformOrigin", "transform-origin"],
+      ["underlinePosition", "underline-position"],
+      ["underlineThickness", "underline-thickness"],
+      ["unicodeBidi", "unicode-bidi"],
+      ["unicodeRange", "unicode-range"],
+      ["unitsPerEm", "units-per-em"],
+      ["vAlphabetic", "v-alphabetic"],
+      ["vHanging", "v-hanging"],
+      ["vIdeographic", "v-ideographic"],
+      ["vMathematical", "v-mathematical"],
+      ["vectorEffect", "vector-effect"],
+      ["vertAdvY", "vert-adv-y"],
+      ["vertOriginX", "vert-origin-x"],
+      ["vertOriginY", "vert-origin-y"],
+      ["wordSpacing", "word-spacing"],
+      ["writingMode", "writing-mode"],
+      ["xmlnsXlink", "xmlns:xlink"],
+      ["xHeight", "x-height"]
+    ]);
+    var isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
+    function sanitizeURL(url) {
+      return isJavaScriptProtocol.test("" + url) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url;
+    }
+    function noop$1() {
+    }
+    var currentReplayingEvent = null;
+    function getEventTarget(nativeEvent) {
+      nativeEvent = nativeEvent.target || nativeEvent.srcElement || window;
+      nativeEvent.correspondingUseElement && (nativeEvent = nativeEvent.correspondingUseElement);
+      return 3 === nativeEvent.nodeType ? nativeEvent.parentNode : nativeEvent;
+    }
+    var restoreTarget = null;
+    var restoreQueue = null;
+    function restoreStateOfTarget(target) {
+      var internalInstance = getInstanceFromNode(target);
+      if (internalInstance && (target = internalInstance.stateNode)) {
+        var props = target[internalPropsKey] || null;
+        a: switch (target = internalInstance.stateNode, internalInstance.type) {
+          case "input":
+            updateInput(
+              target,
+              props.value,
+              props.defaultValue,
+              props.defaultValue,
+              props.checked,
+              props.defaultChecked,
+              props.type,
+              props.name
+            );
+            internalInstance = props.name;
+            if ("radio" === props.type && null != internalInstance) {
+              for (props = target; props.parentNode; ) props = props.parentNode;
+              props = props.querySelectorAll(
+                'input[name="' + escapeSelectorAttributeValueInsideDoubleQuotes(
+                  "" + internalInstance
+                ) + '"][type="radio"]'
+              );
+              for (internalInstance = 0; internalInstance < props.length; internalInstance++) {
+                var otherNode = props[internalInstance];
+                if (otherNode !== target && otherNode.form === target.form) {
+                  var otherProps = otherNode[internalPropsKey] || null;
+                  if (!otherProps) throw Error(formatProdErrorMessage(90));
+                  updateInput(
+                    otherNode,
+                    otherProps.value,
+                    otherProps.defaultValue,
+                    otherProps.defaultValue,
+                    otherProps.checked,
+                    otherProps.defaultChecked,
+                    otherProps.type,
+                    otherProps.name
+                  );
+                }
+              }
+              for (internalInstance = 0; internalInstance < props.length; internalInstance++)
+                otherNode = props[internalInstance], otherNode.form === target.form && updateValueIfChanged(otherNode);
+            }
+            break a;
+          case "textarea":
+            updateTextarea(target, props.value, props.defaultValue);
+            break a;
+          case "select":
+            internalInstance = props.value, null != internalInstance && updateOptions(target, !!props.multiple, internalInstance, false);
+        }
+      }
+    }
+    var isInsideEventHandler = false;
+    function batchedUpdates$1(fn, a, b) {
+      if (isInsideEventHandler) return fn(a, b);
+      isInsideEventHandler = true;
+      try {
+        var JSCompiler_inline_result = fn(a);
+        return JSCompiler_inline_result;
+      } finally {
+        if (isInsideEventHandler = false, null !== restoreTarget || null !== restoreQueue) {
+          if (flushSyncWork$1(), restoreTarget && (a = restoreTarget, fn = restoreQueue, restoreQueue = restoreTarget = null, restoreStateOfTarget(a), fn))
+            for (a = 0; a < fn.length; a++) restoreStateOfTarget(fn[a]);
+        }
+      }
+    }
+    function getListener(inst, registrationName) {
+      var stateNode = inst.stateNode;
+      if (null === stateNode) return null;
+      var props = stateNode[internalPropsKey] || null;
+      if (null === props) return null;
+      stateNode = props[registrationName];
+      a: switch (registrationName) {
+        case "onClick":
+        case "onClickCapture":
+        case "onDoubleClick":
+        case "onDoubleClickCapture":
+        case "onMouseDown":
+        case "onMouseDownCapture":
+        case "onMouseMove":
+        case "onMouseMoveCapture":
+        case "onMouseUp":
+        case "onMouseUpCapture":
+        case "onMouseEnter":
+          (props = !props.disabled) || (inst = inst.type, props = !("button" === inst || "input" === inst || "select" === inst || "textarea" === inst));
+          inst = !props;
+          break a;
+        default:
+          inst = false;
+      }
+      if (inst) return null;
+      if (stateNode && "function" !== typeof stateNode)
+        throw Error(
+          formatProdErrorMessage(231, registrationName, typeof stateNode)
+        );
+      return stateNode;
+    }
+    var canUseDOM = !("undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement);
+    var passiveBrowserEventsSupported = false;
+    if (canUseDOM)
+      try {
+        options = {};
+        Object.defineProperty(options, "passive", {
+          get: function() {
+            passiveBrowserEventsSupported = true;
+          }
+        });
+        window.addEventListener("test", options, options);
+        window.removeEventListener("test", options, options);
+      } catch (e) {
+        passiveBrowserEventsSupported = false;
+      }
+    var options;
+    var root2 = null;
+    var startText = null;
+    var fallbackText = null;
+    function getData() {
+      if (fallbackText) return fallbackText;
+      var start2, startValue = startText, startLength = startValue.length, end, endValue = "value" in root2 ? root2.value : root2.textContent, endLength = endValue.length;
+      for (start2 = 0; start2 < startLength && startValue[start2] === endValue[start2]; start2++) ;
+      var minEnd = startLength - start2;
+      for (end = 1; end <= minEnd && startValue[startLength - end] === endValue[endLength - end]; end++) ;
+      return fallbackText = endValue.slice(start2, 1 < end ? 1 - end : void 0);
+    }
+    function getEventCharCode(nativeEvent) {
+      var keyCode = nativeEvent.keyCode;
+      "charCode" in nativeEvent ? (nativeEvent = nativeEvent.charCode, 0 === nativeEvent && 13 === keyCode && (nativeEvent = 13)) : nativeEvent = keyCode;
+      10 === nativeEvent && (nativeEvent = 13);
+      return 32 <= nativeEvent || 13 === nativeEvent ? nativeEvent : 0;
+    }
+    function functionThatReturnsTrue() {
+      return true;
+    }
+    function functionThatReturnsFalse() {
+      return false;
+    }
+    function createSyntheticEvent(Interface) {
+      function SyntheticBaseEvent(reactName, reactEventType, targetInst, nativeEvent, nativeEventTarget) {
+        this._reactName = reactName;
+        this._targetInst = targetInst;
+        this.type = reactEventType;
+        this.nativeEvent = nativeEvent;
+        this.target = nativeEventTarget;
+        this.currentTarget = null;
+        for (var propName in Interface)
+          Interface.hasOwnProperty(propName) && (reactName = Interface[propName], this[propName] = reactName ? reactName(nativeEvent) : nativeEvent[propName]);
+        this.isDefaultPrevented = (null != nativeEvent.defaultPrevented ? nativeEvent.defaultPrevented : false === nativeEvent.returnValue) ? functionThatReturnsTrue : functionThatReturnsFalse;
+        this.isPropagationStopped = functionThatReturnsFalse;
+        return this;
+      }
+      assign(SyntheticBaseEvent.prototype, {
+        preventDefault: function() {
+          this.defaultPrevented = true;
+          var event = this.nativeEvent;
+          event && (event.preventDefault ? event.preventDefault() : "unknown" !== typeof event.returnValue && (event.returnValue = false), this.isDefaultPrevented = functionThatReturnsTrue);
+        },
+        stopPropagation: function() {
+          var event = this.nativeEvent;
+          event && (event.stopPropagation ? event.stopPropagation() : "unknown" !== typeof event.cancelBubble && (event.cancelBubble = true), this.isPropagationStopped = functionThatReturnsTrue);
+        },
+        persist: function() {
+        },
+        isPersistent: functionThatReturnsTrue
+      });
+      return SyntheticBaseEvent;
+    }
+    var EventInterface = {
+      eventPhase: 0,
+      bubbles: 0,
+      cancelable: 0,
+      timeStamp: function(event) {
+        return event.timeStamp || Date.now();
+      },
+      defaultPrevented: 0,
+      isTrusted: 0
+    };
+    var SyntheticEvent = createSyntheticEvent(EventInterface);
+    var UIEventInterface = assign({}, EventInterface, { view: 0, detail: 0 });
+    var SyntheticUIEvent = createSyntheticEvent(UIEventInterface);
+    var lastMovementX;
+    var lastMovementY;
+    var lastMouseEvent;
+    var MouseEventInterface = assign({}, UIEventInterface, {
+      screenX: 0,
+      screenY: 0,
+      clientX: 0,
+      clientY: 0,
+      pageX: 0,
+      pageY: 0,
+      ctrlKey: 0,
+      shiftKey: 0,
+      altKey: 0,
+      metaKey: 0,
+      getModifierState: getEventModifierState,
+      button: 0,
+      buttons: 0,
+      relatedTarget: function(event) {
+        return void 0 === event.relatedTarget ? event.fromElement === event.srcElement ? event.toElement : event.fromElement : event.relatedTarget;
+      },
+      movementX: function(event) {
+        if ("movementX" in event) return event.movementX;
+        event !== lastMouseEvent && (lastMouseEvent && "mousemove" === event.type ? (lastMovementX = event.screenX - lastMouseEvent.screenX, lastMovementY = event.screenY - lastMouseEvent.screenY) : lastMovementY = lastMovementX = 0, lastMouseEvent = event);
+        return lastMovementX;
+      },
+      movementY: function(event) {
+        return "movementY" in event ? event.movementY : lastMovementY;
+      }
+    });
+    var SyntheticMouseEvent = createSyntheticEvent(MouseEventInterface);
+    var DragEventInterface = assign({}, MouseEventInterface, { dataTransfer: 0 });
+    var SyntheticDragEvent = createSyntheticEvent(DragEventInterface);
+    var FocusEventInterface = assign({}, UIEventInterface, { relatedTarget: 0 });
+    var SyntheticFocusEvent = createSyntheticEvent(FocusEventInterface);
+    var AnimationEventInterface = assign({}, EventInterface, {
+      animationName: 0,
+      elapsedTime: 0,
+      pseudoElement: 0
+    });
+    var SyntheticAnimationEvent = createSyntheticEvent(AnimationEventInterface);
+    var ClipboardEventInterface = assign({}, EventInterface, {
+      clipboardData: function(event) {
+        return "clipboardData" in event ? event.clipboardData : window.clipboardData;
+      }
+    });
+    var SyntheticClipboardEvent = createSyntheticEvent(ClipboardEventInterface);
+    var CompositionEventInterface = assign({}, EventInterface, { data: 0 });
+    var SyntheticCompositionEvent = createSyntheticEvent(CompositionEventInterface);
+    var normalizeKey = {
+      Esc: "Escape",
+      Spacebar: " ",
+      Left: "ArrowLeft",
+      Up: "ArrowUp",
+      Right: "ArrowRight",
+      Down: "ArrowDown",
+      Del: "Delete",
+      Win: "OS",
+      Menu: "ContextMenu",
+      Apps: "ContextMenu",
+      Scroll: "ScrollLock",
+      MozPrintableKey: "Unidentified"
+    };
+    var translateToKey = {
+      8: "Backspace",
+      9: "Tab",
+      12: "Clear",
+      13: "Enter",
+      16: "Shift",
+      17: "Control",
+      18: "Alt",
+      19: "Pause",
+      20: "CapsLock",
+      27: "Escape",
+      32: " ",
+      33: "PageUp",
+      34: "PageDown",
+      35: "End",
+      36: "Home",
+      37: "ArrowLeft",
+      38: "ArrowUp",
+      39: "ArrowRight",
+      40: "ArrowDown",
+      45: "Insert",
+      46: "Delete",
+      112: "F1",
+      113: "F2",
+      114: "F3",
+      115: "F4",
+      116: "F5",
+      117: "F6",
+      118: "F7",
+      119: "F8",
+      120: "F9",
+      121: "F10",
+      122: "F11",
+      123: "F12",
+      144: "NumLock",
+      145: "ScrollLock",
+      224: "Meta"
+    };
+    var modifierKeyToProp = {
+      Alt: "altKey",
+      Control: "ctrlKey",
+      Meta: "metaKey",
+      Shift: "shiftKey"
+    };
+    function modifierStateGetter(keyArg) {
+      var nativeEvent = this.nativeEvent;
+      return nativeEvent.getModifierState ? nativeEvent.getModifierState(keyArg) : (keyArg = modifierKeyToProp[keyArg]) ? !!nativeEvent[keyArg] : false;
+    }
+    function getEventModifierState() {
+      return modifierStateGetter;
+    }
+    var KeyboardEventInterface = assign({}, UIEventInterface, {
+      key: function(nativeEvent) {
+        if (nativeEvent.key) {
+          var key = normalizeKey[nativeEvent.key] || nativeEvent.key;
+          if ("Unidentified" !== key) return key;
+        }
+        return "keypress" === nativeEvent.type ? (nativeEvent = getEventCharCode(nativeEvent), 13 === nativeEvent ? "Enter" : String.fromCharCode(nativeEvent)) : "keydown" === nativeEvent.type || "keyup" === nativeEvent.type ? translateToKey[nativeEvent.keyCode] || "Unidentified" : "";
+      },
+      code: 0,
+      location: 0,
+      ctrlKey: 0,
+      shiftKey: 0,
+      altKey: 0,
+      metaKey: 0,
+      repeat: 0,
+      locale: 0,
+      getModifierState: getEventModifierState,
+      charCode: function(event) {
+        return "keypress" === event.type ? getEventCharCode(event) : 0;
+      },
+      keyCode: function(event) {
+        return "keydown" === event.type || "keyup" === event.type ? event.keyCode : 0;
+      },
+      which: function(event) {
+        return "keypress" === event.type ? getEventCharCode(event) : "keydown" === event.type || "keyup" === event.type ? event.keyCode : 0;
+      }
+    });
+    var SyntheticKeyboardEvent = createSyntheticEvent(KeyboardEventInterface);
+    var PointerEventInterface = assign({}, MouseEventInterface, {
+      pointerId: 0,
+      width: 0,
+      height: 0,
+      pressure: 0,
+      tangentialPressure: 0,
+      tiltX: 0,
+      tiltY: 0,
+      twist: 0,
+      pointerType: 0,
+      isPrimary: 0
+    });
+    var SyntheticPointerEvent = createSyntheticEvent(PointerEventInterface);
+    var SubmitEventInterface = assign({}, EventInterface, { submitter: 0 });
+    var SyntheticSubmitEvent = createSyntheticEvent(SubmitEventInterface);
+    var TouchEventInterface = assign({}, UIEventInterface, {
+      touches: 0,
+      targetTouches: 0,
+      changedTouches: 0,
+      altKey: 0,
+      metaKey: 0,
+      ctrlKey: 0,
+      shiftKey: 0,
+      getModifierState: getEventModifierState
+    });
+    var SyntheticTouchEvent = createSyntheticEvent(TouchEventInterface);
+    var TransitionEventInterface = assign({}, EventInterface, {
+      propertyName: 0,
+      elapsedTime: 0,
+      pseudoElement: 0
+    });
+    var SyntheticTransitionEvent = createSyntheticEvent(TransitionEventInterface);
+    var WheelEventInterface = assign({}, MouseEventInterface, {
+      deltaX: function(event) {
+        return "deltaX" in event ? event.deltaX : "wheelDeltaX" in event ? -event.wheelDeltaX : 0;
+      },
+      deltaY: function(event) {
+        return "deltaY" in event ? event.deltaY : "wheelDeltaY" in event ? -event.wheelDeltaY : "wheelDelta" in event ? -event.wheelDelta : 0;
+      },
+      deltaZ: 0,
+      deltaMode: 0
+    });
+    var SyntheticWheelEvent = createSyntheticEvent(WheelEventInterface);
+    var ToggleEventInterface = assign({}, EventInterface, {
+      newState: 0,
+      oldState: 0,
+      source: 0
+    });
+    var SyntheticToggleEvent = createSyntheticEvent(ToggleEventInterface);
+    var END_KEYCODES = [9, 13, 27, 32];
+    var canUseCompositionEvent = canUseDOM && "CompositionEvent" in window;
+    var documentMode = null;
+    canUseDOM && "documentMode" in document && (documentMode = document.documentMode);
+    var canUseTextInputEvent = canUseDOM && "TextEvent" in window && !documentMode;
+    var useFallbackCompositionData = canUseDOM && (!canUseCompositionEvent || documentMode && 8 < documentMode && 11 >= documentMode);
+    var SPACEBAR_CHAR = String.fromCharCode(32);
+    var hasSpaceKeypress = false;
+    function isFallbackCompositionEnd(domEventName, nativeEvent) {
+      switch (domEventName) {
+        case "keyup":
+          return -1 !== END_KEYCODES.indexOf(nativeEvent.keyCode);
+        case "keydown":
+          return 229 !== nativeEvent.keyCode;
+        case "keypress":
+        case "mousedown":
+        case "focusout":
+          return true;
+        default:
+          return false;
+      }
+    }
+    function getDataFromCustomEvent(nativeEvent) {
+      nativeEvent = nativeEvent.detail;
+      return "object" === typeof nativeEvent && "data" in nativeEvent ? nativeEvent.data : null;
+    }
+    var isComposing = false;
+    function getNativeBeforeInputChars(domEventName, nativeEvent) {
+      switch (domEventName) {
+        case "compositionend":
+          return getDataFromCustomEvent(nativeEvent);
+        case "keypress":
+          if (32 !== nativeEvent.which) return null;
+          hasSpaceKeypress = true;
+          return SPACEBAR_CHAR;
+        case "textInput":
+          return domEventName = nativeEvent.data, domEventName === SPACEBAR_CHAR && hasSpaceKeypress ? null : domEventName;
+        default:
+          return null;
+      }
+    }
+    function getFallbackBeforeInputChars(domEventName, nativeEvent) {
+      if (isComposing)
+        return "compositionend" === domEventName || !canUseCompositionEvent && isFallbackCompositionEnd(domEventName, nativeEvent) ? (domEventName = getData(), fallbackText = startText = root2 = null, isComposing = false, domEventName) : null;
+      switch (domEventName) {
+        case "paste":
+          return null;
+        case "keypress":
+          if (!(nativeEvent.ctrlKey || nativeEvent.altKey || nativeEvent.metaKey) || nativeEvent.ctrlKey && nativeEvent.altKey) {
+            if (nativeEvent.char && 1 < nativeEvent.char.length)
+              return nativeEvent.char;
+            if (nativeEvent.which) return String.fromCharCode(nativeEvent.which);
+          }
+          return null;
+        case "compositionend":
+          return useFallbackCompositionData && "ko" !== nativeEvent.locale ? null : nativeEvent.data;
+        default:
+          return null;
+      }
+    }
+    var supportedInputTypes = {
+      color: true,
+      date: true,
+      datetime: true,
+      "datetime-local": true,
+      email: true,
+      month: true,
+      number: true,
+      password: true,
+      range: true,
+      search: true,
+      tel: true,
+      text: true,
+      time: true,
+      url: true,
+      week: true
+    };
+    function isTextInputElement(elem) {
+      var nodeName = elem && elem.nodeName && elem.nodeName.toLowerCase();
+      return "input" === nodeName ? !!supportedInputTypes[elem.type] : "textarea" === nodeName ? true : false;
+    }
+    function createAndAccumulateChangeEvent(dispatchQueue, inst, nativeEvent, target) {
+      restoreTarget ? restoreQueue ? restoreQueue.push(target) : restoreQueue = [target] : restoreTarget = target;
+      inst = accumulateTwoPhaseListeners(inst, "onChange");
+      0 < inst.length && (nativeEvent = new SyntheticEvent(
+        "onChange",
+        "change",
+        null,
+        nativeEvent,
+        target
+      ), dispatchQueue.push({ event: nativeEvent, listeners: inst }));
+    }
+    var activeElement$1 = null;
+    var activeElementInst$1 = null;
+    function runEventInBatch(dispatchQueue) {
+      processDispatchQueue(dispatchQueue, 0);
+    }
+    function getInstIfValueChanged(targetInst) {
+      var targetNode = getNodeFromInstance(targetInst);
+      if (updateValueIfChanged(targetNode)) return targetInst;
+    }
+    function getTargetInstForChangeEvent(domEventName, targetInst) {
+      if ("change" === domEventName) return targetInst;
+    }
+    var isInputEventSupported = false;
+    if (canUseDOM) {
+      if (canUseDOM) {
+        isSupported$jscomp$inline_474 = "oninput" in document;
+        if (!isSupported$jscomp$inline_474) {
+          element$jscomp$inline_475 = document.createElement("div");
+          element$jscomp$inline_475.setAttribute("oninput", "return;");
+          isSupported$jscomp$inline_474 = "function" === typeof element$jscomp$inline_475.oninput;
+        }
+        JSCompiler_inline_result$jscomp$318 = isSupported$jscomp$inline_474;
+      } else JSCompiler_inline_result$jscomp$318 = false;
+      isInputEventSupported = JSCompiler_inline_result$jscomp$318 && (!document.documentMode || 9 < document.documentMode);
+    }
+    var JSCompiler_inline_result$jscomp$318;
+    var isSupported$jscomp$inline_474;
+    var element$jscomp$inline_475;
+    function stopWatchingForValueChange() {
+      activeElement$1 && (activeElement$1.detachEvent("onpropertychange", handlePropertyChange), activeElementInst$1 = activeElement$1 = null);
+    }
+    function handlePropertyChange(nativeEvent) {
+      if ("value" === nativeEvent.propertyName && getInstIfValueChanged(activeElementInst$1)) {
+        var dispatchQueue = [];
+        createAndAccumulateChangeEvent(
+          dispatchQueue,
+          activeElementInst$1,
+          nativeEvent,
+          getEventTarget(nativeEvent)
+        );
+        batchedUpdates$1(runEventInBatch, dispatchQueue);
+      }
+    }
+    function handleEventsForInputEventPolyfill(domEventName, target, targetInst) {
+      "focusin" === domEventName ? (stopWatchingForValueChange(), activeElement$1 = target, activeElementInst$1 = targetInst, activeElement$1.attachEvent("onpropertychange", handlePropertyChange)) : "focusout" === domEventName && stopWatchingForValueChange();
+    }
+    function getTargetInstForInputEventPolyfill(domEventName) {
+      if ("selectionchange" === domEventName || "keyup" === domEventName || "keydown" === domEventName)
+        return getInstIfValueChanged(activeElementInst$1);
+    }
+    function getTargetInstForClickEvent(domEventName, targetInst) {
+      if ("click" === domEventName) return getInstIfValueChanged(targetInst);
+    }
+    function getTargetInstForInputOrChangeEvent(domEventName, targetInst) {
+      if ("input" === domEventName || "change" === domEventName)
+        return getInstIfValueChanged(targetInst);
+    }
+    function is(x, y) {
+      return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
+    }
+    var objectIs = "function" === typeof Object.is ? Object.is : is;
+    function shallowEqual(objA, objB) {
+      if (objectIs(objA, objB)) return true;
+      if ("object" !== typeof objA || null === objA || "object" !== typeof objB || null === objB)
+        return false;
+      var keysA = Object.keys(objA), keysB = Object.keys(objB);
+      if (keysA.length !== keysB.length) return false;
+      for (keysB = 0; keysB < keysA.length; keysB++) {
+        var currentKey = keysA[keysB];
+        if (!hasOwnProperty.call(objB, currentKey) || !objectIs(objA[currentKey], objB[currentKey]))
+          return false;
+      }
+      return true;
+    }
+    function getActiveElement(doc) {
+      doc = doc || ("undefined" !== typeof document ? document : void 0);
+      if ("undefined" === typeof doc) return null;
+      try {
+        return doc.activeElement || doc.body;
+      } catch (e$20) {
+        return doc.body;
+      }
+    }
+    function getLeafNode(node) {
+      for (; node && node.firstChild; ) node = node.firstChild;
+      return node;
+    }
+    function getNodeForCharacterOffset(root3, offset) {
+      var node = getLeafNode(root3);
+      root3 = 0;
+      for (var nodeEnd; node; ) {
+        if (3 === node.nodeType) {
+          nodeEnd = root3 + node.textContent.length;
+          if (root3 <= offset && nodeEnd >= offset)
+            return { node, offset: offset - root3 };
+          root3 = nodeEnd;
+        }
+        a: {
+          for (; node; ) {
+            if (node.nextSibling) {
+              node = node.nextSibling;
+              break a;
+            }
+            node = node.parentNode;
+          }
+          node = void 0;
+        }
+        node = getLeafNode(node);
+      }
+    }
+    function containsNode(outerNode, innerNode) {
+      return outerNode && innerNode ? outerNode === innerNode ? true : outerNode && 3 === outerNode.nodeType ? false : innerNode && 3 === innerNode.nodeType ? containsNode(outerNode, innerNode.parentNode) : "contains" in outerNode ? outerNode.contains(innerNode) : outerNode.compareDocumentPosition ? !!(outerNode.compareDocumentPosition(innerNode) & 16) : false : false;
+    }
+    function getActiveElementDeep(containerInfo) {
+      containerInfo = null != containerInfo && null != containerInfo.ownerDocument && null != containerInfo.ownerDocument.defaultView ? containerInfo.ownerDocument.defaultView : window;
+      for (var element = getActiveElement(containerInfo.document); element instanceof containerInfo.HTMLIFrameElement; ) {
+        try {
+          var JSCompiler_inline_result = "string" === typeof element.contentWindow.location.href;
+        } catch (err) {
+          JSCompiler_inline_result = false;
+        }
+        if (JSCompiler_inline_result) containerInfo = element.contentWindow;
+        else break;
+        element = getActiveElement(containerInfo.document);
+      }
+      return element;
+    }
+    function hasSelectionCapabilities(elem) {
+      var nodeName = elem && elem.nodeName && elem.nodeName.toLowerCase();
+      return nodeName && ("input" === nodeName && ("text" === elem.type || "search" === elem.type || "tel" === elem.type || "url" === elem.type || "password" === elem.type) || "textarea" === nodeName || "true" === elem.contentEditable);
+    }
+    var skipSelectionChangeEvent = canUseDOM && "documentMode" in document && 11 >= document.documentMode;
+    var activeElement = null;
+    var activeElementInst = null;
+    var lastSelection = null;
+    var mouseDown = false;
+    function constructSelectEvent(dispatchQueue, nativeEvent, nativeEventTarget) {
+      var doc = nativeEventTarget.window === nativeEventTarget ? nativeEventTarget.document : 9 === nativeEventTarget.nodeType ? nativeEventTarget : nativeEventTarget.ownerDocument;
+      mouseDown || null == activeElement || activeElement !== getActiveElement(doc) || (doc = activeElement, "selectionStart" in doc && hasSelectionCapabilities(doc) ? doc = { start: doc.selectionStart, end: doc.selectionEnd } : (doc = (doc.ownerDocument && doc.ownerDocument.defaultView || window).getSelection(), doc = {
+        anchorNode: doc.anchorNode,
+        anchorOffset: doc.anchorOffset,
+        focusNode: doc.focusNode,
+        focusOffset: doc.focusOffset
+      }), lastSelection && shallowEqual(lastSelection, doc) || (lastSelection = doc, doc = accumulateTwoPhaseListeners(activeElementInst, "onSelect"), 0 < doc.length && (nativeEvent = new SyntheticEvent(
+        "onSelect",
+        "select",
+        null,
+        nativeEvent,
+        nativeEventTarget
+      ), dispatchQueue.push({ event: nativeEvent, listeners: doc }), nativeEvent.target = activeElement)));
+    }
+    function makePrefixMap(styleProp, eventName) {
+      var prefixes = {};
+      prefixes[styleProp.toLowerCase()] = eventName.toLowerCase();
+      prefixes["Webkit" + styleProp] = "webkit" + eventName;
+      prefixes["Moz" + styleProp] = "moz" + eventName;
+      return prefixes;
+    }
+    var vendorPrefixes = {
+      animationend: makePrefixMap("Animation", "AnimationEnd"),
+      animationiteration: makePrefixMap("Animation", "AnimationIteration"),
+      animationstart: makePrefixMap("Animation", "AnimationStart"),
+      transitionrun: makePrefixMap("Transition", "TransitionRun"),
+      transitionstart: makePrefixMap("Transition", "TransitionStart"),
+      transitioncancel: makePrefixMap("Transition", "TransitionCancel"),
+      transitionend: makePrefixMap("Transition", "TransitionEnd")
+    };
+    var prefixedEventNames = {};
+    var style2 = {};
+    canUseDOM && (style2 = document.createElement("div").style, "AnimationEvent" in window || (delete vendorPrefixes.animationend.animation, delete vendorPrefixes.animationiteration.animation, delete vendorPrefixes.animationstart.animation), "TransitionEvent" in window || delete vendorPrefixes.transitionend.transition);
+    function getVendorPrefixedEventName(eventName) {
+      if (prefixedEventNames[eventName]) return prefixedEventNames[eventName];
+      if (!vendorPrefixes[eventName]) return eventName;
+      var prefixMap = vendorPrefixes[eventName], styleProp;
+      for (styleProp in prefixMap)
+        if (prefixMap.hasOwnProperty(styleProp) && styleProp in style2)
+          return prefixedEventNames[eventName] = prefixMap[styleProp];
+      return eventName;
+    }
+    var ANIMATION_END = getVendorPrefixedEventName("animationend");
+    var ANIMATION_ITERATION = getVendorPrefixedEventName("animationiteration");
+    var ANIMATION_START = getVendorPrefixedEventName("animationstart");
+    var TRANSITION_RUN = getVendorPrefixedEventName("transitionrun");
+    var TRANSITION_START = getVendorPrefixedEventName("transitionstart");
+    var TRANSITION_CANCEL = getVendorPrefixedEventName("transitioncancel");
+    var TRANSITION_END = getVendorPrefixedEventName("transitionend");
+    var topLevelEventsToReactNames = /* @__PURE__ */ new Map();
+    var simpleEventPluginEvents = "abort auxClick beforeToggle cancel canPlay canPlayThrough click close contextMenu copy cut drag dragEnd dragEnter dragExit dragLeave dragOver dragStart drop durationChange emptied encrypted ended error fullscreenChange fullscreenError gotPointerCapture input invalid keyDown keyPress keyUp load loadedData loadedMetadata loadStart lostPointerCapture mouseDown mouseMove mouseOut mouseOver mouseUp paste pause play playing pointerCancel pointerDown pointerMove pointerOut pointerOver pointerUp progress rateChange reset resize seeked seeking stalled submit suspend timeUpdate touchCancel touchEnd touchStart volumeChange scroll toggle touchMove waiting wheel".split(
+      " "
+    );
+    simpleEventPluginEvents.push("scrollEnd");
+    function registerSimpleEvent(domEventName, reactName) {
+      topLevelEventsToReactNames.set(domEventName, reactName);
+      registerTwoPhaseEvent(reactName, [domEventName]);
+    }
+    var globalClientIdCounter$1 = 0;
+    function getViewTransitionName(props, instance) {
+      if (null != props.name && "auto" !== props.name) return props.name;
+      if (null !== instance.autoName) return instance.autoName;
+      props = pendingEffectsRoot.identifierPrefix;
+      var globalClientId = globalClientIdCounter$1++;
+      props = "_" + props + "t_" + globalClientId.toString(32) + "_";
+      return instance.autoName = props;
+    }
+    function getClassNameByType(classByType) {
+      if (null == classByType || "string" === typeof classByType)
+        return classByType;
+      var className = null, activeTypes = pendingTransitionTypes;
+      if (null !== activeTypes)
+        for (var i = 0; i < activeTypes.length; i++) {
+          var match = classByType[activeTypes[i]];
+          if (null != match) {
+            if ("none" === match) return "none";
+            className = null == className ? match : className + (" " + match);
+          }
+        }
+      return null == className ? classByType.default : className;
+    }
+    function getViewTransitionClassName(defaultClass, eventClass) {
+      defaultClass = getClassNameByType(defaultClass);
+      eventClass = getClassNameByType(eventClass);
+      return null == eventClass ? "auto" === defaultClass ? null : defaultClass : "auto" === eventClass ? null : eventClass;
+    }
+    var reportGlobalError = "function" === typeof reportError ? reportError : function(error) {
+      if ("object" === typeof window && "function" === typeof window.ErrorEvent) {
+        var event = new window.ErrorEvent("error", {
+          bubbles: true,
+          cancelable: true,
+          message: "object" === typeof error && null !== error && "string" === typeof error.message ? String(error.message) : String(error),
+          error
+        });
+        if (!window.dispatchEvent(event)) return;
+      } else if ("object" === typeof process && "function" === typeof process.emit) {
+        process.emit("uncaughtException", error);
+        return;
+      }
+      console.error(error);
+    };
+    var concurrentQueues = [];
+    var concurrentQueuesIndex = 0;
+    var concurrentlyUpdatedLanes = 0;
+    function finishQueueingConcurrentUpdates() {
+      for (var endIndex = concurrentQueuesIndex, i = concurrentlyUpdatedLanes = concurrentQueuesIndex = 0; i < endIndex; ) {
+        var fiber = concurrentQueues[i];
+        concurrentQueues[i++] = null;
+        var queue = concurrentQueues[i];
+        concurrentQueues[i++] = null;
+        var update = concurrentQueues[i];
+        concurrentQueues[i++] = null;
+        var lane = concurrentQueues[i];
+        concurrentQueues[i++] = null;
+        if (null !== queue && null !== update) {
+          var pending2 = queue.pending;
+          null === pending2 ? update.next = update : (update.next = pending2.next, pending2.next = update);
+          queue.pending = update;
+        }
+        0 !== lane && markUpdateLaneFromFiberToRoot(fiber, update, lane);
+      }
+    }
+    function enqueueUpdate$1(fiber, queue, update, lane) {
+      concurrentQueues[concurrentQueuesIndex++] = fiber;
+      concurrentQueues[concurrentQueuesIndex++] = queue;
+      concurrentQueues[concurrentQueuesIndex++] = update;
+      concurrentQueues[concurrentQueuesIndex++] = lane;
+      concurrentlyUpdatedLanes |= lane;
+      fiber.lanes |= lane;
+      fiber = fiber.alternate;
+      null !== fiber && (fiber.lanes |= lane);
+    }
+    function enqueueConcurrentHookUpdate(fiber, queue, update, lane) {
+      enqueueUpdate$1(fiber, queue, update, lane);
+      return getRootForUpdatedFiber(fiber);
+    }
+    function enqueueConcurrentRenderForLane(fiber, lane) {
+      enqueueUpdate$1(fiber, null, null, lane);
+      return getRootForUpdatedFiber(fiber);
+    }
+    function markUpdateLaneFromFiberToRoot(sourceFiber, update, lane) {
+      sourceFiber.lanes |= lane;
+      var alternate = sourceFiber.alternate;
+      null !== alternate && (alternate.lanes |= lane);
+      for (var isHidden = false, parent = sourceFiber.return; null !== parent; )
+        parent.childLanes |= lane, alternate = parent.alternate, null !== alternate && (alternate.childLanes |= lane), 22 === parent.tag && (sourceFiber = parent.stateNode, null === sourceFiber || sourceFiber._visibility & 1 || (isHidden = true)), sourceFiber = parent, parent = parent.return;
+      return 3 === sourceFiber.tag ? (parent = sourceFiber.stateNode, isHidden && null !== update && (isHidden = 31 - clz32(lane), sourceFiber = parent.hiddenUpdates, alternate = sourceFiber[isHidden], null === alternate ? sourceFiber[isHidden] = [update] : alternate.push(update), update.lane = lane | 536870912), parent) : null;
+    }
+    function getRootForUpdatedFiber(sourceFiber) {
+      if (50 < nestedUpdateCount)
+        throw nestedUpdateCount = 0, rootWithNestedUpdates = null, Error(formatProdErrorMessage(185));
+      for (var parent = sourceFiber.return; null !== parent; )
+        sourceFiber = parent, parent = sourceFiber.return;
+      return 3 === sourceFiber.tag ? sourceFiber.stateNode : null;
+    }
+    var emptyContextObject = {};
+    function FiberNode(tag, pendingProps, key, mode) {
+      this.tag = tag;
+      this.key = key;
+      this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null;
+      this.index = 0;
+      this.refCleanup = this.ref = null;
+      this.pendingProps = pendingProps;
+      this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null;
+      this.mode = mode;
+      this.subtreeFlags = this.flags = 0;
+      this.deletions = null;
+      this.childLanes = this.lanes = 0;
+      this.alternate = null;
+    }
+    function createFiberImplClass(tag, pendingProps, key, mode) {
+      return new FiberNode(tag, pendingProps, key, mode);
+    }
+    function shouldConstruct(Component2) {
+      Component2 = Component2.prototype;
+      return !(!Component2 || !Component2.isReactComponent);
+    }
+    function createWorkInProgress(current, pendingProps) {
+      var workInProgress2 = current.alternate;
+      null === workInProgress2 ? (workInProgress2 = createFiberImplClass(
+        current.tag,
+        pendingProps,
+        current.key,
+        current.mode
+      ), workInProgress2.elementType = current.elementType, workInProgress2.type = current.type, workInProgress2.stateNode = current.stateNode, workInProgress2.alternate = current, current.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
+      workInProgress2.flags = current.flags & 1206910976;
+      workInProgress2.childLanes = current.childLanes;
+      workInProgress2.lanes = current.lanes;
+      workInProgress2.child = current.child;
+      workInProgress2.memoizedProps = current.memoizedProps;
+      workInProgress2.memoizedState = current.memoizedState;
+      workInProgress2.updateQueue = current.updateQueue;
+      pendingProps = current.dependencies;
+      workInProgress2.dependencies = null === pendingProps ? null : { lanes: pendingProps.lanes, firstContext: pendingProps.firstContext };
+      workInProgress2.sibling = current.sibling;
+      workInProgress2.index = current.index;
+      workInProgress2.ref = current.ref;
+      workInProgress2.refCleanup = current.refCleanup;
+      return workInProgress2;
+    }
+    function resetWorkInProgress(workInProgress2, renderLanes2) {
+      workInProgress2.flags &= 1206910978;
+      var current = workInProgress2.alternate;
+      null === current ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current.childLanes, workInProgress2.lanes = current.lanes, workInProgress2.child = current.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current.memoizedProps, workInProgress2.memoizedState = current.memoizedState, workInProgress2.updateQueue = current.updateQueue, workInProgress2.type = current.type, renderLanes2 = current.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
+        lanes: renderLanes2.lanes,
+        firstContext: renderLanes2.firstContext
+      });
+      return workInProgress2;
+    }
+    function createFiberFromTypeAndProps(type, key, pendingProps, owner, mode, lanes) {
+      var fiberTag = 0;
+      owner = type;
+      if ("function" === typeof owner) shouldConstruct(owner) && (fiberTag = 1);
+      else if ("string" === typeof owner)
+        fiberTag = isHostHoistableType(
+          type,
+          pendingProps,
+          contextStackCursor.current
+        ) ? 26 : "html" === type || "head" === type || "body" === type ? 27 : 5;
+      else
+        a: switch (owner) {
+          case REACT_ACTIVITY_TYPE:
+            return type = createFiberImplClass(31, pendingProps, key, mode), type.elementType = REACT_ACTIVITY_TYPE, type.lanes = lanes, type;
+          case REACT_FRAGMENT_TYPE:
+            return createFiberFromFragment(pendingProps.children, mode, lanes, key);
+          case REACT_STRICT_MODE_TYPE:
+            fiberTag = 8;
+            mode |= 24;
+            break;
+          case REACT_PROFILER_TYPE:
+            return type = createFiberImplClass(12, pendingProps, key, mode | 2), type.elementType = REACT_PROFILER_TYPE, type.lanes = lanes, type;
+          case REACT_SUSPENSE_TYPE:
+            return type = createFiberImplClass(13, pendingProps, key, mode), type.elementType = REACT_SUSPENSE_TYPE, type.lanes = lanes, type;
+          case REACT_SUSPENSE_LIST_TYPE:
+            return type = createFiberImplClass(19, pendingProps, key, mode), type.elementType = REACT_SUSPENSE_LIST_TYPE, type.lanes = lanes, type;
+          case REACT_LEGACY_HIDDEN_TYPE:
+          case REACT_VIEW_TRANSITION_TYPE:
+            return type = mode | 32, type = createFiberImplClass(30, pendingProps, key, type), type.elementType = REACT_VIEW_TRANSITION_TYPE, type.lanes = lanes, type.stateNode = {
+              autoName: null,
+              paired: null,
+              clones: null,
+              ref: null
+            }, type;
+          default:
+            if ("object" === typeof owner && null !== owner)
+              switch (owner.$$typeof) {
+                case REACT_CONTEXT_TYPE:
+                  fiberTag = 10;
+                  break a;
+                case REACT_CONSUMER_TYPE:
+                  fiberTag = 9;
+                  break a;
+                case REACT_FORWARD_REF_TYPE:
+                  fiberTag = 11;
+                  break a;
+                case REACT_MEMO_TYPE:
+                  fiberTag = 14;
+                  break a;
+                case REACT_LAZY_TYPE:
+                  fiberTag = 16;
+                  owner = null;
+                  break a;
+              }
+            fiberTag = 29;
+            pendingProps = Error(
+              formatProdErrorMessage(130, null === type ? "null" : typeof type, "")
+            );
+            owner = null;
+        }
+      key = createFiberImplClass(fiberTag, pendingProps, key, mode);
+      key.elementType = type;
+      key.type = owner;
+      key.lanes = lanes;
+      return key;
+    }
+    function createFiberFromFragment(elements, mode, lanes, key) {
+      elements = createFiberImplClass(7, elements, key, mode);
+      elements.lanes = lanes;
+      return elements;
+    }
+    function createFiberFromText(content, mode, lanes) {
+      content = createFiberImplClass(6, content, null, mode);
+      content.lanes = lanes;
+      return content;
+    }
+    function createFiberFromDehydratedFragment(dehydratedNode) {
+      var fiber = createFiberImplClass(18, null, null, 0);
+      fiber.stateNode = dehydratedNode;
+      return fiber;
+    }
+    function createFiberFromPortal(portal, mode, lanes) {
+      mode = createFiberImplClass(
+        4,
+        null !== portal.children ? portal.children : [],
+        portal.key,
+        mode
+      );
+      mode.lanes = lanes;
+      mode.stateNode = {
+        containerInfo: portal.containerInfo,
+        pendingChildren: null,
+        implementation: portal.implementation
+      };
+      return mode;
+    }
+    var CapturedStacks = /* @__PURE__ */ new WeakMap();
+    function createCapturedValueAtFiber(value2, source) {
+      if ("object" === typeof value2 && null !== value2) {
+        var existing = CapturedStacks.get(value2);
+        if (void 0 !== existing) return existing;
+        source = {
+          value: value2,
+          source,
+          stack: getStackByFiberInDevAndProd(source)
+        };
+        CapturedStacks.set(value2, source);
+        return source;
+      }
+      return {
+        value: value2,
+        source,
+        stack: getStackByFiberInDevAndProd(source)
+      };
+    }
+    var forkStack = [];
+    var forkStackIndex = 0;
+    var treeForkProvider = null;
+    var treeForkCount = 0;
+    var idStack = [];
+    var idStackIndex = 0;
+    var treeContextProvider = null;
+    var treeContextId = 1;
+    var treeContextOverflow = "";
+    function pushTreeFork(workInProgress2, totalChildren) {
+      forkStack[forkStackIndex++] = treeForkCount;
+      forkStack[forkStackIndex++] = treeForkProvider;
+      treeForkProvider = workInProgress2;
+      treeForkCount = totalChildren;
+    }
+    function pushTreeId(workInProgress2, totalChildren, index3) {
+      idStack[idStackIndex++] = treeContextId;
+      idStack[idStackIndex++] = treeContextOverflow;
+      idStack[idStackIndex++] = treeContextProvider;
+      treeContextProvider = workInProgress2;
+      var baseIdWithLeadingBit = treeContextId;
+      workInProgress2 = treeContextOverflow;
+      var baseLength = 32 - clz32(baseIdWithLeadingBit) - 1;
+      baseIdWithLeadingBit &= ~(1 << baseLength);
+      index3 += 1;
+      var length = 32 - clz32(totalChildren) + baseLength;
+      if (30 < length) {
+        var numberOfOverflowBits = baseLength - baseLength % 5;
+        length = (baseIdWithLeadingBit & (1 << numberOfOverflowBits) - 1).toString(32);
+        baseIdWithLeadingBit >>= numberOfOverflowBits;
+        baseLength -= numberOfOverflowBits;
+        treeContextId = 1 << 32 - clz32(totalChildren) + baseLength | index3 << baseLength | baseIdWithLeadingBit;
+        treeContextOverflow = length + workInProgress2;
+      } else
+        treeContextId = 1 << length | index3 << baseLength | baseIdWithLeadingBit, treeContextOverflow = workInProgress2;
+    }
+    function pushMaterializedTreeId(workInProgress2) {
+      null !== workInProgress2.return && (pushTreeFork(workInProgress2, 1), pushTreeId(workInProgress2, 1, 0));
+    }
+    function popTreeContext(workInProgress2) {
+      for (; workInProgress2 === treeForkProvider; )
+        treeForkProvider = forkStack[--forkStackIndex], forkStack[forkStackIndex] = null, treeForkCount = forkStack[--forkStackIndex], forkStack[forkStackIndex] = null;
+      for (; workInProgress2 === treeContextProvider; )
+        treeContextProvider = idStack[--idStackIndex], idStack[idStackIndex] = null, treeContextOverflow = idStack[--idStackIndex], idStack[idStackIndex] = null, treeContextId = idStack[--idStackIndex], idStack[idStackIndex] = null;
+    }
+    function restoreSuspendedTreeContext(workInProgress2, suspendedContext) {
+      idStack[idStackIndex++] = treeContextId;
+      idStack[idStackIndex++] = treeContextOverflow;
+      idStack[idStackIndex++] = treeContextProvider;
+      treeContextId = suspendedContext.id;
+      treeContextOverflow = suspendedContext.overflow;
+      treeContextProvider = workInProgress2;
+    }
+    var hydrationParentFiber = null;
+    var nextHydratableInstance = null;
+    var isHydrating = false;
+    var hydrationErrors = null;
+    var rootOrSingletonContext = false;
+    var HydrationMismatchException = Error(formatProdErrorMessage(519));
+    function throwOnHydrationMismatch(fiber) {
+      var error = Error(
+        formatProdErrorMessage(
+          418,
+          1 < arguments.length && void 0 !== arguments[1] && arguments[1] ? "text" : "HTML",
+          ""
+        )
+      );
+      queueHydrationError(createCapturedValueAtFiber(error, fiber));
+      throw HydrationMismatchException;
+    }
+    function prepareToHydrateHostInstance(fiber) {
+      var instance = fiber.stateNode, type = fiber.type, props = fiber.memoizedProps;
+      instance[internalInstanceKey] = fiber;
+      instance[internalPropsKey] = props;
+      switch (type) {
+        case "dialog":
+          listenToNonDelegatedEvent("cancel", instance);
+          listenToNonDelegatedEvent("close", instance);
+          break;
+        case "iframe":
+        case "object":
+        case "embed":
+          listenToNonDelegatedEvent("load", instance);
+          break;
+        case "video":
+        case "audio":
+          for (type = 0; type < mediaEventTypes.length; type++)
+            listenToNonDelegatedEvent(mediaEventTypes[type], instance);
+          break;
+        case "source":
+          listenToNonDelegatedEvent("error", instance);
+          break;
+        case "img":
+        case "image":
+        case "link":
+          listenToNonDelegatedEvent("error", instance);
+          listenToNonDelegatedEvent("load", instance);
+          break;
+        case "details":
+          listenToNonDelegatedEvent("toggle", instance);
+          break;
+        case "input":
+          listenToNonDelegatedEvent("invalid", instance);
+          initInput(
+            instance,
+            props.value,
+            props.defaultValue,
+            props.checked,
+            props.defaultChecked,
+            props.type,
+            props.name,
+            true
+          );
+          break;
+        case "select":
+          listenToNonDelegatedEvent("invalid", instance);
+          break;
+        case "textarea":
+          listenToNonDelegatedEvent("invalid", instance), initTextarea(instance, props.value, props.defaultValue, props.children);
+      }
+      type = props.children;
+      "string" !== typeof type && "number" !== typeof type && "bigint" !== typeof type || instance.textContent === "" + type || true === props.suppressHydrationWarning || checkForUnmatchedText(instance.textContent, type) ? (null != props.popover && (listenToNonDelegatedEvent("beforetoggle", instance), listenToNonDelegatedEvent("toggle", instance)), null != props.onScroll && listenToNonDelegatedEvent("scroll", instance), null != props.onScrollEnd && listenToNonDelegatedEvent("scrollend", instance), null != props.onClick && (instance.onclick = noop$1), instance = true) : instance = false;
+      instance || throwOnHydrationMismatch(fiber, true);
+    }
+    function popToNextHostParent(fiber) {
+      for (hydrationParentFiber = fiber.return; hydrationParentFiber; )
+        switch (hydrationParentFiber.tag) {
+          case 5:
+          case 31:
+          case 13:
+            rootOrSingletonContext = false;
+            return;
+          case 27:
+          case 3:
+            rootOrSingletonContext = true;
+            return;
+          default:
+            hydrationParentFiber = hydrationParentFiber.return;
+        }
+    }
+    function popHydrationState(fiber) {
+      if (fiber !== hydrationParentFiber) return false;
+      if (!isHydrating) return popToNextHostParent(fiber), isHydrating = true, false;
+      var tag = fiber.tag, JSCompiler_temp;
+      if (JSCompiler_temp = 3 !== tag && 27 !== tag) {
+        if (JSCompiler_temp = 5 === tag)
+          JSCompiler_temp = fiber.type, JSCompiler_temp = !("form" !== JSCompiler_temp && "button" !== JSCompiler_temp) || shouldSetTextContent(fiber.type, fiber.memoizedProps);
+        JSCompiler_temp = !JSCompiler_temp;
+      }
+      JSCompiler_temp && nextHydratableInstance && throwOnHydrationMismatch(fiber);
+      popToNextHostParent(fiber);
+      if (13 === tag) {
+        fiber = fiber.memoizedState;
+        fiber = null !== fiber ? fiber.dehydrated : null;
+        if (!fiber) throw Error(formatProdErrorMessage(317));
+        nextHydratableInstance = getNextHydratableInstanceAfterHydrationBoundary(fiber);
+      } else if (31 === tag) {
+        fiber = fiber.memoizedState;
+        fiber = null !== fiber ? fiber.dehydrated : null;
+        if (!fiber) throw Error(formatProdErrorMessage(317));
+        nextHydratableInstance = getNextHydratableInstanceAfterHydrationBoundary(fiber);
+      } else
+        27 === tag ? (tag = nextHydratableInstance, isSingletonScope(fiber.type) ? (fiber = previousHydratableOnEnteringScopedSingleton, previousHydratableOnEnteringScopedSingleton = null, nextHydratableInstance = fiber) : nextHydratableInstance = tag) : nextHydratableInstance = hydrationParentFiber ? getNextHydratable(fiber.stateNode.nextSibling) : null;
+      return true;
+    }
+    function resetHydrationState() {
+      nextHydratableInstance = hydrationParentFiber = null;
+      isHydrating = false;
+    }
+    function upgradeHydrationErrorsToRecoverable() {
+      var queuedErrors = hydrationErrors;
+      null !== queuedErrors && (null === workInProgressRootRecoverableErrors ? workInProgressRootRecoverableErrors = queuedErrors : workInProgressRootRecoverableErrors.push.apply(
+        workInProgressRootRecoverableErrors,
+        queuedErrors
+      ), hydrationErrors = null);
+      return queuedErrors;
+    }
+    function queueHydrationError(error) {
+      null === hydrationErrors ? hydrationErrors = [error] : hydrationErrors.push(error);
+    }
+    var valueCursor = createCursor(null);
+    var currentlyRenderingFiber$1 = null;
+    var lastContextDependency = null;
+    function pushProvider(providerFiber, context, nextValue) {
+      push2(valueCursor, context._currentValue);
+      context._currentValue = nextValue;
+    }
+    function popProvider(context) {
+      context._currentValue = valueCursor.current;
+      pop(valueCursor);
+    }
+    function scheduleContextWorkOnParentPath(parent, renderLanes2, propagationRoot) {
+      for (; null !== parent; ) {
+        var alternate = parent.alternate;
+        (parent.childLanes & renderLanes2) !== renderLanes2 ? (parent.childLanes |= renderLanes2, null !== alternate && (alternate.childLanes |= renderLanes2)) : null !== alternate && (alternate.childLanes & renderLanes2) !== renderLanes2 && (alternate.childLanes |= renderLanes2);
+        if (parent === propagationRoot) break;
+        parent = parent.return;
+      }
+    }
+    function propagateContextChanges(workInProgress2, contexts, renderLanes2, forcePropagateEntireTree) {
+      var fiber = workInProgress2.child;
+      null !== fiber && (fiber.return = workInProgress2);
+      for (; null !== fiber; ) {
+        var list = fiber.dependencies;
+        if (null !== list) {
+          var nextFiber = fiber.child;
+          list = list.firstContext;
+          a: for (; null !== list; ) {
+            var dependency = list;
+            list = fiber;
+            for (var i = 0; i < contexts.length; i++)
+              if (dependency.context === contexts[i]) {
+                list.lanes |= renderLanes2;
+                dependency = list.alternate;
+                null !== dependency && (dependency.lanes |= renderLanes2);
+                scheduleContextWorkOnParentPath(
+                  list.return,
+                  renderLanes2,
+                  workInProgress2
+                );
+                forcePropagateEntireTree || (nextFiber = null);
+                break a;
+              }
+            list = dependency.next;
+          }
+        } else if (18 === fiber.tag) {
+          nextFiber = fiber.return;
+          if (null === nextFiber) throw Error(formatProdErrorMessage(341));
+          nextFiber.lanes |= renderLanes2;
+          list = nextFiber.alternate;
+          null !== list && (list.lanes |= renderLanes2);
+          scheduleContextWorkOnParentPath(nextFiber, renderLanes2, workInProgress2);
+          nextFiber = null;
+        } else
+          13 === fiber.tag && null !== fiber.memoizedState && null === fiber.memoizedState.dehydrated ? (fiber.lanes |= renderLanes2, nextFiber = fiber.alternate, null !== nextFiber && (nextFiber.lanes |= renderLanes2), scheduleContextWorkOnParentPath(
+            fiber.return,
+            renderLanes2,
+            workInProgress2
+          ), nextFiber = fiber.child, nextFiber = null !== nextFiber ? nextFiber.sibling : null) : nextFiber = fiber.child;
+        if (null !== nextFiber) nextFiber.return = fiber;
+        else
+          for (nextFiber = fiber; null !== nextFiber; ) {
+            if (nextFiber === workInProgress2) {
+              nextFiber = null;
+              break;
+            }
+            fiber = nextFiber.sibling;
+            if (null !== fiber) {
+              fiber.return = nextFiber.return;
+              nextFiber = fiber;
+              break;
+            }
+            nextFiber = nextFiber.return;
+          }
+        fiber = nextFiber;
+      }
+    }
+    function propagateParentContextChanges(current, workInProgress2, renderLanes2, forcePropagateEntireTree) {
+      current = null;
+      for (var parent = workInProgress2, isInsidePropagationBailout = false; null !== parent; ) {
+        if (!isInsidePropagationBailout) {
+          if (0 !== (parent.flags & 524288)) isInsidePropagationBailout = true;
+          else if (0 !== (parent.flags & 262144)) break;
+        }
+        if (10 === parent.tag) {
+          var currentParent = parent.alternate;
+          if (null === currentParent) throw Error(formatProdErrorMessage(387));
+          currentParent = currentParent.memoizedProps;
+          if (null !== currentParent) {
+            var context = parent.type;
+            objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context) : current = [context]);
+          }
+        } else if (parent === hostTransitionProviderCursor.current) {
+          currentParent = parent.alternate;
+          if (null === currentParent) throw Error(formatProdErrorMessage(387));
+          currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current ? current.push(HostTransitionContext) : current = [HostTransitionContext]);
+        }
+        parent = parent.return;
+      }
+      null !== current && propagateContextChanges(
+        workInProgress2,
+        current,
+        renderLanes2,
+        forcePropagateEntireTree
+      );
+      workInProgress2.flags |= 262144;
+      return null !== current;
+    }
+    function checkIfContextChanged(currentDependencies) {
+      for (currentDependencies = currentDependencies.firstContext; null !== currentDependencies; ) {
+        if (!objectIs(
+          currentDependencies.context._currentValue,
+          currentDependencies.memoizedValue
+        ))
+          return true;
+        currentDependencies = currentDependencies.next;
+      }
+      return false;
+    }
+    function prepareToReadContext(workInProgress2) {
+      currentlyRenderingFiber$1 = workInProgress2;
+      lastContextDependency = null;
+      workInProgress2 = workInProgress2.dependencies;
+      null !== workInProgress2 && (workInProgress2.firstContext = null);
+    }
+    function readContext(context) {
+      return readContextForConsumer(currentlyRenderingFiber$1, context);
+    }
+    function readContextDuringReconciliation(consumer, context) {
+      null === currentlyRenderingFiber$1 && prepareToReadContext(consumer);
+      return readContextForConsumer(consumer, context);
+    }
+    function readContextForConsumer(consumer, context) {
+      var value2 = context._currentValue;
+      context = { context, memoizedValue: value2, next: null };
+      if (null === lastContextDependency) {
+        if (null === consumer) throw Error(formatProdErrorMessage(308));
+        lastContextDependency = context;
+        consumer.dependencies = { lanes: 0, firstContext: context };
+        consumer.flags |= 524288;
+      } else lastContextDependency = lastContextDependency.next = context;
+      return value2;
+    }
+    var AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
+      var listeners2 = [], signal = this.signal = {
+        aborted: false,
+        addEventListener: function(type, listener) {
+          listeners2.push(listener);
+        }
+      };
+      this.abort = function() {
+        signal.aborted = true;
+        listeners2.forEach(function(listener) {
+          return listener();
+        });
+      };
+    };
+    var scheduleCallback$2 = Scheduler.unstable_scheduleCallback;
+    var NormalPriority = Scheduler.unstable_NormalPriority;
+    var CacheContext = {
+      $$typeof: REACT_CONTEXT_TYPE,
+      Consumer: null,
+      Provider: null,
+      _currentValue: null,
+      _currentValue2: null,
+      _threadCount: 0
+    };
+    function createCache() {
+      return {
+        controller: new AbortControllerLocal(),
+        data: /* @__PURE__ */ new Map(),
+        refCount: 0
+      };
+    }
+    function releaseCache(cache2) {
+      cache2.refCount--;
+      0 === cache2.refCount && scheduleCallback$2(NormalPriority, function() {
+        cache2.controller.abort();
+      });
+    }
+    function queueTransitionTypes(root3, transitionTypes) {
+      if (0 !== (root3.pendingLanes & 4194048)) {
+        var queued = root3.transitionTypes;
+        null === queued && (queued = root3.transitionTypes = []);
+        for (root3 = 0; root3 < transitionTypes.length; root3++) {
+          var transitionType = transitionTypes[root3];
+          -1 === queued.indexOf(transitionType) && queued.push(transitionType);
+        }
+      }
+    }
+    var entangledTransitionTypes = null;
+    function claimQueuedTransitionTypes(root3) {
+      var claimed = root3.transitionTypes;
+      root3.transitionTypes = null;
+      return claimed;
+    }
+    var currentEntangledListeners = null;
+    var currentEntangledPendingCount = 0;
+    var currentEntangledLane = 0;
+    var currentEntangledActionThenable = null;
+    function entangleAsyncAction(transition2, thenable) {
+      if (null === currentEntangledListeners) {
+        var entangledListeners = currentEntangledListeners = [];
+        currentEntangledPendingCount = 0;
+        currentEntangledLane = requestTransitionLane();
+        currentEntangledActionThenable = {
+          status: "pending",
+          value: void 0,
+          then: function(resolve) {
+            entangledListeners.push(resolve);
+          }
+        };
+      }
+      currentEntangledPendingCount++;
+      thenable.then(pingEngtangledActionScope, pingEngtangledActionScope);
+      return thenable;
+    }
+    function pingEngtangledActionScope() {
+      if (0 === --currentEntangledPendingCount && (entangledTransitionTypes = null, null !== currentEntangledListeners)) {
+        null !== currentEntangledActionThenable && (currentEntangledActionThenable.status = "fulfilled");
+        var listeners2 = currentEntangledListeners;
+        currentEntangledListeners = null;
+        currentEntangledLane = 0;
+        currentEntangledActionThenable = null;
+        for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])();
+      }
+    }
+    function chainThenableValue(thenable, result) {
+      var listeners2 = [], thenableWithOverride = {
+        status: "pending",
+        value: null,
+        reason: null,
+        then: function(resolve) {
+          listeners2.push(resolve);
+        }
+      };
+      thenable.then(
+        function() {
+          thenableWithOverride.status = "fulfilled";
+          thenableWithOverride.value = result;
+          for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])(result);
+        },
+        function(error) {
+          thenableWithOverride.status = "rejected";
+          thenableWithOverride.reason = error;
+          for (error = 0; error < listeners2.length; error++)
+            (0, listeners2[error])(void 0);
+        }
+      );
+      return thenableWithOverride;
+    }
+    var prevOnStartTransitionFinish = ReactSharedInternals.S;
+    ReactSharedInternals.S = function(transition2, returnValue) {
+      globalMostRecentTransitionTime = now3();
+      "object" === typeof returnValue && null !== returnValue && "function" === typeof returnValue.then && entangleAsyncAction(transition2, returnValue);
+      if (null !== entangledTransitionTypes)
+        for (var root$28 = firstScheduledRoot; null !== root$28; )
+          queueTransitionTypes(root$28, entangledTransitionTypes), root$28 = root$28.next;
+      root$28 = transition2.types;
+      if (null !== root$28) {
+        for (var root$29 = firstScheduledRoot; null !== root$29; )
+          queueTransitionTypes(root$29, root$28), root$29 = root$29.next;
+        if (0 !== currentEntangledLane) {
+          root$29 = entangledTransitionTypes;
+          null === root$29 && (root$29 = entangledTransitionTypes = []);
+          for (var i = 0; i < root$28.length; i++) {
+            var transitionType = root$28[i];
+            -1 === root$29.indexOf(transitionType) && root$29.push(transitionType);
+          }
+        }
+      }
+      null !== prevOnStartTransitionFinish && prevOnStartTransitionFinish(transition2, returnValue);
+    };
+    var resumedCache = createCursor(null);
+    function peekCacheFromPool() {
+      var cacheResumedFromPreviousRender = resumedCache.current;
+      return null !== cacheResumedFromPreviousRender ? cacheResumedFromPreviousRender : workInProgressRoot.pooledCache;
+    }
+    function pushTransition(offscreenWorkInProgress, prevCachePool) {
+      null === prevCachePool ? push2(resumedCache, resumedCache.current) : push2(resumedCache, prevCachePool.pool);
+    }
+    function getSuspendedCache() {
+      var cacheFromPool = peekCacheFromPool();
+      return null === cacheFromPool ? null : { parent: CacheContext._currentValue, pool: cacheFromPool };
+    }
+    var SuspenseException = Error(formatProdErrorMessage(460));
+    var SuspenseyCommitException = Error(formatProdErrorMessage(474));
+    var SuspenseActionException = Error(formatProdErrorMessage(542));
+    var noopSuspenseyCommitThenable = { then: function() {
+    } };
+    function isThenableResolved(thenable) {
+      thenable = thenable.status;
+      return "fulfilled" === thenable || "rejected" === thenable;
+    }
+    function trackUsedThenable(thenableState2, thenable, index3) {
+      index3 = thenableState2[index3];
+      void 0 === index3 ? thenableState2.push(thenable) : index3 !== thenable && (thenable.then(noop$1, noop$1), thenable = index3);
+      switch (thenable.status) {
+        case "fulfilled":
+          return thenable.value;
+        case "rejected":
+          thenableState2 = thenable.reason;
+          checkIfUseWrappedInAsyncCatch(thenableState2);
+          if (void 0 === thenableState2 && !("reason" in thenable))
+            throw Error(formatProdErrorMessage(600));
+          throw thenableState2;
+        default:
+          if ("string" === typeof thenable.status) thenable.then(noop$1, noop$1);
+          else {
+            thenableState2 = workInProgressRoot;
+            if (null !== thenableState2 && 100 < thenableState2.shellSuspendCounter)
+              throw Error(formatProdErrorMessage(482));
+            thenableState2 = thenable;
+            thenableState2.status = "pending";
+            thenableState2.then(
+              function(fulfilledValue) {
+                if ("pending" === thenable.status) {
+                  var fulfilledThenable = thenable;
+                  fulfilledThenable.status = "fulfilled";
+                  fulfilledThenable.value = fulfilledValue;
+                }
+              },
+              function(error) {
+                if ("pending" === thenable.status) {
+                  var rejectedThenable = thenable;
+                  rejectedThenable.status = "rejected";
+                  rejectedThenable.reason = error;
+                }
+              }
+            );
+          }
+          switch (thenable.status) {
+            case "fulfilled":
+              return thenable.value;
+            case "rejected":
+              throw thenableState2 = thenable.reason, checkIfUseWrappedInAsyncCatch(thenableState2), thenableState2;
+          }
+          suspendedThenable = thenable;
+          throw SuspenseException;
+      }
+    }
+    function resolveLazy(lazyType) {
+      try {
+        var init2 = lazyType._init;
+        return init2(lazyType._payload);
+      } catch (x) {
+        if (null !== x && "object" === typeof x && "function" === typeof x.then)
+          throw suspendedThenable = x, SuspenseException;
+        throw x;
+      }
+    }
+    var suspendedThenable = null;
+    function getSuspendedThenable() {
+      if (null === suspendedThenable) throw Error(formatProdErrorMessage(459));
+      var thenable = suspendedThenable;
+      suspendedThenable = null;
+      return thenable;
+    }
+    function checkIfUseWrappedInAsyncCatch(rejectedReason) {
+      if (rejectedReason === SuspenseException || rejectedReason === SuspenseActionException)
+        throw Error(formatProdErrorMessage(483));
+    }
+    var thenableState$1 = null;
+    var thenableIndexCounter$1 = 0;
+    function unwrapThenable(thenable) {
+      var index3 = thenableIndexCounter$1;
+      thenableIndexCounter$1 += 1;
+      null === thenableState$1 && (thenableState$1 = []);
+      return trackUsedThenable(thenableState$1, thenable, index3);
+    }
+    function coerceRef(workInProgress2, element) {
+      element = element.props.ref;
+      workInProgress2.ref = void 0 !== element ? element : null;
+    }
+    function throwOnInvalidObjectTypeImpl(returnFiber, newChild) {
+      if (newChild.$$typeof === REACT_LEGACY_ELEMENT_TYPE)
+        throw Error(formatProdErrorMessage(525));
+      returnFiber = Object.prototype.toString.call(newChild);
+      throw Error(
+        formatProdErrorMessage(
+          31,
+          "[object Object]" === returnFiber ? "object with keys {" + Object.keys(newChild).join(", ") + "}" : returnFiber
+        )
+      );
+    }
+    function createChildReconciler(shouldTrackSideEffects) {
+      function deleteChild(returnFiber, childToDelete) {
+        if (shouldTrackSideEffects) {
+          var deletions = returnFiber.deletions;
+          null === deletions ? (returnFiber.deletions = [childToDelete], returnFiber.flags |= 16) : deletions.push(childToDelete);
+        }
+      }
+      function deleteRemainingChildren(returnFiber, currentFirstChild) {
+        if (!shouldTrackSideEffects) return null;
+        for (; null !== currentFirstChild; )
+          deleteChild(returnFiber, currentFirstChild), currentFirstChild = currentFirstChild.sibling;
+        return null;
+      }
+      function mapRemainingChildren(currentFirstChild) {
+        for (var existingChildren = /* @__PURE__ */ new Map(); null !== currentFirstChild; )
+          null === currentFirstChild.key ? existingChildren.set(currentFirstChild.index, currentFirstChild) : existingChildren.set(currentFirstChild.key, currentFirstChild), currentFirstChild = currentFirstChild.sibling;
+        return existingChildren;
+      }
+      function useFiber(fiber, pendingProps) {
+        fiber = createWorkInProgress(fiber, pendingProps);
+        fiber.index = 0;
+        fiber.sibling = null;
+        return fiber;
+      }
+      function placeChild(newFiber, lastPlacedIndex, newIndex) {
+        newFiber.index = newIndex;
+        if (!shouldTrackSideEffects)
+          return newFiber.flags |= 1048576, lastPlacedIndex;
+        newIndex = newFiber.alternate;
+        if (null !== newIndex)
+          return newIndex = newIndex.index, newIndex < lastPlacedIndex ? (newFiber.flags |= 2, lastPlacedIndex) : newIndex;
+        newFiber.flags |= 134217730;
+        return lastPlacedIndex;
+      }
+      function placeSingleChild(newFiber) {
+        shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 134217730);
+        return newFiber;
+      }
+      function updateTextNode(returnFiber, current, textContent, lanes) {
+        if (null === current || 6 !== current.tag)
+          return current = createFiberFromText(textContent, returnFiber.mode, lanes), current.return = returnFiber, current;
+        current = useFiber(current, textContent);
+        current.return = returnFiber;
+        return current;
+      }
+      function updateElement(returnFiber, current, element, lanes) {
+        var elementType = element.type;
+        if (elementType === REACT_FRAGMENT_TYPE)
+          return returnFiber = updateFragment(
+            returnFiber,
+            current,
+            element.props.children,
+            lanes,
+            element.key
+          ), coerceRef(returnFiber, element), returnFiber;
+        if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type))
+          return current = useFiber(current, element.props), coerceRef(current, element), current.return = returnFiber, current;
+        current = createFiberFromTypeAndProps(
+          element.type,
+          element.key,
+          element.props,
+          null,
+          returnFiber.mode,
+          lanes
+        );
+        coerceRef(current, element);
+        current.return = returnFiber;
+        return current;
+      }
+      function updatePortal(returnFiber, current, portal, lanes) {
+        if (null === current || 4 !== current.tag || current.stateNode.containerInfo !== portal.containerInfo || current.stateNode.implementation !== portal.implementation)
+          return current = createFiberFromPortal(portal, returnFiber.mode, lanes), current.return = returnFiber, current;
+        current = useFiber(current, portal.children || []);
+        current.return = returnFiber;
+        return current;
+      }
+      function updateFragment(returnFiber, current, fragment, lanes, key) {
+        if (null === current || 7 !== current.tag)
+          return current = createFiberFromFragment(
+            fragment,
+            returnFiber.mode,
+            lanes,
+            key
+          ), current.return = returnFiber, current;
+        current = useFiber(current, fragment);
+        current.return = returnFiber;
+        return current;
+      }
+      function createChild(returnFiber, newChild, lanes) {
+        if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
+          return newChild = createFiberFromText(
+            "" + newChild,
+            returnFiber.mode,
+            lanes
+          ), newChild.return = returnFiber, newChild;
+        if ("object" === typeof newChild && null !== newChild) {
+          switch (newChild.$$typeof) {
+            case REACT_ELEMENT_TYPE:
+              return lanes = createFiberFromTypeAndProps(
+                newChild.type,
+                newChild.key,
+                newChild.props,
+                null,
+                returnFiber.mode,
+                lanes
+              ), coerceRef(lanes, newChild), lanes.return = returnFiber, lanes;
+            case REACT_PORTAL_TYPE:
+              return newChild = createFiberFromPortal(
+                newChild,
+                returnFiber.mode,
+                lanes
+              ), newChild.return = returnFiber, newChild;
+            case REACT_LAZY_TYPE:
+              return newChild = resolveLazy(newChild), createChild(returnFiber, newChild, lanes);
+          }
+          if (isArrayImpl(newChild) || getIteratorFn(newChild))
+            return newChild = createFiberFromFragment(
+              newChild,
+              returnFiber.mode,
+              lanes,
+              null
+            ), newChild.return = returnFiber, newChild;
+          if ("function" === typeof newChild.then)
+            return createChild(returnFiber, unwrapThenable(newChild), lanes);
+          if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+            return createChild(
+              returnFiber,
+              readContextDuringReconciliation(returnFiber, newChild),
+              lanes
+            );
+          throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+        }
+        return null;
+      }
+      function updateSlot(returnFiber, oldFiber, newChild, lanes) {
+        var key = null !== oldFiber ? oldFiber.key : null;
+        if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
+          return null !== key ? null : updateTextNode(returnFiber, oldFiber, "" + newChild, lanes);
+        if ("object" === typeof newChild && null !== newChild) {
+          switch (newChild.$$typeof) {
+            case REACT_ELEMENT_TYPE:
+              return newChild.key === key ? updateElement(returnFiber, oldFiber, newChild, lanes) : null;
+            case REACT_PORTAL_TYPE:
+              return newChild.key === key ? updatePortal(returnFiber, oldFiber, newChild, lanes) : null;
+            case REACT_LAZY_TYPE:
+              return newChild = resolveLazy(newChild), updateSlot(returnFiber, oldFiber, newChild, lanes);
+          }
+          if (isArrayImpl(newChild) || getIteratorFn(newChild))
+            return null !== key ? null : updateFragment(returnFiber, oldFiber, newChild, lanes, null);
+          if ("function" === typeof newChild.then)
+            return updateSlot(
+              returnFiber,
+              oldFiber,
+              unwrapThenable(newChild),
+              lanes
+            );
+          if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+            return updateSlot(
+              returnFiber,
+              oldFiber,
+              readContextDuringReconciliation(returnFiber, newChild),
+              lanes
+            );
+          throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+        }
+        return null;
+      }
+      function updateFromMap(existingChildren, returnFiber, newIdx, newChild, lanes) {
+        if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
+          return existingChildren = existingChildren.get(newIdx) || null, updateTextNode(returnFiber, existingChildren, "" + newChild, lanes);
+        if ("object" === typeof newChild && null !== newChild) {
+          switch (newChild.$$typeof) {
+            case REACT_ELEMENT_TYPE:
+              return existingChildren = existingChildren.get(
+                null === newChild.key ? newIdx : newChild.key
+              ) || null, updateElement(returnFiber, existingChildren, newChild, lanes);
+            case REACT_PORTAL_TYPE:
+              return existingChildren = existingChildren.get(
+                null === newChild.key ? newIdx : newChild.key
+              ) || null, updatePortal(returnFiber, existingChildren, newChild, lanes);
+            case REACT_LAZY_TYPE:
+              return newChild = resolveLazy(newChild), updateFromMap(
+                existingChildren,
+                returnFiber,
+                newIdx,
+                newChild,
+                lanes
+              );
+          }
+          if (isArrayImpl(newChild) || getIteratorFn(newChild))
+            return existingChildren = existingChildren.get(newIdx) || null, updateFragment(returnFiber, existingChildren, newChild, lanes, null);
+          if ("function" === typeof newChild.then)
+            return updateFromMap(
+              existingChildren,
+              returnFiber,
+              newIdx,
+              unwrapThenable(newChild),
+              lanes
+            );
+          if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+            return updateFromMap(
+              existingChildren,
+              returnFiber,
+              newIdx,
+              readContextDuringReconciliation(returnFiber, newChild),
+              lanes
+            );
+          throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+        }
+        return null;
+      }
+      function reconcileChildrenArray(returnFiber, currentFirstChild, newChildren, lanes) {
+        for (var resultingFirstChild = null, previousNewFiber = null, oldFiber = currentFirstChild, newIdx = currentFirstChild = 0, nextOldFiber = null; null !== oldFiber && newIdx < newChildren.length; newIdx++) {
+          oldFiber.index > newIdx ? (nextOldFiber = oldFiber, oldFiber = null) : nextOldFiber = oldFiber.sibling;
+          var newFiber = updateSlot(
+            returnFiber,
+            oldFiber,
+            newChildren[newIdx],
+            lanes
+          );
+          if (null === newFiber) {
+            null === oldFiber && (oldFiber = nextOldFiber);
+            break;
+          }
+          shouldTrackSideEffects && oldFiber && null === newFiber.alternate && deleteChild(returnFiber, oldFiber);
+          currentFirstChild = placeChild(newFiber, currentFirstChild, newIdx);
+          null === previousNewFiber ? resultingFirstChild = newFiber : previousNewFiber.sibling = newFiber;
+          previousNewFiber = newFiber;
+          oldFiber = nextOldFiber;
+        }
+        if (newIdx === newChildren.length)
+          return deleteRemainingChildren(returnFiber, oldFiber), isHydrating && pushTreeFork(returnFiber, newIdx), resultingFirstChild;
+        if (null === oldFiber) {
+          for (; newIdx < newChildren.length; newIdx++)
+            oldFiber = createChild(returnFiber, newChildren[newIdx], lanes), null !== oldFiber && (currentFirstChild = placeChild(
+              oldFiber,
+              currentFirstChild,
+              newIdx
+            ), null === previousNewFiber ? resultingFirstChild = oldFiber : previousNewFiber.sibling = oldFiber, previousNewFiber = oldFiber);
+          isHydrating && pushTreeFork(returnFiber, newIdx);
+          return resultingFirstChild;
+        }
+        for (oldFiber = mapRemainingChildren(oldFiber); newIdx < newChildren.length; newIdx++)
+          nextOldFiber = updateFromMap(
+            oldFiber,
+            returnFiber,
+            newIdx,
+            newChildren[newIdx],
+            lanes
+          ), null !== nextOldFiber && (shouldTrackSideEffects && (newFiber = nextOldFiber.alternate, null !== newFiber && oldFiber.delete(null === newFiber.key ? newIdx : newFiber.key)), currentFirstChild = placeChild(
+            nextOldFiber,
+            currentFirstChild,
+            newIdx
+          ), null === previousNewFiber ? resultingFirstChild = nextOldFiber : previousNewFiber.sibling = nextOldFiber, previousNewFiber = nextOldFiber);
+        shouldTrackSideEffects && oldFiber.forEach(function(child) {
+          return deleteChild(returnFiber, child);
+        });
+        isHydrating && pushTreeFork(returnFiber, newIdx);
+        return resultingFirstChild;
+      }
+      function reconcileChildrenIterator(returnFiber, currentFirstChild, newChildren, lanes) {
+        if (null == newChildren) throw Error(formatProdErrorMessage(151));
+        for (var resultingFirstChild = null, previousNewFiber = null, oldFiber = currentFirstChild, newIdx = currentFirstChild = 0, nextOldFiber = null, step = newChildren.next(); null !== oldFiber && !step.done; newIdx++, step = newChildren.next()) {
+          oldFiber.index > newIdx ? (nextOldFiber = oldFiber, oldFiber = null) : nextOldFiber = oldFiber.sibling;
+          var newFiber = updateSlot(returnFiber, oldFiber, step.value, lanes);
+          if (null === newFiber) {
+            null === oldFiber && (oldFiber = nextOldFiber);
+            break;
+          }
+          shouldTrackSideEffects && oldFiber && null === newFiber.alternate && deleteChild(returnFiber, oldFiber);
+          currentFirstChild = placeChild(newFiber, currentFirstChild, newIdx);
+          null === previousNewFiber ? resultingFirstChild = newFiber : previousNewFiber.sibling = newFiber;
+          previousNewFiber = newFiber;
+          oldFiber = nextOldFiber;
+        }
+        if (step.done)
+          return deleteRemainingChildren(returnFiber, oldFiber), isHydrating && pushTreeFork(returnFiber, newIdx), resultingFirstChild;
+        if (null === oldFiber) {
+          for (; !step.done; newIdx++, step = newChildren.next())
+            step = createChild(returnFiber, step.value, lanes), null !== step && (currentFirstChild = placeChild(step, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step : previousNewFiber.sibling = step, previousNewFiber = step);
+          isHydrating && pushTreeFork(returnFiber, newIdx);
+          return resultingFirstChild;
+        }
+        for (oldFiber = mapRemainingChildren(oldFiber); !step.done; newIdx++, step = newChildren.next())
+          step = updateFromMap(oldFiber, returnFiber, newIdx, step.value, lanes), null !== step && (shouldTrackSideEffects && (nextOldFiber = step.alternate, null !== nextOldFiber && oldFiber.delete(
+            null === nextOldFiber.key ? newIdx : nextOldFiber.key
+          )), currentFirstChild = placeChild(step, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step : previousNewFiber.sibling = step, previousNewFiber = step);
+        shouldTrackSideEffects && oldFiber.forEach(function(child) {
+          return deleteChild(returnFiber, child);
+        });
+        isHydrating && pushTreeFork(returnFiber, newIdx);
+        return resultingFirstChild;
+      }
+      function reconcileChildFibersImpl(returnFiber, currentFirstChild, newChild, lanes) {
+        "object" === typeof newChild && null !== newChild && newChild.type === REACT_FRAGMENT_TYPE && null === newChild.key && void 0 === newChild.props.ref && (newChild = newChild.props.children);
+        if ("object" === typeof newChild && null !== newChild) {
+          switch (newChild.$$typeof) {
+            case REACT_ELEMENT_TYPE:
+              a: {
+                for (var key = newChild.key; null !== currentFirstChild; ) {
+                  if (currentFirstChild.key === key) {
+                    key = newChild.type;
+                    if (key === REACT_FRAGMENT_TYPE) {
+                      if (7 === currentFirstChild.tag) {
+                        deleteRemainingChildren(
+                          returnFiber,
+                          currentFirstChild.sibling
+                        );
+                        lanes = useFiber(
+                          currentFirstChild,
+                          newChild.props.children
+                        );
+                        coerceRef(lanes, newChild);
+                        lanes.return = returnFiber;
+                        returnFiber = lanes;
+                        break a;
+                      }
+                    } else if (currentFirstChild.elementType === key || "object" === typeof key && null !== key && key.$$typeof === REACT_LAZY_TYPE && resolveLazy(key) === currentFirstChild.type) {
+                      deleteRemainingChildren(
+                        returnFiber,
+                        currentFirstChild.sibling
+                      );
+                      lanes = useFiber(currentFirstChild, newChild.props);
+                      coerceRef(lanes, newChild);
+                      lanes.return = returnFiber;
+                      returnFiber = lanes;
+                      break a;
+                    }
+                    deleteRemainingChildren(returnFiber, currentFirstChild);
+                    break;
+                  } else deleteChild(returnFiber, currentFirstChild);
+                  currentFirstChild = currentFirstChild.sibling;
+                }
+                newChild.type === REACT_FRAGMENT_TYPE ? (lanes = createFiberFromFragment(
+                  newChild.props.children,
+                  returnFiber.mode,
+                  lanes,
+                  newChild.key
+                ), coerceRef(lanes, newChild), lanes.return = returnFiber, returnFiber = lanes) : (lanes = createFiberFromTypeAndProps(
+                  newChild.type,
+                  newChild.key,
+                  newChild.props,
+                  null,
+                  returnFiber.mode,
+                  lanes
+                ), coerceRef(lanes, newChild), lanes.return = returnFiber, returnFiber = lanes);
+              }
+              return placeSingleChild(returnFiber);
+            case REACT_PORTAL_TYPE:
+              a: {
+                for (key = newChild.key; null !== currentFirstChild; ) {
+                  if (currentFirstChild.key === key)
+                    if (4 === currentFirstChild.tag && currentFirstChild.stateNode.containerInfo === newChild.containerInfo && currentFirstChild.stateNode.implementation === newChild.implementation) {
+                      deleteRemainingChildren(
+                        returnFiber,
+                        currentFirstChild.sibling
+                      );
+                      lanes = useFiber(currentFirstChild, newChild.children || []);
+                      lanes.return = returnFiber;
+                      returnFiber = lanes;
+                      break a;
+                    } else {
+                      deleteRemainingChildren(returnFiber, currentFirstChild);
+                      break;
+                    }
+                  else deleteChild(returnFiber, currentFirstChild);
+                  currentFirstChild = currentFirstChild.sibling;
+                }
+                lanes = createFiberFromPortal(newChild, returnFiber.mode, lanes);
+                lanes.return = returnFiber;
+                returnFiber = lanes;
+              }
+              return placeSingleChild(returnFiber);
+            case REACT_LAZY_TYPE:
+              return newChild = resolveLazy(newChild), reconcileChildFibersImpl(
+                returnFiber,
+                currentFirstChild,
+                newChild,
+                lanes
+              );
+          }
+          if (isArrayImpl(newChild))
+            return reconcileChildrenArray(
+              returnFiber,
+              currentFirstChild,
+              newChild,
+              lanes
+            );
+          if (getIteratorFn(newChild)) {
+            key = getIteratorFn(newChild);
+            if ("function" !== typeof key) throw Error(formatProdErrorMessage(150));
+            newChild = key.call(newChild);
+            return reconcileChildrenIterator(
+              returnFiber,
+              currentFirstChild,
+              newChild,
+              lanes
+            );
+          }
+          if ("function" === typeof newChild.then)
+            return reconcileChildFibersImpl(
+              returnFiber,
+              currentFirstChild,
+              unwrapThenable(newChild),
+              lanes
+            );
+          if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+            return reconcileChildFibersImpl(
+              returnFiber,
+              currentFirstChild,
+              readContextDuringReconciliation(returnFiber, newChild),
+              lanes
+            );
+          throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+        }
+        return "string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild ? (newChild = "" + newChild, null !== currentFirstChild && 6 === currentFirstChild.tag ? (deleteRemainingChildren(returnFiber, currentFirstChild.sibling), lanes = useFiber(currentFirstChild, newChild), lanes.return = returnFiber, returnFiber = lanes) : (deleteRemainingChildren(returnFiber, currentFirstChild), lanes = createFiberFromText(newChild, returnFiber.mode, lanes), lanes.return = returnFiber, returnFiber = lanes), placeSingleChild(returnFiber)) : deleteRemainingChildren(returnFiber, currentFirstChild);
+      }
+      return function(returnFiber, currentFirstChild, newChild, lanes) {
+        try {
+          thenableIndexCounter$1 = 0;
+          var firstChildFiber = reconcileChildFibersImpl(
+            returnFiber,
+            currentFirstChild,
+            newChild,
+            lanes
+          );
+          thenableState$1 = null;
+          return firstChildFiber;
+        } catch (x) {
+          if (x === SuspenseException || x === SuspenseActionException) throw x;
+          var fiber = createFiberImplClass(29, x, null, returnFiber.mode);
+          fiber.lanes = lanes;
+          fiber.return = returnFiber;
+          return fiber;
         } finally {
-          i.usingClientEntryPoint = false;
         }
       };
     }
-    var i;
+    var reconcileChildFibers = createChildReconciler(true);
+    var mountChildFibers = createChildReconciler(false);
+    var hasForceUpdate = false;
+    function initializeUpdateQueue(fiber) {
+      fiber.updateQueue = {
+        baseState: fiber.memoizedState,
+        firstBaseUpdate: null,
+        lastBaseUpdate: null,
+        shared: { pending: null, lanes: 0, hiddenCallbacks: null },
+        callbacks: null
+      };
+    }
+    function cloneUpdateQueue(current, workInProgress2) {
+      current = current.updateQueue;
+      workInProgress2.updateQueue === current && (workInProgress2.updateQueue = {
+        baseState: current.baseState,
+        firstBaseUpdate: current.firstBaseUpdate,
+        lastBaseUpdate: current.lastBaseUpdate,
+        shared: current.shared,
+        callbacks: null
+      });
+    }
+    function createUpdate(lane) {
+      return { lane, tag: 0, payload: null, callback: null, next: null };
+    }
+    function enqueueUpdate(fiber, update, lane) {
+      var updateQueue = fiber.updateQueue;
+      if (null === updateQueue) return null;
+      updateQueue = updateQueue.shared;
+      if (0 !== (executionContext & 2)) {
+        var pending2 = updateQueue.pending;
+        null === pending2 ? update.next = update : (update.next = pending2.next, pending2.next = update);
+        updateQueue.pending = update;
+        update = getRootForUpdatedFiber(fiber);
+        markUpdateLaneFromFiberToRoot(fiber, null, lane);
+        return update;
+      }
+      enqueueUpdate$1(fiber, updateQueue, update, lane);
+      return getRootForUpdatedFiber(fiber);
+    }
+    function entangleTransitions(root3, fiber, lane) {
+      fiber = fiber.updateQueue;
+      if (null !== fiber && (fiber = fiber.shared, 0 !== (lane & 4194048))) {
+        var queueLanes = fiber.lanes;
+        queueLanes &= root3.pendingLanes;
+        lane |= queueLanes;
+        fiber.lanes = lane;
+        markRootEntangled(root3, lane);
+      }
+    }
+    function enqueueCapturedUpdate(workInProgress2, capturedUpdate) {
+      var queue = workInProgress2.updateQueue, current = workInProgress2.alternate;
+      if (null !== current && (current = current.updateQueue, queue === current)) {
+        var newFirst = null, newLast = null;
+        queue = queue.firstBaseUpdate;
+        if (null !== queue) {
+          do {
+            var clone = {
+              lane: queue.lane,
+              tag: queue.tag,
+              payload: queue.payload,
+              callback: null,
+              next: null
+            };
+            null === newLast ? newFirst = newLast = clone : newLast = newLast.next = clone;
+            queue = queue.next;
+          } while (null !== queue);
+          null === newLast ? newFirst = newLast = capturedUpdate : newLast = newLast.next = capturedUpdate;
+        } else newFirst = newLast = capturedUpdate;
+        queue = {
+          baseState: current.baseState,
+          firstBaseUpdate: newFirst,
+          lastBaseUpdate: newLast,
+          shared: current.shared,
+          callbacks: current.callbacks
+        };
+        workInProgress2.updateQueue = queue;
+        return;
+      }
+      workInProgress2 = queue.lastBaseUpdate;
+      null === workInProgress2 ? queue.firstBaseUpdate = capturedUpdate : workInProgress2.next = capturedUpdate;
+      queue.lastBaseUpdate = capturedUpdate;
+    }
+    var didReadFromEntangledAsyncAction = false;
+    function suspendIfUpdateReadFromEntangledAsyncAction() {
+      if (didReadFromEntangledAsyncAction) {
+        var entangledActionThenable = currentEntangledActionThenable;
+        if (null !== entangledActionThenable) throw entangledActionThenable;
+      }
+    }
+    function processUpdateQueue(workInProgress$jscomp$0, props, instance$jscomp$0, renderLanes2) {
+      didReadFromEntangledAsyncAction = false;
+      var queue = workInProgress$jscomp$0.updateQueue;
+      hasForceUpdate = false;
+      var firstBaseUpdate = queue.firstBaseUpdate, lastBaseUpdate = queue.lastBaseUpdate, pendingQueue = queue.shared.pending;
+      if (null !== pendingQueue) {
+        queue.shared.pending = null;
+        var lastPendingUpdate = pendingQueue, firstPendingUpdate = lastPendingUpdate.next;
+        lastPendingUpdate.next = null;
+        null === lastBaseUpdate ? firstBaseUpdate = firstPendingUpdate : lastBaseUpdate.next = firstPendingUpdate;
+        lastBaseUpdate = lastPendingUpdate;
+        var current = workInProgress$jscomp$0.alternate;
+        null !== current && (current = current.updateQueue, pendingQueue = current.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current.lastBaseUpdate = lastPendingUpdate));
+      }
+      if (null !== firstBaseUpdate) {
+        var newState = queue.baseState;
+        lastBaseUpdate = 0;
+        current = firstPendingUpdate = lastPendingUpdate = null;
+        pendingQueue = firstBaseUpdate;
+        do {
+          var updateLane = pendingQueue.lane & -536870913, isHiddenUpdate = updateLane !== pendingQueue.lane;
+          if (isHiddenUpdate ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes2 & updateLane) === updateLane) {
+            0 !== updateLane && updateLane === currentEntangledLane && (didReadFromEntangledAsyncAction = true);
+            null !== current && (current = current.next = {
+              lane: 0,
+              tag: pendingQueue.tag,
+              payload: pendingQueue.payload,
+              callback: null,
+              next: null
+            });
+            a: {
+              var workInProgress2 = workInProgress$jscomp$0, update = pendingQueue;
+              updateLane = props;
+              var instance = instance$jscomp$0;
+              switch (update.tag) {
+                case 1:
+                  workInProgress2 = update.payload;
+                  if ("function" === typeof workInProgress2) {
+                    newState = workInProgress2.call(instance, newState, updateLane);
+                    break a;
+                  }
+                  newState = workInProgress2;
+                  break a;
+                case 3:
+                  workInProgress2.flags = workInProgress2.flags & -65537 | 128;
+                case 0:
+                  workInProgress2 = update.payload;
+                  updateLane = "function" === typeof workInProgress2 ? workInProgress2.call(instance, newState, updateLane) : workInProgress2;
+                  if (null === updateLane || void 0 === updateLane) break a;
+                  newState = assign({}, newState, updateLane);
+                  break a;
+                case 2:
+                  hasForceUpdate = true;
+              }
+            }
+            updateLane = pendingQueue.callback;
+            null !== updateLane && (workInProgress$jscomp$0.flags |= 64, isHiddenUpdate && (workInProgress$jscomp$0.flags |= 8192), isHiddenUpdate = queue.callbacks, null === isHiddenUpdate ? queue.callbacks = [updateLane] : isHiddenUpdate.push(updateLane));
+          } else
+            isHiddenUpdate = {
+              lane: updateLane,
+              tag: pendingQueue.tag,
+              payload: pendingQueue.payload,
+              callback: pendingQueue.callback,
+              next: null
+            }, null === current ? (firstPendingUpdate = current = isHiddenUpdate, lastPendingUpdate = newState) : current = current.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
+          pendingQueue = pendingQueue.next;
+          if (null === pendingQueue)
+            if (pendingQueue = queue.shared.pending, null === pendingQueue)
+              break;
+            else
+              isHiddenUpdate = pendingQueue, pendingQueue = isHiddenUpdate.next, isHiddenUpdate.next = null, queue.lastBaseUpdate = isHiddenUpdate, queue.shared.pending = null;
+        } while (1);
+        null === current && (lastPendingUpdate = newState);
+        queue.baseState = lastPendingUpdate;
+        queue.firstBaseUpdate = firstPendingUpdate;
+        queue.lastBaseUpdate = current;
+        null === firstBaseUpdate && (queue.shared.lanes = 0);
+        workInProgressRootSkippedLanes |= lastBaseUpdate;
+        workInProgress$jscomp$0.lanes = lastBaseUpdate;
+        workInProgress$jscomp$0.memoizedState = newState;
+      }
+    }
+    function callCallback(callback, context) {
+      if ("function" !== typeof callback)
+        throw Error(formatProdErrorMessage(191, callback));
+      callback.call(context);
+    }
+    function commitCallbacks(updateQueue, context) {
+      var callbacks = updateQueue.callbacks;
+      if (null !== callbacks)
+        for (updateQueue.callbacks = null, updateQueue = 0; updateQueue < callbacks.length; updateQueue++)
+          callCallback(callbacks[updateQueue], context);
+    }
+    var currentTreeHiddenStackCursor = createCursor(null);
+    var prevEntangledRenderLanesCursor = createCursor(0);
+    function pushHiddenContext(fiber, context) {
+      fiber = entangledRenderLanes;
+      push2(prevEntangledRenderLanesCursor, fiber);
+      push2(currentTreeHiddenStackCursor, context);
+      entangledRenderLanes = fiber | context.baseLanes;
+    }
+    function reuseHiddenContextOnStack() {
+      push2(prevEntangledRenderLanesCursor, entangledRenderLanes);
+      push2(currentTreeHiddenStackCursor, currentTreeHiddenStackCursor.current);
+    }
+    function popHiddenContext() {
+      entangledRenderLanes = prevEntangledRenderLanesCursor.current;
+      pop(currentTreeHiddenStackCursor);
+      pop(prevEntangledRenderLanesCursor);
+    }
+    var suspenseHandlerStackCursor = createCursor(null);
+    var shellBoundary = null;
+    function pushPrimaryTreeSuspenseHandler(handler) {
+      var current = handler.alternate;
+      push2(suspenseStackCursor, suspenseStackCursor.current & 1);
+      push2(suspenseHandlerStackCursor, handler);
+      null === shellBoundary && (null === current || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current.memoizedState && (shellBoundary = handler));
+    }
+    function pushDehydratedActivitySuspenseHandler(fiber) {
+      push2(suspenseStackCursor, suspenseStackCursor.current);
+      push2(suspenseHandlerStackCursor, fiber);
+      null === shellBoundary && (shellBoundary = fiber);
+    }
+    function pushOffscreenSuspenseHandler(fiber) {
+      22 === fiber.tag ? (push2(suspenseStackCursor, suspenseStackCursor.current), push2(suspenseHandlerStackCursor, fiber), null === shellBoundary && (shellBoundary = fiber)) : reuseSuspenseHandlerOnStack();
+    }
+    function reuseSuspenseHandlerOnStack() {
+      push2(suspenseStackCursor, suspenseStackCursor.current);
+      push2(suspenseHandlerStackCursor, suspenseHandlerStackCursor.current);
+    }
+    function popSuspenseHandler(fiber) {
+      pop(suspenseHandlerStackCursor);
+      shellBoundary === fiber && (shellBoundary = null);
+      pop(suspenseStackCursor);
+    }
+    var suspenseStackCursor = createCursor(0);
+    function pushSuspenseListContext(fiber, newContext) {
+      push2(suspenseHandlerStackCursor, suspenseHandlerStackCursor.current);
+      push2(suspenseStackCursor, newContext);
+    }
+    function popSuspenseListContext(fiber) {
+      pop(suspenseStackCursor);
+      pop(suspenseHandlerStackCursor);
+      shellBoundary === fiber && (shellBoundary = null);
+    }
+    function findFirstSuspended(row) {
+      for (var node = row; null !== node; ) {
+        if (13 === node.tag) {
+          var state = node.memoizedState;
+          if (null !== state && (state = state.dehydrated, null === state || isSuspenseInstancePending(state) || isSuspenseInstanceFallback(state)))
+            return node;
+        } else if (19 === node.tag && "independent" !== node.memoizedProps.revealOrder) {
+          if (0 !== (node.flags & 128)) return node;
+        } else if (null !== node.child) {
+          node.child.return = node;
+          node = node.child;
+          continue;
+        }
+        if (node === row) break;
+        for (; null === node.sibling; ) {
+          if (null === node.return || node.return === row) return null;
+          node = node.return;
+        }
+        node.sibling.return = node.return;
+        node = node.sibling;
+      }
+      return null;
+    }
+    var renderLanes = 0;
+    var currentlyRenderingFiber = null;
+    var currentHook = null;
+    var workInProgressHook = null;
+    var didScheduleRenderPhaseUpdate = false;
+    var didScheduleRenderPhaseUpdateDuringThisPass = false;
+    var shouldDoubleInvokeUserFnsInHooksDEV = false;
+    var localIdCounter = 0;
+    var thenableIndexCounter = 0;
+    var thenableState = null;
+    var globalClientIdCounter = 0;
+    function throwInvalidHookError() {
+      throw Error(formatProdErrorMessage(321));
+    }
+    function areHookInputsEqual(nextDeps, prevDeps) {
+      if (null === prevDeps) return false;
+      for (var i = 0; i < prevDeps.length && i < nextDeps.length; i++)
+        if (!objectIs(nextDeps[i], prevDeps[i])) return false;
+      return true;
+    }
+    function renderWithHooks(current, workInProgress2, Component2, props, secondArg, nextRenderLanes) {
+      renderLanes = nextRenderLanes;
+      currentlyRenderingFiber = workInProgress2;
+      workInProgress2.memoizedState = null;
+      workInProgress2.updateQueue = null;
+      workInProgress2.lanes = 0;
+      ReactSharedInternals.H = null === current || null === current.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
+      shouldDoubleInvokeUserFnsInHooksDEV = false;
+      nextRenderLanes = Component2(props, secondArg);
+      shouldDoubleInvokeUserFnsInHooksDEV = false;
+      didScheduleRenderPhaseUpdateDuringThisPass && (nextRenderLanes = renderWithHooksAgain(
+        workInProgress2,
+        Component2,
+        props,
+        secondArg
+      ));
+      finishRenderingHooks(current);
+      return nextRenderLanes;
+    }
+    function finishRenderingHooks(current) {
+      ReactSharedInternals.H = ContextOnlyDispatcher;
+      var didRenderTooFewHooks = null !== currentHook && null !== currentHook.next;
+      renderLanes = 0;
+      workInProgressHook = currentHook = currentlyRenderingFiber = null;
+      didScheduleRenderPhaseUpdate = false;
+      thenableIndexCounter = 0;
+      thenableState = null;
+      if (didRenderTooFewHooks) throw Error(formatProdErrorMessage(300));
+      null === current || didReceiveUpdate || (current = current.dependencies, null !== current && checkIfContextChanged(current) && (didReceiveUpdate = true));
+    }
+    function renderWithHooksAgain(workInProgress2, Component2, props, secondArg) {
+      currentlyRenderingFiber = workInProgress2;
+      var numberOfReRenders = 0;
+      do {
+        didScheduleRenderPhaseUpdateDuringThisPass && (thenableState = null);
+        thenableIndexCounter = 0;
+        didScheduleRenderPhaseUpdateDuringThisPass = false;
+        if (25 <= numberOfReRenders) throw Error(formatProdErrorMessage(301));
+        numberOfReRenders += 1;
+        workInProgressHook = currentHook = null;
+        if (null != workInProgress2.updateQueue) {
+          var children2 = workInProgress2.updateQueue;
+          children2.lastEffect = null;
+          children2.events = null;
+          children2.stores = null;
+          null != children2.memoCache && (children2.memoCache.index = 0);
+        }
+        ReactSharedInternals.H = HooksDispatcherOnRerender;
+        children2 = Component2(props, secondArg);
+      } while (didScheduleRenderPhaseUpdateDuringThisPass);
+      return children2;
+    }
+    function TransitionAwareHostComponent() {
+      var dispatcher = ReactSharedInternals.H, maybeThenable = dispatcher.useState()[0];
+      maybeThenable = "function" === typeof maybeThenable.then ? useThenable(maybeThenable) : maybeThenable;
+      dispatcher = dispatcher.useState()[0];
+      (null !== currentHook ? currentHook.memoizedState : null) !== dispatcher && (currentlyRenderingFiber.flags |= 1024);
+      return maybeThenable;
+    }
+    function checkDidRenderIdHook() {
+      var didRenderIdHook = 0 !== localIdCounter;
+      localIdCounter = 0;
+      return didRenderIdHook;
+    }
+    function bailoutHooks(current, workInProgress2, lanes) {
+      workInProgress2.updateQueue = current.updateQueue;
+      workInProgress2.flags &= -2053;
+      current.lanes &= ~lanes;
+    }
+    function resetHooksOnUnwind(workInProgress2) {
+      if (didScheduleRenderPhaseUpdate) {
+        for (workInProgress2 = workInProgress2.memoizedState; null !== workInProgress2; ) {
+          var queue = workInProgress2.queue;
+          null !== queue && (queue.pending = null);
+          workInProgress2 = workInProgress2.next;
+        }
+        didScheduleRenderPhaseUpdate = false;
+      }
+      renderLanes = 0;
+      workInProgressHook = currentHook = currentlyRenderingFiber = null;
+      didScheduleRenderPhaseUpdateDuringThisPass = false;
+      thenableIndexCounter = localIdCounter = 0;
+      thenableState = null;
+    }
+    function mountWorkInProgressHook() {
+      var hook = {
+        memoizedState: null,
+        baseState: null,
+        baseQueue: null,
+        queue: null,
+        next: null
+      };
+      null === workInProgressHook ? currentlyRenderingFiber.memoizedState = workInProgressHook = hook : workInProgressHook = workInProgressHook.next = hook;
+      return workInProgressHook;
+    }
+    function updateWorkInProgressHook() {
+      if (null === currentHook) {
+        var nextCurrentHook = currentlyRenderingFiber.alternate;
+        nextCurrentHook = null !== nextCurrentHook ? nextCurrentHook.memoizedState : null;
+      } else nextCurrentHook = currentHook.next;
+      var nextWorkInProgressHook = null === workInProgressHook ? currentlyRenderingFiber.memoizedState : workInProgressHook.next;
+      if (null !== nextWorkInProgressHook)
+        workInProgressHook = nextWorkInProgressHook, currentHook = nextCurrentHook;
+      else {
+        if (null === nextCurrentHook) {
+          if (null === currentlyRenderingFiber.alternate)
+            throw Error(formatProdErrorMessage(467));
+          throw Error(formatProdErrorMessage(310));
+        }
+        currentHook = nextCurrentHook;
+        nextCurrentHook = {
+          memoizedState: currentHook.memoizedState,
+          baseState: currentHook.baseState,
+          baseQueue: currentHook.baseQueue,
+          queue: currentHook.queue,
+          next: null
+        };
+        null === workInProgressHook ? currentlyRenderingFiber.memoizedState = workInProgressHook = nextCurrentHook : workInProgressHook = workInProgressHook.next = nextCurrentHook;
+      }
+      return workInProgressHook;
+    }
+    function createFunctionComponentUpdateQueue() {
+      return { lastEffect: null, events: null, stores: null, memoCache: null };
+    }
+    function useThenable(thenable) {
+      var index3 = thenableIndexCounter;
+      thenableIndexCounter += 1;
+      null === thenableState && (thenableState = []);
+      thenable = trackUsedThenable(thenableState, thenable, index3);
+      index3 = currentlyRenderingFiber;
+      null === (null === workInProgressHook ? index3.memoizedState : workInProgressHook.next) && (index3 = index3.alternate, ReactSharedInternals.H = null === index3 || null === index3.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate);
+      return thenable;
+    }
+    function use(usable) {
+      if (null !== usable && "object" === typeof usable) {
+        if ("function" === typeof usable.then) return useThenable(usable);
+        if (usable.$$typeof === REACT_RECOVERABLE_TYPE) return;
+        if (usable.$$typeof === REACT_CONTEXT_TYPE) return readContext(usable);
+      }
+      throw Error(formatProdErrorMessage(438, String(usable)));
+    }
+    function useMemoCache(size) {
+      var memoCache = null, updateQueue = currentlyRenderingFiber.updateQueue;
+      null !== updateQueue && (memoCache = updateQueue.memoCache);
+      if (null == memoCache) {
+        var current = currentlyRenderingFiber.alternate;
+        null !== current && (current = current.updateQueue, null !== current && (current = current.memoCache, null != current && (memoCache = {
+          data: current.data.map(function(array2) {
+            return array2.slice();
+          }),
+          index: 0
+        })));
+      }
+      null == memoCache && (memoCache = { data: [], index: 0 });
+      null === updateQueue && (updateQueue = createFunctionComponentUpdateQueue(), currentlyRenderingFiber.updateQueue = updateQueue);
+      updateQueue.memoCache = memoCache;
+      updateQueue = memoCache.data[memoCache.index];
+      if (void 0 === updateQueue)
+        for (updateQueue = memoCache.data[memoCache.index] = Array(size), current = 0; current < size; current++)
+          updateQueue[current] = REACT_MEMO_CACHE_SENTINEL;
+      memoCache.index++;
+      return updateQueue;
+    }
+    function basicStateReducer(state, action) {
+      return "function" === typeof action ? action(state) : action;
+    }
+    function updateReducer(reducer) {
+      var hook = updateWorkInProgressHook();
+      return updateReducerImpl(hook, currentHook, reducer);
+    }
+    function updateReducerImpl(hook, current, reducer) {
+      var queue = hook.queue;
+      if (null === queue) throw Error(formatProdErrorMessage(311));
+      queue.lastRenderedReducer = reducer;
+      var baseQueue = hook.baseQueue, pendingQueue = queue.pending;
+      if (null !== pendingQueue) {
+        if (null !== baseQueue) {
+          var baseFirst = baseQueue.next;
+          baseQueue.next = pendingQueue.next;
+          pendingQueue.next = baseFirst;
+        }
+        current.baseQueue = baseQueue = pendingQueue;
+        queue.pending = null;
+      }
+      pendingQueue = hook.baseState;
+      if (null === baseQueue) hook.memoizedState = pendingQueue;
+      else {
+        current = baseQueue.next;
+        var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current, didReadFromEntangledAsyncAction$64 = false;
+        do {
+          var updateLane = update.lane & -536870913;
+          if (updateLane !== update.lane ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes & updateLane) === updateLane) {
+            var revertLane = update.revertLane;
+            if (0 === revertLane)
+              null !== newBaseQueueLast && (newBaseQueueLast = newBaseQueueLast.next = {
+                lane: 0,
+                revertLane: 0,
+                gesture: null,
+                action: update.action,
+                hasEagerState: update.hasEagerState,
+                eagerState: update.eagerState,
+                next: null
+              }), updateLane === currentEntangledLane && (didReadFromEntangledAsyncAction$64 = true);
+            else if ((renderLanes & revertLane) === revertLane) {
+              update = update.next;
+              revertLane === currentEntangledLane && (didReadFromEntangledAsyncAction$64 = true);
+              continue;
+            } else
+              updateLane = {
+                lane: 0,
+                revertLane: update.revertLane,
+                gesture: null,
+                action: update.action,
+                hasEagerState: update.hasEagerState,
+                eagerState: update.eagerState,
+                next: null
+              }, null === newBaseQueueLast ? (newBaseQueueFirst = newBaseQueueLast = updateLane, baseFirst = pendingQueue) : newBaseQueueLast = newBaseQueueLast.next = updateLane, currentlyRenderingFiber.lanes |= revertLane, workInProgressRootSkippedLanes |= revertLane;
+            updateLane = update.action;
+            shouldDoubleInvokeUserFnsInHooksDEV && reducer(pendingQueue, updateLane);
+            pendingQueue = update.hasEagerState ? update.eagerState : reducer(pendingQueue, updateLane);
+          } else
+            revertLane = {
+              lane: updateLane,
+              revertLane: update.revertLane,
+              gesture: update.gesture,
+              action: update.action,
+              hasEagerState: update.hasEagerState,
+              eagerState: update.eagerState,
+              next: null
+            }, null === newBaseQueueLast ? (newBaseQueueFirst = newBaseQueueLast = revertLane, baseFirst = pendingQueue) : newBaseQueueLast = newBaseQueueLast.next = revertLane, currentlyRenderingFiber.lanes |= updateLane, workInProgressRootSkippedLanes |= updateLane;
+          update = update.next;
+        } while (null !== update && update !== current);
+        null === newBaseQueueLast ? baseFirst = pendingQueue : newBaseQueueLast.next = newBaseQueueFirst;
+        if (!objectIs(pendingQueue, hook.memoizedState) && (didReceiveUpdate = true, didReadFromEntangledAsyncAction$64 && (reducer = currentEntangledActionThenable, null !== reducer)))
+          throw reducer;
+        hook.memoizedState = pendingQueue;
+        hook.baseState = baseFirst;
+        hook.baseQueue = newBaseQueueLast;
+        queue.lastRenderedState = pendingQueue;
+      }
+      null === baseQueue && (queue.lanes = 0);
+      return [hook.memoizedState, queue.dispatch];
+    }
+    function rerenderReducer(reducer) {
+      var hook = updateWorkInProgressHook(), queue = hook.queue;
+      if (null === queue) throw Error(formatProdErrorMessage(311));
+      queue.lastRenderedReducer = reducer;
+      var dispatch2 = queue.dispatch, lastRenderPhaseUpdate = queue.pending, newState = hook.memoizedState;
+      if (null !== lastRenderPhaseUpdate) {
+        queue.pending = null;
+        var update = lastRenderPhaseUpdate = lastRenderPhaseUpdate.next;
+        do
+          newState = reducer(newState, update.action), update = update.next;
+        while (update !== lastRenderPhaseUpdate);
+        objectIs(newState, hook.memoizedState) || (didReceiveUpdate = true);
+        hook.memoizedState = newState;
+        null === hook.baseQueue && (hook.baseState = newState);
+        queue.lastRenderedState = newState;
+      }
+      return [newState, dispatch2];
+    }
+    function updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot) {
+      var fiber = currentlyRenderingFiber, hook = updateWorkInProgressHook(), isHydrating$jscomp$0 = isHydrating;
+      if (isHydrating$jscomp$0) {
+        if (void 0 === getServerSnapshot) throw Error(formatProdErrorMessage(407));
+        getServerSnapshot = getServerSnapshot();
+      } else getServerSnapshot = getSnapshot();
+      var snapshotChanged = !objectIs(
+        (currentHook || hook).memoizedState,
+        getServerSnapshot
+      );
+      snapshotChanged && (hook.memoizedState = getServerSnapshot, didReceiveUpdate = true);
+      hook = hook.queue;
+      updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe), [
+        subscribe
+      ]);
+      subscribe = hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && 0 !== (workInProgressHook.memoizedState.tag & 1);
+      pushSimpleEffect(
+        subscribe ? 9 : 8,
+        { destroy: void 0 },
+        updateStoreInstance.bind(null, fiber, hook, getServerSnapshot, getSnapshot),
+        null
+      );
+      if (subscribe) {
+        fiber.flags |= 2048;
+        if (null === workInProgressRoot) throw Error(formatProdErrorMessage(349));
+        isHydrating$jscomp$0 || 0 !== (renderLanes & 127) || pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
+      }
+      return getServerSnapshot;
+    }
+    function pushStoreConsistencyCheck(fiber, getSnapshot, renderedSnapshot) {
+      fiber.flags |= 16384;
+      fiber = { getSnapshot, value: renderedSnapshot };
+      getSnapshot = currentlyRenderingFiber.updateQueue;
+      null === getSnapshot ? (getSnapshot = createFunctionComponentUpdateQueue(), currentlyRenderingFiber.updateQueue = getSnapshot, getSnapshot.stores = [fiber]) : (renderedSnapshot = getSnapshot.stores, null === renderedSnapshot ? getSnapshot.stores = [fiber] : renderedSnapshot.push(fiber));
+    }
+    function updateStoreInstance(fiber, inst, nextSnapshot, getSnapshot) {
+      inst.value = nextSnapshot;
+      inst.getSnapshot = getSnapshot;
+      checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
+    }
+    function subscribeToStore(fiber, inst, subscribe) {
+      return subscribe(function() {
+        checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
+      });
+    }
+    function checkIfSnapshotChanged(inst) {
+      var latestGetSnapshot = inst.getSnapshot;
+      inst = inst.value;
+      try {
+        var nextValue = latestGetSnapshot();
+        return !objectIs(inst, nextValue);
+      } catch (error) {
+        return true;
+      }
+    }
+    function forceStoreRerender(fiber) {
+      var root3 = enqueueConcurrentRenderForLane(fiber, 2);
+      null !== root3 && scheduleUpdateOnFiber(root3, fiber, 2);
+    }
+    function mountStateImpl(initialState) {
+      var hook = mountWorkInProgressHook();
+      if ("function" === typeof initialState) {
+        var initialStateInitializer = initialState;
+        initialState = initialStateInitializer();
+        if (shouldDoubleInvokeUserFnsInHooksDEV) {
+          setIsStrictModeForDevtools(true);
+          try {
+            initialStateInitializer();
+          } finally {
+            setIsStrictModeForDevtools(false);
+          }
+        }
+      }
+      hook.memoizedState = hook.baseState = initialState;
+      hook.queue = {
+        pending: null,
+        lanes: 0,
+        dispatch: null,
+        lastRenderedReducer: basicStateReducer,
+        lastRenderedState: initialState
+      };
+      return hook;
+    }
+    function updateOptimisticImpl(hook, current, passthrough, reducer) {
+      hook.baseState = passthrough;
+      return updateReducerImpl(
+        hook,
+        currentHook,
+        "function" === typeof reducer ? reducer : basicStateReducer
+      );
+    }
+    function dispatchActionState(fiber, actionQueue, setPendingState, setState, payload) {
+      if (isRenderPhaseUpdate(fiber)) throw Error(formatProdErrorMessage(485));
+      fiber = actionQueue.action;
+      if (null !== fiber) {
+        var actionNode = {
+          payload,
+          action: fiber,
+          next: null,
+          isTransition: true,
+          status: "pending",
+          value: null,
+          reason: null,
+          listeners: [],
+          then: function(listener) {
+            actionNode.listeners.push(listener);
+          }
+        };
+        null !== ReactSharedInternals.T ? setPendingState(true) : actionNode.isTransition = false;
+        setState(actionNode);
+        setPendingState = actionQueue.pending;
+        null === setPendingState ? (actionNode.next = actionQueue.pending = actionNode, runActionStateAction(actionQueue, actionNode)) : (actionNode.next = setPendingState.next, actionQueue.pending = setPendingState.next = actionNode);
+      }
+    }
+    function runActionStateAction(actionQueue, node) {
+      var action = node.action, payload = node.payload, prevState = actionQueue.state;
+      if (node.isTransition) {
+        var prevTransition = ReactSharedInternals.T, currentTransition = {};
+        currentTransition.types = null !== prevTransition ? prevTransition.types : null;
+        ReactSharedInternals.T = currentTransition;
+        try {
+          var returnValue = action(prevState, payload), onStartTransitionFinish = ReactSharedInternals.S;
+          null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
+          handleActionReturnValue(actionQueue, node, returnValue);
+        } catch (error) {
+          onActionError(actionQueue, node, error);
+        } finally {
+          null !== prevTransition && null !== currentTransition.types && (prevTransition.types = currentTransition.types), ReactSharedInternals.T = prevTransition;
+        }
+      } else
+        try {
+          prevTransition = action(prevState, payload), handleActionReturnValue(actionQueue, node, prevTransition);
+        } catch (error$70) {
+          onActionError(actionQueue, node, error$70);
+        }
+    }
+    function handleActionReturnValue(actionQueue, node, returnValue) {
+      null !== returnValue && "object" === typeof returnValue && "function" === typeof returnValue.then ? returnValue.then(
+        function(nextState) {
+          onActionSuccess(actionQueue, node, nextState);
+        },
+        function(error) {
+          return onActionError(actionQueue, node, error);
+        }
+      ) : onActionSuccess(actionQueue, node, returnValue);
+    }
+    function onActionSuccess(actionQueue, actionNode, nextState) {
+      actionNode.status = "fulfilled";
+      actionNode.value = nextState;
+      notifyActionListeners(actionNode);
+      actionQueue.state = nextState;
+      actionNode = actionQueue.pending;
+      null !== actionNode && (nextState = actionNode.next, nextState === actionNode ? actionQueue.pending = null : (nextState = nextState.next, actionNode.next = nextState, runActionStateAction(actionQueue, nextState)));
+    }
+    function onActionError(actionQueue, actionNode, error) {
+      var last = actionQueue.pending;
+      actionQueue.pending = null;
+      if (null !== last) {
+        last = last.next;
+        do
+          actionNode.status = "rejected", actionNode.reason = error, notifyActionListeners(actionNode), actionNode = actionNode.next;
+        while (actionNode !== last);
+      }
+      actionQueue.action = null;
+    }
+    function notifyActionListeners(actionNode) {
+      actionNode = actionNode.listeners;
+      for (var i = 0; i < actionNode.length; i++) (0, actionNode[i])();
+    }
+    function actionStateReducer(oldState, newState) {
+      return newState;
+    }
+    function mountActionState(action, initialStateProp) {
+      if (isHydrating) {
+        var ssrFormState = workInProgressRoot.formState;
+        if (null !== ssrFormState) {
+          a: {
+            var JSCompiler_inline_result = currentlyRenderingFiber;
+            if (isHydrating) {
+              if (nextHydratableInstance) {
+                b: {
+                  var JSCompiler_inline_result$jscomp$0 = nextHydratableInstance;
+                  for (var inRootOrSingleton = rootOrSingletonContext; 8 !== JSCompiler_inline_result$jscomp$0.nodeType; ) {
+                    if (!inRootOrSingleton) {
+                      JSCompiler_inline_result$jscomp$0 = null;
+                      break b;
+                    }
+                    JSCompiler_inline_result$jscomp$0 = getNextHydratable(
+                      JSCompiler_inline_result$jscomp$0.nextSibling
+                    );
+                    if (null === JSCompiler_inline_result$jscomp$0) {
+                      JSCompiler_inline_result$jscomp$0 = null;
+                      break b;
+                    }
+                  }
+                  inRootOrSingleton = JSCompiler_inline_result$jscomp$0.data;
+                  JSCompiler_inline_result$jscomp$0 = "F!" === inRootOrSingleton || "F" === inRootOrSingleton ? JSCompiler_inline_result$jscomp$0 : null;
+                }
+                if (JSCompiler_inline_result$jscomp$0) {
+                  nextHydratableInstance = getNextHydratable(
+                    JSCompiler_inline_result$jscomp$0.nextSibling
+                  );
+                  JSCompiler_inline_result = "F!" === JSCompiler_inline_result$jscomp$0.data;
+                  break a;
+                }
+              }
+              throwOnHydrationMismatch(JSCompiler_inline_result);
+            }
+            JSCompiler_inline_result = false;
+          }
+          JSCompiler_inline_result && (initialStateProp = ssrFormState[0]);
+        }
+      }
+      ssrFormState = mountWorkInProgressHook();
+      ssrFormState.memoizedState = ssrFormState.baseState = initialStateProp;
+      JSCompiler_inline_result = {
+        pending: null,
+        lanes: 0,
+        dispatch: null,
+        lastRenderedReducer: actionStateReducer,
+        lastRenderedState: initialStateProp
+      };
+      ssrFormState.queue = JSCompiler_inline_result;
+      ssrFormState = dispatchSetState.bind(
+        null,
+        currentlyRenderingFiber,
+        JSCompiler_inline_result
+      );
+      JSCompiler_inline_result.dispatch = ssrFormState;
+      JSCompiler_inline_result = mountStateImpl(false);
+      inRootOrSingleton = dispatchOptimisticSetState.bind(
+        null,
+        currentlyRenderingFiber,
+        false,
+        JSCompiler_inline_result.queue
+      );
+      JSCompiler_inline_result = mountWorkInProgressHook();
+      JSCompiler_inline_result$jscomp$0 = {
+        state: initialStateProp,
+        dispatch: null,
+        action,
+        pending: null
+      };
+      JSCompiler_inline_result.queue = JSCompiler_inline_result$jscomp$0;
+      ssrFormState = dispatchActionState.bind(
+        null,
+        currentlyRenderingFiber,
+        JSCompiler_inline_result$jscomp$0,
+        inRootOrSingleton,
+        ssrFormState
+      );
+      JSCompiler_inline_result$jscomp$0.dispatch = ssrFormState;
+      JSCompiler_inline_result.memoizedState = action;
+      return [initialStateProp, ssrFormState, false];
+    }
+    function updateActionState(action) {
+      var stateHook = updateWorkInProgressHook();
+      return updateActionStateImpl(stateHook, currentHook, action);
+    }
+    function updateActionStateImpl(stateHook, currentStateHook, action) {
+      currentStateHook = updateReducerImpl(
+        stateHook,
+        currentStateHook,
+        actionStateReducer
+      )[0];
+      stateHook = updateReducer(basicStateReducer)[0];
+      if ("object" === typeof currentStateHook && null !== currentStateHook && "function" === typeof currentStateHook.then)
+        try {
+          var state = useThenable(currentStateHook);
+        } catch (x) {
+          if (x === SuspenseException) throw SuspenseActionException;
+          throw x;
+        }
+      else state = currentStateHook;
+      currentStateHook = updateWorkInProgressHook();
+      var actionQueue = currentStateHook.queue, dispatch2 = actionQueue.dispatch;
+      action !== currentStateHook.memoizedState && (currentlyRenderingFiber.flags |= 2048, pushSimpleEffect(
+        9,
+        { destroy: void 0 },
+        actionStateActionEffect.bind(null, actionQueue, action),
+        null
+      ));
+      return [state, dispatch2, stateHook];
+    }
+    function actionStateActionEffect(actionQueue, action) {
+      actionQueue.action = action;
+    }
+    function rerenderActionState(action) {
+      var stateHook = updateWorkInProgressHook(), currentStateHook = currentHook;
+      if (null !== currentStateHook)
+        return updateActionStateImpl(stateHook, currentStateHook, action);
+      updateWorkInProgressHook();
+      stateHook = stateHook.memoizedState;
+      currentStateHook = updateWorkInProgressHook();
+      var dispatch2 = currentStateHook.queue.dispatch;
+      currentStateHook.memoizedState = action;
+      return [stateHook, dispatch2, false];
+    }
+    function pushSimpleEffect(tag, inst, create2, deps) {
+      tag = { tag, create: create2, deps, inst, next: null };
+      inst = currentlyRenderingFiber.updateQueue;
+      null === inst && (inst = createFunctionComponentUpdateQueue(), currentlyRenderingFiber.updateQueue = inst);
+      create2 = inst.lastEffect;
+      null === create2 ? inst.lastEffect = tag.next = tag : (deps = create2.next, create2.next = tag, tag.next = deps, inst.lastEffect = tag);
+      return tag;
+    }
+    function updateRef() {
+      return updateWorkInProgressHook().memoizedState;
+    }
+    function mountEffectImpl(fiberFlags, hookFlags, create2, deps) {
+      var hook = mountWorkInProgressHook();
+      currentlyRenderingFiber.flags |= fiberFlags;
+      hook.memoizedState = pushSimpleEffect(
+        1 | hookFlags,
+        { destroy: void 0 },
+        create2,
+        void 0 === deps ? null : deps
+      );
+    }
+    function updateEffectImpl(fiberFlags, hookFlags, create2, deps) {
+      var hook = updateWorkInProgressHook();
+      deps = void 0 === deps ? null : deps;
+      var inst = hook.memoizedState.inst;
+      null !== currentHook && null !== deps && areHookInputsEqual(deps, currentHook.memoizedState.deps) ? hook.memoizedState = pushSimpleEffect(hookFlags, inst, create2, deps) : (currentlyRenderingFiber.flags |= fiberFlags, hook.memoizedState = pushSimpleEffect(
+        1 | hookFlags,
+        inst,
+        create2,
+        deps
+      ));
+    }
+    function mountEffect(create2, deps) {
+      mountEffectImpl(8390656, 8, create2, deps);
+    }
+    function updateEffect(create2, deps) {
+      updateEffectImpl(2048, 8, create2, deps);
+    }
+    function useEffectEventImpl(payload) {
+      currentlyRenderingFiber.flags |= 4;
+      var componentUpdateQueue = currentlyRenderingFiber.updateQueue;
+      if (null === componentUpdateQueue)
+        componentUpdateQueue = createFunctionComponentUpdateQueue(), currentlyRenderingFiber.updateQueue = componentUpdateQueue, componentUpdateQueue.events = [payload];
+      else {
+        var events = componentUpdateQueue.events;
+        null === events ? componentUpdateQueue.events = [payload] : events.push(payload);
+      }
+    }
+    function updateEvent(callback) {
+      var ref = updateWorkInProgressHook().memoizedState;
+      useEffectEventImpl({ ref, nextImpl: callback });
+      return function() {
+        if (0 !== (executionContext & 2)) throw Error(formatProdErrorMessage(440));
+        return ref.impl.apply(void 0, arguments);
+      };
+    }
+    function updateInsertionEffect(create2, deps) {
+      return updateEffectImpl(4, 2, create2, deps);
+    }
+    function updateLayoutEffect(create2, deps) {
+      return updateEffectImpl(4, 4, create2, deps);
+    }
+    function imperativeHandleEffect(create2, ref) {
+      if ("function" === typeof ref) {
+        create2 = create2();
+        var refCleanup = ref(create2);
+        return function() {
+          "function" === typeof refCleanup ? refCleanup() : ref(null);
+        };
+      }
+      if (null !== ref && void 0 !== ref)
+        return create2 = create2(), ref.current = create2, function() {
+          ref.current = null;
+        };
+    }
+    function updateImperativeHandle(ref, create2, deps) {
+      deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
+      updateEffectImpl(4, 4, imperativeHandleEffect.bind(null, create2, ref), deps);
+    }
+    function mountDebugValue() {
+    }
+    function updateCallback(callback, deps) {
+      var hook = updateWorkInProgressHook();
+      deps = void 0 === deps ? null : deps;
+      var prevState = hook.memoizedState;
+      if (null !== deps && areHookInputsEqual(deps, prevState[1]))
+        return prevState[0];
+      hook.memoizedState = [callback, deps];
+      return callback;
+    }
+    function updateMemo(nextCreate, deps) {
+      var hook = updateWorkInProgressHook();
+      deps = void 0 === deps ? null : deps;
+      var prevState = hook.memoizedState;
+      if (null !== deps && areHookInputsEqual(deps, prevState[1]))
+        return prevState[0];
+      prevState = nextCreate();
+      if (shouldDoubleInvokeUserFnsInHooksDEV) {
+        setIsStrictModeForDevtools(true);
+        try {
+          nextCreate();
+        } finally {
+          setIsStrictModeForDevtools(false);
+        }
+      }
+      hook.memoizedState = [prevState, deps];
+      return prevState;
+    }
+    function mountDeferredValueImpl(hook, value2, initialValue) {
+      if (void 0 === initialValue || 0 !== (renderLanes & 1073741824) && 0 === (workInProgressRootRenderLanes & 261930))
+        return hook.memoizedState = value2;
+      hook.memoizedState = initialValue;
+      hook = requestDeferredLane();
+      currentlyRenderingFiber.lanes |= hook;
+      workInProgressRootSkippedLanes |= hook;
+      return initialValue;
+    }
+    function updateDeferredValueImpl(hook, prevValue, value2, initialValue) {
+      if (objectIs(value2, prevValue)) return value2;
+      if (null !== currentTreeHiddenStackCursor.current)
+        return hook = mountDeferredValueImpl(hook, value2, initialValue), objectIs(hook, prevValue) || (didReceiveUpdate = true), hook;
+      if (0 === (renderLanes & 106) || 0 !== (renderLanes & 1073741824) && 0 === (workInProgressRootRenderLanes & 261930))
+        return didReceiveUpdate = true, hook.memoizedState = value2;
+      hook = requestDeferredLane();
+      currentlyRenderingFiber.lanes |= hook;
+      workInProgressRootSkippedLanes |= hook;
+      return prevValue;
+    }
+    function startTransition(fiber, queue, pendingState, finishedState, callback) {
+      var previousPriority = ReactDOMSharedInternals.p;
+      ReactDOMSharedInternals.p = 0 !== previousPriority && 8 > previousPriority ? previousPriority : 8;
+      var prevTransition = ReactSharedInternals.T, currentTransition = {};
+      currentTransition.types = null !== prevTransition ? prevTransition.types : null;
+      ReactSharedInternals.T = currentTransition;
+      dispatchOptimisticSetState(fiber, false, queue, pendingState);
+      try {
+        var returnValue = callback(), onStartTransitionFinish = ReactSharedInternals.S;
+        null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
+        if (null !== returnValue && "object" === typeof returnValue && "function" === typeof returnValue.then) {
+          var thenableForFinishedState = chainThenableValue(
+            returnValue,
+            finishedState
+          );
+          dispatchSetStateInternal(
+            fiber,
+            queue,
+            thenableForFinishedState,
+            requestUpdateLane(fiber)
+          );
+        } else
+          dispatchSetStateInternal(
+            fiber,
+            queue,
+            finishedState,
+            requestUpdateLane(fiber)
+          );
+      } catch (error) {
+        dispatchSetStateInternal(
+          fiber,
+          queue,
+          { then: function() {
+          }, status: "rejected", reason: error },
+          requestUpdateLane()
+        );
+      } finally {
+        ReactDOMSharedInternals.p = previousPriority, null !== prevTransition && null !== currentTransition.types && (prevTransition.types = currentTransition.types), ReactSharedInternals.T = prevTransition;
+      }
+    }
+    function noop2() {
+    }
+    function startHostTransition(formFiber, pendingState, action, formData) {
+      if (5 !== formFiber.tag) throw Error(formatProdErrorMessage(476));
+      var queue = ensureFormComponentIsStateful(formFiber).queue;
+      startTransition(
+        formFiber,
+        queue,
+        pendingState,
+        sharedNotPendingObject,
+        null === action ? noop2 : function() {
+          requestFormReset$1(formFiber);
+          return action(formData);
+        }
+      );
+    }
+    function ensureFormComponentIsStateful(formFiber) {
+      var existingStateHook = formFiber.memoizedState;
+      if (null !== existingStateHook) return existingStateHook;
+      existingStateHook = {
+        memoizedState: sharedNotPendingObject,
+        baseState: sharedNotPendingObject,
+        baseQueue: null,
+        queue: {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: basicStateReducer,
+          lastRenderedState: sharedNotPendingObject
+        },
+        next: null
+      };
+      var initialResetState = {};
+      existingStateHook.next = {
+        memoizedState: initialResetState,
+        baseState: initialResetState,
+        baseQueue: null,
+        queue: {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: basicStateReducer,
+          lastRenderedState: initialResetState
+        },
+        next: null
+      };
+      formFiber.memoizedState = existingStateHook;
+      formFiber = formFiber.alternate;
+      null !== formFiber && (formFiber.memoizedState = existingStateHook);
+      return existingStateHook;
+    }
+    function requestFormReset$1(formFiber) {
+      var stateHook = ensureFormComponentIsStateful(formFiber);
+      null === stateHook.next && (stateHook = formFiber.alternate.memoizedState);
+      dispatchSetStateInternal(
+        formFiber,
+        stateHook.next.queue,
+        {},
+        requestUpdateLane()
+      );
+    }
+    function useHostTransitionStatus() {
+      return readContext(HostTransitionContext);
+    }
+    function updateId() {
+      return updateWorkInProgressHook().memoizedState;
+    }
+    function updateRefresh() {
+      return updateWorkInProgressHook().memoizedState;
+    }
+    function refreshCache(fiber) {
+      for (var provider = fiber.return; null !== provider; ) {
+        switch (provider.tag) {
+          case 24:
+          case 3:
+            var lane = requestUpdateLane();
+            fiber = createUpdate(lane);
+            var root$73 = enqueueUpdate(provider, fiber, lane);
+            null !== root$73 && (scheduleUpdateOnFiber(root$73, provider, lane), entangleTransitions(root$73, provider, lane));
+            provider = { cache: createCache() };
+            fiber.payload = provider;
+            return;
+        }
+        provider = provider.return;
+      }
+    }
+    function dispatchReducerAction(fiber, queue, action) {
+      var lane = requestUpdateLane();
+      action = {
+        lane,
+        revertLane: 0,
+        gesture: null,
+        action,
+        hasEagerState: false,
+        eagerState: null,
+        next: null
+      };
+      isRenderPhaseUpdate(fiber) ? enqueueRenderPhaseUpdate(queue, action) : (action = enqueueConcurrentHookUpdate(fiber, queue, action, lane), null !== action && (scheduleUpdateOnFiber(action, fiber, lane), entangleTransitionUpdate(action, queue, lane)));
+    }
+    function dispatchSetState(fiber, queue, action) {
+      var lane = requestUpdateLane();
+      dispatchSetStateInternal(fiber, queue, action, lane);
+    }
+    function dispatchSetStateInternal(fiber, queue, action, lane) {
+      var update = {
+        lane,
+        revertLane: 0,
+        gesture: null,
+        action,
+        hasEagerState: false,
+        eagerState: null,
+        next: null
+      };
+      if (isRenderPhaseUpdate(fiber)) enqueueRenderPhaseUpdate(queue, update);
+      else {
+        var alternate = fiber.alternate;
+        if (0 === fiber.lanes && (null === alternate || 0 === alternate.lanes) && (alternate = queue.lastRenderedReducer, null !== alternate))
+          try {
+            var currentState = queue.lastRenderedState, eagerState = alternate(currentState, action);
+            update.hasEagerState = true;
+            update.eagerState = eagerState;
+            if (objectIs(eagerState, currentState))
+              return enqueueUpdate$1(fiber, queue, update, 0), null === workInProgressRoot && finishQueueingConcurrentUpdates(), false;
+          } catch (error) {
+          } finally {
+          }
+        action = enqueueConcurrentHookUpdate(fiber, queue, update, lane);
+        if (null !== action)
+          return scheduleUpdateOnFiber(action, fiber, lane), entangleTransitionUpdate(action, queue, lane), true;
+      }
+      return false;
+    }
+    function dispatchOptimisticSetState(fiber, throwIfDuringRender, queue, action) {
+      action = {
+        lane: 2,
+        revertLane: requestTransitionLane(),
+        gesture: null,
+        action,
+        hasEagerState: false,
+        eagerState: null,
+        next: null
+      };
+      if (isRenderPhaseUpdate(fiber)) {
+        if (throwIfDuringRender) throw Error(formatProdErrorMessage(479));
+      } else
+        throwIfDuringRender = enqueueConcurrentHookUpdate(
+          fiber,
+          queue,
+          action,
+          2
+        ), null !== throwIfDuringRender && scheduleUpdateOnFiber(throwIfDuringRender, fiber, 2);
+    }
+    function isRenderPhaseUpdate(fiber) {
+      var alternate = fiber.alternate;
+      return fiber === currentlyRenderingFiber || null !== alternate && alternate === currentlyRenderingFiber;
+    }
+    function enqueueRenderPhaseUpdate(queue, update) {
+      didScheduleRenderPhaseUpdateDuringThisPass = didScheduleRenderPhaseUpdate = true;
+      var pending2 = queue.pending;
+      null === pending2 ? update.next = update : (update.next = pending2.next, pending2.next = update);
+      queue.pending = update;
+    }
+    function entangleTransitionUpdate(root3, queue, lane) {
+      if (0 !== (lane & 4194048)) {
+        var queueLanes = queue.lanes;
+        queueLanes &= root3.pendingLanes;
+        lane |= queueLanes;
+        queue.lanes = lane;
+        markRootEntangled(root3, lane);
+      }
+    }
+    var ContextOnlyDispatcher = {
+      readContext,
+      use,
+      useCallback: throwInvalidHookError,
+      useContext: throwInvalidHookError,
+      useEffect: throwInvalidHookError,
+      useImperativeHandle: throwInvalidHookError,
+      useLayoutEffect: throwInvalidHookError,
+      useInsertionEffect: throwInvalidHookError,
+      useMemo: throwInvalidHookError,
+      useReducer: throwInvalidHookError,
+      useRef: throwInvalidHookError,
+      useState: throwInvalidHookError,
+      useDebugValue: throwInvalidHookError,
+      useDeferredValue: throwInvalidHookError,
+      useTransition: throwInvalidHookError,
+      useSyncExternalStore: throwInvalidHookError,
+      useId: throwInvalidHookError,
+      useHostTransitionStatus: throwInvalidHookError,
+      useFormState: throwInvalidHookError,
+      useActionState: throwInvalidHookError,
+      useOptimistic: throwInvalidHookError,
+      useMemoCache: throwInvalidHookError,
+      useCacheRefresh: throwInvalidHookError,
+      useEffectEvent: throwInvalidHookError
+    };
+    var HooksDispatcherOnMount = {
+      readContext,
+      use,
+      useCallback: function(callback, deps) {
+        mountWorkInProgressHook().memoizedState = [
+          callback,
+          void 0 === deps ? null : deps
+        ];
+        return callback;
+      },
+      useContext: readContext,
+      useEffect: mountEffect,
+      useImperativeHandle: function(ref, create2, deps) {
+        deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
+        mountEffectImpl(
+          4194308,
+          4,
+          imperativeHandleEffect.bind(null, create2, ref),
+          deps
+        );
+      },
+      useLayoutEffect: function(create2, deps) {
+        return mountEffectImpl(4194308, 4, create2, deps);
+      },
+      useInsertionEffect: function(create2, deps) {
+        mountEffectImpl(4, 2, create2, deps);
+      },
+      useMemo: function(nextCreate, deps) {
+        var hook = mountWorkInProgressHook();
+        deps = void 0 === deps ? null : deps;
+        var nextValue = nextCreate();
+        if (shouldDoubleInvokeUserFnsInHooksDEV) {
+          setIsStrictModeForDevtools(true);
+          try {
+            nextCreate();
+          } finally {
+            setIsStrictModeForDevtools(false);
+          }
+        }
+        hook.memoizedState = [nextValue, deps];
+        return nextValue;
+      },
+      useReducer: function(reducer, initialArg, init2) {
+        var hook = mountWorkInProgressHook();
+        if (void 0 !== init2) {
+          var initialState = init2(initialArg);
+          if (shouldDoubleInvokeUserFnsInHooksDEV) {
+            setIsStrictModeForDevtools(true);
+            try {
+              init2(initialArg);
+            } finally {
+              setIsStrictModeForDevtools(false);
+            }
+          }
+        } else initialState = initialArg;
+        hook.memoizedState = hook.baseState = initialState;
+        reducer = {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: reducer,
+          lastRenderedState: initialState
+        };
+        hook.queue = reducer;
+        reducer = reducer.dispatch = dispatchReducerAction.bind(
+          null,
+          currentlyRenderingFiber,
+          reducer
+        );
+        return [hook.memoizedState, reducer];
+      },
+      useRef: function(initialValue) {
+        var hook = mountWorkInProgressHook();
+        initialValue = { current: initialValue };
+        return hook.memoizedState = initialValue;
+      },
+      useState: function(initialState) {
+        initialState = mountStateImpl(initialState);
+        var queue = initialState.queue, dispatch2 = dispatchSetState.bind(null, currentlyRenderingFiber, queue);
+        queue.dispatch = dispatch2;
+        return [initialState.memoizedState, dispatch2];
+      },
+      useDebugValue: mountDebugValue,
+      useDeferredValue: function(value2, initialValue) {
+        var hook = mountWorkInProgressHook();
+        return mountDeferredValueImpl(hook, value2, initialValue);
+      },
+      useTransition: function() {
+        var stateHook = mountStateImpl(false);
+        stateHook = startTransition.bind(
+          null,
+          currentlyRenderingFiber,
+          stateHook.queue,
+          true,
+          false
+        );
+        mountWorkInProgressHook().memoizedState = stateHook;
+        return [false, stateHook];
+      },
+      useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
+        var fiber = currentlyRenderingFiber, hook = mountWorkInProgressHook();
+        if (isHydrating) {
+          if (void 0 === getServerSnapshot)
+            throw Error(formatProdErrorMessage(407));
+          getServerSnapshot = getServerSnapshot();
+        } else {
+          getServerSnapshot = getSnapshot();
+          if (null === workInProgressRoot)
+            throw Error(formatProdErrorMessage(349));
+          0 !== (workInProgressRootRenderLanes & 127) || pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
+        }
+        hook.memoizedState = getServerSnapshot;
+        var inst = { value: getServerSnapshot, getSnapshot };
+        hook.queue = inst;
+        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [
+          subscribe
+        ]);
+        fiber.flags |= 2048;
+        pushSimpleEffect(
+          9,
+          { destroy: void 0 },
+          updateStoreInstance.bind(
+            null,
+            fiber,
+            inst,
+            getServerSnapshot,
+            getSnapshot
+          ),
+          null
+        );
+        return getServerSnapshot;
+      },
+      useId: function() {
+        var hook = mountWorkInProgressHook(), identifierPrefix = workInProgressRoot.identifierPrefix;
+        if (isHydrating) {
+          var JSCompiler_inline_result = treeContextOverflow;
+          var idWithLeadingBit = treeContextId;
+          JSCompiler_inline_result = (idWithLeadingBit & ~(1 << 32 - clz32(idWithLeadingBit) - 1)).toString(32) + JSCompiler_inline_result;
+          identifierPrefix = "_" + identifierPrefix + "R_" + JSCompiler_inline_result;
+          JSCompiler_inline_result = localIdCounter++;
+          0 < JSCompiler_inline_result && (identifierPrefix += "H" + JSCompiler_inline_result.toString(32));
+          identifierPrefix += "_";
+        } else
+          JSCompiler_inline_result = globalClientIdCounter++, identifierPrefix = "_" + identifierPrefix + "r_" + JSCompiler_inline_result.toString(32) + "_";
+        return hook.memoizedState = identifierPrefix;
+      },
+      useHostTransitionStatus,
+      useFormState: mountActionState,
+      useActionState: mountActionState,
+      useOptimistic: function(passthrough) {
+        var hook = mountWorkInProgressHook();
+        hook.memoizedState = hook.baseState = passthrough;
+        var queue = {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: null,
+          lastRenderedState: null
+        };
+        hook.queue = queue;
+        hook = dispatchOptimisticSetState.bind(
+          null,
+          currentlyRenderingFiber,
+          true,
+          queue
+        );
+        queue.dispatch = hook;
+        return [passthrough, hook];
+      },
+      useMemoCache,
+      useCacheRefresh: function() {
+        return mountWorkInProgressHook().memoizedState = refreshCache.bind(
+          null,
+          currentlyRenderingFiber
+        );
+      },
+      useEffectEvent: function(callback) {
+        var hook = mountWorkInProgressHook(), ref = { impl: callback };
+        hook.memoizedState = ref;
+        return function() {
+          if (0 !== (executionContext & 2))
+            throw Error(formatProdErrorMessage(440));
+          return ref.impl.apply(void 0, arguments);
+        };
+      }
+    };
+    var HooksDispatcherOnUpdate = {
+      readContext,
+      use,
+      useCallback: updateCallback,
+      useContext: readContext,
+      useEffect: updateEffect,
+      useImperativeHandle: updateImperativeHandle,
+      useInsertionEffect: updateInsertionEffect,
+      useLayoutEffect: updateLayoutEffect,
+      useMemo: updateMemo,
+      useReducer: updateReducer,
+      useRef: updateRef,
+      useState: function() {
+        return updateReducer(basicStateReducer);
+      },
+      useDebugValue: mountDebugValue,
+      useDeferredValue: function(value2, initialValue) {
+        var hook = updateWorkInProgressHook();
+        return updateDeferredValueImpl(
+          hook,
+          currentHook.memoizedState,
+          value2,
+          initialValue
+        );
+      },
+      useTransition: function() {
+        var booleanOrThenable = updateReducer(basicStateReducer)[0], start2 = updateWorkInProgressHook().memoizedState;
+        return [
+          "boolean" === typeof booleanOrThenable ? booleanOrThenable : useThenable(booleanOrThenable),
+          start2
+        ];
+      },
+      useSyncExternalStore: updateSyncExternalStore,
+      useId: updateId,
+      useHostTransitionStatus,
+      useFormState: updateActionState,
+      useActionState: updateActionState,
+      useOptimistic: function(passthrough, reducer) {
+        var hook = updateWorkInProgressHook();
+        return updateOptimisticImpl(hook, currentHook, passthrough, reducer);
+      },
+      useMemoCache,
+      useCacheRefresh: updateRefresh,
+      useEffectEvent: updateEvent
+    };
+    var HooksDispatcherOnRerender = {
+      readContext,
+      use,
+      useCallback: updateCallback,
+      useContext: readContext,
+      useEffect: updateEffect,
+      useImperativeHandle: updateImperativeHandle,
+      useInsertionEffect: updateInsertionEffect,
+      useLayoutEffect: updateLayoutEffect,
+      useMemo: updateMemo,
+      useReducer: rerenderReducer,
+      useRef: updateRef,
+      useState: function() {
+        return rerenderReducer(basicStateReducer);
+      },
+      useDebugValue: mountDebugValue,
+      useDeferredValue: function(value2, initialValue) {
+        var hook = updateWorkInProgressHook();
+        return null === currentHook ? mountDeferredValueImpl(hook, value2, initialValue) : updateDeferredValueImpl(
+          hook,
+          currentHook.memoizedState,
+          value2,
+          initialValue
+        );
+      },
+      useTransition: function() {
+        var booleanOrThenable = rerenderReducer(basicStateReducer)[0], start2 = updateWorkInProgressHook().memoizedState;
+        return [
+          "boolean" === typeof booleanOrThenable ? booleanOrThenable : useThenable(booleanOrThenable),
+          start2
+        ];
+      },
+      useSyncExternalStore: updateSyncExternalStore,
+      useId: updateId,
+      useHostTransitionStatus,
+      useFormState: rerenderActionState,
+      useActionState: rerenderActionState,
+      useOptimistic: function(passthrough, reducer) {
+        var hook = updateWorkInProgressHook();
+        if (null !== currentHook)
+          return updateOptimisticImpl(hook, currentHook, passthrough, reducer);
+        hook.baseState = passthrough;
+        return [passthrough, hook.queue.dispatch];
+      },
+      useMemoCache,
+      useCacheRefresh: updateRefresh,
+      useEffectEvent: updateEvent
+    };
+    function applyDerivedStateFromProps(workInProgress2, ctor, getDerivedStateFromProps, nextProps) {
+      ctor = workInProgress2.memoizedState;
+      getDerivedStateFromProps = getDerivedStateFromProps(nextProps, ctor);
+      getDerivedStateFromProps = null === getDerivedStateFromProps || void 0 === getDerivedStateFromProps ? ctor : assign({}, ctor, getDerivedStateFromProps);
+      workInProgress2.memoizedState = getDerivedStateFromProps;
+      0 === workInProgress2.lanes && (workInProgress2.updateQueue.baseState = getDerivedStateFromProps);
+    }
+    var classComponentUpdater = {
+      enqueueSetState: function(inst, payload, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(), update = createUpdate(lane);
+        update.payload = payload;
+        void 0 !== callback && null !== callback && (update.callback = callback);
+        payload = enqueueUpdate(inst, update, lane);
+        null !== payload && (scheduleUpdateOnFiber(payload, inst, lane), entangleTransitions(payload, inst, lane));
+      },
+      enqueueReplaceState: function(inst, payload, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(), update = createUpdate(lane);
+        update.tag = 1;
+        update.payload = payload;
+        void 0 !== callback && null !== callback && (update.callback = callback);
+        payload = enqueueUpdate(inst, update, lane);
+        null !== payload && (scheduleUpdateOnFiber(payload, inst, lane), entangleTransitions(payload, inst, lane));
+      },
+      enqueueForceUpdate: function(inst, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(), update = createUpdate(lane);
+        update.tag = 2;
+        void 0 !== callback && null !== callback && (update.callback = callback);
+        callback = enqueueUpdate(inst, update, lane);
+        null !== callback && (scheduleUpdateOnFiber(callback, inst, lane), entangleTransitions(callback, inst, lane));
+      }
+    };
+    function checkShouldComponentUpdate(workInProgress2, ctor, oldProps, newProps, oldState, newState, nextContext) {
+      workInProgress2 = workInProgress2.stateNode;
+      return "function" === typeof workInProgress2.shouldComponentUpdate ? workInProgress2.shouldComponentUpdate(newProps, newState, nextContext) : ctor.prototype && ctor.prototype.isPureReactComponent ? !shallowEqual(oldProps, newProps) || !shallowEqual(oldState, newState) : true;
+    }
+    function callComponentWillReceiveProps(workInProgress2, instance, newProps, nextContext) {
+      workInProgress2 = instance.state;
+      "function" === typeof instance.componentWillReceiveProps && instance.componentWillReceiveProps(newProps, nextContext);
+      "function" === typeof instance.UNSAFE_componentWillReceiveProps && instance.UNSAFE_componentWillReceiveProps(newProps, nextContext);
+      instance.state !== workInProgress2 && classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
+    }
+    function resolveClassComponentProps(Component2, baseProps) {
+      var newProps = baseProps;
+      if ("ref" in baseProps) {
+        newProps = {};
+        for (var propName in baseProps)
+          "ref" !== propName && (newProps[propName] = baseProps[propName]);
+      }
+      if (Component2 = Component2.defaultProps) {
+        newProps === baseProps && (newProps = assign({}, newProps));
+        for (var propName$77 in Component2)
+          void 0 === newProps[propName$77] && (newProps[propName$77] = Component2[propName$77]);
+      }
+      return newProps;
+    }
+    function defaultOnUncaughtError(error) {
+      reportGlobalError(error);
+    }
+    function defaultOnCaughtError(error) {
+      console.error(error);
+    }
+    function defaultOnRecoverableError(error) {
+      reportGlobalError(error);
+    }
+    function logUncaughtError(root3, errorInfo) {
+      try {
+        var onUncaughtError = root3.onUncaughtError;
+        onUncaughtError(errorInfo.value, { componentStack: errorInfo.stack });
+      } catch (e$78) {
+        setTimeout(function() {
+          throw e$78;
+        });
+      }
+    }
+    function logCaughtError(root3, boundary, errorInfo) {
+      try {
+        var onCaughtError = root3.onCaughtError;
+        onCaughtError(errorInfo.value, {
+          componentStack: errorInfo.stack,
+          errorBoundary: 1 === boundary.tag ? boundary.stateNode : null
+        });
+      } catch (e$79) {
+        setTimeout(function() {
+          throw e$79;
+        });
+      }
+    }
+    function createRootErrorUpdate(root3, errorInfo, lane) {
+      lane = createUpdate(lane);
+      lane.tag = 3;
+      lane.payload = { element: null };
+      lane.callback = function() {
+        logUncaughtError(root3, errorInfo);
+      };
+      return lane;
+    }
+    function createClassErrorUpdate(lane) {
+      lane = createUpdate(lane);
+      lane.tag = 3;
+      return lane;
+    }
+    function initializeClassErrorUpdate(update, root3, fiber, errorInfo) {
+      var getDerivedStateFromError = fiber.type.getDerivedStateFromError;
+      if ("function" === typeof getDerivedStateFromError) {
+        var error = errorInfo.value;
+        update.payload = function() {
+          return getDerivedStateFromError(error);
+        };
+        update.callback = function() {
+          logCaughtError(root3, fiber, errorInfo);
+        };
+      }
+      var inst = fiber.stateNode;
+      null !== inst && "function" === typeof inst.componentDidCatch && (update.callback = function() {
+        logCaughtError(root3, fiber, errorInfo);
+        "function" !== typeof getDerivedStateFromError && (null === legacyErrorBoundariesThatAlreadyFailed ? legacyErrorBoundariesThatAlreadyFailed = /* @__PURE__ */ new Set([this]) : legacyErrorBoundariesThatAlreadyFailed.add(this));
+        var stack = errorInfo.stack;
+        this.componentDidCatch(errorInfo.value, {
+          componentStack: null !== stack ? stack : ""
+        });
+      });
+    }
+    function throwException(root3, returnFiber, sourceFiber, value2, rootRenderLanes) {
+      sourceFiber.flags |= 32768;
+      if (null !== value2 && "object" === typeof value2 && "function" === typeof value2.then) {
+        returnFiber = sourceFiber.alternate;
+        null !== returnFiber && propagateParentContextChanges(
+          returnFiber,
+          sourceFiber,
+          rootRenderLanes,
+          true
+        );
+        sourceFiber = suspenseHandlerStackCursor.current;
+        if (null !== sourceFiber) {
+          switch (sourceFiber.tag) {
+            case 31:
+            case 13:
+            case 19:
+              return null === shellBoundary ? renderDidSuspendDelayIfPossible() : null === sourceFiber.alternate && 0 === workInProgressRootExitStatus && (workInProgressRootExitStatus = 3), sourceFiber.flags &= -257, sourceFiber.flags |= 65536, sourceFiber.lanes = rootRenderLanes, value2 === noopSuspenseyCommitThenable ? sourceFiber.flags |= 16384 : (returnFiber = sourceFiber.updateQueue, null === returnFiber ? sourceFiber.updateQueue = /* @__PURE__ */ new Set([value2]) : returnFiber.add(value2), attachPingListener(root3, value2, rootRenderLanes)), false;
+            case 22:
+              return sourceFiber.flags |= 65536, value2 === noopSuspenseyCommitThenable ? sourceFiber.flags |= 16384 : (returnFiber = sourceFiber.updateQueue, null === returnFiber ? (returnFiber = {
+                transitions: null,
+                markerInstances: null,
+                retryQueue: /* @__PURE__ */ new Set([value2])
+              }, sourceFiber.updateQueue = returnFiber) : (sourceFiber = returnFiber.retryQueue, null === sourceFiber ? returnFiber.retryQueue = /* @__PURE__ */ new Set([value2]) : sourceFiber.add(value2)), attachPingListener(root3, value2, rootRenderLanes)), false;
+          }
+          throw Error(formatProdErrorMessage(435, sourceFiber.tag));
+        }
+        attachPingListener(root3, value2, rootRenderLanes);
+        renderDidSuspendDelayIfPossible();
+        return false;
+      }
+      if (isHydrating)
+        return returnFiber = suspenseHandlerStackCursor.current, null !== returnFiber ? (0 === (returnFiber.flags & 65536) && (returnFiber.flags |= 256), returnFiber.flags |= 65536, returnFiber.lanes = rootRenderLanes, value2 !== HydrationMismatchException && (root3 = Error(formatProdErrorMessage(422), { cause: value2 }), queueHydrationError(createCapturedValueAtFiber(root3, sourceFiber)))) : (value2 !== HydrationMismatchException && (returnFiber = Error(formatProdErrorMessage(423), {
+          cause: value2
+        }), queueHydrationError(
+          createCapturedValueAtFiber(returnFiber, sourceFiber)
+        )), root3 = root3.current.alternate, root3.flags |= 65536, rootRenderLanes &= -rootRenderLanes, root3.lanes |= rootRenderLanes, value2 = createCapturedValueAtFiber(value2, sourceFiber), rootRenderLanes = createRootErrorUpdate(
+          root3.stateNode,
+          value2,
+          rootRenderLanes
+        ), enqueueCapturedUpdate(root3, rootRenderLanes), 4 !== workInProgressRootExitStatus && (workInProgressRootExitStatus = 2)), false;
+      var wrapperError = Error(formatProdErrorMessage(520), { cause: value2 });
+      wrapperError = createCapturedValueAtFiber(wrapperError, sourceFiber);
+      null === workInProgressRootConcurrentErrors ? workInProgressRootConcurrentErrors = [wrapperError] : workInProgressRootConcurrentErrors.push(wrapperError);
+      4 !== workInProgressRootExitStatus && (workInProgressRootExitStatus = 2);
+      if (null === returnFiber) return true;
+      value2 = createCapturedValueAtFiber(value2, sourceFiber);
+      sourceFiber = returnFiber;
+      do {
+        switch (sourceFiber.tag) {
+          case 3:
+            return sourceFiber.flags |= 65536, root3 = rootRenderLanes & -rootRenderLanes, sourceFiber.lanes |= root3, root3 = createRootErrorUpdate(sourceFiber.stateNode, value2, root3), enqueueCapturedUpdate(sourceFiber, root3), false;
+          case 1:
+            returnFiber = sourceFiber.type;
+            wrapperError = sourceFiber.stateNode;
+            if (0 === (sourceFiber.flags & 128) && ("function" === typeof returnFiber.getDerivedStateFromError || null !== wrapperError && "function" === typeof wrapperError.componentDidCatch && (null === legacyErrorBoundariesThatAlreadyFailed || !legacyErrorBoundariesThatAlreadyFailed.has(wrapperError))))
+              return sourceFiber.flags |= 65536, rootRenderLanes &= -rootRenderLanes, sourceFiber.lanes |= rootRenderLanes, rootRenderLanes = createClassErrorUpdate(rootRenderLanes), initializeClassErrorUpdate(
+                rootRenderLanes,
+                root3,
+                sourceFiber,
+                value2
+              ), enqueueCapturedUpdate(sourceFiber, rootRenderLanes), false;
+            break;
+          case 22:
+            if (null !== sourceFiber.memoizedState)
+              return sourceFiber.flags |= 65536, false;
+        }
+        sourceFiber = sourceFiber.return;
+      } while (null !== sourceFiber);
+      return false;
+    }
+    var SelectiveHydrationException = Error(formatProdErrorMessage(461));
+    var didReceiveUpdate = false;
+    function reconcileChildren(current, workInProgress2, nextChildren, renderLanes2) {
+      workInProgress2.child = null === current ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
+        workInProgress2,
+        current.child,
+        nextChildren,
+        renderLanes2
+      );
+    }
+    function updateForwardRef(current, workInProgress2, Component2, nextProps, renderLanes2) {
+      Component2 = Component2.render;
+      var ref = workInProgress2.ref;
+      if ("ref" in nextProps) {
+        var propsWithoutRef = {};
+        for (var key in nextProps)
+          "ref" !== key && (propsWithoutRef[key] = nextProps[key]);
+      } else propsWithoutRef = nextProps;
+      prepareToReadContext(workInProgress2);
+      nextProps = renderWithHooks(
+        current,
+        workInProgress2,
+        Component2,
+        propsWithoutRef,
+        ref,
+        renderLanes2
+      );
+      key = checkDidRenderIdHook();
+      if (null !== current && !didReceiveUpdate)
+        return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      isHydrating && key && pushMaterializedTreeId(workInProgress2);
+      workInProgress2.flags |= 1;
+      reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+      return workInProgress2.child;
+    }
+    function updateMemoComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+      if (null === current) {
+        var type = Component2.type;
+        if ("function" === typeof type && !shouldConstruct(type) && void 0 === type.defaultProps && null === Component2.compare)
+          return workInProgress2.tag = 15, workInProgress2.type = type, updateSimpleMemoComponent(
+            current,
+            workInProgress2,
+            type,
+            nextProps,
+            renderLanes2
+          );
+        current = createFiberFromTypeAndProps(
+          Component2.type,
+          null,
+          nextProps,
+          workInProgress2,
+          workInProgress2.mode,
+          renderLanes2
+        );
+        current.ref = workInProgress2.ref;
+        current.return = workInProgress2;
+        return workInProgress2.child = current;
+      }
+      type = current.child;
+      if (!checkScheduledUpdateOrContext(current, renderLanes2)) {
+        var prevProps = type.memoizedProps;
+        Component2 = Component2.compare;
+        Component2 = null !== Component2 ? Component2 : shallowEqual;
+        if (Component2(prevProps, nextProps) && current.ref === workInProgress2.ref)
+          return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      }
+      workInProgress2.flags |= 1;
+      current = createWorkInProgress(type, nextProps);
+      current.ref = workInProgress2.ref;
+      current.return = workInProgress2;
+      return workInProgress2.child = current;
+    }
+    function updateSimpleMemoComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+      if (null !== current) {
+        var prevProps = current.memoizedProps;
+        if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress2.ref)
+          if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current, renderLanes2))
+            0 !== (current.flags & 131072) && (didReceiveUpdate = true);
+          else
+            return workInProgress2.lanes = current.lanes, bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      }
+      return updateFunctionComponent(
+        current,
+        workInProgress2,
+        Component2,
+        nextProps,
+        renderLanes2
+      );
+    }
+    function updateOffscreenComponent(current, workInProgress2, renderLanes2, nextProps) {
+      var nextChildren = nextProps.children, prevState = null !== current ? current.memoizedState : null;
+      null === current && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
+        _visibility: 1,
+        _pendingMarkers: null,
+        _retryCache: null,
+        _transitions: null
+      });
+      if ("hidden" === nextProps.mode) {
+        if (0 !== (workInProgress2.flags & 128)) {
+          prevState = null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2;
+          if (null !== current) {
+            nextProps = workInProgress2.child = current.child;
+            for (nextChildren = 0; null !== nextProps; )
+              nextChildren = nextChildren | nextProps.lanes | nextProps.childLanes, nextProps = nextProps.sibling;
+            nextProps = nextChildren & ~prevState;
+          } else nextProps = 0, workInProgress2.child = null;
+          return deferHiddenOffscreenComponent(
+            current,
+            workInProgress2,
+            prevState,
+            renderLanes2,
+            nextProps
+          );
+        }
+        if (0 !== (renderLanes2 & 536870912))
+          workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current && pushTransition(
+            workInProgress2,
+            null !== prevState ? prevState.cachePool : null
+          ), null !== prevState ? pushHiddenContext(workInProgress2, prevState) : reuseHiddenContextOnStack(), pushOffscreenSuspenseHandler(workInProgress2);
+        else
+          return nextProps = workInProgress2.lanes = 536870912, deferHiddenOffscreenComponent(
+            current,
+            workInProgress2,
+            null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2,
+            renderLanes2,
+            nextProps
+          );
+      } else
+        null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(), workInProgress2.memoizedState = null) : (null !== current && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack());
+      reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+      return workInProgress2.child;
+    }
+    function bailoutOffscreenComponent(current, workInProgress2) {
+      null !== current && 22 === current.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
+        _visibility: 1,
+        _pendingMarkers: null,
+        _retryCache: null,
+        _transitions: null
+      });
+      return workInProgress2.sibling;
+    }
+    function deferHiddenOffscreenComponent(current, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
+      var JSCompiler_inline_result = peekCacheFromPool();
+      JSCompiler_inline_result = null === JSCompiler_inline_result ? null : { parent: CacheContext._currentValue, pool: JSCompiler_inline_result };
+      workInProgress2.memoizedState = {
+        baseLanes: nextBaseLanes,
+        cachePool: JSCompiler_inline_result
+      };
+      null !== current && pushTransition(workInProgress2, null);
+      reuseHiddenContextOnStack();
+      pushOffscreenSuspenseHandler(workInProgress2);
+      null !== current && propagateParentContextChanges(current, workInProgress2, renderLanes2, true);
+      workInProgress2.childLanes = remainingChildLanes;
+      return null;
+    }
+    function mountActivityChildren(workInProgress2, nextProps) {
+      nextProps = mountWorkInProgressOffscreenFiber(
+        { mode: nextProps.mode, children: nextProps.children },
+        workInProgress2.mode
+      );
+      nextProps.ref = workInProgress2.ref;
+      workInProgress2.child = nextProps;
+      nextProps.return = workInProgress2;
+      return nextProps;
+    }
+    function retryActivityComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
+      reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
+      current = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
+      current.flags |= 2;
+      popSuspenseHandler(workInProgress2);
+      workInProgress2.memoizedState = null;
+      return current;
+    }
+    function updateActivityComponent(current, workInProgress2, renderLanes2) {
+      var nextProps = workInProgress2.pendingProps, didSuspend = 0 !== (workInProgress2.flags & 128);
+      workInProgress2.flags &= -129;
+      if (null === current) {
+        if (isHydrating) {
+          if ("hidden" === nextProps.mode)
+            return current = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, current.memoizedState = { baseLanes: 0, cachePool: null }, bailoutOffscreenComponent(null, current);
+          pushDehydratedActivitySuspenseHandler(workInProgress2);
+          (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
+            current,
+            rootOrSingletonContext
+          ), current = null !== current && "&" === current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
+            dehydrated: current,
+            treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
+            retryLane: 536870912,
+            hydrationErrors: null
+          }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
+          if (null === current) throw throwOnHydrationMismatch(workInProgress2);
+          workInProgress2.lanes = 536870912;
+          return null;
+        }
+        return mountActivityChildren(workInProgress2, nextProps);
+      }
+      var prevState = current.memoizedState;
+      if (null !== prevState) {
+        var dehydrated = prevState.dehydrated;
+        pushDehydratedActivitySuspenseHandler(workInProgress2);
+        if (didSuspend)
+          if (workInProgress2.flags & 256)
+            workInProgress2.flags &= -257, workInProgress2 = retryActivityComponentWithoutHydrating(
+              current,
+              workInProgress2,
+              renderLanes2
+            );
+          else if (null !== workInProgress2.memoizedState)
+            workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null;
+          else throw Error(formatProdErrorMessage(558));
+        else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || didSuspend) {
+          if (null === currentTreeHiddenStackCursor.current) {
+            nextProps = workInProgressRoot;
+            if (null !== nextProps && (dehydrated = getBumpedLaneForHydration(nextProps, renderLanes2), 0 !== dehydrated && dehydrated !== prevState.retryLane))
+              throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current, dehydrated), scheduleUpdateOnFiber(nextProps, current, dehydrated), SelectiveHydrationException;
+            renderDidSuspendDelayIfPossible();
+          }
+          workInProgress2 = retryActivityComponentWithoutHydrating(
+            current,
+            workInProgress2,
+            renderLanes2
+          );
+        } else
+          current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 134221824;
+        return workInProgress2;
+      }
+      current = createWorkInProgress(current.child, {
+        mode: nextProps.mode,
+        children: nextProps.children
+      });
+      current.ref = workInProgress2.ref;
+      workInProgress2.child = current;
+      current.return = workInProgress2;
+      return current;
+    }
+    function markRef(current, workInProgress2) {
+      var ref = workInProgress2.ref;
+      if (null === ref)
+        null !== current && null !== current.ref && (workInProgress2.flags |= 4194816);
+      else {
+        if ("function" !== typeof ref && "object" !== typeof ref)
+          throw Error(formatProdErrorMessage(284));
+        if (null === current || current.ref !== ref)
+          workInProgress2.flags |= 4194816;
+      }
+    }
+    function updateFunctionComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+      prepareToReadContext(workInProgress2);
+      Component2 = renderWithHooks(
+        current,
+        workInProgress2,
+        Component2,
+        nextProps,
+        void 0,
+        renderLanes2
+      );
+      nextProps = checkDidRenderIdHook();
+      if (null !== current && !didReceiveUpdate)
+        return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      isHydrating && nextProps && pushMaterializedTreeId(workInProgress2);
+      workInProgress2.flags |= 1;
+      reconcileChildren(current, workInProgress2, Component2, renderLanes2);
+      return workInProgress2.child;
+    }
+    function replayFunctionComponent(current, workInProgress2, nextProps, Component2, secondArg, renderLanes2) {
+      prepareToReadContext(workInProgress2);
+      workInProgress2.updateQueue = null;
+      nextProps = renderWithHooksAgain(
+        workInProgress2,
+        Component2,
+        nextProps,
+        secondArg
+      );
+      finishRenderingHooks(current);
+      Component2 = checkDidRenderIdHook();
+      if (null !== current && !didReceiveUpdate)
+        return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      isHydrating && Component2 && pushMaterializedTreeId(workInProgress2);
+      workInProgress2.flags |= 1;
+      reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+      return workInProgress2.child;
+    }
+    function updateClassComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+      prepareToReadContext(workInProgress2);
+      if (null === workInProgress2.stateNode) {
+        var context = emptyContextObject, contextType = Component2.contextType;
+        "object" === typeof contextType && null !== contextType && (context = readContext(contextType));
+        context = new Component2(nextProps, context);
+        workInProgress2.memoizedState = null !== context.state && void 0 !== context.state ? context.state : null;
+        context.updater = classComponentUpdater;
+        workInProgress2.stateNode = context;
+        context._reactInternals = workInProgress2;
+        context = workInProgress2.stateNode;
+        context.props = nextProps;
+        context.state = workInProgress2.memoizedState;
+        context.refs = {};
+        initializeUpdateQueue(workInProgress2);
+        contextType = Component2.contextType;
+        context.context = "object" === typeof contextType && null !== contextType ? readContext(contextType) : emptyContextObject;
+        context.state = workInProgress2.memoizedState;
+        contextType = Component2.getDerivedStateFromProps;
+        "function" === typeof contextType && (applyDerivedStateFromProps(
+          workInProgress2,
+          Component2,
+          contextType,
+          nextProps
+        ), context.state = workInProgress2.memoizedState);
+        "function" === typeof Component2.getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || (contextType = context.state, "function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount(), contextType !== context.state && classComponentUpdater.enqueueReplaceState(context, context.state, null), processUpdateQueue(workInProgress2, nextProps, context, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context.state = workInProgress2.memoizedState);
+        "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308);
+        nextProps = true;
+      } else if (null === current) {
+        context = workInProgress2.stateNode;
+        var unresolvedOldProps = workInProgress2.memoizedProps, oldProps = resolveClassComponentProps(Component2, unresolvedOldProps);
+        context.props = oldProps;
+        var oldContext = context.context, contextType$jscomp$0 = Component2.contextType;
+        contextType = emptyContextObject;
+        "object" === typeof contextType$jscomp$0 && null !== contextType$jscomp$0 && (contextType = readContext(contextType$jscomp$0));
+        var getDerivedStateFromProps = Component2.getDerivedStateFromProps;
+        contextType$jscomp$0 = "function" === typeof getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate;
+        unresolvedOldProps = workInProgress2.pendingProps !== unresolvedOldProps;
+        contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillReceiveProps && "function" !== typeof context.componentWillReceiveProps || (unresolvedOldProps || oldContext !== contextType) && callComponentWillReceiveProps(
+          workInProgress2,
+          context,
+          nextProps,
+          contextType
+        );
+        hasForceUpdate = false;
+        var oldState = workInProgress2.memoizedState;
+        context.state = oldState;
+        processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
+        suspendIfUpdateReadFromEntangledAsyncAction();
+        oldContext = workInProgress2.memoizedState;
+        unresolvedOldProps || oldState !== oldContext || hasForceUpdate ? ("function" === typeof getDerivedStateFromProps && (applyDerivedStateFromProps(
+          workInProgress2,
+          Component2,
+          getDerivedStateFromProps,
+          nextProps
+        ), oldContext = workInProgress2.memoizedState), (oldProps = hasForceUpdate || checkShouldComponentUpdate(
+          workInProgress2,
+          Component2,
+          oldProps,
+          nextProps,
+          oldState,
+          oldContext,
+          contextType
+        )) ? (contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || ("function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount()), "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context.props = nextProps, context.state = oldContext, context.context = contextType, nextProps = oldProps) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
+      } else {
+        context = workInProgress2.stateNode;
+        cloneUpdateQueue(current, workInProgress2);
+        contextType = workInProgress2.memoizedProps;
+        contextType$jscomp$0 = resolveClassComponentProps(Component2, contextType);
+        context.props = contextType$jscomp$0;
+        getDerivedStateFromProps = workInProgress2.pendingProps;
+        oldState = context.context;
+        oldContext = Component2.contextType;
+        oldProps = emptyContextObject;
+        "object" === typeof oldContext && null !== oldContext && (oldProps = readContext(oldContext));
+        unresolvedOldProps = Component2.getDerivedStateFromProps;
+        (oldContext = "function" === typeof unresolvedOldProps || "function" === typeof context.getSnapshotBeforeUpdate) || "function" !== typeof context.UNSAFE_componentWillReceiveProps && "function" !== typeof context.componentWillReceiveProps || (contextType !== getDerivedStateFromProps || oldState !== oldProps) && callComponentWillReceiveProps(
+          workInProgress2,
+          context,
+          nextProps,
+          oldProps
+        );
+        hasForceUpdate = false;
+        oldState = workInProgress2.memoizedState;
+        context.state = oldState;
+        processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
+        suspendIfUpdateReadFromEntangledAsyncAction();
+        var newState = workInProgress2.memoizedState;
+        contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
+          workInProgress2,
+          Component2,
+          unresolvedOldProps,
+          nextProps
+        ), newState = workInProgress2.memoizedState), (contextType$jscomp$0 = hasForceUpdate || checkShouldComponentUpdate(
+          workInProgress2,
+          Component2,
+          contextType$jscomp$0,
+          nextProps,
+          oldState,
+          newState,
+          oldProps
+        ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
+          nextProps,
+          newState,
+          oldProps
+        )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
+      }
+      context = nextProps;
+      markRef(current, workInProgress2);
+      nextProps = 0 !== (workInProgress2.flags & 128);
+      context || nextProps ? (context = workInProgress2.stateNode, Component2 = nextProps && "function" !== typeof Component2.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
+        workInProgress2,
+        current.child,
+        null,
+        renderLanes2
+      ), workInProgress2.child = reconcileChildFibers(
+        workInProgress2,
+        null,
+        Component2,
+        renderLanes2
+      )) : reconcileChildren(current, workInProgress2, Component2, renderLanes2), workInProgress2.memoizedState = context.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
+        current,
+        workInProgress2,
+        renderLanes2
+      );
+      return current;
+    }
+    function mountHostRootWithoutHydrating(current, workInProgress2, nextChildren, renderLanes2) {
+      resetHydrationState();
+      workInProgress2.flags |= 256;
+      reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+      return workInProgress2.child;
+    }
+    var SUSPENDED_MARKER = {
+      dehydrated: null,
+      treeContext: null,
+      retryLane: 0,
+      hydrationErrors: null
+    };
+    function mountSuspenseOffscreenState(renderLanes2) {
+      return { baseLanes: renderLanes2, cachePool: getSuspendedCache() };
+    }
+    function getRemainingWorkInPrimaryTree(current, primaryTreeDidDefer, renderLanes2) {
+      current = null !== current ? current.childLanes & ~renderLanes2 : 0;
+      primaryTreeDidDefer && (current |= workInProgressDeferredLane);
+      return current;
+    }
+    function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
+      var nextProps = workInProgress2.pendingProps, showFallback = false, didSuspend = 0 !== (workInProgress2.flags & 128), JSCompiler_temp;
+      (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current && null === current.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
+      JSCompiler_temp && (showFallback = true, workInProgress2.flags &= -129);
+      JSCompiler_temp = 0 !== (workInProgress2.flags & 32);
+      workInProgress2.flags &= -33;
+      if (null === current) {
+        if (isHydrating) {
+          showFallback ? pushPrimaryTreeSuspenseHandler(workInProgress2) : reuseSuspenseHandlerOnStack();
+          (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
+            current,
+            rootOrSingletonContext
+          ), current = null !== current && "&" !== current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
+            dehydrated: current,
+            treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
+            retryLane: 536870912,
+            hydrationErrors: null
+          }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
+          if (null === current) throw throwOnHydrationMismatch(workInProgress2);
+          isSuspenseInstanceFallback(current) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
+          return null;
+        }
+        didSuspend = nextProps.children;
+        nextProps = nextProps.fallback;
+        if (showFallback)
+          return reuseSuspenseHandlerOnStack(), showFallback = workInProgress2.mode, didSuspend = mountWorkInProgressOffscreenFiber(
+            { mode: "hidden", children: didSuspend },
+            showFallback
+          ), nextProps = createFiberFromFragment(
+            nextProps,
+            showFallback,
+            renderLanes2,
+            null
+          ), didSuspend.return = workInProgress2, nextProps.return = workInProgress2, didSuspend.sibling = nextProps, workInProgress2.child = didSuspend, nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
+            current,
+            JSCompiler_temp,
+            renderLanes2
+          ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(null, nextProps);
+        pushPrimaryTreeSuspenseHandler(workInProgress2);
+        return mountSuspensePrimaryChildren(workInProgress2, didSuspend);
+      }
+      var prevState = current.memoizedState;
+      if (null !== prevState) {
+        var dehydrated$96 = prevState.dehydrated;
+        if (null !== dehydrated$96)
+          return updateDehydratedSuspenseComponent(
+            current,
+            workInProgress2,
+            didSuspend,
+            JSCompiler_temp,
+            nextProps,
+            dehydrated$96,
+            prevState,
+            renderLanes2
+          );
+      }
+      if (showFallback)
+        return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, didSuspend = workInProgress2.mode, prevState = current.child, dehydrated$96 = prevState.sibling, nextProps = createWorkInProgress(prevState, {
+          mode: "hidden",
+          children: nextProps.children
+        }), nextProps.subtreeFlags = prevState.subtreeFlags & 1206910976, null !== dehydrated$96 ? showFallback = createWorkInProgress(dehydrated$96, showFallback) : (showFallback = createFiberFromFragment(
+          showFallback,
+          didSuspend,
+          renderLanes2,
+          null
+        ), showFallback.flags |= 2), showFallback.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = showFallback, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, showFallback = current.child.memoizedState, null === showFallback ? showFallback = mountSuspenseOffscreenState(renderLanes2) : (didSuspend = showFallback.cachePool, null !== didSuspend ? (prevState = CacheContext._currentValue, didSuspend = didSuspend.parent !== prevState ? { parent: prevState, pool: prevState } : didSuspend) : didSuspend = getSuspendedCache(), showFallback = {
+          baseLanes: showFallback.baseLanes | renderLanes2,
+          cachePool: didSuspend
+        }), nextProps.memoizedState = showFallback, nextProps.childLanes = getRemainingWorkInPrimaryTree(
+          current,
+          JSCompiler_temp,
+          renderLanes2
+        ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current.child, nextProps);
+      pushPrimaryTreeSuspenseHandler(workInProgress2);
+      renderLanes2 = current.child;
+      current = renderLanes2.sibling;
+      renderLanes2 = createWorkInProgress(renderLanes2, {
+        mode: "visible",
+        children: nextProps.children
+      });
+      renderLanes2.return = workInProgress2;
+      renderLanes2.sibling = null;
+      null !== current && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current], workInProgress2.flags |= 16) : JSCompiler_temp.push(current));
+      workInProgress2.child = renderLanes2;
+      workInProgress2.memoizedState = null;
+      return renderLanes2;
+    }
+    function mountSuspensePrimaryChildren(workInProgress2, primaryChildren) {
+      primaryChildren = mountWorkInProgressOffscreenFiber(
+        { mode: "visible", children: primaryChildren },
+        workInProgress2.mode
+      );
+      primaryChildren.return = workInProgress2;
+      return workInProgress2.child = primaryChildren;
+    }
+    function mountWorkInProgressOffscreenFiber(offscreenProps, mode) {
+      offscreenProps = createFiberImplClass(22, offscreenProps, null, mode);
+      offscreenProps.lanes = 0;
+      return offscreenProps;
+    }
+    function retrySuspenseComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
+      reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
+      current = mountSuspensePrimaryChildren(
+        workInProgress2,
+        workInProgress2.pendingProps.children
+      );
+      current.flags |= 2;
+      workInProgress2.memoizedState = null;
+      return current;
+    }
+    function updateDehydratedSuspenseComponent(current, workInProgress2, didSuspend, didPrimaryChildrenDefer, nextProps, suspenseInstance, suspenseState, renderLanes2) {
+      if (didSuspend) {
+        if (workInProgress2.flags & 256)
+          return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags &= -257, retrySuspenseComponentWithoutHydrating(
+            current,
+            workInProgress2,
+            renderLanes2
+          );
+        if (null !== workInProgress2.memoizedState)
+          return reuseSuspenseHandlerOnStack(), workInProgress2.child = current.child, workInProgress2.flags |= 128, null;
+        reuseSuspenseHandlerOnStack();
+        suspenseInstance = nextProps.fallback;
+        suspenseState = workInProgress2.mode;
+        nextProps = mountWorkInProgressOffscreenFiber(
+          { mode: "visible", children: nextProps.children },
+          suspenseState
+        );
+        suspenseInstance = createFiberFromFragment(
+          suspenseInstance,
+          suspenseState,
+          renderLanes2,
+          null
+        );
+        suspenseInstance.flags |= 2;
+        nextProps.return = workInProgress2;
+        suspenseInstance.return = workInProgress2;
+        nextProps.sibling = suspenseInstance;
+        workInProgress2.child = nextProps;
+        reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
+        nextProps = workInProgress2.child;
+        nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2);
+        nextProps.childLanes = getRemainingWorkInPrimaryTree(
+          current,
+          didPrimaryChildrenDefer,
+          renderLanes2
+        );
+        workInProgress2.memoizedState = SUSPENDED_MARKER;
+        return bailoutOffscreenComponent(null, nextProps);
+      }
+      pushPrimaryTreeSuspenseHandler(workInProgress2);
+      if (isSuspenseInstanceFallback(suspenseInstance)) {
+        didPrimaryChildrenDefer = suspenseInstance.nextSibling && suspenseInstance.nextSibling.dataset;
+        if (didPrimaryChildrenDefer) var digest = didPrimaryChildrenDefer.dgst;
+        didPrimaryChildrenDefer = digest;
+        "" !== didPrimaryChildrenDefer && (nextProps = Error(formatProdErrorMessage(419)), nextProps.stack = "", nextProps.digest = didPrimaryChildrenDefer, queueHydrationError({ value: nextProps, source: null, stack: null }));
+        return retrySuspenseComponentWithoutHydrating(
+          current,
+          workInProgress2,
+          renderLanes2
+        );
+      }
+      didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false);
+      didPrimaryChildrenDefer = 0 !== (renderLanes2 & current.childLanes);
+      if (didReceiveUpdate || didPrimaryChildrenDefer) {
+        if (null !== currentTreeHiddenStackCursor.current)
+          return retrySuspenseComponentWithoutHydrating(
+            current,
+            workInProgress2,
+            renderLanes2
+          );
+        didPrimaryChildrenDefer = workInProgressRoot;
+        if (null !== didPrimaryChildrenDefer && (nextProps = getBumpedLaneForHydration(
+          didPrimaryChildrenDefer,
+          renderLanes2
+        ), 0 !== nextProps && nextProps !== suspenseState.retryLane))
+          throw suspenseState.retryLane = nextProps, enqueueConcurrentRenderForLane(current, nextProps), scheduleUpdateOnFiber(didPrimaryChildrenDefer, current, nextProps), SelectiveHydrationException;
+        isSuspenseInstancePending(suspenseInstance) || renderDidSuspendDelayIfPossible();
+        return retrySuspenseComponentWithoutHydrating(
+          current,
+          workInProgress2,
+          renderLanes2
+        );
+      }
+      if (isSuspenseInstancePending(suspenseInstance))
+        return workInProgress2.flags |= 192, workInProgress2.child = current.child, null;
+      current = suspenseState.treeContext;
+      nextHydratableInstance = getNextHydratable(suspenseInstance.nextSibling);
+      hydrationParentFiber = workInProgress2;
+      isHydrating = true;
+      hydrationErrors = null;
+      rootOrSingletonContext = false;
+      null !== current && restoreSuspendedTreeContext(workInProgress2, current);
+      workInProgress2 = mountSuspensePrimaryChildren(
+        workInProgress2,
+        nextProps.children
+      );
+      workInProgress2.flags |= 134221824;
+      return workInProgress2;
+    }
+    function scheduleSuspenseWorkOnFiber(fiber, renderLanes2, propagationRoot) {
+      fiber.lanes |= renderLanes2;
+      var alternate = fiber.alternate;
+      null !== alternate && (alternate.lanes |= renderLanes2);
+      scheduleContextWorkOnParentPath(fiber.return, renderLanes2, propagationRoot);
+    }
+    function findLastContentRow(firstChild) {
+      for (var lastContentRow = null; null !== firstChild; ) {
+        var currentRow = firstChild.alternate;
+        null !== currentRow && null === findFirstSuspended(currentRow) && (lastContentRow = firstChild);
+        firstChild = firstChild.sibling;
+      }
+      return lastContentRow;
+    }
+    function initSuspenseListRenderState(workInProgress2, isBackwards, tail, lastContentRow, tailMode, treeForkCount2) {
+      var renderState = workInProgress2.memoizedState;
+      null === renderState ? workInProgress2.memoizedState = {
+        isBackwards,
+        rendering: null,
+        renderingStartTime: 0,
+        last: lastContentRow,
+        tail,
+        tailMode,
+        treeForkCount: treeForkCount2
+      } : (renderState.isBackwards = isBackwards, renderState.rendering = null, renderState.renderingStartTime = 0, renderState.last = lastContentRow, renderState.tail = tail, renderState.tailMode = tailMode, renderState.treeForkCount = treeForkCount2);
+    }
+    function reverseChildren(fiber) {
+      var row = fiber.child;
+      for (fiber.child = null; null !== row; ) {
+        var nextRow = row.sibling;
+        row.sibling = fiber.child;
+        fiber.child = row;
+        row = nextRow;
+      }
+    }
+    function updateSuspenseListComponent(current, workInProgress2, renderLanes2) {
+      var nextProps = workInProgress2.pendingProps, revealOrder = nextProps.revealOrder, tailMode = nextProps.tail;
+      nextProps = nextProps.children;
+      var suspenseContext = suspenseStackCursor.current;
+      if (workInProgress2.flags & 128)
+        return pushSuspenseListContext(workInProgress2, suspenseContext), null;
+      var shouldForceFallback = 0 !== (suspenseContext & 2);
+      shouldForceFallback ? (suspenseContext = suspenseContext & 1 | 2, workInProgress2.flags |= 128) : suspenseContext &= 1;
+      pushSuspenseListContext(workInProgress2, suspenseContext);
+      "backwards" === revealOrder && null !== current ? (reverseChildren(current), reconcileChildren(current, workInProgress2, nextProps, renderLanes2), reverseChildren(current)) : reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+      nextProps = isHydrating ? treeForkCount : 0;
+      if (!shouldForceFallback && null !== current && 0 !== (current.flags & 128))
+        a: for (current = workInProgress2.child; null !== current; ) {
+          if (13 === current.tag)
+            null !== current.memoizedState && scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
+          else if (19 === current.tag)
+            scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
+          else if (null !== current.child) {
+            current.child.return = current;
+            current = current.child;
+            continue;
+          }
+          if (current === workInProgress2) break a;
+          for (; null === current.sibling; ) {
+            if (null === current.return || current.return === workInProgress2)
+              break a;
+            current = current.return;
+          }
+          current.sibling.return = current.return;
+          current = current.sibling;
+        }
+      switch (revealOrder) {
+        case "backwards":
+          renderLanes2 = findLastContentRow(workInProgress2.child);
+          null === renderLanes2 ? (revealOrder = workInProgress2.child, workInProgress2.child = null) : (revealOrder = renderLanes2.sibling, renderLanes2.sibling = null, reverseChildren(workInProgress2));
+          initSuspenseListRenderState(
+            workInProgress2,
+            true,
+            revealOrder,
+            null,
+            tailMode,
+            nextProps
+          );
+          break;
+        case "unstable_legacy-backwards":
+          renderLanes2 = null;
+          revealOrder = workInProgress2.child;
+          for (workInProgress2.child = null; null !== revealOrder; ) {
+            current = revealOrder.alternate;
+            if (null !== current && null === findFirstSuspended(current)) {
+              workInProgress2.child = revealOrder;
+              break;
+            }
+            current = revealOrder.sibling;
+            revealOrder.sibling = renderLanes2;
+            renderLanes2 = revealOrder;
+            revealOrder = current;
+          }
+          initSuspenseListRenderState(
+            workInProgress2,
+            true,
+            renderLanes2,
+            null,
+            tailMode,
+            nextProps
+          );
+          break;
+        case "together":
+          initSuspenseListRenderState(
+            workInProgress2,
+            false,
+            null,
+            null,
+            void 0,
+            nextProps
+          );
+          break;
+        case "independent":
+          workInProgress2.memoizedState = null;
+          break;
+        default:
+          renderLanes2 = findLastContentRow(workInProgress2.child), null === renderLanes2 ? (revealOrder = workInProgress2.child, workInProgress2.child = null) : (revealOrder = renderLanes2.sibling, renderLanes2.sibling = null), initSuspenseListRenderState(
+            workInProgress2,
+            false,
+            revealOrder,
+            renderLanes2,
+            tailMode,
+            nextProps
+          );
+      }
+      return workInProgress2.child;
+    }
+    function updateContextProvider(current, workInProgress2, renderLanes2) {
+      var newProps = workInProgress2.pendingProps;
+      pushProvider(workInProgress2, workInProgress2.type, newProps.value);
+      reconcileChildren(current, workInProgress2, newProps.children, renderLanes2);
+      return workInProgress2.child;
+    }
+    function bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2) {
+      null !== current && (workInProgress2.dependencies = current.dependencies);
+      workInProgressRootSkippedLanes |= workInProgress2.lanes;
+      if (0 === (renderLanes2 & workInProgress2.childLanes))
+        if (null !== current) {
+          if (propagateParentContextChanges(
+            current,
+            workInProgress2,
+            renderLanes2,
+            false
+          ), 0 === (renderLanes2 & workInProgress2.childLanes))
+            return null;
+        } else return null;
+      if (null !== current && workInProgress2.child !== current.child)
+        throw Error(formatProdErrorMessage(153));
+      if (null !== workInProgress2.child) {
+        current = workInProgress2.child;
+        renderLanes2 = createWorkInProgress(current, current.pendingProps);
+        workInProgress2.child = renderLanes2;
+        for (renderLanes2.return = workInProgress2; null !== current.sibling; )
+          current = current.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current, current.pendingProps), renderLanes2.return = workInProgress2;
+        renderLanes2.sibling = null;
+      }
+      return workInProgress2.child;
+    }
+    function checkScheduledUpdateOrContext(current, renderLanes2) {
+      if (0 !== (current.lanes & renderLanes2)) return true;
+      current = current.dependencies;
+      return null !== current && checkIfContextChanged(current) ? true : false;
+    }
+    function attemptEarlyBailoutIfNoScheduledUpdate(current, workInProgress2, renderLanes2) {
+      switch (workInProgress2.tag) {
+        case 3:
+          pushHostContainer(workInProgress2, workInProgress2.stateNode.containerInfo);
+          pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+          resetHydrationState();
+          break;
+        case 27:
+        case 5:
+          pushHostContext(workInProgress2);
+          break;
+        case 4:
+          pushHostContainer(workInProgress2, workInProgress2.stateNode.containerInfo);
+          break;
+        case 10:
+          pushProvider(
+            workInProgress2,
+            workInProgress2.type,
+            workInProgress2.memoizedProps.value
+          );
+          break;
+        case 31:
+          if (null !== workInProgress2.memoizedState)
+            return workInProgress2.flags |= 128, pushDehydratedActivitySuspenseHandler(workInProgress2), null;
+          break;
+        case 13:
+          var state$108 = workInProgress2.memoizedState;
+          if (null !== state$108) {
+            if (null !== state$108.dehydrated)
+              return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags |= 128, null;
+            state$108 = propagateParentContextChanges(
+              current,
+              workInProgress2,
+              renderLanes2,
+              false
+            );
+            var primaryChildLanes = workInProgress2.child.childLanes;
+            if (state$108 || 0 !== (renderLanes2 & primaryChildLanes))
+              return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+            pushPrimaryTreeSuspenseHandler(workInProgress2);
+            current = bailoutOnAlreadyFinishedWork(
+              current,
+              workInProgress2,
+              renderLanes2
+            );
+            return null !== current ? current.sibling : null;
+          }
+          pushPrimaryTreeSuspenseHandler(workInProgress2);
+          break;
+        case 19:
+          if (workInProgress2.flags & 128)
+            return updateSuspenseListComponent(
+              current,
+              workInProgress2,
+              renderLanes2
+            );
+          primaryChildLanes = 0 !== (current.flags & 128);
+          state$108 = 0 !== (renderLanes2 & workInProgress2.childLanes);
+          state$108 || (propagateParentContextChanges(
+            current,
+            workInProgress2,
+            renderLanes2,
+            false
+          ), state$108 = 0 !== (renderLanes2 & workInProgress2.childLanes));
+          if (primaryChildLanes) {
+            if (state$108)
+              return updateSuspenseListComponent(
+                current,
+                workInProgress2,
+                renderLanes2
+              );
+            workInProgress2.flags |= 128;
+          }
+          primaryChildLanes = workInProgress2.memoizedState;
+          null !== primaryChildLanes && (primaryChildLanes.rendering = null, primaryChildLanes.tail = null, primaryChildLanes.lastEffect = null);
+          pushSuspenseListContext(workInProgress2, suspenseStackCursor.current);
+          if (state$108) break;
+          else return null;
+        case 22:
+          return workInProgress2.lanes = 0, updateOffscreenComponent(
+            current,
+            workInProgress2,
+            renderLanes2,
+            workInProgress2.pendingProps
+          );
+        case 24:
+          pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+      }
+      return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+    }
+    function beginWork(current, workInProgress2, renderLanes2) {
+      if (null !== current)
+        if (current.memoizedProps !== workInProgress2.pendingProps)
+          didReceiveUpdate = true;
+        else {
+          if (!checkScheduledUpdateOrContext(current, renderLanes2) && 0 === (workInProgress2.flags & 128))
+            return didReceiveUpdate = false, attemptEarlyBailoutIfNoScheduledUpdate(
+              current,
+              workInProgress2,
+              renderLanes2
+            );
+          didReceiveUpdate = 0 !== (current.flags & 131072) ? true : false;
+        }
+      else
+        didReceiveUpdate = false, isHydrating && 0 !== (workInProgress2.flags & 1048576) && pushTreeId(workInProgress2, treeForkCount, workInProgress2.index);
+      workInProgress2.lanes = 0;
+      switch (workInProgress2.tag) {
+        case 16:
+          a: {
+            var props = workInProgress2.pendingProps;
+            current = resolveLazy(workInProgress2.elementType);
+            workInProgress2.type = current;
+            if ("function" === typeof current)
+              shouldConstruct(current) ? (props = resolveClassComponentProps(current, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
+                null,
+                workInProgress2,
+                current,
+                props,
+                renderLanes2
+              )) : (workInProgress2.tag = 0, workInProgress2 = updateFunctionComponent(
+                null,
+                workInProgress2,
+                current,
+                props,
+                renderLanes2
+              ));
+            else {
+              if (void 0 !== current && null !== current) {
+                var $$typeof = current.$$typeof;
+                if ($$typeof === REACT_FORWARD_REF_TYPE) {
+                  workInProgress2.tag = 11;
+                  workInProgress2 = updateForwardRef(
+                    null,
+                    workInProgress2,
+                    current,
+                    props,
+                    renderLanes2
+                  );
+                  break a;
+                } else if ($$typeof === REACT_MEMO_TYPE) {
+                  workInProgress2.tag = 14;
+                  workInProgress2 = updateMemoComponent(
+                    null,
+                    workInProgress2,
+                    current,
+                    props,
+                    renderLanes2
+                  );
+                  break a;
+                } else if ($$typeof === REACT_CONTEXT_TYPE) {
+                  workInProgress2.tag = 10;
+                  workInProgress2.type = current;
+                  workInProgress2 = updateContextProvider(
+                    null,
+                    workInProgress2,
+                    renderLanes2
+                  );
+                  break a;
+                }
+              }
+              workInProgress2 = getComponentNameFromType(current) || current;
+              throw Error(formatProdErrorMessage(306, workInProgress2, ""));
+            }
+          }
+          return workInProgress2;
+        case 0:
+          return updateFunctionComponent(
+            current,
+            workInProgress2,
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            renderLanes2
+          );
+        case 1:
+          return props = workInProgress2.type, $$typeof = resolveClassComponentProps(
+            props,
+            workInProgress2.pendingProps
+          ), updateClassComponent(
+            current,
+            workInProgress2,
+            props,
+            $$typeof,
+            renderLanes2
+          );
+        case 3:
+          a: {
+            pushHostContainer(
+              workInProgress2,
+              workInProgress2.stateNode.containerInfo
+            );
+            if (null === current) throw Error(formatProdErrorMessage(387));
+            props = workInProgress2.pendingProps;
+            var prevState = workInProgress2.memoizedState;
+            $$typeof = prevState.element;
+            cloneUpdateQueue(current, workInProgress2);
+            processUpdateQueue(workInProgress2, props, null, renderLanes2);
+            var nextState = workInProgress2.memoizedState;
+            props = nextState.cache;
+            pushProvider(workInProgress2, CacheContext, props);
+            props !== prevState.cache && propagateContextChanges(
+              workInProgress2,
+              [CacheContext],
+              renderLanes2,
+              true
+            );
+            suspendIfUpdateReadFromEntangledAsyncAction();
+            props = nextState.element;
+            if (prevState.isDehydrated)
+              if (prevState = {
+                element: props,
+                isDehydrated: false,
+                cache: nextState.cache
+              }, workInProgress2.updateQueue.baseState = prevState, workInProgress2.memoizedState = prevState, workInProgress2.flags & 256) {
+                workInProgress2 = mountHostRootWithoutHydrating(
+                  current,
+                  workInProgress2,
+                  props,
+                  renderLanes2
+                );
+                break a;
+              } else if (props !== $$typeof) {
+                $$typeof = createCapturedValueAtFiber(
+                  Error(formatProdErrorMessage(424)),
+                  workInProgress2
+                );
+                queueHydrationError($$typeof);
+                workInProgress2 = mountHostRootWithoutHydrating(
+                  current,
+                  workInProgress2,
+                  props,
+                  renderLanes2
+                );
+                break a;
+              } else {
+                current = workInProgress2.stateNode.containerInfo;
+                switch (current.nodeType) {
+                  case 9:
+                    current = current.body;
+                    break;
+                  default:
+                    current = "HTML" === current.nodeName ? current.ownerDocument.body : current;
+                }
+                nextHydratableInstance = getNextHydratable(current.firstChild);
+                hydrationParentFiber = workInProgress2;
+                isHydrating = true;
+                hydrationErrors = null;
+                rootOrSingletonContext = true;
+                renderLanes2 = mountChildFibers(
+                  workInProgress2,
+                  null,
+                  props,
+                  renderLanes2
+                );
+                for (workInProgress2.child = renderLanes2; renderLanes2; )
+                  renderLanes2.flags = renderLanes2.flags & -3 | 134221824, renderLanes2 = renderLanes2.sibling;
+              }
+            else {
+              resetHydrationState();
+              if (props === $$typeof) {
+                workInProgress2 = bailoutOnAlreadyFinishedWork(
+                  current,
+                  workInProgress2,
+                  renderLanes2
+                );
+                break a;
+              }
+              reconcileChildren(current, workInProgress2, props, renderLanes2);
+            }
+            workInProgress2 = workInProgress2.child;
+          }
+          return workInProgress2;
+        case 26:
+          return markRef(current, workInProgress2), null === current ? (renderLanes2 = getResource(
+            workInProgress2.type,
+            null,
+            workInProgress2.pendingProps,
+            null
+          )) ? workInProgress2.memoizedState = renderLanes2 : isHydrating || (workInProgress2.stateNode = createHoistableInstance(
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            rootInstanceStackCursor.current,
+            workInProgress2
+          )) : workInProgress2.memoizedState = getResource(
+            workInProgress2.type,
+            current.memoizedProps,
+            workInProgress2.pendingProps,
+            current.memoizedState
+          ), null;
+        case 27:
+          return pushHostContext(workInProgress2), null === current && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            rootInstanceStackCursor.current
+          ), hydrationParentFiber = workInProgress2, rootOrSingletonContext = true, $$typeof = nextHydratableInstance, isSingletonScope(workInProgress2.type) ? (previousHydratableOnEnteringScopedSingleton = $$typeof, nextHydratableInstance = getNextHydratable(props.firstChild)) : nextHydratableInstance = $$typeof), reconcileChildren(
+            current,
+            workInProgress2,
+            workInProgress2.pendingProps.children,
+            renderLanes2
+          ), markRef(current, workInProgress2), null === current && (workInProgress2.flags |= 4194304), workInProgress2.child;
+        case 5:
+          if (null === current && isHydrating) {
+            if ($$typeof = props = nextHydratableInstance)
+              props = canHydrateInstance(
+                props,
+                workInProgress2.type,
+                workInProgress2.pendingProps,
+                rootOrSingletonContext
+              ), null !== props ? (workInProgress2.stateNode = props, hydrationParentFiber = workInProgress2, nextHydratableInstance = getNextHydratable(props.firstChild), rootOrSingletonContext = false, $$typeof = true) : $$typeof = false;
+            $$typeof || throwOnHydrationMismatch(workInProgress2);
+          }
+          pushHostContext(workInProgress2);
+          $$typeof = workInProgress2.type;
+          prevState = workInProgress2.pendingProps;
+          nextState = null !== current ? current.memoizedProps : null;
+          props = prevState.children;
+          shouldSetTextContent($$typeof, prevState) ? props = null : null !== nextState && shouldSetTextContent($$typeof, nextState) && (workInProgress2.flags |= 32);
+          null !== workInProgress2.memoizedState && ($$typeof = renderWithHooks(
+            current,
+            workInProgress2,
+            TransitionAwareHostComponent,
+            null,
+            null,
+            renderLanes2
+          ), HostTransitionContext._currentValue = $$typeof);
+          markRef(current, workInProgress2);
+          reconcileChildren(current, workInProgress2, props, renderLanes2);
+          return workInProgress2.child;
+        case 6:
+          if (null === current && isHydrating) {
+            if (current = renderLanes2 = nextHydratableInstance)
+              renderLanes2 = canHydrateTextInstance(
+                renderLanes2,
+                workInProgress2.pendingProps,
+                rootOrSingletonContext
+              ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current = true) : current = false;
+            current || throwOnHydrationMismatch(workInProgress2);
+          }
+          return null;
+        case 13:
+          return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+        case 4:
+          return pushHostContainer(
+            workInProgress2,
+            workInProgress2.stateNode.containerInfo
+          ), props = workInProgress2.pendingProps, null === current ? workInProgress2.child = reconcileChildFibers(
+            workInProgress2,
+            null,
+            props,
+            renderLanes2
+          ) : reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+        case 11:
+          return updateForwardRef(
+            current,
+            workInProgress2,
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            renderLanes2
+          );
+        case 7:
+          return props = workInProgress2.pendingProps, markRef(current, workInProgress2), reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+        case 8:
+          return reconcileChildren(
+            current,
+            workInProgress2,
+            workInProgress2.pendingProps.children,
+            renderLanes2
+          ), workInProgress2.child;
+        case 12:
+          return reconcileChildren(
+            current,
+            workInProgress2,
+            workInProgress2.pendingProps.children,
+            renderLanes2
+          ), workInProgress2.child;
+        case 10:
+          return updateContextProvider(current, workInProgress2, renderLanes2);
+        case 9:
+          return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+        case 14:
+          return updateMemoComponent(
+            current,
+            workInProgress2,
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            renderLanes2
+          );
+        case 15:
+          return updateSimpleMemoComponent(
+            current,
+            workInProgress2,
+            workInProgress2.type,
+            workInProgress2.pendingProps,
+            renderLanes2
+          );
+        case 19:
+          return updateSuspenseListComponent(current, workInProgress2, renderLanes2);
+        case 31:
+          return updateActivityComponent(current, workInProgress2, renderLanes2);
+        case 22:
+          return updateOffscreenComponent(
+            current,
+            workInProgress2,
+            renderLanes2,
+            workInProgress2.pendingProps
+          );
+        case 24:
+          return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current.lanes & renderLanes2) && (cloneUpdateQueue(current, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
+            workInProgress2,
+            [CacheContext],
+            renderLanes2,
+            true
+          ))), reconcileChildren(
+            current,
+            workInProgress2,
+            workInProgress2.pendingProps.children,
+            renderLanes2
+          ), workInProgress2.child;
+        case 30:
+          return null === workInProgress2.stateNode && (workInProgress2.stateNode = {
+            autoName: null,
+            paired: null,
+            clones: null,
+            ref: null
+          }), props = workInProgress2.pendingProps, null != props.name && "auto" !== props.name ? workInProgress2.flags |= null === current ? 18882560 : 18874368 : isHydrating && pushMaterializedTreeId(workInProgress2), null !== current && current.memoizedProps.name !== props.name ? workInProgress2.flags |= 4194816 : markRef(current, workInProgress2), reconcileChildren(current, workInProgress2, props.children, renderLanes2), workInProgress2.child;
+        case 29:
+          throw workInProgress2.pendingProps;
+      }
+      throw Error(formatProdErrorMessage(156, workInProgress2.tag));
+    }
+    function markUpdate(workInProgress2) {
+      workInProgress2.flags |= 4;
+    }
+    function preloadInstanceAndSuspendIfNeeded(workInProgress2, type, oldProps, newProps, renderLanes2) {
+      var JSCompiler_temp;
+      if (JSCompiler_temp = 0 !== (workInProgress2.mode & 32))
+        JSCompiler_temp = null === oldProps ? maySuspendCommit(type, newProps) : maySuspendCommit(type, newProps) && (newProps.src !== oldProps.src || newProps.srcSet !== oldProps.srcSet);
+      if (JSCompiler_temp) {
+        if (workInProgress2.flags |= 16777216, (renderLanes2 & 335544128) === renderLanes2)
+          if (workInProgress2.stateNode.complete) workInProgress2.flags |= 8192;
+          else if (shouldRemainOnPreviousScreen()) workInProgress2.flags |= 8192;
+          else
+            throw suspendedThenable = noopSuspenseyCommitThenable, SuspenseyCommitException;
+      } else workInProgress2.flags &= -16777217;
+    }
+    function preloadResourceAndSuspendIfNeeded(workInProgress2, resource) {
+      if ("stylesheet" !== resource.type || 0 !== (resource.state.loading & 4))
+        workInProgress2.flags &= -16777217;
+      else if (workInProgress2.flags |= 16777216, !preloadResource(resource))
+        if (shouldRemainOnPreviousScreen()) workInProgress2.flags |= 8192;
+        else
+          throw suspendedThenable = noopSuspenseyCommitThenable, SuspenseyCommitException;
+    }
+    function scheduleRetryEffect(workInProgress2, retryQueue) {
+      null !== retryQueue && (workInProgress2.flags |= 4);
+      workInProgress2.flags & 16384 && (retryQueue = 22 !== workInProgress2.tag ? claimNextRetryLane() : 536870912, workInProgress2.lanes |= retryQueue, workInProgressSuspendedRetryLanes |= retryQueue);
+    }
+    function cutOffTailIfNeeded(renderState, hasRenderedATailFallback) {
+      if (!isHydrating)
+        switch (renderState.tailMode) {
+          case "visible":
+            break;
+          case "collapsed":
+            for (var tailNode = renderState.tail, lastTailNode = null; null !== tailNode; )
+              null !== tailNode.alternate && (lastTailNode = tailNode), tailNode = tailNode.sibling;
+            null === lastTailNode ? hasRenderedATailFallback || null === renderState.tail ? renderState.tail = null : renderState.tail.sibling = null : lastTailNode.sibling = null;
+            break;
+          default:
+            hasRenderedATailFallback = renderState.tail;
+            for (tailNode = null; null !== hasRenderedATailFallback; )
+              null !== hasRenderedATailFallback.alternate && (tailNode = hasRenderedATailFallback), hasRenderedATailFallback = hasRenderedATailFallback.sibling;
+            null === tailNode ? renderState.tail = null : tailNode.sibling = null;
+        }
+    }
+    function bubbleProperties(completedWork) {
+      var didBailout = null !== completedWork.alternate && completedWork.alternate.child === completedWork.child, newChildLanes = 0, subtreeFlags = 0;
+      if (didBailout)
+        for (var child$113 = completedWork.child; null !== child$113; )
+          newChildLanes |= child$113.lanes | child$113.childLanes, subtreeFlags |= child$113.subtreeFlags & 1206910976, subtreeFlags |= child$113.flags & 1206910976, child$113.return = completedWork, child$113 = child$113.sibling;
+      else
+        for (child$113 = completedWork.child; null !== child$113; )
+          newChildLanes |= child$113.lanes | child$113.childLanes, subtreeFlags |= child$113.subtreeFlags, subtreeFlags |= child$113.flags, child$113.return = completedWork, child$113 = child$113.sibling;
+      completedWork.subtreeFlags |= subtreeFlags;
+      completedWork.childLanes = newChildLanes;
+      return didBailout;
+    }
+    function completeWork(current, workInProgress2, renderLanes2) {
+      var newProps = workInProgress2.pendingProps;
+      popTreeContext(workInProgress2);
+      switch (workInProgress2.tag) {
+        case 16:
+        case 15:
+        case 0:
+        case 11:
+        case 7:
+        case 8:
+        case 12:
+        case 9:
+        case 14:
+          return bubbleProperties(workInProgress2), null;
+        case 1:
+          return bubbleProperties(workInProgress2), null;
+        case 3:
+          renderLanes2 = workInProgress2.stateNode;
+          newProps = null;
+          null !== current && (newProps = current.memoizedState.cache);
+          workInProgress2.memoizedState.cache !== newProps && (workInProgress2.flags |= 2048);
+          popProvider(CacheContext);
+          popHostContainer();
+          renderLanes2.pendingContext && (renderLanes2.context = renderLanes2.pendingContext, renderLanes2.pendingContext = null);
+          if (null === current || null === current.child)
+            popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current || current.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
+          bubbleProperties(workInProgress2);
+          return null;
+        case 26:
+          var type = workInProgress2.type, nextResource = workInProgress2.memoizedState;
+          null === current ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            workInProgress2,
+            type,
+            null,
+            newProps,
+            renderLanes2
+          ))) : nextResource ? nextResource !== current.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current = current.memoizedProps, current !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+            workInProgress2,
+            type,
+            current,
+            newProps,
+            renderLanes2
+          ));
+          return null;
+        case 27:
+          popHostContext(workInProgress2);
+          renderLanes2 = rootInstanceStackCursor.current;
+          type = workInProgress2.type;
+          if (null !== current && null != workInProgress2.stateNode)
+            current.memoizedProps !== newProps && markUpdate(workInProgress2);
+          else {
+            if (!newProps) {
+              if (null === workInProgress2.stateNode)
+                throw Error(formatProdErrorMessage(166));
+              bubbleProperties(workInProgress2);
+              workInProgress2.subtreeFlags &= -33554433;
+              return null;
+            }
+            current = contextStackCursor.current;
+            popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2, current) : (current = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current, markUpdate(workInProgress2));
+          }
+          bubbleProperties(workInProgress2);
+          workInProgress2.subtreeFlags &= -33554433;
+          return null;
+        case 5:
+          popHostContext(workInProgress2);
+          type = workInProgress2.type;
+          if (null !== current && null != workInProgress2.stateNode)
+            current.memoizedProps !== newProps && markUpdate(workInProgress2);
+          else {
+            if (!newProps) {
+              if (null === workInProgress2.stateNode)
+                throw Error(formatProdErrorMessage(166));
+              bubbleProperties(workInProgress2);
+              workInProgress2.subtreeFlags &= -33554433;
+              return null;
+            }
+            nextResource = contextStackCursor.current;
+            if (popHydrationState(workInProgress2))
+              prepareToHydrateHostInstance(workInProgress2, nextResource);
+            else {
+              var ownerDocument = getOwnerDocumentFromRootContainer(
+                rootInstanceStackCursor.current
+              );
+              switch (nextResource) {
+                case 1:
+                  nextResource = ownerDocument.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    type
+                  );
+                  break;
+                case 2:
+                  nextResource = ownerDocument.createElementNS(
+                    "http://www.w3.org/1998/Math/MathML",
+                    type
+                  );
+                  break;
+                default:
+                  switch (type) {
+                    case "svg":
+                      nextResource = ownerDocument.createElementNS(
+                        "http://www.w3.org/2000/svg",
+                        type
+                      );
+                      break;
+                    case "math":
+                      nextResource = ownerDocument.createElementNS(
+                        "http://www.w3.org/1998/Math/MathML",
+                        type
+                      );
+                      break;
+                    case "script":
+                      nextResource = ownerDocument.createElement("div");
+                      nextResource.innerHTML = "<script><\/script>";
+                      nextResource = nextResource.removeChild(
+                        nextResource.firstChild
+                      );
+                      break;
+                    case "select":
+                      nextResource = "string" === typeof newProps.is ? ownerDocument.createElement("select", {
+                        is: newProps.is
+                      }) : ownerDocument.createElement("select");
+                      newProps.multiple ? nextResource.multiple = true : newProps.size && (nextResource.size = newProps.size);
+                      break;
+                    default:
+                      nextResource = "string" === typeof newProps.is ? ownerDocument.createElement(type, { is: newProps.is }) : ownerDocument.createElement(type);
+                  }
+              }
+              nextResource[internalInstanceKey] = workInProgress2;
+              nextResource[internalPropsKey] = newProps;
+              a: for (ownerDocument = workInProgress2.child; null !== ownerDocument; ) {
+                if (5 === ownerDocument.tag || 6 === ownerDocument.tag)
+                  nextResource.appendChild(ownerDocument.stateNode);
+                else if (4 !== ownerDocument.tag && 27 !== ownerDocument.tag && null !== ownerDocument.child) {
+                  ownerDocument.child.return = ownerDocument;
+                  ownerDocument = ownerDocument.child;
+                  continue;
+                }
+                if (ownerDocument === workInProgress2) break a;
+                for (; null === ownerDocument.sibling; ) {
+                  if (null === ownerDocument.return || ownerDocument.return === workInProgress2)
+                    break a;
+                  ownerDocument = ownerDocument.return;
+                }
+                ownerDocument.sibling.return = ownerDocument.return;
+                ownerDocument = ownerDocument.sibling;
+              }
+              workInProgress2.stateNode = nextResource;
+              a: switch (setInitialProperties(nextResource, type, newProps), type) {
+                case "button":
+                case "input":
+                case "select":
+                case "textarea":
+                  newProps = !!newProps.autoFocus;
+                  break a;
+                case "img":
+                  newProps = true;
+                  break a;
+                default:
+                  newProps = false;
+              }
+              newProps && markUpdate(workInProgress2);
+            }
+          }
+          bubbleProperties(workInProgress2);
+          workInProgress2.subtreeFlags &= -33554433;
+          preloadInstanceAndSuspendIfNeeded(
+            workInProgress2,
+            workInProgress2.type,
+            null === current ? null : current.memoizedProps,
+            workInProgress2.pendingProps,
+            renderLanes2
+          );
+          return null;
+        case 6:
+          if (current && null != workInProgress2.stateNode)
+            current.memoizedProps !== newProps && markUpdate(workInProgress2);
+          else {
+            if ("string" !== typeof newProps && null === workInProgress2.stateNode)
+              throw Error(formatProdErrorMessage(166));
+            current = rootInstanceStackCursor.current;
+            if (popHydrationState(workInProgress2)) {
+              current = workInProgress2.stateNode;
+              renderLanes2 = workInProgress2.memoizedProps;
+              newProps = null;
+              type = hydrationParentFiber;
+              if (null !== type)
+                switch (type.tag) {
+                  case 27:
+                  case 5:
+                    newProps = type.memoizedProps;
+                }
+              current[internalInstanceKey] = workInProgress2;
+              current = current.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current.nodeValue, renderLanes2) ? true : false;
+              current || throwOnHydrationMismatch(workInProgress2, true);
+            } else
+              current = getOwnerDocumentFromRootContainer(current).createTextNode(
+                newProps
+              ), current[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current;
+          }
+          bubbleProperties(workInProgress2);
+          return null;
+        case 31:
+          renderLanes2 = workInProgress2.memoizedState;
+          if (null === current || null !== current.memoizedState) {
+            newProps = popHydrationState(workInProgress2);
+            if (null !== renderLanes2) {
+              if (null === current) {
+                if (!newProps) throw Error(formatProdErrorMessage(318));
+                current = workInProgress2.memoizedState;
+                current = null !== current ? current.dehydrated : null;
+                if (!current) throw Error(formatProdErrorMessage(557));
+                current[internalInstanceKey] = workInProgress2;
+              } else
+                resetHydrationState(), 0 === (workInProgress2.flags & 128) && (workInProgress2.memoizedState = null), workInProgress2.flags |= 4;
+              bubbleProperties(workInProgress2);
+              current = false;
+            } else
+              renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = renderLanes2), current = true;
+            if (!current) {
+              if (workInProgress2.flags & 256)
+                return popSuspenseHandler(workInProgress2), workInProgress2;
+              popSuspenseHandler(workInProgress2);
+              return null;
+            }
+            if (0 !== (workInProgress2.flags & 128))
+              throw Error(formatProdErrorMessage(558));
+          }
+          bubbleProperties(workInProgress2);
+          return null;
+        case 13:
+          newProps = workInProgress2.memoizedState;
+          if (null === current || null !== current.memoizedState && null !== current.memoizedState.dehydrated) {
+            type = popHydrationState(workInProgress2);
+            if (null !== newProps && null !== newProps.dehydrated) {
+              if (null === current) {
+                if (!type) throw Error(formatProdErrorMessage(318));
+                type = workInProgress2.memoizedState;
+                type = null !== type ? type.dehydrated : null;
+                if (!type) throw Error(formatProdErrorMessage(317));
+                type[internalInstanceKey] = workInProgress2;
+              } else
+                resetHydrationState(), 0 === (workInProgress2.flags & 128) && (workInProgress2.memoizedState = null), workInProgress2.flags |= 4;
+              bubbleProperties(workInProgress2);
+              type = false;
+            } else
+              type = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = type), type = true;
+            if (!type) {
+              if (workInProgress2.flags & 256)
+                return popSuspenseHandler(workInProgress2), workInProgress2;
+              popSuspenseHandler(workInProgress2);
+              return null;
+            }
+          }
+          popSuspenseHandler(workInProgress2);
+          if (0 !== (workInProgress2.flags & 128))
+            return workInProgress2.lanes = renderLanes2, workInProgress2;
+          renderLanes2 = null !== newProps;
+          current = null !== current && null !== current.memoizedState;
+          renderLanes2 && (newProps = workInProgress2.child, type = null, null !== newProps.alternate && null !== newProps.alternate.memoizedState && null !== newProps.alternate.memoizedState.cachePool && (type = newProps.alternate.memoizedState.cachePool.pool), nextResource = null, null !== newProps.memoizedState && null !== newProps.memoizedState.cachePool && (nextResource = newProps.memoizedState.cachePool.pool), nextResource !== type && (newProps.flags |= 2048));
+          renderLanes2 !== current && renderLanes2 && (workInProgress2.child.flags |= 8192);
+          scheduleRetryEffect(workInProgress2, workInProgress2.updateQueue);
+          bubbleProperties(workInProgress2);
+          return null;
+        case 4:
+          return popHostContainer(), null === current && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), workInProgress2.flags |= 67108864, bubbleProperties(workInProgress2), null;
+        case 10:
+          return popProvider(workInProgress2.type), bubbleProperties(workInProgress2), null;
+        case 19:
+          popSuspenseListContext(workInProgress2);
+          newProps = workInProgress2.memoizedState;
+          if (null === newProps) return bubbleProperties(workInProgress2), null;
+          type = 0 !== (workInProgress2.flags & 128);
+          nextResource = newProps.rendering;
+          if (null === nextResource)
+            if (type) cutOffTailIfNeeded(newProps, false);
+            else {
+              if (0 !== workInProgressRootExitStatus || null !== current && 0 !== (current.flags & 128))
+                for (current = workInProgress2.child; null !== current; ) {
+                  nextResource = findFirstSuspended(current);
+                  if (null !== nextResource) {
+                    workInProgress2.flags |= 128;
+                    cutOffTailIfNeeded(newProps, false);
+                    current = nextResource.updateQueue;
+                    workInProgress2.updateQueue = current;
+                    scheduleRetryEffect(workInProgress2, current);
+                    workInProgress2.subtreeFlags = 0;
+                    current = renderLanes2;
+                    for (renderLanes2 = workInProgress2.child; null !== renderLanes2; )
+                      resetWorkInProgress(renderLanes2, current), renderLanes2 = renderLanes2.sibling;
+                    pushSuspenseListContext(
+                      workInProgress2,
+                      suspenseStackCursor.current & 1 | 2
+                    );
+                    isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
+                    return workInProgress2.child;
+                  }
+                  current = current.sibling;
+                }
+              null !== newProps.tail && now3() > workInProgressRootRenderTargetTime && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
+            }
+          else {
+            if (!type)
+              if (current = findFirstSuspended(nextResource), null !== current) {
+                if (workInProgress2.flags |= 128, type = true, current = current.updateQueue, workInProgress2.updateQueue = current, scheduleRetryEffect(workInProgress2, current), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "collapsed" !== newProps.tailMode && "visible" !== newProps.tailMode && !nextResource.alternate && !isHydrating)
+                  return bubbleProperties(workInProgress2), null;
+              } else
+                2 * now3() - newProps.renderingStartTime > workInProgressRootRenderTargetTime && 536870912 !== renderLanes2 && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
+            newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current = newProps.last, null !== current ? current.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
+          }
+          if (null !== newProps.tail) {
+            current = newProps.tail;
+            a: {
+              for (renderLanes2 = current; null !== renderLanes2; ) {
+                if (null !== renderLanes2.alternate) {
+                  renderLanes2 = false;
+                  break a;
+                }
+                renderLanes2 = renderLanes2.sibling;
+              }
+              renderLanes2 = true;
+            }
+            newProps.rendering = current;
+            newProps.tail = current.sibling;
+            newProps.renderingStartTime = now3();
+            current.sibling = null;
+            nextResource = suspenseStackCursor.current;
+            nextResource = type ? nextResource & 1 | 2 : nextResource & 1;
+            "visible" === newProps.tailMode || "collapsed" === newProps.tailMode || !renderLanes2 || isHydrating ? pushSuspenseListContext(workInProgress2, nextResource) : (renderLanes2 = nextResource, push2(suspenseHandlerStackCursor, workInProgress2), push2(suspenseStackCursor, renderLanes2), null === shellBoundary && (shellBoundary = workInProgress2));
+            isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
+            return current;
+          }
+          bubbleProperties(workInProgress2);
+          return null;
+        case 22:
+        case 23:
+          return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current ? null !== current.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (renderLanes2 = current.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current && pop(resumedCache), null;
+        case 24:
+          return renderLanes2 = null, null !== current && (renderLanes2 = current.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
+        case 25:
+          return null;
+        case 30:
+          return workInProgress2.flags |= 33554432, bubbleProperties(workInProgress2), null;
+      }
+      throw Error(formatProdErrorMessage(156, workInProgress2.tag));
+    }
+    function unwindWork(current, workInProgress2) {
+      popTreeContext(workInProgress2);
+      switch (workInProgress2.tag) {
+        case 1:
+          return current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        case 3:
+          return popProvider(CacheContext), popHostContainer(), current = workInProgress2.flags, 0 !== (current & 65536) && 0 === (current & 128) ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        case 26:
+        case 27:
+        case 5:
+          return popHostContext(workInProgress2), null;
+        case 31:
+          if (null !== workInProgress2.memoizedState) {
+            popSuspenseHandler(workInProgress2);
+            if (null === workInProgress2.alternate)
+              throw Error(formatProdErrorMessage(340));
+            resetHydrationState();
+          }
+          current = workInProgress2.flags;
+          return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        case 13:
+          popSuspenseHandler(workInProgress2);
+          current = workInProgress2.memoizedState;
+          if (null !== current && null !== current.dehydrated) {
+            if (null === workInProgress2.alternate)
+              throw Error(formatProdErrorMessage(340));
+            resetHydrationState();
+          }
+          current = workInProgress2.flags;
+          return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        case 19:
+          return popSuspenseListContext(workInProgress2), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, current = workInProgress2.memoizedState, null !== current && (current.rendering = null, current.tail = null), workInProgress2.flags |= 4, workInProgress2) : null;
+        case 4:
+          return popHostContainer(), null;
+        case 10:
+          return popProvider(workInProgress2.type), null;
+        case 22:
+        case 23:
+          return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current && pop(resumedCache), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        case 24:
+          return popProvider(CacheContext), null;
+        case 25:
+          return null;
+        default:
+          return null;
+      }
+    }
+    function unwindInterruptedWork(current, interruptedWork) {
+      popTreeContext(interruptedWork);
+      switch (interruptedWork.tag) {
+        case 3:
+          popProvider(CacheContext);
+          popHostContainer();
+          break;
+        case 26:
+        case 27:
+        case 5:
+          popHostContext(interruptedWork);
+          break;
+        case 4:
+          popHostContainer();
+          break;
+        case 31:
+          null !== interruptedWork.memoizedState && popSuspenseHandler(interruptedWork);
+          break;
+        case 13:
+          popSuspenseHandler(interruptedWork);
+          break;
+        case 19:
+          popSuspenseListContext(interruptedWork);
+          break;
+        case 10:
+          popProvider(interruptedWork.type);
+          break;
+        case 22:
+        case 23:
+          popSuspenseHandler(interruptedWork);
+          popHiddenContext();
+          null !== current && pop(resumedCache);
+          break;
+        case 24:
+          popProvider(CacheContext);
+      }
+    }
+    function commitHookEffectListMount(flags, finishedWork) {
+      try {
+        var updateQueue = finishedWork.updateQueue, lastEffect = null !== updateQueue ? updateQueue.lastEffect : null;
+        if (null !== lastEffect) {
+          var firstEffect = lastEffect.next;
+          updateQueue = firstEffect;
+          do {
+            if ((updateQueue.tag & flags) === flags) {
+              lastEffect = void 0;
+              var create2 = updateQueue.create, inst = updateQueue.inst;
+              lastEffect = create2();
+              inst.destroy = lastEffect;
+            }
+            updateQueue = updateQueue.next;
+          } while (updateQueue !== firstEffect);
+        }
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+    function commitHookEffectListUnmount(flags, finishedWork, nearestMountedAncestor$jscomp$0) {
+      try {
+        var updateQueue = finishedWork.updateQueue, lastEffect = null !== updateQueue ? updateQueue.lastEffect : null;
+        if (null !== lastEffect) {
+          var firstEffect = lastEffect.next;
+          updateQueue = firstEffect;
+          do {
+            if ((updateQueue.tag & flags) === flags) {
+              var inst = updateQueue.inst, destroy = inst.destroy;
+              if (void 0 !== destroy) {
+                inst.destroy = void 0;
+                lastEffect = finishedWork;
+                var nearestMountedAncestor = nearestMountedAncestor$jscomp$0, destroy_ = destroy;
+                try {
+                  destroy_();
+                } catch (error) {
+                  captureCommitPhaseError(
+                    lastEffect,
+                    nearestMountedAncestor,
+                    error
+                  );
+                }
+              }
+            }
+            updateQueue = updateQueue.next;
+          } while (updateQueue !== firstEffect);
+        }
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+    function commitClassCallbacks(finishedWork) {
+      var updateQueue = finishedWork.updateQueue;
+      if (null !== updateQueue) {
+        var instance = finishedWork.stateNode;
+        try {
+          commitCallbacks(updateQueue, instance);
+        } catch (error) {
+          captureCommitPhaseError(finishedWork, finishedWork.return, error);
+        }
+      }
+    }
+    function safelyCallComponentWillUnmount(current, nearestMountedAncestor, instance) {
+      instance.props = resolveClassComponentProps(
+        current.type,
+        current.memoizedProps
+      );
+      instance.state = current.memoizedState;
+      try {
+        instance.componentWillUnmount();
+      } catch (error) {
+        captureCommitPhaseError(current, nearestMountedAncestor, error);
+      }
+    }
+    function safelyAttachRef(current, nearestMountedAncestor) {
+      try {
+        var ref = current.ref;
+        if (null !== ref) {
+          switch (current.tag) {
+            case 26:
+            case 27:
+            case 5:
+              var instanceToUse = current.stateNode;
+              break;
+            case 30:
+              var instance = current.stateNode, name = getViewTransitionName(current.memoizedProps, instance);
+              if (null === instance.ref || instance.ref.name !== name)
+                instance.ref = createViewTransitionInstance(name);
+              instanceToUse = instance.ref;
+              break;
+            case 7:
+              if (null === current.stateNode) {
+                var fragmentInstance = new FragmentInstance(current);
+                traverseVisibleInstancesAndTextInstances(
+                  current.child,
+                  false,
+                  addFragmentHandleToFiber,
+                  fragmentInstance,
+                  void 0,
+                  void 0
+                );
+                current.stateNode = fragmentInstance;
+              }
+              instanceToUse = current.stateNode;
+              break;
+            default:
+              instanceToUse = current.stateNode;
+          }
+          "function" === typeof ref ? current.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
+        }
+      } catch (error) {
+        captureCommitPhaseError(current, nearestMountedAncestor, error);
+      }
+    }
+    function safelyDetachRef(current, nearestMountedAncestor) {
+      var ref = current.ref, refCleanup = current.refCleanup;
+      if (null !== ref)
+        if ("function" === typeof refCleanup)
+          try {
+            refCleanup();
+          } catch (error) {
+            captureCommitPhaseError(current, nearestMountedAncestor, error);
+          } finally {
+            current.refCleanup = null, current = current.alternate, null != current && (current.refCleanup = null);
+          }
+        else if ("function" === typeof ref)
+          try {
+            ref(null);
+          } catch (error$148) {
+            captureCommitPhaseError(current, nearestMountedAncestor, error$148);
+          }
+        else ref.current = null;
+    }
+    function commitNewChildToFragmentInstances(fiber, parentFragmentInstances) {
+      if ((5 === fiber.tag || 27 === fiber.tag || 6 === fiber.tag) && null === fiber.alternate && null !== parentFragmentInstances)
+        for (var i = 0; i < parentFragmentInstances.length; i++)
+          commitNewChildToFragmentInstance(
+            fiber.stateNode,
+            parentFragmentInstances[i]
+          );
+    }
+    function commitFragmentInstanceInsertionEffects(fiber) {
+      for (var parent = fiber.return; null !== parent; ) {
+        isFragmentInstanceParent(parent) && commitNewChildToFragmentInstance(fiber.stateNode, parent.stateNode);
+        if (isFragmentInstanceHostBoundary(parent)) break;
+        parent = parent.return;
+      }
+    }
+    function commitFragmentInstanceDeletionEffects(fiber) {
+      for (var parent = fiber.return; null !== parent; ) {
+        isFragmentInstanceParent(parent) && deleteChildFromFragmentInstance(fiber.stateNode, parent.stateNode);
+        if (isFragmentInstanceHostBoundary(parent)) break;
+        parent = parent.return;
+      }
+    }
+    function isFragmentInstanceHostBoundary(fiber) {
+      return 5 === fiber.tag || 3 === fiber.tag || 27 === fiber.tag;
+    }
+    function isFragmentInstanceParent(fiber) {
+      return fiber && 7 === fiber.tag && null !== fiber.stateNode;
+    }
+    function commitHostMount(finishedWork) {
+      var type = finishedWork.type, props = finishedWork.memoizedProps, instance = finishedWork.stateNode;
+      try {
+        a: switch (type) {
+          case "button":
+          case "input":
+          case "select":
+          case "textarea":
+            props.autoFocus && instance.focus();
+            break a;
+          case "img":
+            props.src ? instance.src = props.src : props.srcSet && (instance.srcset = props.srcSet);
+        }
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+    function commitHostUpdate(finishedWork, newProps, oldProps) {
+      try {
+        var domElement = finishedWork.stateNode;
+        updateProperties(domElement, finishedWork.type, oldProps, newProps);
+        domElement[internalPropsKey] = newProps;
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+    function isHostParent(fiber) {
+      return 5 === fiber.tag || 3 === fiber.tag || 26 === fiber.tag || 27 === fiber.tag && isSingletonScope(fiber.type) || 4 === fiber.tag;
+    }
+    function getHostSibling(fiber) {
+      a: for (; ; ) {
+        for (; null === fiber.sibling; ) {
+          if (null === fiber.return || isHostParent(fiber.return)) return null;
+          fiber = fiber.return;
+        }
+        fiber.sibling.return = fiber.return;
+        for (fiber = fiber.sibling; 5 !== fiber.tag && 6 !== fiber.tag && 18 !== fiber.tag; ) {
+          if (27 === fiber.tag && isSingletonScope(fiber.type)) continue a;
+          if (fiber.flags & 2) continue a;
+          if (null === fiber.child || 4 === fiber.tag) continue a;
+          else fiber.child.return = fiber, fiber = fiber.child;
+        }
+        if (!(fiber.flags & 2)) return fiber.stateNode;
+      }
+    }
+    function insertOrAppendPlacementNodeIntoContainer(node, before, parent, parentFragmentInstances) {
+      var tag = node.tag;
+      if (5 === tag || 6 === tag)
+        tag = node.stateNode, before ? (9 === parent.nodeType ? parent.body : "HTML" === parent.nodeName ? parent.ownerDocument.body : parent).insertBefore(tag, before) : (before = 9 === parent.nodeType ? parent.body : "HTML" === parent.nodeName ? parent.ownerDocument.body : parent, before.appendChild(tag), parent = parent._reactRootContainer, null !== parent && void 0 !== parent || null !== before.onclick || (before.onclick = noop$1)), commitNewChildToFragmentInstances(node, parentFragmentInstances), viewTransitionMutationContext = true;
+      else if (4 !== tag && (27 === tag && (commitNewChildToFragmentInstances(node, parentFragmentInstances), parentFragmentInstances = null, isSingletonScope(node.type) && (parent = node.stateNode, before = null)), node = node.child, null !== node))
+        for (insertOrAppendPlacementNodeIntoContainer(
+          node,
+          before,
+          parent,
+          parentFragmentInstances
+        ), node = node.sibling; null !== node; )
+          insertOrAppendPlacementNodeIntoContainer(
+            node,
+            before,
+            parent,
+            parentFragmentInstances
+          ), node = node.sibling;
+    }
+    function insertOrAppendPlacementNode(node, before, parent, parentFragmentInstances) {
+      var tag = node.tag;
+      if (5 === tag || 6 === tag)
+        tag = node.stateNode, before ? parent.insertBefore(tag, before) : parent.appendChild(tag), commitNewChildToFragmentInstances(node, parentFragmentInstances), viewTransitionMutationContext = true;
+      else if (4 !== tag && (27 === tag && (commitNewChildToFragmentInstances(node, parentFragmentInstances), parentFragmentInstances = null, isSingletonScope(node.type) && (parent = node.stateNode)), node = node.child, null !== node))
+        for (insertOrAppendPlacementNode(
+          node,
+          before,
+          parent,
+          parentFragmentInstances
+        ), node = node.sibling; null !== node; )
+          insertOrAppendPlacementNode(
+            node,
+            before,
+            parent,
+            parentFragmentInstances
+          ), node = node.sibling;
+    }
+    function commitHostSingletonAcquisition(finishedWork) {
+      var singleton = finishedWork.stateNode, props = finishedWork.memoizedProps;
+      try {
+        for (var type = finishedWork.type, attributes = singleton.attributes; attributes.length; )
+          singleton.removeAttributeNode(attributes[0]);
+        setInitialProperties(singleton, type, props);
+        singleton[internalInstanceKey] = finishedWork;
+        singleton[internalPropsKey] = props;
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+    var shouldStartViewTransition = false;
+    var appearingViewTransitions = null;
+    function trackEnterViewTransitions(placement) {
+      if (30 === placement.tag || 0 !== (placement.subtreeFlags & 33554432))
+        shouldStartViewTransition = true;
+    }
+    var viewTransitionCancelableChildren = null;
+    function pushViewTransitionCancelableScope() {
+      var prevChildren = viewTransitionCancelableChildren;
+      viewTransitionCancelableChildren = null;
+      return prevChildren;
+    }
+    var viewTransitionHostInstanceIdx = 0;
+    function applyViewTransitionToHostInstances(fiber, name, className, collectMeasurements, stopAtNestedViewTransitions) {
+      viewTransitionHostInstanceIdx = 0;
+      return applyViewTransitionToHostInstancesRecursive(
+        fiber.child,
+        name,
+        className,
+        collectMeasurements,
+        stopAtNestedViewTransitions
+      );
+    }
+    function applyViewTransitionToHostInstancesRecursive(child, name, className, collectMeasurements, stopAtNestedViewTransitions) {
+      for (var inViewport = false; null !== child; ) {
+        if (5 === child.tag) {
+          var instance = child.stateNode;
+          if (null !== collectMeasurements) {
+            var measurement = measureInstance(instance);
+            collectMeasurements.push(measurement);
+            measurement.view && (inViewport = true);
+          } else
+            inViewport || measureInstance(instance).view && (inViewport = true);
+          shouldStartViewTransition = true;
+          applyViewTransitionName(
+            instance,
+            0 === viewTransitionHostInstanceIdx ? name : name + "_" + viewTransitionHostInstanceIdx,
+            className
+          );
+          viewTransitionHostInstanceIdx++;
+        } else if (22 !== child.tag || null === child.memoizedState)
+          30 === child.tag && stopAtNestedViewTransitions || applyViewTransitionToHostInstancesRecursive(
+            child.child,
+            name,
+            className,
+            collectMeasurements,
+            stopAtNestedViewTransitions
+          ) && (inViewport = true);
+        child = child.sibling;
+      }
+      return inViewport;
+    }
+    function restoreViewTransitionOnHostInstances(child, stopAtNestedViewTransitions) {
+      for (; null !== child; ) {
+        if (5 === child.tag)
+          restoreViewTransitionName(child.stateNode, child.memoizedProps);
+        else if (22 !== child.tag || null === child.memoizedState)
+          30 === child.tag && stopAtNestedViewTransitions || restoreViewTransitionOnHostInstances(
+            child.child,
+            stopAtNestedViewTransitions
+          );
+        child = child.sibling;
+      }
+    }
+    function commitAppearingPairViewTransitions(placement) {
+      if (0 !== (placement.subtreeFlags & 18874368))
+        for (placement = placement.child; null !== placement; ) {
+          if (22 !== placement.tag || null === placement.memoizedState) {
+            if (commitAppearingPairViewTransitions(placement), 30 === placement.tag && 0 !== (placement.flags & 18874368) && placement.stateNode.paired) {
+              var props = placement.memoizedProps;
+              if (null == props.name || "auto" === props.name)
+                throw Error(formatProdErrorMessage(544));
+              var name = props.name;
+              props = getViewTransitionClassName(props.default, props.share);
+              "none" !== props && (applyViewTransitionToHostInstances(
+                placement,
+                name,
+                props,
+                null,
+                false
+              ) || restoreViewTransitionOnHostInstances(placement.child, false));
+            }
+          }
+          placement = placement.sibling;
+        }
+    }
+    function commitEnterViewTransitions(placement, gesture) {
+      if (30 === placement.tag) {
+        var state = placement.stateNode, props = placement.memoizedProps, name = getViewTransitionName(props, state), className = getViewTransitionClassName(
+          props.default,
+          state.paired ? props.share : props.enter
+        );
+        "none" !== className ? applyViewTransitionToHostInstances(placement, name, className, null, false) ? (commitAppearingPairViewTransitions(placement), state.paired || gesture || scheduleViewTransitionEvent(placement, props.onEnter)) : restoreViewTransitionOnHostInstances(placement.child, false) : commitAppearingPairViewTransitions(placement);
+      } else if (0 !== (placement.subtreeFlags & 33554432))
+        for (placement = placement.child; null !== placement; )
+          commitEnterViewTransitions(placement, gesture), placement = placement.sibling;
+      else commitAppearingPairViewTransitions(placement);
+    }
+    function commitDeletedPairViewTransitions(deletion) {
+      if (null !== appearingViewTransitions && 0 !== appearingViewTransitions.size) {
+        var pairs = appearingViewTransitions;
+        if (0 !== (deletion.subtreeFlags & 18874368))
+          for (deletion = deletion.child; null !== deletion; ) {
+            if (22 !== deletion.tag || null === deletion.memoizedState) {
+              if (30 === deletion.tag && 0 !== (deletion.flags & 18874368)) {
+                var props = deletion.memoizedProps, name = props.name;
+                if (null != name && "auto" !== name) {
+                  var pair = pairs.get(name);
+                  if (void 0 !== pair) {
+                    var className = getViewTransitionClassName(
+                      props.default,
+                      props.share
+                    );
+                    "none" !== className && (applyViewTransitionToHostInstances(
+                      deletion,
+                      name,
+                      className,
+                      null,
+                      false
+                    ) ? (className = deletion.stateNode, pair.paired = className, className.paired = pair, scheduleViewTransitionEvent(deletion, props.onShare)) : restoreViewTransitionOnHostInstances(deletion.child, false));
+                    pairs.delete(name);
+                    if (0 === pairs.size) break;
+                  }
+                }
+              }
+              commitDeletedPairViewTransitions(deletion);
+            }
+            deletion = deletion.sibling;
+          }
+      }
+    }
+    function commitExitViewTransitions(deletion) {
+      if (30 === deletion.tag) {
+        var props = deletion.memoizedProps, name = getViewTransitionName(props, deletion.stateNode), pair = null !== appearingViewTransitions ? appearingViewTransitions.get(name) : void 0, className = getViewTransitionClassName(
+          props.default,
+          void 0 !== pair ? props.share : props.exit
+        );
+        "none" !== className && (applyViewTransitionToHostInstances(deletion, name, className, null, false) ? void 0 !== pair ? (className = deletion.stateNode, pair.paired = className, className.paired = pair, appearingViewTransitions.delete(name), scheduleViewTransitionEvent(deletion, props.onShare)) : scheduleViewTransitionEvent(deletion, props.onExit) : restoreViewTransitionOnHostInstances(deletion.child, false));
+        null !== appearingViewTransitions && commitDeletedPairViewTransitions(deletion);
+      } else if (0 !== (deletion.subtreeFlags & 33554432))
+        for (deletion = deletion.child; null !== deletion; )
+          commitExitViewTransitions(deletion), deletion = deletion.sibling;
+      else
+        null !== appearingViewTransitions && commitDeletedPairViewTransitions(deletion);
+    }
+    function commitNestedViewTransitions(changedParent) {
+      for (changedParent = changedParent.child; null !== changedParent; ) {
+        if (30 === changedParent.tag) {
+          var props = changedParent.memoizedProps, name = getViewTransitionName(props, changedParent.stateNode);
+          props = getViewTransitionClassName(props.default, props.update);
+          changedParent.flags &= -5;
+          "none" !== props && applyViewTransitionToHostInstances(
+            changedParent,
+            name,
+            props,
+            changedParent.memoizedState = [],
+            false
+          );
+        } else
+          0 !== (changedParent.subtreeFlags & 33554432) && commitNestedViewTransitions(changedParent);
+        changedParent = changedParent.sibling;
+      }
+    }
+    function restorePairedViewTransitions(parent) {
+      if (0 !== (parent.subtreeFlags & 18874368))
+        for (parent = parent.child; null !== parent; ) {
+          if (22 !== parent.tag || null === parent.memoizedState) {
+            if (30 === parent.tag && 0 !== (parent.flags & 18874368)) {
+              var instance = parent.stateNode;
+              null !== instance.paired && (instance.paired = null, restoreViewTransitionOnHostInstances(parent.child, false));
+            }
+            restorePairedViewTransitions(parent);
+          }
+          parent = parent.sibling;
+        }
+    }
+    function restoreEnterOrExitViewTransitions(fiber) {
+      if (30 === fiber.tag)
+        fiber.stateNode.paired = null, restoreViewTransitionOnHostInstances(fiber.child, false), restorePairedViewTransitions(fiber);
+      else if (0 !== (fiber.subtreeFlags & 33554432))
+        for (fiber = fiber.child; null !== fiber; )
+          restoreEnterOrExitViewTransitions(fiber), fiber = fiber.sibling;
+      else restorePairedViewTransitions(fiber);
+    }
+    function restoreNestedViewTransitions(changedParent) {
+      for (changedParent = changedParent.child; null !== changedParent; )
+        30 === changedParent.tag ? restoreViewTransitionOnHostInstances(changedParent.child, false) : 0 !== (changedParent.subtreeFlags & 33554432) && restoreNestedViewTransitions(changedParent), changedParent = changedParent.sibling;
+    }
+    function measureViewTransitionHostInstancesRecursive(parentViewTransition, child, newName, oldName, className, previousMeasurements, stopAtNestedViewTransitions) {
+      for (var inViewport = false; null !== child; ) {
+        if (5 === child.tag) {
+          var instance = child.stateNode;
+          if (null !== previousMeasurements && viewTransitionHostInstanceIdx < previousMeasurements.length) {
+            var previousMeasurement = previousMeasurements[viewTransitionHostInstanceIdx], nextMeasurement = measureInstance(instance);
+            if (previousMeasurement.view || nextMeasurement.view) inViewport = true;
+            var JSCompiler_temp;
+            if (JSCompiler_temp = 0 === (parentViewTransition.flags & 4))
+              if (nextMeasurement.clip) JSCompiler_temp = true;
+              else {
+                JSCompiler_temp = previousMeasurement.rect;
+                var newRect = nextMeasurement.rect;
+                JSCompiler_temp = JSCompiler_temp.y !== newRect.y || JSCompiler_temp.x !== newRect.x || JSCompiler_temp.height !== newRect.height || JSCompiler_temp.width !== newRect.width;
+              }
+            JSCompiler_temp && (parentViewTransition.flags |= 4);
+            nextMeasurement.abs ? nextMeasurement = !previousMeasurement.abs : (previousMeasurement = previousMeasurement.rect, nextMeasurement = nextMeasurement.rect, nextMeasurement = previousMeasurement.height !== nextMeasurement.height || previousMeasurement.width !== nextMeasurement.width);
+            nextMeasurement && (parentViewTransition.flags |= 32);
+          } else parentViewTransition.flags |= 32;
+          0 !== (parentViewTransition.flags & 4) && applyViewTransitionName(
+            instance,
+            0 === viewTransitionHostInstanceIdx ? newName : newName + "_" + viewTransitionHostInstanceIdx,
+            className
+          );
+          inViewport && 0 !== (parentViewTransition.flags & 4) || (null === viewTransitionCancelableChildren && (viewTransitionCancelableChildren = []), viewTransitionCancelableChildren.push(
+            instance,
+            0 === viewTransitionHostInstanceIdx ? oldName : oldName + "_" + viewTransitionHostInstanceIdx,
+            child.memoizedProps
+          ));
+          viewTransitionHostInstanceIdx++;
+        } else if (22 !== child.tag || null === child.memoizedState)
+          30 === child.tag && stopAtNestedViewTransitions ? parentViewTransition.flags |= child.flags & 32 : measureViewTransitionHostInstancesRecursive(
+            parentViewTransition,
+            child.child,
+            newName,
+            oldName,
+            className,
+            previousMeasurements,
+            stopAtNestedViewTransitions
+          ) && (inViewport = true);
+        child = child.sibling;
+      }
+      return inViewport;
+    }
+    function measureNestedViewTransitions(changedParent, gesture) {
+      for (changedParent = changedParent.child; null !== changedParent; ) {
+        if (30 === changedParent.tag) {
+          var props = changedParent.memoizedProps, state = changedParent.stateNode, name = getViewTransitionName(props, state), className = getViewTransitionClassName(props.default, props.update);
+          if (gesture) {
+            state = state.clones;
+            var previousMeasurements = null === state ? null : state.map(measureClonedInstance);
+          } else
+            previousMeasurements = changedParent.memoizedState, changedParent.memoizedState = null;
+          state = changedParent;
+          var child = changedParent.child;
+          viewTransitionHostInstanceIdx = 0;
+          name = measureViewTransitionHostInstancesRecursive(
+            state,
+            child,
+            name,
+            name,
+            className,
+            previousMeasurements,
+            false
+          );
+          0 !== (changedParent.flags & 4) && name && (gesture || scheduleViewTransitionEvent(changedParent, props.onUpdate));
+        } else
+          0 !== (changedParent.subtreeFlags & 33554432) && measureNestedViewTransitions(changedParent, gesture);
+        changedParent = changedParent.sibling;
+      }
+    }
+    var offscreenSubtreeIsHidden = false;
+    var offscreenSubtreeWasHidden = false;
+    var offscreenDirectParentIsHidden = false;
+    var needsFormReset = false;
+    var PossiblyWeakSet = "function" === typeof WeakSet ? WeakSet : Set;
+    var nextEffect = null;
+    var viewTransitionContextChanged = false;
+    var inUpdateViewTransition = false;
+    var rootViewTransitionAffected = false;
+    var rootViewTransitionNameCanceled = false;
+    function commitBeforeMutationEffects(root3, firstChild, committedLanes) {
+      root3 = root3.containerInfo;
+      eventsEnabled = _enabled;
+      root3 = getActiveElementDeep(root3);
+      if (hasSelectionCapabilities(root3)) {
+        if ("selectionStart" in root3)
+          var JSCompiler_temp = {
+            start: root3.selectionStart,
+            end: root3.selectionEnd
+          };
+        else
+          a: {
+            JSCompiler_temp = (JSCompiler_temp = root3.ownerDocument) && JSCompiler_temp.defaultView || window;
+            var selection2 = JSCompiler_temp.getSelection && JSCompiler_temp.getSelection();
+            if (selection2 && 0 !== selection2.rangeCount) {
+              JSCompiler_temp = selection2.anchorNode;
+              var anchorOffset = selection2.anchorOffset, focusNode = selection2.focusNode;
+              selection2 = selection2.focusOffset;
+              try {
+                JSCompiler_temp.nodeType, focusNode.nodeType;
+              } catch (e$21) {
+                JSCompiler_temp = null;
+                break a;
+              }
+              var length = 0, start2 = -1, end = -1, indexWithinAnchor = 0, indexWithinFocus = 0, node = root3, parentNode = null;
+              b: for (; ; ) {
+                for (var next; ; ) {
+                  node !== JSCompiler_temp || 0 !== anchorOffset && 3 !== node.nodeType || (start2 = length + anchorOffset);
+                  node !== focusNode || 0 !== selection2 && 3 !== node.nodeType || (end = length + selection2);
+                  3 === node.nodeType && (length += node.nodeValue.length);
+                  if (null === (next = node.firstChild)) break;
+                  parentNode = node;
+                  node = next;
+                }
+                for (; ; ) {
+                  if (node === root3) break b;
+                  parentNode === JSCompiler_temp && ++indexWithinAnchor === anchorOffset && (start2 = length);
+                  parentNode === focusNode && ++indexWithinFocus === selection2 && (end = length);
+                  if (null !== (next = node.nextSibling)) break;
+                  node = parentNode;
+                  parentNode = node.parentNode;
+                }
+                node = next;
+              }
+              JSCompiler_temp = -1 === start2 || -1 === end ? null : { start: start2, end };
+            } else JSCompiler_temp = null;
+          }
+        JSCompiler_temp = JSCompiler_temp || { start: 0, end: 0 };
+      } else JSCompiler_temp = null;
+      selectionInformation = { focusedElem: root3, selectionRange: JSCompiler_temp };
+      _enabled = false;
+      committedLanes = (committedLanes & 335544064) === committedLanes;
+      nextEffect = firstChild;
+      for (firstChild = committedLanes ? 9270 : 1024; null !== nextEffect; ) {
+        root3 = nextEffect;
+        if (committedLanes && (JSCompiler_temp = root3.deletions, null !== JSCompiler_temp))
+          for (anchorOffset = 0; anchorOffset < JSCompiler_temp.length; anchorOffset++)
+            committedLanes && commitExitViewTransitions(JSCompiler_temp[anchorOffset]);
+        if (null === root3.alternate && 0 !== (root3.flags & 2))
+          committedLanes && trackEnterViewTransitions(root3), commitBeforeMutationEffects_complete(committedLanes);
+        else {
+          if (22 === root3.tag) {
+            if (JSCompiler_temp = root3.alternate, null !== root3.memoizedState) {
+              null !== JSCompiler_temp && null === JSCompiler_temp.memoizedState && committedLanes && commitExitViewTransitions(JSCompiler_temp);
+              commitBeforeMutationEffects_complete(committedLanes);
+              continue;
+            } else if (null !== JSCompiler_temp && null !== JSCompiler_temp.memoizedState) {
+              committedLanes && trackEnterViewTransitions(root3);
+              commitBeforeMutationEffects_complete(committedLanes);
+              continue;
+            }
+          }
+          JSCompiler_temp = root3.child;
+          0 !== (root3.subtreeFlags & firstChild) && null !== JSCompiler_temp ? (JSCompiler_temp.return = root3, nextEffect = JSCompiler_temp) : (committedLanes && commitNestedViewTransitions(root3), commitBeforeMutationEffects_complete(committedLanes));
+        }
+      }
+      appearingViewTransitions = null;
+    }
+    function commitBeforeMutationEffects_complete(isViewTransitionEligible$jscomp$0) {
+      for (; null !== nextEffect; ) {
+        var fiber = nextEffect, isViewTransitionEligible = isViewTransitionEligible$jscomp$0, current = fiber.alternate, flags = fiber.flags;
+        switch (fiber.tag) {
+          case 0:
+          case 11:
+          case 15:
+            break;
+          case 1:
+            if (0 !== (flags & 1024) && null !== current) {
+              isViewTransitionEligible = void 0;
+              flags = current.memoizedProps;
+              current = current.memoizedState;
+              var instance = fiber.stateNode;
+              try {
+                var resolvedPrevProps = resolveClassComponentProps(
+                  fiber.type,
+                  flags
+                );
+                isViewTransitionEligible = instance.getSnapshotBeforeUpdate(
+                  resolvedPrevProps,
+                  current
+                );
+                instance.__reactInternalSnapshotBeforeUpdate = isViewTransitionEligible;
+              } catch (error) {
+                captureCommitPhaseError(fiber, fiber.return, error);
+              }
+            }
+            break;
+          case 3:
+            if (0 !== (flags & 1024)) {
+              if (current = fiber.stateNode.containerInfo, isViewTransitionEligible = current.nodeType, 9 === isViewTransitionEligible)
+                clearContainerSparingly(current);
+              else if (1 === isViewTransitionEligible)
+                switch (current.nodeName) {
+                  case "HEAD":
+                  case "HTML":
+                  case "BODY":
+                    clearContainerSparingly(current);
+                    break;
+                  default:
+                    current.textContent = "";
+                }
+            }
+            break;
+          case 5:
+          case 26:
+          case 27:
+          case 6:
+          case 4:
+          case 17:
+            break;
+          case 30:
+            isViewTransitionEligible && null !== current && (isViewTransitionEligible = getViewTransitionName(
+              current.memoizedProps,
+              current.stateNode
+            ), flags = fiber.memoizedProps, flags = getViewTransitionClassName(flags.default, flags.update), "none" !== flags && applyViewTransitionToHostInstances(
+              current,
+              isViewTransitionEligible,
+              flags,
+              current.memoizedState = [],
+              true
+            ));
+            break;
+          default:
+            if (0 !== (flags & 1024)) throw Error(formatProdErrorMessage(163));
+        }
+        current = fiber.sibling;
+        if (null !== current) {
+          current.return = fiber.return;
+          nextEffect = current;
+          break;
+        }
+        nextEffect = fiber.return;
+      }
+    }
+    function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {
+      var flags = finishedWork.flags;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 15:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          flags & 4 && commitHookEffectListMount(5, finishedWork);
+          break;
+        case 1:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          if (flags & 4)
+            if (finishedRoot = finishedWork.stateNode, null === current)
+              try {
+                finishedRoot.componentDidMount();
+              } catch (error) {
+                captureCommitPhaseError(finishedWork, finishedWork.return, error);
+              }
+            else {
+              var prevProps = resolveClassComponentProps(
+                finishedWork.type,
+                current.memoizedProps
+              );
+              current = current.memoizedState;
+              try {
+                finishedRoot.componentDidUpdate(
+                  prevProps,
+                  current,
+                  finishedRoot.__reactInternalSnapshotBeforeUpdate
+                );
+              } catch (error$146) {
+                captureCommitPhaseError(
+                  finishedWork,
+                  finishedWork.return,
+                  error$146
+                );
+              }
+            }
+          flags & 64 && commitClassCallbacks(finishedWork);
+          flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 3:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          if (flags & 64 && (finishedRoot = finishedWork.updateQueue, null !== finishedRoot)) {
+            current = null;
+            if (null !== finishedWork.child)
+              switch (finishedWork.child.tag) {
+                case 27:
+                case 5:
+                  current = finishedWork.child.stateNode;
+                  break;
+                case 1:
+                  current = finishedWork.child.stateNode;
+              }
+            try {
+              commitCallbacks(finishedRoot, current);
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+          break;
+        case 27:
+          null === current && flags & 4 && commitHostSingletonAcquisition(finishedWork);
+        case 26:
+        case 5:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          null === current && flags & 4 && commitHostMount(finishedWork);
+          flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 12:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          break;
+        case 31:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          flags & 4 && commitActivityHydrationCallbacks(finishedRoot, finishedWork);
+          break;
+        case 13:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          flags & 4 && commitSuspenseHydrationCallbacks(finishedRoot, finishedWork);
+          flags & 64 && (finishedRoot = finishedWork.memoizedState, null !== finishedRoot && (finishedRoot = finishedRoot.dehydrated, null !== finishedRoot && (finishedWork = retryDehydratedSuspenseBoundary.bind(
+            null,
+            finishedWork
+          ), registerSuspenseInstanceRetry(finishedRoot, finishedWork))));
+          break;
+        case 22:
+          flags = null !== finishedWork.memoizedState || offscreenSubtreeIsHidden;
+          if (!flags) {
+            var newOffscreenSubtreeWasHidden = null !== current && null !== current.memoizedState || offscreenSubtreeWasHidden;
+            current = offscreenSubtreeIsHidden;
+            prevProps = offscreenSubtreeWasHidden;
+            offscreenSubtreeIsHidden = flags;
+            (offscreenSubtreeWasHidden = newOffscreenSubtreeWasHidden) && !prevProps ? (flags = 2, 0 !== (finishedWork.subtreeFlags & 8772) && (flags |= 1), recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              flags
+            )) : recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+            offscreenSubtreeIsHidden = current;
+            offscreenSubtreeWasHidden = prevProps;
+          }
+          break;
+        case 30:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 7:
+          flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+        default:
+          recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+      }
+    }
+    function hideOrUnhideAllChildren(parentFiber, isHidden) {
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        hideOrUnhideAllChildrenOnFiber(parentFiber, isHidden), parentFiber = parentFiber.sibling;
+    }
+    function hideOrUnhideAllChildrenOnFiber(fiber, isHidden) {
+      switch (fiber.tag) {
+        case 5:
+        case 26:
+          try {
+            var instance = fiber.stateNode;
+            if (isHidden) {
+              var style3 = instance.style;
+              "function" === typeof style3.setProperty ? style3.setProperty("display", "none", "important") : style3.display = "none";
+            } else {
+              var instance$jscomp$0 = fiber.stateNode, styleProp = fiber.memoizedProps.style, display = void 0 !== styleProp && null !== styleProp && styleProp.hasOwnProperty("display") ? styleProp.display : null;
+              instance$jscomp$0.style.display = null == display || "boolean" === typeof display ? "" : ("" + display).trim();
+            }
+          } catch (error) {
+            captureCommitPhaseError(fiber, fiber.return, error);
+          }
+          hideOrUnhideNearestPortals(fiber, isHidden);
+          break;
+        case 6:
+          try {
+            fiber.stateNode.nodeValue = isHidden ? "" : fiber.memoizedProps, viewTransitionMutationContext = true;
+          } catch (error) {
+            captureCommitPhaseError(fiber, fiber.return, error);
+          }
+          break;
+        case 18:
+          try {
+            var instance$jscomp$1 = fiber.stateNode;
+            isHidden ? hideOrUnhideDehydratedBoundary(instance$jscomp$1, true) : hideOrUnhideDehydratedBoundary(fiber.stateNode, false);
+          } catch (error) {
+            captureCommitPhaseError(fiber, fiber.return, error);
+          }
+          break;
+        case 22:
+        case 23:
+          null === fiber.memoizedState && hideOrUnhideAllChildren(fiber, isHidden);
+          break;
+        default:
+          hideOrUnhideAllChildren(fiber, isHidden);
+      }
+    }
+    function hideOrUnhideNearestPortals(parentFiber, isHidden$jscomp$0) {
+      if (parentFiber.subtreeFlags & 67108864)
+        for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+          a: {
+            var fiber = parentFiber, isHidden = isHidden$jscomp$0;
+            switch (fiber.tag) {
+              case 4:
+                hideOrUnhideAllChildrenOnFiber(fiber, isHidden);
+                break a;
+              case 22:
+                null === fiber.memoizedState && hideOrUnhideNearestPortals(fiber, isHidden);
+                break a;
+              default:
+                hideOrUnhideNearestPortals(fiber, isHidden);
+            }
+          }
+          parentFiber = parentFiber.sibling;
+        }
+    }
+    function detachFiberAfterEffects(fiber) {
+      var alternate = fiber.alternate;
+      null !== alternate && (fiber.alternate = null, detachFiberAfterEffects(alternate));
+      fiber.child = null;
+      fiber.deletions = null;
+      fiber.sibling = null;
+      5 === fiber.tag && (alternate = fiber.stateNode, null !== alternate && detachDeletedInstance(alternate));
+      fiber.stateNode = null;
+      fiber.return = null;
+      fiber.dependencies = null;
+      fiber.memoizedProps = null;
+      fiber.memoizedState = null;
+      fiber.pendingProps = null;
+      fiber.stateNode = null;
+      fiber.updateQueue = null;
+    }
+    var hostParent = null;
+    var hostParentIsContainer = false;
+    function recursivelyTraverseDeletionEffects(finishedRoot, nearestMountedAncestor, parent) {
+      for (parent = parent.child; null !== parent; )
+        commitDeletionEffectsOnFiber(finishedRoot, nearestMountedAncestor, parent), parent = parent.sibling;
+    }
+    function commitDeletionEffectsOnFiber(finishedRoot, nearestMountedAncestor, deletedFiber) {
+      if (injectedHook && "function" === typeof injectedHook.onCommitFiberUnmount)
+        try {
+          injectedHook.onCommitFiberUnmount(rendererID, deletedFiber);
+        } catch (err) {
+        }
+      switch (deletedFiber.tag) {
+        case 26:
+          offscreenSubtreeWasHidden || safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          deletedFiber.memoizedState ? deletedFiber.memoizedState.count-- : deletedFiber.stateNode && !offscreenSubtreeWasHidden && (deletedFiber = deletedFiber.stateNode, deletedFiber.parentNode.removeChild(deletedFiber));
+          break;
+        case 27:
+          offscreenSubtreeWasHidden || safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          commitFragmentInstanceDeletionEffects(deletedFiber);
+          var prevHostParent = hostParent, prevHostParentIsContainer = hostParentIsContainer;
+          isSingletonScope(deletedFiber.type) && (hostParent = deletedFiber.stateNode, hostParentIsContainer = false);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          releaseSingletonInstance(
+            deletedFiber.stateNode,
+            deletedFiber.type,
+            deletedFiber.memoizedProps
+          );
+          hostParent = prevHostParent;
+          hostParentIsContainer = prevHostParentIsContainer;
+          break;
+        case 5:
+          offscreenSubtreeWasHidden || safelyDetachRef(deletedFiber, nearestMountedAncestor), commitFragmentInstanceDeletionEffects(deletedFiber);
+        case 6:
+          6 === deletedFiber.tag && commitFragmentInstanceDeletionEffects(deletedFiber);
+          prevHostParent = hostParent;
+          prevHostParentIsContainer = hostParentIsContainer;
+          hostParent = null;
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          hostParent = prevHostParent;
+          hostParentIsContainer = prevHostParentIsContainer;
+          if (null !== hostParent)
+            if (hostParentIsContainer)
+              try {
+                (9 === hostParent.nodeType ? hostParent.body : "HTML" === hostParent.nodeName ? hostParent.ownerDocument.body : hostParent).removeChild(deletedFiber.stateNode), viewTransitionMutationContext = true;
+              } catch (error) {
+                captureCommitPhaseError(
+                  deletedFiber,
+                  nearestMountedAncestor,
+                  error
+                );
+              }
+            else
+              try {
+                hostParent.removeChild(deletedFiber.stateNode), viewTransitionMutationContext = true;
+              } catch (error) {
+                captureCommitPhaseError(
+                  deletedFiber,
+                  nearestMountedAncestor,
+                  error
+                );
+              }
+          break;
+        case 18:
+          null !== hostParent && (hostParentIsContainer ? (finishedRoot = hostParent, clearHydrationBoundary(
+            9 === finishedRoot.nodeType ? finishedRoot.body : "HTML" === finishedRoot.nodeName ? finishedRoot.ownerDocument.body : finishedRoot,
+            deletedFiber.stateNode
+          ), retryIfBlockedOn(finishedRoot)) : clearHydrationBoundary(hostParent, deletedFiber.stateNode));
+          break;
+        case 4:
+          prevHostParent = hostParent;
+          prevHostParentIsContainer = hostParentIsContainer;
+          hostParent = deletedFiber.stateNode.containerInfo;
+          hostParentIsContainer = true;
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          hostParent = prevHostParent;
+          hostParentIsContainer = prevHostParentIsContainer;
+          break;
+        case 0:
+        case 11:
+        case 14:
+        case 15:
+          commitHookEffectListUnmount(2, deletedFiber, nearestMountedAncestor);
+          offscreenSubtreeWasHidden || commitHookEffectListUnmount(4, deletedFiber, nearestMountedAncestor);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          break;
+        case 1:
+          offscreenSubtreeWasHidden || (safelyDetachRef(deletedFiber, nearestMountedAncestor), prevHostParent = deletedFiber.stateNode, "function" === typeof prevHostParent.componentWillUnmount && safelyCallComponentWillUnmount(
+            deletedFiber,
+            nearestMountedAncestor,
+            prevHostParent
+          ));
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          break;
+        case 21:
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          break;
+        case 22:
+          offscreenSubtreeWasHidden = (prevHostParent = offscreenSubtreeWasHidden) || null !== deletedFiber.memoizedState;
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          offscreenSubtreeWasHidden = prevHostParent;
+          break;
+        case 30:
+          safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          break;
+        case 7:
+          offscreenSubtreeWasHidden || safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          break;
+        default:
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+      }
+    }
+    function commitActivityHydrationCallbacks(finishedRoot, finishedWork) {
+      if (null === finishedWork.memoizedState && (finishedRoot = finishedWork.alternate, null !== finishedRoot && (finishedRoot = finishedRoot.memoizedState, null !== finishedRoot))) {
+        finishedRoot = finishedRoot.dehydrated;
+        try {
+          retryIfBlockedOn(finishedRoot);
+        } catch (error) {
+          captureCommitPhaseError(finishedWork, finishedWork.return, error);
+        }
+      }
+    }
+    function commitSuspenseHydrationCallbacks(finishedRoot, finishedWork) {
+      if (null === finishedWork.memoizedState && (finishedRoot = finishedWork.alternate, null !== finishedRoot && (finishedRoot = finishedRoot.memoizedState, null !== finishedRoot && (finishedRoot = finishedRoot.dehydrated, null !== finishedRoot))))
+        try {
+          retryIfBlockedOn(finishedRoot);
+        } catch (error) {
+          captureCommitPhaseError(finishedWork, finishedWork.return, error);
+        }
+    }
+    function getRetryCache(finishedWork) {
+      switch (finishedWork.tag) {
+        case 31:
+        case 13:
+        case 19:
+          var retryCache = finishedWork.stateNode;
+          null === retryCache && (retryCache = finishedWork.stateNode = new PossiblyWeakSet());
+          return retryCache;
+        case 22:
+          return finishedWork = finishedWork.stateNode, retryCache = finishedWork._retryCache, null === retryCache && (retryCache = finishedWork._retryCache = new PossiblyWeakSet()), retryCache;
+        default:
+          throw Error(formatProdErrorMessage(435, finishedWork.tag));
+      }
+    }
+    function attachSuspenseRetryListeners(finishedWork, wakeables) {
+      var retryCache = getRetryCache(finishedWork);
+      wakeables.forEach(function(wakeable) {
+        if (!retryCache.has(wakeable)) {
+          retryCache.add(wakeable);
+          var retry = resolveRetryWakeable.bind(null, finishedWork, wakeable);
+          wakeable.then(retry, retry);
+        }
+      });
+    }
+    function recursivelyTraverseMutationEffects(root$jscomp$0, parentFiber, lanes) {
+      var deletions = parentFiber.deletions;
+      if (null !== deletions)
+        for (var i = 0; i < deletions.length; i++) {
+          var childToDelete = deletions[i], root3 = root$jscomp$0, returnFiber = parentFiber, parent = returnFiber;
+          a: for (; null !== parent; ) {
+            switch (parent.tag) {
+              case 27:
+                if (isSingletonScope(parent.type)) {
+                  hostParent = parent.stateNode;
+                  hostParentIsContainer = false;
+                  break a;
+                }
+                break;
+              case 5:
+                hostParent = parent.stateNode;
+                hostParentIsContainer = false;
+                break a;
+              case 3:
+              case 4:
+                hostParent = parent.stateNode.containerInfo;
+                hostParentIsContainer = true;
+                break a;
+            }
+            parent = parent.return;
+          }
+          if (null === hostParent) throw Error(formatProdErrorMessage(160));
+          commitDeletionEffectsOnFiber(root3, returnFiber, childToDelete);
+          hostParent = null;
+          hostParentIsContainer = false;
+          root3 = childToDelete.alternate;
+          null !== root3 && (root3.return = null);
+          childToDelete.return = null;
+        }
+      if (parentFiber.subtreeFlags & 13886)
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          commitMutationEffectsOnFiber(parentFiber, root$jscomp$0, lanes), parentFiber = parentFiber.sibling;
+    }
+    var currentHoistableRoot = null;
+    function commitMutationEffectsOnFiber(finishedWork, root3, lanes) {
+      var current = finishedWork.alternate, flags = finishedWork.flags;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 14:
+        case 15:
+          if (flags & 4 && (current = finishedWork.updateQueue, current = null !== current ? current.events : null, null !== current))
+            for (var ii = 0; ii < current.length; ii++) {
+              var _eventPayloads$ii2 = current[ii];
+              _eventPayloads$ii2.ref.impl = _eventPayloads$ii2.nextImpl;
+            }
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 4 && (commitHookEffectListUnmount(3, finishedWork, finishedWork.return), commitHookEffectListMount(3, finishedWork), commitHookEffectListUnmount(5, finishedWork, finishedWork.return));
+          break;
+        case 1:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+          flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (root3 = finishedWork.callbacks, null !== root3 && (lanes = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === lanes ? root3 : lanes.concat(root3))));
+          break;
+        case 26:
+          ii = currentHoistableRoot;
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+          if (flags & 4)
+            if (flags = null !== current ? current.memoizedState : null, lanes = finishedWork.memoizedState, null === current)
+              if (null === lanes)
+                if (null === finishedWork.stateNode)
+                  if (offscreenSubtreeIsHidden)
+                    finishedWork.stateNode = createHoistableInstance(
+                      finishedWork.type,
+                      finishedWork.memoizedProps,
+                      root3.containerInfo,
+                      finishedWork
+                    );
+                  else {
+                    a: {
+                      root3 = finishedWork.type;
+                      lanes = finishedWork.memoizedProps;
+                      flags = ii.ownerDocument || ii;
+                      b: switch (root3) {
+                        case "title":
+                          current = flags.getElementsByTagName("title")[0];
+                          if (!current || current[internalHoistableMarker] || current[internalInstanceKey] || "http://www.w3.org/2000/svg" === current.namespaceURI || current.hasAttribute("itemprop"))
+                            current = flags.createElement(root3), flags.head.insertBefore(
+                              current,
+                              flags.querySelector("head > title")
+                            );
+                          setInitialProperties(current, root3, lanes);
+                          current[internalInstanceKey] = finishedWork;
+                          markNodeAsHoistable(current);
+                          root3 = current;
+                          break a;
+                        case "link":
+                          if (ii = getHydratableHoistableCache(
+                            "link",
+                            "href",
+                            flags
+                          ).get(root3 + (lanes.href || ""))) {
+                            for (_eventPayloads$ii2 = 0; _eventPayloads$ii2 < ii.length; _eventPayloads$ii2++)
+                              if (current = ii[_eventPayloads$ii2], current.getAttribute("href") === (null == lanes.href || "" === lanes.href ? null : lanes.href) && current.getAttribute("rel") === (null == lanes.rel ? null : lanes.rel) && current.getAttribute("title") === (null == lanes.title ? null : lanes.title) && current.getAttribute("crossorigin") === (null == lanes.crossOrigin ? null : lanes.crossOrigin)) {
+                                ii.splice(_eventPayloads$ii2, 1);
+                                break b;
+                              }
+                          }
+                          current = flags.createElement(root3);
+                          setInitialProperties(current, root3, lanes);
+                          flags.head.appendChild(current);
+                          break;
+                        case "meta":
+                          if (ii = getHydratableHoistableCache(
+                            "meta",
+                            "content",
+                            flags
+                          ).get(root3 + (lanes.content || ""))) {
+                            for (_eventPayloads$ii2 = 0; _eventPayloads$ii2 < ii.length; _eventPayloads$ii2++)
+                              if (current = ii[_eventPayloads$ii2], current.getAttribute("content") === (null == lanes.content ? null : "" + lanes.content) && current.getAttribute("name") === (null == lanes.name ? null : lanes.name) && current.getAttribute("property") === (null == lanes.property ? null : lanes.property) && current.getAttribute("http-equiv") === (null == lanes.httpEquiv ? null : lanes.httpEquiv) && current.getAttribute("charset") === (null == lanes.charSet ? null : lanes.charSet)) {
+                                ii.splice(_eventPayloads$ii2, 1);
+                                break b;
+                              }
+                          }
+                          current = flags.createElement(root3);
+                          setInitialProperties(current, root3, lanes);
+                          flags.head.appendChild(current);
+                          break;
+                        default:
+                          throw Error(formatProdErrorMessage(468, root3));
+                      }
+                      current[internalInstanceKey] = finishedWork;
+                      markNodeAsHoistable(current);
+                      root3 = current;
+                    }
+                    finishedWork.stateNode = root3;
+                  }
+                else
+                  offscreenSubtreeIsHidden || mountHoistable(ii, finishedWork.type, finishedWork.stateNode);
+              else
+                finishedWork.stateNode = acquireResource(
+                  ii,
+                  lanes,
+                  finishedWork.memoizedProps
+                );
+            else
+              flags !== lanes ? (null === flags ? (root3 = current.stateNode, null === root3 || offscreenSubtreeWasHidden || root3.parentNode.removeChild(root3)) : flags.count--, null === lanes ? offscreenSubtreeIsHidden || mountHoistable(ii, finishedWork.type, finishedWork.stateNode) : acquireResource(ii, lanes, finishedWork.memoizedProps)) : null === lanes && null !== finishedWork.stateNode && commitHostUpdate(
+                finishedWork,
+                finishedWork.memoizedProps,
+                current.memoizedProps
+              );
+          break;
+        case 27:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+          null !== current && flags & 4 && commitHostUpdate(
+            finishedWork,
+            finishedWork.memoizedProps,
+            current.memoizedProps
+          );
+          break;
+        case 5:
+          ii = offscreenDirectParentIsHidden;
+          offscreenDirectParentIsHidden = false;
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          offscreenDirectParentIsHidden = ii;
+          commitReconciliationEffects(finishedWork);
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+          if (finishedWork.flags & 32) {
+            root3 = finishedWork.stateNode;
+            try {
+              setTextContent(root3, ""), viewTransitionMutationContext = true;
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+          flags & 4 && null != finishedWork.stateNode && (root3 = finishedWork.memoizedProps, commitHostUpdate(
+            finishedWork,
+            root3,
+            null !== current ? current.memoizedProps : root3
+          ));
+          flags & 1024 && (needsFormReset = true);
+          break;
+        case 6:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          if (flags & 4) {
+            if (null === finishedWork.stateNode)
+              throw Error(formatProdErrorMessage(162));
+            root3 = finishedWork.memoizedProps;
+            lanes = finishedWork.stateNode;
+            try {
+              lanes.nodeValue = root3, viewTransitionMutationContext = true;
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+          break;
+        case 3:
+          viewTransitionMutationContext = false;
+          tagCaches = null;
+          ii = currentHoistableRoot;
+          currentHoistableRoot = getHoistableRoot(root3.containerInfo);
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          currentHoistableRoot = ii;
+          commitReconciliationEffects(finishedWork);
+          if (flags & 4 && null !== current && current.memoizedState.isDehydrated)
+            try {
+              retryIfBlockedOn(root3.containerInfo);
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          needsFormReset && (needsFormReset = false, recursivelyResetForms(finishedWork));
+          viewTransitionMutationContext = false;
+          break;
+        case 4:
+          flags = offscreenDirectParentIsHidden;
+          offscreenDirectParentIsHidden = offscreenSubtreeIsHidden;
+          current = pushMutationContext();
+          ii = currentHoistableRoot;
+          currentHoistableRoot = getHoistableRoot(
+            finishedWork.stateNode.containerInfo
+          );
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          currentHoistableRoot = ii;
+          viewTransitionMutationContext && inUpdateViewTransition && (rootViewTransitionAffected = true);
+          viewTransitionMutationContext = current;
+          offscreenDirectParentIsHidden = flags;
+          break;
+        case 12:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          break;
+        case 31:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, root3)));
+          break;
+        case 13:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current && null !== current.memoizedState) && (globalMostRecentFallbackTime = now3());
+          flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, root3)));
+          break;
+        case 22:
+          ii = null !== finishedWork.memoizedState;
+          _eventPayloads$ii2 = null !== current && null !== current.memoizedState;
+          var prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden, prevOffscreenDirectParentIsHidden$166 = offscreenDirectParentIsHidden;
+          offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden || ii;
+          offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden$166 || ii;
+          offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden || _eventPayloads$ii2;
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden;
+          offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden$166;
+          offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden;
+          commitReconciliationEffects(finishedWork);
+          flags & 8192 && (root3 = finishedWork.stateNode, root3._visibility = ii ? root3._visibility & -2 : root3._visibility | 1, !ii || null === current || _eventPayloads$ii2 || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || (root3 = _eventPayloads$ii2 || offscreenSubtreeWasHidden, lanes = offscreenSubtreeIsHidden, current = offscreenSubtreeWasHidden, offscreenSubtreeIsHidden = ii || offscreenSubtreeIsHidden, offscreenSubtreeWasHidden = root3, recursivelyTraverseDisappearLayoutEffects(finishedWork, 2), offscreenSubtreeIsHidden = lanes, offscreenSubtreeWasHidden = current), !ii && offscreenDirectParentIsHidden || hideOrUnhideAllChildren(finishedWork, ii));
+          flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (lanes = root3.retryQueue, null !== lanes && (root3.retryQueue = null, attachSuspenseRetryListeners(finishedWork, lanes))));
+          break;
+        case 19:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          flags & 4 && (root3 = finishedWork.updateQueue, null !== root3 && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, root3)));
+          break;
+        case 30:
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+          flags = pushMutationContext();
+          ii = inUpdateViewTransition;
+          _eventPayloads$ii2 = (lanes & 335544064) === lanes;
+          prevOffscreenSubtreeIsHidden = finishedWork.memoizedProps;
+          inUpdateViewTransition = _eventPayloads$ii2 && "none" !== getViewTransitionClassName(
+            prevOffscreenSubtreeIsHidden.default,
+            prevOffscreenSubtreeIsHidden.update
+          );
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes);
+          commitReconciliationEffects(finishedWork);
+          _eventPayloads$ii2 && null !== current && viewTransitionMutationContext && (finishedWork.flags |= 4);
+          inUpdateViewTransition = ii;
+          viewTransitionMutationContext = flags;
+          break;
+        case 21:
+          break;
+        case 7:
+          flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return)), current && null !== current.stateNode && (current.stateNode._fragmentFiber = finishedWork);
+        default:
+          recursivelyTraverseMutationEffects(root3, finishedWork, lanes), commitReconciliationEffects(finishedWork);
+      }
+    }
+    function commitReconciliationEffects(finishedWork) {
+      var flags = finishedWork.flags;
+      if (flags & 2) {
+        try {
+          for (var hostParentFiber, parentFiber = finishedWork.return; null !== parentFiber; ) {
+            if (isHostParent(parentFiber)) {
+              hostParentFiber = parentFiber;
+              break;
+            }
+            parentFiber = parentFiber.return;
+          }
+          parentFiber = null;
+          for (var parent = finishedWork.return; null !== parent; ) {
+            if (isFragmentInstanceParent(parent)) {
+              var fragmentInstance = parent.stateNode;
+              null === parentFiber ? parentFiber = [fragmentInstance] : parentFiber.push(fragmentInstance);
+            }
+            if (isFragmentInstanceHostBoundary(parent)) break;
+            parent = parent.return;
+          }
+          var JSCompiler_inline_result = parentFiber;
+          if (null == hostParentFiber) throw Error(formatProdErrorMessage(160));
+          switch (hostParentFiber.tag) {
+            case 27:
+              var parent$jscomp$0 = hostParentFiber.stateNode, before = getHostSibling(finishedWork);
+              insertOrAppendPlacementNode(
+                finishedWork,
+                before,
+                parent$jscomp$0,
+                JSCompiler_inline_result
+              );
+              break;
+            case 5:
+              var parent$149 = hostParentFiber.stateNode;
+              hostParentFiber.flags & 32 && (setTextContent(parent$149, ""), hostParentFiber.flags &= -33);
+              var before$150 = getHostSibling(finishedWork);
+              insertOrAppendPlacementNode(
+                finishedWork,
+                before$150,
+                parent$149,
+                JSCompiler_inline_result
+              );
+              break;
+            case 3:
+            case 4:
+              var parent$151 = hostParentFiber.stateNode.containerInfo, before$152 = getHostSibling(finishedWork);
+              insertOrAppendPlacementNodeIntoContainer(
+                finishedWork,
+                before$152,
+                parent$151,
+                JSCompiler_inline_result
+              );
+              break;
+            default:
+              throw Error(formatProdErrorMessage(161));
+          }
+        } catch (error) {
+          captureCommitPhaseError(finishedWork, finishedWork.return, error);
+        }
+        finishedWork.flags &= -3;
+      }
+      flags & 4096 && (finishedWork.flags &= -4097);
+    }
+    function recursivelyResetForms(parentFiber) {
+      if (parentFiber.subtreeFlags & 1024)
+        for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+          var fiber = parentFiber;
+          recursivelyResetForms(fiber);
+          5 === fiber.tag && fiber.flags & 1024 && (fiber = fiber.stateNode, _enabled = true, fiber.reset(), _enabled = false);
+          parentFiber = parentFiber.sibling;
+        }
+    }
+    function recursivelyTraverseAfterMutationEffects(root3, parentFiber) {
+      if (parentFiber.subtreeFlags & 9270)
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          commitAfterMutationEffectsOnFiber(parentFiber, root3), parentFiber = parentFiber.sibling;
+      else measureNestedViewTransitions(parentFiber, false);
+    }
+    function commitAfterMutationEffectsOnFiber(finishedWork, root3) {
+      var current = finishedWork.alternate;
+      if (null === current) commitEnterViewTransitions(finishedWork, false);
+      else
+        switch (finishedWork.tag) {
+          case 3:
+            rootViewTransitionNameCanceled = viewTransitionContextChanged = false;
+            pushViewTransitionCancelableScope();
+            recursivelyTraverseAfterMutationEffects(root3, finishedWork);
+            if (!viewTransitionContextChanged && !rootViewTransitionAffected) {
+              finishedWork = viewTransitionCancelableChildren;
+              if (null !== finishedWork)
+                for (var i = 0; i < finishedWork.length; i += 3) {
+                  current = finishedWork[i];
+                  var oldName = finishedWork[i + 1];
+                  restoreViewTransitionName(current, finishedWork[i + 2]);
+                  current = current.ownerDocument.documentElement;
+                  null !== current && current.animate(
+                    { opacity: [0, 0], pointerEvents: ["none", "none"] },
+                    {
+                      duration: 0,
+                      fill: "forwards",
+                      pseudoElement: "::view-transition-group(" + oldName + ")"
+                    }
+                  );
+                }
+              finishedWork = root3.containerInfo;
+              finishedWork = 9 === finishedWork.nodeType ? finishedWork.documentElement : finishedWork.ownerDocument.documentElement;
+              null !== finishedWork && "" === finishedWork.style.viewTransitionName && (finishedWork.style.viewTransitionName = "none", finishedWork.animate(
+                { opacity: [0, 0], pointerEvents: ["none", "none"] },
+                {
+                  duration: 0,
+                  fill: "forwards",
+                  pseudoElement: "::view-transition-group(root)"
+                }
+              ), finishedWork.animate(
+                { width: [0, 0], height: [0, 0] },
+                {
+                  duration: 0,
+                  fill: "forwards",
+                  pseudoElement: "::view-transition"
+                }
+              ));
+              rootViewTransitionNameCanceled = true;
+            }
+            viewTransitionCancelableChildren = null;
+            break;
+          case 5:
+            recursivelyTraverseAfterMutationEffects(root3, finishedWork);
+            break;
+          case 4:
+            i = viewTransitionContextChanged;
+            viewTransitionContextChanged = false;
+            recursivelyTraverseAfterMutationEffects(root3, finishedWork);
+            viewTransitionContextChanged && (rootViewTransitionAffected = true);
+            viewTransitionContextChanged = i;
+            break;
+          case 22:
+            null === finishedWork.memoizedState && (null !== current.memoizedState ? commitEnterViewTransitions(finishedWork, false) : recursivelyTraverseAfterMutationEffects(root3, finishedWork));
+            break;
+          case 30:
+            i = viewTransitionContextChanged;
+            oldName = pushViewTransitionCancelableScope();
+            viewTransitionContextChanged = false;
+            recursivelyTraverseAfterMutationEffects(root3, finishedWork);
+            viewTransitionContextChanged && (finishedWork.flags |= 4);
+            var props = finishedWork.memoizedProps, state = finishedWork.stateNode;
+            root3 = getViewTransitionName(props, state);
+            state = getViewTransitionName(current.memoizedProps, state);
+            var className = getViewTransitionClassName(props.default, props.update);
+            "none" === className ? root3 = false : (props = current.memoizedState, current.memoizedState = null, current = finishedWork.child, viewTransitionHostInstanceIdx = 0, root3 = measureViewTransitionHostInstancesRecursive(
+              finishedWork,
+              current,
+              root3,
+              state,
+              className,
+              props,
+              true
+            ), viewTransitionHostInstanceIdx !== (null === props ? 0 : props.length) && (finishedWork.flags |= 32));
+            0 !== (finishedWork.flags & 4) && root3 ? (scheduleViewTransitionEvent(
+              finishedWork,
+              finishedWork.memoizedProps.onUpdate
+            ), viewTransitionCancelableChildren = oldName) : null !== oldName && (oldName.push.apply(oldName, viewTransitionCancelableChildren), viewTransitionCancelableChildren = oldName);
+            viewTransitionContextChanged = 0 !== (finishedWork.flags & 32) ? true : i;
+            break;
+          default:
+            recursivelyTraverseAfterMutationEffects(root3, finishedWork);
+        }
+    }
+    function recursivelyTraverseLayoutEffects(root3, parentFiber) {
+      if (parentFiber.subtreeFlags & 8772)
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          commitLayoutEffectOnFiber(root3, parentFiber.alternate, parentFiber), parentFiber = parentFiber.sibling;
+    }
+    function recursivelyTraverseDisappearLayoutEffects(parentFiber, layoutEffectTraversalFlags$jscomp$0) {
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        var finishedWork = parentFiber, layoutEffectTraversalFlags = layoutEffectTraversalFlags$jscomp$0;
+        switch (finishedWork.tag) {
+          case 0:
+          case 11:
+          case 14:
+          case 15:
+            commitHookEffectListUnmount(4, finishedWork, finishedWork.return);
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 1:
+            safelyDetachRef(finishedWork, finishedWork.return);
+            var instance = finishedWork.stateNode;
+            "function" === typeof instance.componentWillUnmount && safelyCallComponentWillUnmount(
+              finishedWork,
+              finishedWork.return,
+              instance
+            );
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 27:
+            0 !== (layoutEffectTraversalFlags & 2) && releaseSingletonInstance(
+              finishedWork.stateNode,
+              finishedWork.type,
+              finishedWork.memoizedProps
+            );
+          case 5:
+            safelyDetachRef(finishedWork, finishedWork.return);
+            5 !== finishedWork.tag && 27 !== finishedWork.tag || commitFragmentInstanceDeletionEffects(finishedWork);
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 6:
+            commitFragmentInstanceDeletionEffects(finishedWork);
+            break;
+          case 26:
+            safelyDetachRef(finishedWork, finishedWork.return);
+            instance = finishedWork.stateNode;
+            null !== finishedWork.memoizedState || null === instance || offscreenSubtreeWasHidden || instance.parentNode.removeChild(instance);
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 22:
+            null === finishedWork.memoizedState && recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 30:
+            safelyDetachRef(finishedWork, finishedWork.return);
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 7:
+            safelyDetachRef(finishedWork, finishedWork.return);
+          default:
+            recursivelyTraverseDisappearLayoutEffects(
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+        }
+        parentFiber = parentFiber.sibling;
+      }
+    }
+    function recursivelyTraverseReappearLayoutEffects(finishedRoot$jscomp$0, parentFiber, layoutEffectTraversalFlags) {
+      layoutEffectTraversalFlags = 0 !== (parentFiber.subtreeFlags & 8772) ? layoutEffectTraversalFlags : layoutEffectTraversalFlags & -2;
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        var current = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags, includeWorkInProgressEffects = 0 !== (layoutEffectTraversalFlags & 1);
+        switch (finishedWork.tag) {
+          case 0:
+          case 11:
+          case 15:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            commitHookEffectListMount(4, finishedWork);
+            break;
+          case 1:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            current = finishedWork;
+            finishedRoot = current.stateNode;
+            if ("function" === typeof finishedRoot.componentDidMount)
+              try {
+                finishedRoot.componentDidMount();
+              } catch (error) {
+                captureCommitPhaseError(current, current.return, error);
+              }
+            current = finishedWork;
+            finishedRoot = current.updateQueue;
+            if (null !== finishedRoot) {
+              var instance = current.stateNode;
+              try {
+                var hiddenCallbacks = finishedRoot.shared.hiddenCallbacks;
+                if (null !== hiddenCallbacks)
+                  for (finishedRoot.shared.hiddenCallbacks = null, finishedRoot = 0; finishedRoot < hiddenCallbacks.length; finishedRoot++)
+                    callCallback(hiddenCallbacks[finishedRoot], instance);
+              } catch (error) {
+                captureCommitPhaseError(current, current.return, error);
+              }
+            }
+            includeWorkInProgressEffects && flags & 64 && commitClassCallbacks(finishedWork);
+            safelyAttachRef(finishedWork, finishedWork.return);
+            break;
+          case 27:
+            0 !== (layoutEffectTraversalFlags & 2) && commitHostSingletonAcquisition(finishedWork);
+          case 5:
+            5 !== finishedWork.tag && 27 !== finishedWork.tag || commitFragmentInstanceInsertionEffects(finishedWork);
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+            safelyAttachRef(finishedWork, finishedWork.return);
+            break;
+          case 6:
+            commitFragmentInstanceInsertionEffects(finishedWork);
+            break;
+          case 26:
+            instance = finishedWork.stateNode;
+            null !== finishedWork.memoizedState || null === instance || offscreenSubtreeIsHidden || mountHoistable(
+              getHoistableRoot(instance.ownerDocument),
+              finishedWork.type,
+              instance
+            );
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+            safelyAttachRef(finishedWork, finishedWork.return);
+            break;
+          case 12:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            break;
+          case 31:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            includeWorkInProgressEffects && flags & 4 && commitActivityHydrationCallbacks(finishedRoot, finishedWork);
+            break;
+          case 13:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            includeWorkInProgressEffects && flags & 4 && commitSuspenseHydrationCallbacks(finishedRoot, finishedWork);
+            break;
+          case 22:
+            null === finishedWork.memoizedState && recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            safelyAttachRef(finishedWork, finishedWork.return);
+            break;
+          case 30:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+            safelyAttachRef(finishedWork, finishedWork.return);
+            break;
+          case 7:
+            safelyAttachRef(finishedWork, finishedWork.return);
+          default:
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              layoutEffectTraversalFlags
+            );
+        }
+        parentFiber = parentFiber.sibling;
+      }
+    }
+    function commitOffscreenPassiveMountEffects(current, finishedWork) {
+      var previousCache = null;
+      null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (previousCache = current.memoizedState.cachePool.pool);
+      current = null;
+      null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current = finishedWork.memoizedState.cachePool.pool);
+      current !== previousCache && (null != current && current.refCount++, null != previousCache && releaseCache(previousCache));
+    }
+    function commitCachePassiveMountEffect(current, finishedWork) {
+      current = null;
+      null !== finishedWork.alternate && (current = finishedWork.alternate.memoizedState.cache);
+      finishedWork = finishedWork.memoizedState.cache;
+      finishedWork !== current && (finishedWork.refCount++, null != current && releaseCache(current));
+    }
+    function recursivelyTraversePassiveMountEffects(root3, parentFiber, committedLanes, committedTransitions) {
+      var isViewTransitionEligible = (committedLanes & 335544064) === committedLanes;
+      if (parentFiber.subtreeFlags & (isViewTransitionEligible ? 10262 : 10256))
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          commitPassiveMountOnFiber(
+            root3,
+            parentFiber,
+            committedLanes,
+            committedTransitions
+          ), parentFiber = parentFiber.sibling;
+      else isViewTransitionEligible && restoreNestedViewTransitions(parentFiber);
+    }
+    function commitPassiveMountOnFiber(finishedRoot, finishedWork, committedLanes, committedTransitions) {
+      var isViewTransitionEligible = (committedLanes & 335544064) === committedLanes;
+      isViewTransitionEligible && null === finishedWork.alternate && null !== finishedWork.return && null !== finishedWork.return.alternate && restoreEnterOrExitViewTransitions(finishedWork);
+      var flags = finishedWork.flags;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 15:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          flags & 2048 && commitHookEffectListMount(9, finishedWork);
+          break;
+        case 1:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          break;
+        case 3:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          isViewTransitionEligible && rootViewTransitionNameCanceled && (finishedRoot = finishedRoot.containerInfo, finishedRoot = 9 === finishedRoot.nodeType ? finishedRoot.body : "HTML" === finishedRoot.nodeName ? finishedRoot.ownerDocument.body : finishedRoot, "root" === finishedRoot.style.viewTransitionName && (finishedRoot.style.viewTransitionName = ""), finishedRoot = finishedRoot.ownerDocument.documentElement, null !== finishedRoot && "none" === finishedRoot.style.viewTransitionName && (finishedRoot.style.viewTransitionName = ""));
+          flags & 2048 && (flags = null, null !== finishedWork.alternate && (flags = finishedWork.alternate.memoizedState.cache), finishedWork = finishedWork.memoizedState.cache, finishedWork !== flags && (finishedWork.refCount++, null != flags && releaseCache(flags)));
+          break;
+        case 12:
+          if (flags & 2048) {
+            recursivelyTraversePassiveMountEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions
+            );
+            flags = finishedWork.stateNode;
+            try {
+              var _finishedWork$memoize2 = finishedWork.memoizedProps, id2 = _finishedWork$memoize2.id, onPostCommit = _finishedWork$memoize2.onPostCommit;
+              "function" === typeof onPostCommit && onPostCommit(
+                id2,
+                null === finishedWork.alternate ? "mount" : "update",
+                flags.passiveEffectDuration,
+                -0
+              );
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          } else
+            recursivelyTraversePassiveMountEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions
+            );
+          break;
+        case 31:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          break;
+        case 13:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          break;
+        case 23:
+          break;
+        case 22:
+          _finishedWork$memoize2 = finishedWork.stateNode;
+          id2 = finishedWork.alternate;
+          null !== finishedWork.memoizedState ? (isViewTransitionEligible && null !== id2 && null === id2.memoizedState && restoreEnterOrExitViewTransitions(id2), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          ) : recursivelyTraverseAtomicPassiveEffects(
+            finishedRoot,
+            finishedWork
+          )) : (isViewTransitionEligible && null !== id2 && null !== id2.memoizedState && restoreEnterOrExitViewTransitions(finishedWork), _finishedWork$memoize2._visibility & 2 ? recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          ) : (_finishedWork$memoize2._visibility |= 2, recursivelyTraverseReconnectPassiveEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions,
+            0 !== (finishedWork.subtreeFlags & 10256) || false
+          )));
+          flags & 2048 && commitOffscreenPassiveMountEffects(id2, finishedWork);
+          break;
+        case 24:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          flags & 2048 && commitCachePassiveMountEffect(finishedWork.alternate, finishedWork);
+          break;
+        case 30:
+          isViewTransitionEligible && (flags = finishedWork.alternate, null !== flags && (restoreViewTransitionOnHostInstances(flags.child, true), restoreViewTransitionOnHostInstances(finishedWork.child, true)));
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          break;
+        default:
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+      }
+    }
+    function recursivelyTraverseReconnectPassiveEffects(finishedRoot$jscomp$0, parentFiber, committedLanes$jscomp$0, committedTransitions$jscomp$0, includeWorkInProgressEffects) {
+      includeWorkInProgressEffects = includeWorkInProgressEffects && (0 !== (parentFiber.subtreeFlags & 10256) || false);
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        var finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, committedLanes = committedLanes$jscomp$0, committedTransitions = committedTransitions$jscomp$0, flags = finishedWork.flags;
+        switch (finishedWork.tag) {
+          case 0:
+          case 11:
+          case 15:
+            recursivelyTraverseReconnectPassiveEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions,
+              includeWorkInProgressEffects
+            );
+            commitHookEffectListMount(8, finishedWork);
+            break;
+          case 23:
+            break;
+          case 22:
+            var instance = finishedWork.stateNode;
+            null !== finishedWork.memoizedState ? instance._visibility & 2 ? recursivelyTraverseReconnectPassiveEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions,
+              includeWorkInProgressEffects
+            ) : recursivelyTraverseAtomicPassiveEffects(
+              finishedRoot,
+              finishedWork
+            ) : (instance._visibility |= 2, recursivelyTraverseReconnectPassiveEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions,
+              includeWorkInProgressEffects
+            ));
+            includeWorkInProgressEffects && flags & 2048 && commitOffscreenPassiveMountEffects(
+              finishedWork.alternate,
+              finishedWork
+            );
+            break;
+          case 24:
+            recursivelyTraverseReconnectPassiveEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions,
+              includeWorkInProgressEffects
+            );
+            includeWorkInProgressEffects && flags & 2048 && commitCachePassiveMountEffect(finishedWork.alternate, finishedWork);
+            break;
+          default:
+            recursivelyTraverseReconnectPassiveEffects(
+              finishedRoot,
+              finishedWork,
+              committedLanes,
+              committedTransitions,
+              includeWorkInProgressEffects
+            );
+        }
+        parentFiber = parentFiber.sibling;
+      }
+    }
+    function recursivelyTraverseAtomicPassiveEffects(finishedRoot$jscomp$0, parentFiber) {
+      if (parentFiber.subtreeFlags & 10256)
+        for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+          var finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags;
+          switch (finishedWork.tag) {
+            case 22:
+              recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+              flags & 2048 && commitOffscreenPassiveMountEffects(
+                finishedWork.alternate,
+                finishedWork
+              );
+              break;
+            case 24:
+              recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+              flags & 2048 && commitCachePassiveMountEffect(finishedWork.alternate, finishedWork);
+              break;
+            default:
+              recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+          }
+          parentFiber = parentFiber.sibling;
+        }
+    }
+    var suspenseyCommitFlag = 8192;
+    function recursivelyAccumulateSuspenseyCommit(parentFiber, committedLanes, suspendedState) {
+      if (parentFiber.subtreeFlags & suspenseyCommitFlag)
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          accumulateSuspenseyCommitOnFiber(
+            parentFiber,
+            committedLanes,
+            suspendedState
+          ), parentFiber = parentFiber.sibling;
+    }
+    function accumulateSuspenseyCommitOnFiber(fiber, committedLanes, suspendedState) {
+      switch (fiber.tag) {
+        case 26:
+          recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          );
+          fiber.flags & suspenseyCommitFlag && (null !== fiber.memoizedState ? suspendResource(
+            suspendedState,
+            currentHoistableRoot,
+            fiber.memoizedState,
+            fiber.memoizedProps
+          ) : (fiber = fiber.stateNode, (committedLanes & 335544128) === committedLanes && suspendInstance(suspendedState, fiber)));
+          break;
+        case 5:
+          recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          );
+          fiber.flags & suspenseyCommitFlag && (fiber = fiber.stateNode, (committedLanes & 335544128) === committedLanes && suspendInstance(suspendedState, fiber));
+          break;
+        case 3:
+        case 4:
+          var previousHoistableRoot = currentHoistableRoot;
+          currentHoistableRoot = getHoistableRoot(fiber.stateNode.containerInfo);
+          recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          );
+          currentHoistableRoot = previousHoistableRoot;
+          break;
+        case 22:
+          null === fiber.memoizedState && (previousHoistableRoot = fiber.alternate, null !== previousHoistableRoot && null !== previousHoistableRoot.memoizedState ? (previousHoistableRoot = suspenseyCommitFlag, suspenseyCommitFlag = 16777216, recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          ), suspenseyCommitFlag = previousHoistableRoot) : recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          ));
+          break;
+        case 30:
+          if (0 !== (fiber.flags & suspenseyCommitFlag) && (previousHoistableRoot = fiber.memoizedProps.name, null != previousHoistableRoot && "auto" !== previousHoistableRoot)) {
+            var state = fiber.stateNode;
+            state.paired = null;
+            null === appearingViewTransitions && (appearingViewTransitions = /* @__PURE__ */ new Map());
+            appearingViewTransitions.set(previousHoistableRoot, state);
+          }
+          recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          );
+          break;
+        default:
+          recursivelyAccumulateSuspenseyCommit(
+            fiber,
+            committedLanes,
+            suspendedState
+          );
+      }
+    }
+    function detachAlternateSiblings(parentFiber) {
+      var previousFiber = parentFiber.alternate;
+      if (null !== previousFiber && (parentFiber = previousFiber.child, null !== parentFiber)) {
+        previousFiber.child = null;
+        do
+          previousFiber = parentFiber.sibling, parentFiber.sibling = null, parentFiber = previousFiber;
+        while (null !== parentFiber);
+      }
+    }
+    function recursivelyTraversePassiveUnmountEffects(parentFiber) {
+      var deletions = parentFiber.deletions;
+      if (0 !== (parentFiber.flags & 16)) {
+        if (null !== deletions)
+          for (var i = 0; i < deletions.length; i++) {
+            var childToDelete = deletions[i];
+            nextEffect = childToDelete;
+            commitPassiveUnmountEffectsInsideOfDeletedTree_begin(
+              childToDelete,
+              parentFiber
+            );
+          }
+        detachAlternateSiblings(parentFiber);
+      }
+      if (parentFiber.subtreeFlags & 10256)
+        for (parentFiber = parentFiber.child; null !== parentFiber; )
+          commitPassiveUnmountOnFiber(parentFiber), parentFiber = parentFiber.sibling;
+    }
+    function commitPassiveUnmountOnFiber(finishedWork) {
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 15:
+          recursivelyTraversePassiveUnmountEffects(finishedWork);
+          finishedWork.flags & 2048 && commitHookEffectListUnmount(9, finishedWork, finishedWork.return);
+          break;
+        case 3:
+          recursivelyTraversePassiveUnmountEffects(finishedWork);
+          break;
+        case 12:
+          recursivelyTraversePassiveUnmountEffects(finishedWork);
+          break;
+        case 22:
+          var instance = finishedWork.stateNode;
+          null !== finishedWork.memoizedState && instance._visibility & 2 && (null === finishedWork.return || 13 !== finishedWork.return.tag) ? (instance._visibility &= -3, recursivelyTraverseDisconnectPassiveEffects(finishedWork)) : recursivelyTraversePassiveUnmountEffects(finishedWork);
+          break;
+        default:
+          recursivelyTraversePassiveUnmountEffects(finishedWork);
+      }
+    }
+    function recursivelyTraverseDisconnectPassiveEffects(parentFiber) {
+      var deletions = parentFiber.deletions;
+      if (0 !== (parentFiber.flags & 16)) {
+        if (null !== deletions)
+          for (var i = 0; i < deletions.length; i++) {
+            var childToDelete = deletions[i];
+            nextEffect = childToDelete;
+            commitPassiveUnmountEffectsInsideOfDeletedTree_begin(
+              childToDelete,
+              parentFiber
+            );
+          }
+        detachAlternateSiblings(parentFiber);
+      }
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        deletions = parentFiber;
+        switch (deletions.tag) {
+          case 0:
+          case 11:
+          case 15:
+            commitHookEffectListUnmount(8, deletions, deletions.return);
+            recursivelyTraverseDisconnectPassiveEffects(deletions);
+            break;
+          case 22:
+            i = deletions.stateNode;
+            i._visibility & 2 && (i._visibility &= -3, recursivelyTraverseDisconnectPassiveEffects(deletions));
+            break;
+          default:
+            recursivelyTraverseDisconnectPassiveEffects(deletions);
+        }
+        parentFiber = parentFiber.sibling;
+      }
+    }
+    function commitPassiveUnmountEffectsInsideOfDeletedTree_begin(deletedSubtreeRoot, nearestMountedAncestor) {
+      for (; null !== nextEffect; ) {
+        var fiber = nextEffect;
+        switch (fiber.tag) {
+          case 0:
+          case 11:
+          case 15:
+            commitHookEffectListUnmount(8, fiber, nearestMountedAncestor);
+            break;
+          case 23:
+          case 22:
+            if (null !== fiber.memoizedState && null !== fiber.memoizedState.cachePool) {
+              var cache2 = fiber.memoizedState.cachePool.pool;
+              null != cache2 && cache2.refCount++;
+            }
+            break;
+          case 24:
+            releaseCache(fiber.memoizedState.cache);
+        }
+        cache2 = fiber.child;
+        if (null !== cache2) cache2.return = fiber, nextEffect = cache2;
+        else
+          a: for (fiber = deletedSubtreeRoot; null !== nextEffect; ) {
+            cache2 = nextEffect;
+            var sibling = cache2.sibling, returnFiber = cache2.return;
+            detachFiberAfterEffects(cache2);
+            if (cache2 === fiber) {
+              nextEffect = null;
+              break a;
+            }
+            if (null !== sibling) {
+              sibling.return = returnFiber;
+              nextEffect = sibling;
+              break a;
+            }
+            nextEffect = returnFiber;
+          }
+      }
+    }
+    var DefaultAsyncDispatcher = {
+      getCacheForType: function(resourceType) {
+        var cache2 = readContext(CacheContext), cacheForType = cache2.data.get(resourceType);
+        void 0 === cacheForType && (cacheForType = resourceType(), cache2.data.set(resourceType, cacheForType));
+        return cacheForType;
+      },
+      cacheSignal: function() {
+        return readContext(CacheContext).controller.signal;
+      }
+    };
+    var PossiblyWeakMap = "function" === typeof WeakMap ? WeakMap : Map;
+    var executionContext = 0;
+    var workInProgressRoot = null;
+    var workInProgress = null;
+    var workInProgressRootRenderLanes = 0;
+    var workInProgressSuspendedReason = 0;
+    var workInProgressThrownValue = null;
+    var workInProgressRootDidSkipSuspendedSiblings = false;
+    var workInProgressRootIsPrerendering = false;
+    var workInProgressRootDidAttachPingListener = false;
+    var entangledRenderLanes = 0;
+    var workInProgressRootExitStatus = 0;
+    var workInProgressRootSkippedLanes = 0;
+    var workInProgressRootInterleavedUpdatedLanes = 0;
+    var workInProgressRootPingedLanes = 0;
+    var workInProgressDeferredLane = 0;
+    var workInProgressSuspendedRetryLanes = 0;
+    var workInProgressRootConcurrentErrors = null;
+    var workInProgressRootRecoverableErrors = null;
+    var workInProgressRootDidIncludeRecursiveRenderUpdate = false;
+    var globalMostRecentFallbackTime = 0;
+    var globalMostRecentTransitionTime = 0;
+    var workInProgressRootRenderTargetTime = Infinity;
+    var workInProgressTransitions = null;
+    var legacyErrorBoundariesThatAlreadyFailed = null;
+    var pendingEffectsStatus = 0;
+    var pendingEffectsRoot = null;
+    var pendingFinishedWork = null;
+    var pendingEffectsLanes = 0;
+    var pendingEffectsRemainingLanes = 0;
+    var pendingPassiveTransitions = null;
+    var pendingRecoverableErrors = null;
+    var pendingViewTransition = null;
+    var pendingViewTransitionEvents = null;
+    var pendingTransitionTypes = null;
+    var nestedUpdateCount = 0;
+    var rootWithNestedUpdates = null;
+    function requestUpdateLane() {
+      return 0 !== (executionContext & 2) && 0 !== workInProgressRootRenderLanes ? workInProgressRootRenderLanes & -workInProgressRootRenderLanes : null !== ReactSharedInternals.T ? requestTransitionLane() : resolveUpdatePriority();
+    }
+    function requestDeferredLane() {
+      if (0 === workInProgressDeferredLane)
+        if (0 === (workInProgressRootRenderLanes & 536870912) || isHydrating) {
+          var lane = nextTransitionDeferredLane;
+          nextTransitionDeferredLane <<= 1;
+          0 === (nextTransitionDeferredLane & 3932160) && (nextTransitionDeferredLane = 262144);
+          workInProgressDeferredLane = lane;
+        } else workInProgressDeferredLane = 536870912;
+      lane = suspenseHandlerStackCursor.current;
+      null !== lane && (lane.flags |= 32);
+      return workInProgressDeferredLane;
+    }
+    function scheduleViewTransitionEvent(fiber, callback) {
+      if (null != callback) {
+        var state = fiber.stateNode, instance = state.ref;
+        null === instance && (instance = state.ref = createViewTransitionInstance(
+          getViewTransitionName(fiber.memoizedProps, state)
+        ));
+        null === pendingViewTransitionEvents && (pendingViewTransitionEvents = []);
+        pendingViewTransitionEvents.push(callback.bind(null, instance));
+      }
+    }
+    function scheduleUpdateOnFiber(root3, fiber, lane) {
+      if (root3 === workInProgressRoot && (2 === workInProgressSuspendedReason || 9 === workInProgressSuspendedReason) || null !== root3.cancelPendingCommit)
+        prepareFreshStack(root3, 0), markRootSuspended(
+          root3,
+          workInProgressRootRenderLanes,
+          workInProgressDeferredLane,
+          false
+        );
+      markRootUpdated$1(root3, lane);
+      if (0 === (executionContext & 2) || root3 !== workInProgressRoot)
+        root3 === workInProgressRoot && (0 === (executionContext & 2) && (workInProgressRootInterleavedUpdatedLanes |= lane), 4 === workInProgressRootExitStatus && markRootSuspended(
+          root3,
+          workInProgressRootRenderLanes,
+          workInProgressDeferredLane,
+          false
+        )), ensureRootIsScheduled(root3);
+    }
+    function performWorkOnRoot(root$jscomp$0, lanes, forceSync) {
+      if (0 !== (executionContext & 6)) throw Error(formatProdErrorMessage(327));
+      var shouldTimeSlice = !forceSync && 0 === (lanes & 127) && 0 === (lanes & root$jscomp$0.expiredLanes) || checkIfRootIsPrerendering(root$jscomp$0, lanes), exitStatus = shouldTimeSlice ? renderRootConcurrent(root$jscomp$0, lanes) : renderRootSync(root$jscomp$0, lanes, true), renderWasConcurrent = shouldTimeSlice;
+      do {
+        if (0 === exitStatus) {
+          workInProgressRootIsPrerendering && !shouldTimeSlice && markRootSuspended(root$jscomp$0, lanes, 0, false);
+          break;
+        } else {
+          forceSync = root$jscomp$0.current.alternate;
+          if (renderWasConcurrent && !isRenderConsistentWithExternalStores(forceSync)) {
+            exitStatus = renderRootSync(root$jscomp$0, lanes, false);
+            renderWasConcurrent = false;
+            continue;
+          }
+          if (2 === exitStatus) {
+            renderWasConcurrent = lanes;
+            if (root$jscomp$0.errorRecoveryDisabledLanes & renderWasConcurrent)
+              var JSCompiler_inline_result = 0;
+            else
+              JSCompiler_inline_result = root$jscomp$0.pendingLanes & -536870913, JSCompiler_inline_result = 0 !== JSCompiler_inline_result ? JSCompiler_inline_result : JSCompiler_inline_result & 536870912 ? 536870912 : 0;
+            if (0 !== JSCompiler_inline_result) {
+              lanes = JSCompiler_inline_result;
+              a: {
+                var root3 = root$jscomp$0;
+                exitStatus = workInProgressRootConcurrentErrors;
+                var wasRootDehydrated = root3.current.memoizedState.isDehydrated;
+                wasRootDehydrated && (prepareFreshStack(root3, JSCompiler_inline_result).flags |= 256);
+                JSCompiler_inline_result = renderRootSync(
+                  root3,
+                  JSCompiler_inline_result,
+                  false
+                );
+                if (2 !== JSCompiler_inline_result && 6 !== JSCompiler_inline_result) {
+                  if (workInProgressRootDidAttachPingListener && !wasRootDehydrated) {
+                    root3.errorRecoveryDisabledLanes |= renderWasConcurrent;
+                    workInProgressRootInterleavedUpdatedLanes |= renderWasConcurrent;
+                    exitStatus = 4;
+                    break a;
+                  }
+                  renderWasConcurrent = workInProgressRootRecoverableErrors;
+                  workInProgressRootRecoverableErrors = exitStatus;
+                  null !== renderWasConcurrent && (null === workInProgressRootRecoverableErrors ? workInProgressRootRecoverableErrors = renderWasConcurrent : workInProgressRootRecoverableErrors.push.apply(
+                    workInProgressRootRecoverableErrors,
+                    renderWasConcurrent
+                  ));
+                }
+                exitStatus = JSCompiler_inline_result;
+              }
+              renderWasConcurrent = false;
+              if (2 !== exitStatus) continue;
+            }
+          }
+          if (1 === exitStatus) {
+            prepareFreshStack(root$jscomp$0, 0);
+            markRootSuspended(root$jscomp$0, lanes, 0, true);
+            break;
+          }
+          a: {
+            shouldTimeSlice = root$jscomp$0;
+            renderWasConcurrent = exitStatus;
+            switch (renderWasConcurrent) {
+              case 0:
+              case 1:
+                throw Error(formatProdErrorMessage(345));
+              case 4:
+                if ((lanes & 4194048) !== lanes && (lanes & 62914560) !== lanes)
+                  break;
+              case 6:
+                markRootSuspended(
+                  shouldTimeSlice,
+                  lanes,
+                  workInProgressDeferredLane,
+                  !workInProgressRootDidSkipSuspendedSiblings
+                );
+                break a;
+              case 2:
+                workInProgressRootRecoverableErrors = null;
+                break;
+              case 3:
+              case 5:
+                break;
+              default:
+                throw Error(formatProdErrorMessage(329));
+            }
+            if ((lanes & 62914560) === lanes && (exitStatus = globalMostRecentFallbackTime + 300 - now3(), 10 < exitStatus)) {
+              markRootSuspended(
+                shouldTimeSlice,
+                lanes,
+                workInProgressDeferredLane,
+                !workInProgressRootDidSkipSuspendedSiblings
+              );
+              if (0 !== getNextLanes(shouldTimeSlice, 0, true)) break a;
+              pendingEffectsLanes = lanes;
+              shouldTimeSlice.timeoutHandle = scheduleTimeout(
+                completeRootWhenReady.bind(
+                  null,
+                  shouldTimeSlice,
+                  forceSync,
+                  workInProgressRootRecoverableErrors,
+                  workInProgressTransitions,
+                  workInProgressRootDidIncludeRecursiveRenderUpdate,
+                  lanes,
+                  workInProgressDeferredLane,
+                  workInProgressRootInterleavedUpdatedLanes,
+                  workInProgressSuspendedRetryLanes,
+                  workInProgressRootDidSkipSuspendedSiblings,
+                  renderWasConcurrent,
+                  "Throttled",
+                  -0,
+                  0
+                ),
+                exitStatus
+              );
+              break a;
+            }
+            completeRootWhenReady(
+              shouldTimeSlice,
+              forceSync,
+              workInProgressRootRecoverableErrors,
+              workInProgressTransitions,
+              workInProgressRootDidIncludeRecursiveRenderUpdate,
+              lanes,
+              workInProgressDeferredLane,
+              workInProgressRootInterleavedUpdatedLanes,
+              workInProgressSuspendedRetryLanes,
+              workInProgressRootDidSkipSuspendedSiblings,
+              renderWasConcurrent,
+              null,
+              -0,
+              0
+            );
+          }
+        }
+        break;
+      } while (1);
+      ensureRootIsScheduled(root$jscomp$0);
+    }
+    function completeRootWhenReady(root3, finishedWork, recoverableErrors, transitions, didIncludeRenderPhaseUpdate, lanes, spawnedLane, updatedLanes, suspendedRetryLanes, didSkipSuspendedSiblings, exitStatus, suspendedCommitReason, completedRenderStartTime, completedRenderEndTime) {
+      root3.timeoutHandle = -1;
+      var subtreeFlags = finishedWork.subtreeFlags, isViewTransitionEligible = (lanes & 335544064) === lanes;
+      suspendedCommitReason = null;
+      if (isViewTransitionEligible || subtreeFlags & 8192 || 16785408 === (subtreeFlags & 16785408)) {
+        if (suspendedCommitReason = {
+          stylesheets: null,
+          count: 0,
+          imgCount: 0,
+          imgBytes: 0,
+          suspenseyImages: [],
+          waitingForImages: true,
+          waitingForViewTransition: false,
+          unsuspend: noop$1
+        }, appearingViewTransitions = null, accumulateSuspenseyCommitOnFiber(
+          finishedWork,
+          lanes,
+          suspendedCommitReason
+        ), isViewTransitionEligible && (subtreeFlags = suspendedCommitReason, isViewTransitionEligible = root3.containerInfo, isViewTransitionEligible = (9 === isViewTransitionEligible.nodeType ? isViewTransitionEligible : isViewTransitionEligible.ownerDocument).__reactViewTransition, null != isViewTransitionEligible && (subtreeFlags.count++, subtreeFlags.waitingForViewTransition = true, subtreeFlags = onUnsuspend.bind(subtreeFlags), isViewTransitionEligible.finished.then(subtreeFlags, subtreeFlags))), subtreeFlags = (lanes & 62914560) === lanes ? globalMostRecentFallbackTime - now3() : (lanes & 4194048) === lanes ? globalMostRecentTransitionTime - now3() : 0, subtreeFlags = waitForCommitToBeReady(
+          suspendedCommitReason,
+          subtreeFlags
+        ), null !== subtreeFlags) {
+          pendingEffectsLanes = lanes;
+          root3.cancelPendingCommit = subtreeFlags(
+            completeRoot.bind(
+              null,
+              root3,
+              finishedWork,
+              lanes,
+              recoverableErrors,
+              transitions,
+              didIncludeRenderPhaseUpdate,
+              spawnedLane,
+              updatedLanes,
+              suspendedRetryLanes,
+              didSkipSuspendedSiblings,
+              exitStatus,
+              suspendedCommitReason,
+              null,
+              completedRenderStartTime,
+              completedRenderEndTime
+            )
+          );
+          markRootSuspended(root3, lanes, spawnedLane, !didSkipSuspendedSiblings);
+          return;
+        }
+      }
+      completeRoot(
+        root3,
+        finishedWork,
+        lanes,
+        recoverableErrors,
+        transitions,
+        didIncludeRenderPhaseUpdate,
+        spawnedLane,
+        updatedLanes,
+        suspendedRetryLanes,
+        didSkipSuspendedSiblings,
+        exitStatus,
+        suspendedCommitReason
+      );
+    }
+    function isRenderConsistentWithExternalStores(finishedWork) {
+      for (var node = finishedWork; ; ) {
+        var tag = node.tag;
+        if ((0 === tag || 11 === tag || 15 === tag) && node.flags & 16384 && (tag = node.updateQueue, null !== tag && (tag = tag.stores, null !== tag)))
+          for (var i = 0; i < tag.length; i++) {
+            var check = tag[i], getSnapshot = check.getSnapshot;
+            check = check.value;
+            try {
+              if (!objectIs(getSnapshot(), check)) return false;
+            } catch (error) {
+              return false;
+            }
+          }
+        tag = node.child;
+        if (node.subtreeFlags & 16384 && null !== tag)
+          tag.return = node, node = tag;
+        else {
+          if (node === finishedWork) break;
+          for (; null === node.sibling; ) {
+            if (null === node.return || node.return === finishedWork) return true;
+            node = node.return;
+          }
+          node.sibling.return = node.return;
+          node = node.sibling;
+        }
+      }
+      return true;
+    }
+    function markRootSuspended(root3, suspendedLanes, spawnedLane, didAttemptEntireTree) {
+      suspendedLanes = getEntangledLanes(root3, suspendedLanes);
+      suspendedLanes &= ~workInProgressRootPingedLanes;
+      suspendedLanes &= ~workInProgressRootInterleavedUpdatedLanes;
+      root3.suspendedLanes |= suspendedLanes;
+      root3.pingedLanes &= ~suspendedLanes;
+      didAttemptEntireTree && (root3.warmLanes |= suspendedLanes);
+      didAttemptEntireTree = root3.expirationTimes;
+      for (var lanes = suspendedLanes; 0 < lanes; ) {
+        var index$6 = 31 - clz32(lanes), lane = 1 << index$6;
+        didAttemptEntireTree[index$6] = -1;
+        lanes &= ~lane;
+      }
+      0 !== spawnedLane && markSpawnedDeferredLane(root3, spawnedLane, suspendedLanes);
+    }
+    function flushSyncWork$1() {
+      return 0 === (executionContext & 6) ? (flushSyncWorkAcrossRoots_impl(0, false), false) : true;
+    }
+    function resetWorkInProgressStack() {
+      if (null !== workInProgress) {
+        if (0 === workInProgressSuspendedReason)
+          var interruptedWork = workInProgress.return;
+        else
+          interruptedWork = workInProgress, lastContextDependency = currentlyRenderingFiber$1 = null, resetHooksOnUnwind(interruptedWork), thenableState$1 = null, thenableIndexCounter$1 = 0, interruptedWork = workInProgress;
+        for (; null !== interruptedWork; )
+          unwindInterruptedWork(interruptedWork.alternate, interruptedWork), interruptedWork = interruptedWork.return;
+        workInProgress = null;
+      }
+    }
+    function prepareFreshStack(root3, lanes) {
+      var timeoutHandle = root3.timeoutHandle;
+      -1 !== timeoutHandle && (root3.timeoutHandle = -1, cancelTimeout(timeoutHandle));
+      timeoutHandle = root3.cancelPendingCommit;
+      null !== timeoutHandle && (root3.cancelPendingCommit = null, timeoutHandle());
+      pendingEffectsLanes = 0;
+      resetWorkInProgressStack();
+      workInProgressRoot = root3;
+      workInProgress = timeoutHandle = createWorkInProgress(root3.current, null);
+      workInProgressRootRenderLanes = lanes;
+      workInProgressSuspendedReason = 0;
+      workInProgressThrownValue = null;
+      workInProgressRootDidSkipSuspendedSiblings = false;
+      workInProgressRootIsPrerendering = checkIfRootIsPrerendering(root3, lanes);
+      workInProgressRootDidAttachPingListener = false;
+      workInProgressSuspendedRetryLanes = workInProgressDeferredLane = workInProgressRootPingedLanes = workInProgressRootInterleavedUpdatedLanes = workInProgressRootSkippedLanes = workInProgressRootExitStatus = 0;
+      workInProgressRootRecoverableErrors = workInProgressRootConcurrentErrors = null;
+      workInProgressRootDidIncludeRecursiveRenderUpdate = false;
+      entangledRenderLanes = getEntangledLanes(root3, lanes);
+      finishQueueingConcurrentUpdates();
+      return timeoutHandle;
+    }
+    function handleThrow(root3, thrownValue) {
+      currentlyRenderingFiber = null;
+      ReactSharedInternals.H = ContextOnlyDispatcher;
+      thrownValue === SuspenseException || thrownValue === SuspenseActionException ? (thrownValue = getSuspendedThenable(), workInProgressSuspendedReason = 3) : thrownValue === SuspenseyCommitException ? (thrownValue = getSuspendedThenable(), workInProgressSuspendedReason = 4) : workInProgressSuspendedReason = thrownValue === SelectiveHydrationException ? 8 : null !== thrownValue && "object" === typeof thrownValue && "function" === typeof thrownValue.then ? 6 : 1;
+      workInProgressThrownValue = thrownValue;
+      null === workInProgress && (workInProgressRootExitStatus = 1, logUncaughtError(
+        root3,
+        createCapturedValueAtFiber(thrownValue, root3.current)
+      ));
+    }
+    function shouldRemainOnPreviousScreen() {
+      var handler = suspenseHandlerStackCursor.current;
+      return null === handler ? true : (workInProgressRootRenderLanes & 4194048) === workInProgressRootRenderLanes ? null === shellBoundary ? true : false : (workInProgressRootRenderLanes & 62914560) === workInProgressRootRenderLanes || 0 !== (workInProgressRootRenderLanes & 536870912) ? handler === shellBoundary : false;
+    }
+    function pushDispatcher() {
+      var prevDispatcher = ReactSharedInternals.H;
+      ReactSharedInternals.H = ContextOnlyDispatcher;
+      return null === prevDispatcher ? ContextOnlyDispatcher : prevDispatcher;
+    }
+    function pushAsyncDispatcher() {
+      var prevAsyncDispatcher = ReactSharedInternals.A;
+      ReactSharedInternals.A = DefaultAsyncDispatcher;
+      return prevAsyncDispatcher;
+    }
+    function renderDidSuspendDelayIfPossible() {
+      workInProgressRootExitStatus = 4;
+      workInProgressRootDidSkipSuspendedSiblings || (workInProgressRootRenderLanes & 4194048) !== workInProgressRootRenderLanes && null !== suspenseHandlerStackCursor.current || (workInProgressRootIsPrerendering = true);
+      0 === (workInProgressRootSkippedLanes & 134217727) && 0 === (workInProgressRootInterleavedUpdatedLanes & 134217727) || null === workInProgressRoot || markRootSuspended(
+        workInProgressRoot,
+        workInProgressRootRenderLanes,
+        workInProgressDeferredLane,
+        false
+      );
+    }
+    function renderRootSync(root3, lanes, shouldYieldForPrerendering) {
+      var prevExecutionContext = executionContext;
+      executionContext |= 2;
+      var prevDispatcher = pushDispatcher(), prevAsyncDispatcher = pushAsyncDispatcher();
+      if (workInProgressRoot !== root3 || workInProgressRootRenderLanes !== lanes)
+        workInProgressTransitions = null, prepareFreshStack(root3, lanes);
+      lanes = false;
+      var exitStatus = workInProgressRootExitStatus;
+      a: do
+        try {
+          if (0 !== workInProgressSuspendedReason && null !== workInProgress) {
+            var unitOfWork = workInProgress, thrownValue = workInProgressThrownValue;
+            switch (workInProgressSuspendedReason) {
+              case 8:
+                resetWorkInProgressStack();
+                exitStatus = 6;
+                break a;
+              case 3:
+              case 2:
+              case 9:
+              case 6:
+                null === suspenseHandlerStackCursor.current && (lanes = true);
+                var reason = workInProgressSuspendedReason;
+                workInProgressSuspendedReason = 0;
+                workInProgressThrownValue = null;
+                throwAndUnwindWorkLoop(root3, unitOfWork, thrownValue, reason);
+                if (shouldYieldForPrerendering && workInProgressRootIsPrerendering) {
+                  exitStatus = 0;
+                  break a;
+                }
+                break;
+              default:
+                reason = workInProgressSuspendedReason, workInProgressSuspendedReason = 0, workInProgressThrownValue = null, throwAndUnwindWorkLoop(root3, unitOfWork, thrownValue, reason);
+            }
+          }
+          workLoopSync();
+          exitStatus = workInProgressRootExitStatus;
+          break;
+        } catch (thrownValue$184) {
+          handleThrow(root3, thrownValue$184);
+        }
+      while (1);
+      lanes && root3.shellSuspendCounter++;
+      lastContextDependency = currentlyRenderingFiber$1 = null;
+      executionContext = prevExecutionContext;
+      ReactSharedInternals.H = prevDispatcher;
+      ReactSharedInternals.A = prevAsyncDispatcher;
+      null === workInProgress && (workInProgressRoot = null, workInProgressRootRenderLanes = 0, finishQueueingConcurrentUpdates());
+      return exitStatus;
+    }
+    function workLoopSync() {
+      for (; null !== workInProgress; ) performUnitOfWork(workInProgress);
+    }
+    function renderRootConcurrent(root3, lanes) {
+      var prevExecutionContext = executionContext;
+      executionContext |= 2;
+      var prevDispatcher = pushDispatcher(), prevAsyncDispatcher = pushAsyncDispatcher();
+      workInProgressRoot !== root3 || workInProgressRootRenderLanes !== lanes ? (workInProgressTransitions = null, workInProgressRootRenderTargetTime = now3() + 500, prepareFreshStack(root3, lanes)) : workInProgressRootIsPrerendering = checkIfRootIsPrerendering(
+        root3,
+        lanes
+      );
+      a: do
+        try {
+          if (0 !== workInProgressSuspendedReason && null !== workInProgress) {
+            lanes = workInProgress;
+            var thrownValue = workInProgressThrownValue;
+            b: switch (workInProgressSuspendedReason) {
+              case 1:
+                workInProgressSuspendedReason = 0;
+                workInProgressThrownValue = null;
+                throwAndUnwindWorkLoop(root3, lanes, thrownValue, 1);
+                break;
+              case 2:
+              case 9:
+                if (isThenableResolved(thrownValue)) {
+                  workInProgressSuspendedReason = 0;
+                  workInProgressThrownValue = null;
+                  replaySuspendedUnitOfWork(lanes);
+                  break;
+                }
+                lanes = function() {
+                  2 !== workInProgressSuspendedReason && 9 !== workInProgressSuspendedReason || workInProgressRoot !== root3 || (workInProgressSuspendedReason = 7);
+                  ensureRootIsScheduled(root3);
+                };
+                thrownValue.then(lanes, lanes);
+                break a;
+              case 3:
+                workInProgressSuspendedReason = 7;
+                break a;
+              case 4:
+                workInProgressSuspendedReason = 5;
+                break a;
+              case 7:
+                isThenableResolved(thrownValue) ? (workInProgressSuspendedReason = 0, workInProgressThrownValue = null, replaySuspendedUnitOfWork(lanes)) : (workInProgressSuspendedReason = 0, workInProgressThrownValue = null, throwAndUnwindWorkLoop(root3, lanes, thrownValue, 7));
+                break;
+              case 5:
+                var resource = null;
+                switch (workInProgress.tag) {
+                  case 26:
+                    resource = workInProgress.memoizedState;
+                  case 5:
+                  case 27:
+                    var hostFiber = workInProgress;
+                    if (resource ? preloadResource(resource) : hostFiber.stateNode.complete) {
+                      workInProgressSuspendedReason = 0;
+                      workInProgressThrownValue = null;
+                      var sibling = hostFiber.sibling;
+                      if (null !== sibling) workInProgress = sibling;
+                      else {
+                        var returnFiber = hostFiber.return;
+                        null !== returnFiber ? (workInProgress = returnFiber, completeUnitOfWork(returnFiber)) : workInProgress = null;
+                      }
+                      break b;
+                    }
+                }
+                workInProgressSuspendedReason = 0;
+                workInProgressThrownValue = null;
+                throwAndUnwindWorkLoop(root3, lanes, thrownValue, 5);
+                break;
+              case 6:
+                workInProgressSuspendedReason = 0;
+                workInProgressThrownValue = null;
+                throwAndUnwindWorkLoop(root3, lanes, thrownValue, 6);
+                break;
+              case 8:
+                resetWorkInProgressStack();
+                workInProgressRootExitStatus = 6;
+                break a;
+              default:
+                throw Error(formatProdErrorMessage(462));
+            }
+          }
+          workLoopConcurrentByScheduler();
+          break;
+        } catch (thrownValue$186) {
+          handleThrow(root3, thrownValue$186);
+        }
+      while (1);
+      lastContextDependency = currentlyRenderingFiber$1 = null;
+      ReactSharedInternals.H = prevDispatcher;
+      ReactSharedInternals.A = prevAsyncDispatcher;
+      executionContext = prevExecutionContext;
+      if (null !== workInProgress) return 0;
+      workInProgressRoot = null;
+      workInProgressRootRenderLanes = 0;
+      finishQueueingConcurrentUpdates();
+      return workInProgressRootExitStatus;
+    }
+    function workLoopConcurrentByScheduler() {
+      for (; null !== workInProgress && !shouldYield(); )
+        performUnitOfWork(workInProgress);
+    }
+    function performUnitOfWork(unitOfWork) {
+      var next = beginWork(unitOfWork.alternate, unitOfWork, entangledRenderLanes);
+      unitOfWork.memoizedProps = unitOfWork.pendingProps;
+      null === next ? completeUnitOfWork(unitOfWork) : workInProgress = next;
+    }
+    function replaySuspendedUnitOfWork(unitOfWork) {
+      var next = unitOfWork;
+      var current = next.alternate;
+      switch (next.tag) {
+        case 15:
+        case 0:
+          next = replayFunctionComponent(
+            current,
+            next,
+            next.pendingProps,
+            next.type,
+            void 0,
+            workInProgressRootRenderLanes
+          );
+          break;
+        case 11:
+          next = replayFunctionComponent(
+            current,
+            next,
+            next.pendingProps,
+            next.type.render,
+            next.ref,
+            workInProgressRootRenderLanes
+          );
+          break;
+        case 5:
+          resetHooksOnUnwind(next);
+          var fiber = next;
+          fiber === hydrationParentFiber && (isHydrating ? (popToNextHostParent(fiber), 5 === fiber.tag && null != fiber.stateNode && (nextHydratableInstance = fiber.stateNode)) : (popToNextHostParent(fiber), isHydrating = true));
+        default:
+          unwindInterruptedWork(current, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current, next, entangledRenderLanes);
+      }
+      unitOfWork.memoizedProps = unitOfWork.pendingProps;
+      null === next ? completeUnitOfWork(unitOfWork) : workInProgress = next;
+    }
+    function throwAndUnwindWorkLoop(root3, unitOfWork, thrownValue, suspendedReason) {
+      lastContextDependency = currentlyRenderingFiber$1 = null;
+      resetHooksOnUnwind(unitOfWork);
+      thenableState$1 = null;
+      thenableIndexCounter$1 = 0;
+      var returnFiber = unitOfWork.return;
+      try {
+        if (throwException(
+          root3,
+          returnFiber,
+          unitOfWork,
+          thrownValue,
+          workInProgressRootRenderLanes
+        )) {
+          workInProgressRootExitStatus = 1;
+          logUncaughtError(
+            root3,
+            createCapturedValueAtFiber(thrownValue, root3.current)
+          );
+          workInProgress = null;
+          return;
+        }
+      } catch (error) {
+        if (null !== returnFiber) throw workInProgress = returnFiber, error;
+        workInProgressRootExitStatus = 1;
+        logUncaughtError(
+          root3,
+          createCapturedValueAtFiber(thrownValue, root3.current)
+        );
+        workInProgress = null;
+        return;
+      }
+      if (unitOfWork.flags & 32768) {
+        if (isHydrating || 1 === suspendedReason) root3 = true;
+        else if (workInProgressRootIsPrerendering || 0 !== (workInProgressRootRenderLanes & 536870912))
+          root3 = false;
+        else if (workInProgressRootDidSkipSuspendedSiblings = root3 = true, 2 === suspendedReason || 9 === suspendedReason || 3 === suspendedReason || 6 === suspendedReason)
+          suspendedReason = suspenseHandlerStackCursor.current, null !== suspendedReason && 13 === suspendedReason.tag && (suspendedReason.flags |= 16384);
+        unwindUnitOfWork(unitOfWork, root3);
+      } else completeUnitOfWork(unitOfWork);
+    }
+    function completeUnitOfWork(unitOfWork) {
+      var completedWork = unitOfWork;
+      do {
+        if (0 !== (completedWork.flags & 32768)) {
+          unwindUnitOfWork(
+            completedWork,
+            workInProgressRootDidSkipSuspendedSiblings
+          );
+          return;
+        }
+        unitOfWork = completedWork.return;
+        var next = completeWork(
+          completedWork.alternate,
+          completedWork,
+          entangledRenderLanes
+        );
+        if (null !== next) {
+          workInProgress = next;
+          return;
+        }
+        completedWork = completedWork.sibling;
+        if (null !== completedWork) {
+          workInProgress = completedWork;
+          return;
+        }
+        workInProgress = completedWork = unitOfWork;
+      } while (null !== completedWork);
+      0 === workInProgressRootExitStatus && (workInProgressRootExitStatus = 5);
+    }
+    function unwindUnitOfWork(unitOfWork, skipSiblings) {
+      do {
+        var next = unwindWork(unitOfWork.alternate, unitOfWork);
+        if (null !== next) {
+          next.flags &= 32767;
+          workInProgress = next;
+          return;
+        }
+        next = unitOfWork.return;
+        null !== next && (next.flags |= 32768, next.subtreeFlags = 0, next.deletions = null);
+        if (!skipSiblings && (unitOfWork = unitOfWork.sibling, null !== unitOfWork)) {
+          workInProgress = unitOfWork;
+          return;
+        }
+        workInProgress = unitOfWork = next;
+      } while (null !== unitOfWork);
+      workInProgressRootExitStatus = 6;
+      workInProgress = null;
+    }
+    function completeRoot(root3, finishedWork, lanes, recoverableErrors, transitions, didIncludeRenderPhaseUpdate, spawnedLane, updatedLanes, suspendedRetryLanes, didSkipSuspendedSiblings, exitStatus, suspendedState) {
+      root3.cancelPendingCommit = null;
+      do
+        flushPendingEffects();
+      while (0 !== pendingEffectsStatus);
+      if (0 !== (executionContext & 6)) throw Error(formatProdErrorMessage(327));
+      if (null !== finishedWork) {
+        if (finishedWork === root3.current) throw Error(formatProdErrorMessage(177));
+        root3 === workInProgressRoot && (workInProgress = workInProgressRoot = null, workInProgressRootRenderLanes = 0);
+        pendingFinishedWork = finishedWork;
+        pendingEffectsRoot = root3;
+        pendingEffectsLanes = lanes;
+        pendingPassiveTransitions = transitions;
+        pendingRecoverableErrors = recoverableErrors;
+        commitRoot(
+          root3,
+          finishedWork,
+          lanes,
+          spawnedLane,
+          updatedLanes,
+          suspendedRetryLanes,
+          suspendedState
+        );
+      }
+    }
+    function commitRoot(root3, finishedWork, lanes, spawnedLane, updatedLanes, suspendedRetryLanes, suspendedState) {
+      var remainingLanes = finishedWork.lanes | finishedWork.childLanes;
+      pendingEffectsRemainingLanes = remainingLanes;
+      remainingLanes |= concurrentlyUpdatedLanes;
+      markRootFinished(
+        root3,
+        lanes,
+        remainingLanes,
+        spawnedLane,
+        updatedLanes,
+        suspendedRetryLanes
+      );
+      pendingViewTransitionEvents = null;
+      (lanes & 335544064) === lanes ? (pendingTransitionTypes = claimQueuedTransitionTypes(root3), spawnedLane = 10262) : (pendingTransitionTypes = null, spawnedLane = 10256);
+      0 !== (finishedWork.subtreeFlags & spawnedLane) || 0 !== (finishedWork.flags & spawnedLane) ? (root3.callbackNode = null, root3.callbackPriority = 0, scheduleCallback$1(NormalPriority$1, function() {
+        flushPassiveEffects();
+        return null;
+      })) : (root3.callbackNode = null, root3.callbackPriority = 0);
+      shouldStartViewTransition = false;
+      spawnedLane = 0 !== (finishedWork.flags & 13878);
+      if (0 !== (finishedWork.subtreeFlags & 13878) || spawnedLane) {
+        spawnedLane = ReactSharedInternals.T;
+        ReactSharedInternals.T = null;
+        updatedLanes = ReactDOMSharedInternals.p;
+        ReactDOMSharedInternals.p = 2;
+        suspendedRetryLanes = executionContext;
+        executionContext |= 4;
+        try {
+          commitBeforeMutationEffects(root3, finishedWork, lanes);
+        } finally {
+          executionContext = suspendedRetryLanes, ReactDOMSharedInternals.p = updatedLanes, ReactSharedInternals.T = spawnedLane;
+        }
+      }
+      pendingEffectsStatus = 1;
+      shouldStartViewTransition ? pendingViewTransition = startViewTransition(
+        suspendedState,
+        root3.containerInfo,
+        pendingTransitionTypes,
+        flushMutationEffects,
+        flushLayoutEffects,
+        flushAfterMutationEffects,
+        flushSpawnedWork,
+        flushPassiveEffects,
+        reportViewTransitionError,
+        null,
+        null
+      ) : (flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork());
+    }
+    function reportViewTransitionError(error) {
+      if (0 !== pendingEffectsStatus) {
+        var onRecoverableError = pendingEffectsRoot.onRecoverableError;
+        onRecoverableError(error, { componentStack: null });
+      }
+    }
+    function flushAfterMutationEffects() {
+      3 === pendingEffectsStatus && (pendingEffectsStatus = 0, commitAfterMutationEffectsOnFiber(pendingFinishedWork, pendingEffectsRoot), pendingEffectsStatus = 4);
+    }
+    function flushMutationEffects() {
+      if (1 === pendingEffectsStatus) {
+        pendingEffectsStatus = 0;
+        var root3 = pendingEffectsRoot, finishedWork = pendingFinishedWork, lanes = pendingEffectsLanes, rootMutationHasEffect = 0 !== (finishedWork.flags & 13878);
+        if (0 !== (finishedWork.subtreeFlags & 13878) || rootMutationHasEffect) {
+          rootMutationHasEffect = ReactSharedInternals.T;
+          ReactSharedInternals.T = null;
+          var previousPriority = ReactDOMSharedInternals.p;
+          ReactDOMSharedInternals.p = 2;
+          var prevExecutionContext = executionContext;
+          executionContext |= 4;
+          try {
+            inUpdateViewTransition = rootViewTransitionAffected = false;
+            commitMutationEffectsOnFiber(finishedWork, root3, lanes);
+            lanes = selectionInformation;
+            var curFocusedElem = getActiveElementDeep(root3.containerInfo), priorFocusedElem = lanes.focusedElem, priorSelectionRange = lanes.selectionRange;
+            if (curFocusedElem !== priorFocusedElem && priorFocusedElem && priorFocusedElem.ownerDocument && containsNode(
+              priorFocusedElem.ownerDocument.documentElement,
+              priorFocusedElem
+            )) {
+              if (null !== priorSelectionRange && hasSelectionCapabilities(priorFocusedElem)) {
+                var start2 = priorSelectionRange.start, end = priorSelectionRange.end;
+                void 0 === end && (end = start2);
+                if ("selectionStart" in priorFocusedElem)
+                  priorFocusedElem.selectionStart = start2, priorFocusedElem.selectionEnd = Math.min(
+                    end,
+                    priorFocusedElem.value.length
+                  );
+                else {
+                  var doc = priorFocusedElem.ownerDocument || document, win2 = doc && doc.defaultView || window;
+                  if (win2.getSelection) {
+                    var selection2 = win2.getSelection(), length = priorFocusedElem.textContent.length, start$jscomp$0 = Math.min(priorSelectionRange.start, length), end$jscomp$0 = void 0 === priorSelectionRange.end ? start$jscomp$0 : Math.min(priorSelectionRange.end, length);
+                    !selection2.extend && start$jscomp$0 > end$jscomp$0 && (curFocusedElem = end$jscomp$0, end$jscomp$0 = start$jscomp$0, start$jscomp$0 = curFocusedElem);
+                    var startMarker = getNodeForCharacterOffset(
+                      priorFocusedElem,
+                      start$jscomp$0
+                    ), endMarker = getNodeForCharacterOffset(
+                      priorFocusedElem,
+                      end$jscomp$0
+                    );
+                    if (startMarker && endMarker && (1 !== selection2.rangeCount || selection2.anchorNode !== startMarker.node || selection2.anchorOffset !== startMarker.offset || selection2.focusNode !== endMarker.node || selection2.focusOffset !== endMarker.offset)) {
+                      var range = doc.createRange();
+                      range.setStart(startMarker.node, startMarker.offset);
+                      selection2.removeAllRanges();
+                      start$jscomp$0 > end$jscomp$0 ? (selection2.addRange(range), selection2.extend(endMarker.node, endMarker.offset)) : (range.setEnd(endMarker.node, endMarker.offset), selection2.addRange(range));
+                    }
+                  }
+                }
+              }
+              doc = [];
+              for (selection2 = priorFocusedElem; selection2 = selection2.parentNode; )
+                1 === selection2.nodeType && doc.push({
+                  element: selection2,
+                  left: selection2.scrollLeft,
+                  top: selection2.scrollTop
+                });
+              "function" === typeof priorFocusedElem.focus && priorFocusedElem.focus();
+              for (priorFocusedElem = 0; priorFocusedElem < doc.length; priorFocusedElem++) {
+                var info = doc[priorFocusedElem];
+                info.element.scrollLeft = info.left;
+                info.element.scrollTop = info.top;
+              }
+            }
+            _enabled = !!eventsEnabled;
+            selectionInformation = eventsEnabled = null;
+          } finally {
+            executionContext = prevExecutionContext, ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = rootMutationHasEffect;
+          }
+        }
+        root3.current = finishedWork;
+        pendingEffectsStatus = 2;
+      }
+    }
+    function flushLayoutEffects() {
+      if (2 === pendingEffectsStatus) {
+        pendingEffectsStatus = 0;
+        var root3 = pendingEffectsRoot, finishedWork = pendingFinishedWork, rootHasLayoutEffect = 0 !== (finishedWork.flags & 8772);
+        if (0 !== (finishedWork.subtreeFlags & 8772) || rootHasLayoutEffect) {
+          rootHasLayoutEffect = ReactSharedInternals.T;
+          ReactSharedInternals.T = null;
+          var previousPriority = ReactDOMSharedInternals.p;
+          ReactDOMSharedInternals.p = 2;
+          var prevExecutionContext = executionContext;
+          executionContext |= 4;
+          try {
+            commitLayoutEffectOnFiber(root3, finishedWork.alternate, finishedWork);
+          } finally {
+            executionContext = prevExecutionContext, ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = rootHasLayoutEffect;
+          }
+        }
+        pendingEffectsStatus = 3;
+      }
+    }
+    function flushSpawnedWork() {
+      if (4 === pendingEffectsStatus || 3 === pendingEffectsStatus) {
+        pendingEffectsStatus = 0;
+        var committedViewTransition = pendingViewTransition;
+        pendingViewTransition = null;
+        requestPaint();
+        var root3 = pendingEffectsRoot, finishedWork = pendingFinishedWork, lanes = pendingEffectsLanes, recoverableErrors = pendingRecoverableErrors, passiveSubtreeMask = (lanes & 335544064) === lanes ? 10262 : 10256;
+        0 !== (finishedWork.subtreeFlags & passiveSubtreeMask) || 0 !== (finishedWork.flags & passiveSubtreeMask) ? pendingEffectsStatus = 5 : (pendingEffectsStatus = 0, pendingFinishedWork = pendingEffectsRoot = null, releaseRootPooledCache(root3, root3.pendingLanes));
+        passiveSubtreeMask = root3.pendingLanes;
+        0 === passiveSubtreeMask && (legacyErrorBoundariesThatAlreadyFailed = null);
+        lanesToEventPriority(lanes);
+        finishedWork = finishedWork.stateNode;
+        if (injectedHook && "function" === typeof injectedHook.onCommitFiberRoot)
+          try {
+            injectedHook.onCommitFiberRoot(
+              rendererID,
+              finishedWork,
+              void 0,
+              128 === (finishedWork.current.flags & 128)
+            );
+          } catch (err) {
+          }
+        if (null !== recoverableErrors) {
+          finishedWork = ReactSharedInternals.T;
+          passiveSubtreeMask = ReactDOMSharedInternals.p;
+          ReactDOMSharedInternals.p = 2;
+          ReactSharedInternals.T = null;
+          try {
+            for (var onRecoverableError = root3.onRecoverableError, i = 0; i < recoverableErrors.length; i++) {
+              var recoverableError = recoverableErrors[i];
+              onRecoverableError(recoverableError.value, {
+                componentStack: recoverableError.stack
+              });
+            }
+          } finally {
+            ReactSharedInternals.T = finishedWork, ReactDOMSharedInternals.p = passiveSubtreeMask;
+          }
+        }
+        recoverableErrors = pendingViewTransitionEvents;
+        onRecoverableError = pendingTransitionTypes;
+        pendingTransitionTypes = null;
+        if (null !== recoverableErrors && (pendingViewTransitionEvents = null, null === onRecoverableError && (onRecoverableError = []), null !== committedViewTransition))
+          for (recoverableError = 0; recoverableError < recoverableErrors.length; recoverableError++)
+            finishedWork = (0, recoverableErrors[recoverableError])(
+              onRecoverableError
+            ), void 0 !== finishedWork && committedViewTransition.finished.finally(finishedWork);
+        0 !== (pendingEffectsLanes & 3) && flushPendingEffects();
+        ensureRootIsScheduled(root3);
+        passiveSubtreeMask = root3.pendingLanes;
+        0 !== (lanes & 261930) && 0 !== (passiveSubtreeMask & 42) ? root3 === rootWithNestedUpdates ? nestedUpdateCount++ : (nestedUpdateCount = 0, rootWithNestedUpdates = root3) : (nestedUpdateCount = 0, rootWithNestedUpdates = null);
+        flushSyncWorkAcrossRoots_impl(0, false);
+      }
+    }
+    function releaseRootPooledCache(root3, remainingLanes) {
+      0 === (root3.pooledCacheLanes &= remainingLanes) && (remainingLanes = root3.pooledCache, null != remainingLanes && (root3.pooledCache = null, releaseCache(remainingLanes)));
+    }
+    function flushPendingEffects() {
+      null !== pendingViewTransition && (pendingViewTransition.skipTransition(), pendingViewTransition = null);
+      flushMutationEffects();
+      flushLayoutEffects();
+      flushSpawnedWork();
+      return flushPassiveEffects();
+    }
+    function flushPassiveEffects() {
+      if (5 !== pendingEffectsStatus) return false;
+      var root3 = pendingEffectsRoot, remainingLanes = pendingEffectsRemainingLanes;
+      pendingEffectsRemainingLanes = 0;
+      var renderPriority = lanesToEventPriority(pendingEffectsLanes), prevTransition = ReactSharedInternals.T, previousPriority = ReactDOMSharedInternals.p;
+      try {
+        ReactDOMSharedInternals.p = 32 > renderPriority ? 32 : renderPriority;
+        ReactSharedInternals.T = null;
+        renderPriority = pendingPassiveTransitions;
+        pendingPassiveTransitions = null;
+        var root$jscomp$0 = pendingEffectsRoot, lanes = pendingEffectsLanes;
+        pendingEffectsStatus = 0;
+        pendingFinishedWork = pendingEffectsRoot = null;
+        pendingEffectsLanes = 0;
+        if (0 !== (executionContext & 6)) throw Error(formatProdErrorMessage(331));
+        var prevExecutionContext = executionContext;
+        executionContext |= 4;
+        commitPassiveUnmountOnFiber(root$jscomp$0.current);
+        commitPassiveMountOnFiber(
+          root$jscomp$0,
+          root$jscomp$0.current,
+          lanes,
+          renderPriority
+        );
+        executionContext = prevExecutionContext;
+        flushSyncWorkAcrossRoots_impl(0, false);
+        if (injectedHook && "function" === typeof injectedHook.onPostCommitFiberRoot)
+          try {
+            injectedHook.onPostCommitFiberRoot(rendererID, root$jscomp$0);
+          } catch (err) {
+          }
+        return true;
+      } finally {
+        ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = prevTransition, releaseRootPooledCache(root3, remainingLanes);
+      }
+    }
+    function captureCommitPhaseErrorOnRoot(rootFiber, sourceFiber, error) {
+      sourceFiber = createCapturedValueAtFiber(error, sourceFiber);
+      sourceFiber = createRootErrorUpdate(rootFiber.stateNode, sourceFiber, 2);
+      rootFiber = enqueueUpdate(rootFiber, sourceFiber, 2);
+      null !== rootFiber && (markRootUpdated$1(rootFiber, 2), ensureRootIsScheduled(rootFiber));
+    }
+    function captureCommitPhaseError(sourceFiber, nearestMountedAncestor, error) {
+      if (3 === sourceFiber.tag)
+        captureCommitPhaseErrorOnRoot(sourceFiber, sourceFiber, error);
+      else
+        for (; null !== nearestMountedAncestor; ) {
+          if (3 === nearestMountedAncestor.tag) {
+            captureCommitPhaseErrorOnRoot(
+              nearestMountedAncestor,
+              sourceFiber,
+              error
+            );
+            break;
+          } else if (1 === nearestMountedAncestor.tag) {
+            var instance = nearestMountedAncestor.stateNode;
+            if ("function" === typeof nearestMountedAncestor.type.getDerivedStateFromError || "function" === typeof instance.componentDidCatch && (null === legacyErrorBoundariesThatAlreadyFailed || !legacyErrorBoundariesThatAlreadyFailed.has(instance))) {
+              sourceFiber = createCapturedValueAtFiber(error, sourceFiber);
+              error = createClassErrorUpdate(2);
+              instance = enqueueUpdate(nearestMountedAncestor, error, 2);
+              null !== instance && (initializeClassErrorUpdate(
+                error,
+                instance,
+                nearestMountedAncestor,
+                sourceFiber
+              ), markRootUpdated$1(instance, 2), ensureRootIsScheduled(instance));
+              break;
+            }
+          }
+          nearestMountedAncestor = nearestMountedAncestor.return;
+        }
+    }
+    function attachPingListener(root3, wakeable, lanes) {
+      var pingCache = root3.pingCache;
+      if (null === pingCache) {
+        pingCache = root3.pingCache = new PossiblyWeakMap();
+        var threadIDs = /* @__PURE__ */ new Set();
+        pingCache.set(wakeable, threadIDs);
+      } else
+        threadIDs = pingCache.get(wakeable), void 0 === threadIDs && (threadIDs = /* @__PURE__ */ new Set(), pingCache.set(wakeable, threadIDs));
+      threadIDs.has(lanes) || (workInProgressRootDidAttachPingListener = true, threadIDs.add(lanes), root3 = pingSuspendedRoot.bind(null, root3, wakeable, lanes), wakeable.then(root3, root3));
+    }
+    function pingSuspendedRoot(root3, wakeable, pingedLanes) {
+      var pingCache = root3.pingCache;
+      null !== pingCache && pingCache.delete(wakeable);
+      root3.pingedLanes |= root3.suspendedLanes & pingedLanes;
+      root3.warmLanes &= ~pingedLanes;
+      workInProgressRoot === root3 && (workInProgressRootRenderLanes & pingedLanes) === pingedLanes && (4 === workInProgressRootExitStatus || 3 === workInProgressRootExitStatus && (workInProgressRootRenderLanes & 62914560) === workInProgressRootRenderLanes && 300 > now3() - globalMostRecentFallbackTime ? 0 === (executionContext & 2) ? prepareFreshStack(root3, 0) : workInProgressRootPingedLanes |= pingedLanes : workInProgressRootPingedLanes |= pingedLanes, workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes && (workInProgressSuspendedRetryLanes = 0));
+      ensureRootIsScheduled(root3);
+    }
+    function retryTimedOutBoundary(boundaryFiber, retryLane) {
+      0 === retryLane && (retryLane = claimNextRetryLane());
+      boundaryFiber = enqueueConcurrentRenderForLane(boundaryFiber, retryLane);
+      null !== boundaryFiber && (markRootUpdated$1(boundaryFiber, retryLane), ensureRootIsScheduled(boundaryFiber));
+    }
+    function retryDehydratedSuspenseBoundary(boundaryFiber) {
+      var suspenseState = boundaryFiber.memoizedState, retryLane = 0;
+      null !== suspenseState && (retryLane = suspenseState.retryLane);
+      retryTimedOutBoundary(boundaryFiber, retryLane);
+    }
+    function resolveRetryWakeable(boundaryFiber, wakeable) {
+      var retryLane = 0;
+      switch (boundaryFiber.tag) {
+        case 31:
+        case 13:
+          var retryCache = boundaryFiber.stateNode;
+          var suspenseState = boundaryFiber.memoizedState;
+          null !== suspenseState && (retryLane = suspenseState.retryLane);
+          break;
+        case 19:
+          retryCache = boundaryFiber.stateNode;
+          break;
+        case 22:
+          retryCache = boundaryFiber.stateNode._retryCache;
+          break;
+        default:
+          throw Error(formatProdErrorMessage(314));
+      }
+      null !== retryCache && retryCache.delete(wakeable);
+      retryTimedOutBoundary(boundaryFiber, retryLane);
+    }
+    function scheduleCallback$1(priorityLevel, callback) {
+      return scheduleCallback$3(priorityLevel, callback);
+    }
+    var firstScheduledRoot = null;
+    var lastScheduledRoot = null;
+    var didScheduleMicrotask = false;
+    var mightHavePendingSyncWork = false;
+    var isFlushingWork = false;
+    var currentEventTransitionLane = 0;
+    function ensureRootIsScheduled(root3) {
+      root3 !== lastScheduledRoot && null === root3.next && (null === lastScheduledRoot ? firstScheduledRoot = lastScheduledRoot = root3 : lastScheduledRoot = lastScheduledRoot.next = root3);
+      mightHavePendingSyncWork = true;
+      didScheduleMicrotask || (didScheduleMicrotask = true, scheduleImmediateRootScheduleTask());
+    }
+    function flushSyncWorkAcrossRoots_impl(syncTransitionLanes, onlyLegacy) {
+      if (!isFlushingWork && mightHavePendingSyncWork) {
+        isFlushingWork = true;
+        do {
+          var didPerformSomeWork = false;
+          for (var root$190 = firstScheduledRoot; null !== root$190; ) {
+            if (!onlyLegacy)
+              if (0 !== syncTransitionLanes) {
+                var pendingLanes = root$190.pendingLanes;
+                if (0 === pendingLanes) var JSCompiler_inline_result = 0;
+                else {
+                  var suspendedLanes = root$190.suspendedLanes, pingedLanes = root$190.pingedLanes;
+                  JSCompiler_inline_result = (1 << 31 - clz32(42 | syncTransitionLanes) + 1) - 1;
+                  JSCompiler_inline_result &= pendingLanes & ~(suspendedLanes & ~pingedLanes);
+                  JSCompiler_inline_result = JSCompiler_inline_result & 201326741 ? JSCompiler_inline_result & 201326741 | 1 : JSCompiler_inline_result ? JSCompiler_inline_result | 2 : 0;
+                }
+                0 !== JSCompiler_inline_result && (didPerformSomeWork = true, performSyncWorkOnRoot(root$190, JSCompiler_inline_result));
+              } else
+                JSCompiler_inline_result = workInProgressRootRenderLanes, JSCompiler_inline_result = getNextLanes(
+                  root$190,
+                  root$190 === workInProgressRoot ? JSCompiler_inline_result : 0,
+                  null !== root$190.cancelPendingCommit || -1 !== root$190.timeoutHandle
+                ), 0 === (JSCompiler_inline_result & 3) || checkIfRootIsPrerendering(root$190, JSCompiler_inline_result) || (didPerformSomeWork = true, performSyncWorkOnRoot(root$190, JSCompiler_inline_result));
+            root$190 = root$190.next;
+          }
+        } while (didPerformSomeWork);
+        isFlushingWork = false;
+      }
+    }
+    function processRootScheduleInImmediateTask() {
+      processRootScheduleInMicrotask();
+    }
+    function processRootScheduleInMicrotask() {
+      mightHavePendingSyncWork = didScheduleMicrotask = false;
+      var syncTransitionLanes = 0;
+      0 !== currentEventTransitionLane && shouldAttemptEagerTransition() && (syncTransitionLanes = currentEventTransitionLane);
+      for (var currentTime = now3(), prev = null, root3 = firstScheduledRoot; null !== root3; ) {
+        var next = root3.next, nextLanes = scheduleTaskForRootDuringMicrotask(root3, currentTime);
+        if (0 === nextLanes)
+          root3.next = null, null === prev ? firstScheduledRoot = next : prev.next = next, null === next && (lastScheduledRoot = prev);
+        else if (prev = root3, 0 !== syncTransitionLanes || 0 !== (nextLanes & 3))
+          mightHavePendingSyncWork = true;
+        root3 = next;
+      }
+      0 !== pendingEffectsStatus && 5 !== pendingEffectsStatus || flushSyncWorkAcrossRoots_impl(syncTransitionLanes, false);
+      0 !== currentEventTransitionLane && (currentEventTransitionLane = 0);
+    }
+    function scheduleTaskForRootDuringMicrotask(root3, currentTime) {
+      for (var suspendedLanes = root3.suspendedLanes, pingedLanes = root3.pingedLanes, expirationTimes = root3.expirationTimes, lanes = root3.pendingLanes & -62914561; 0 < lanes; ) {
+        var index$5 = 31 - clz32(lanes), lane = 1 << index$5, expirationTime = expirationTimes[index$5];
+        if (-1 === expirationTime) {
+          if (0 === (lane & suspendedLanes) || 0 !== (lane & pingedLanes))
+            expirationTimes[index$5] = computeExpirationTime(lane, currentTime);
+        } else expirationTime <= currentTime && (root3.expiredLanes |= lane);
+        lanes &= ~lane;
+      }
+      currentTime = workInProgressRoot;
+      suspendedLanes = workInProgressRootRenderLanes;
+      suspendedLanes = getNextLanes(
+        root3,
+        root3 === currentTime ? suspendedLanes : 0,
+        null !== root3.cancelPendingCommit || -1 !== root3.timeoutHandle
+      );
+      pingedLanes = root3.callbackNode;
+      if (0 === suspendedLanes || root3 === currentTime && (2 === workInProgressSuspendedReason || 9 === workInProgressSuspendedReason) || null !== root3.cancelPendingCommit)
+        return null !== pingedLanes && null !== pingedLanes && cancelCallback$1(pingedLanes), root3.callbackNode = null, root3.callbackPriority = 0;
+      if (0 === (suspendedLanes & 3) || checkIfRootIsPrerendering(root3, suspendedLanes)) {
+        currentTime = suspendedLanes & -suspendedLanes;
+        if (currentTime === root3.callbackPriority) return currentTime;
+        null !== pingedLanes && cancelCallback$1(pingedLanes);
+        switch (lanesToEventPriority(suspendedLanes)) {
+          case 2:
+          case 8:
+            suspendedLanes = UserBlockingPriority;
+            break;
+          case 32:
+            suspendedLanes = NormalPriority$1;
+            break;
+          case 268435456:
+            suspendedLanes = IdlePriority;
+            break;
+          default:
+            suspendedLanes = NormalPriority$1;
+        }
+        pingedLanes = performWorkOnRootViaSchedulerTask.bind(null, root3);
+        suspendedLanes = scheduleCallback$3(suspendedLanes, pingedLanes);
+        root3.callbackPriority = currentTime;
+        root3.callbackNode = suspendedLanes;
+        return currentTime;
+      }
+      null !== pingedLanes && null !== pingedLanes && cancelCallback$1(pingedLanes);
+      root3.callbackPriority = 2;
+      root3.callbackNode = null;
+      return 2;
+    }
+    function performWorkOnRootViaSchedulerTask(root3, didTimeout) {
+      if (0 !== pendingEffectsStatus && 5 !== pendingEffectsStatus)
+        return root3.callbackNode = null, root3.callbackPriority = 0, null;
+      var originalCallbackNode = root3.callbackNode;
+      if (flushPendingEffects() && root3.callbackNode !== originalCallbackNode)
+        return null;
+      var workInProgressRootRenderLanes$jscomp$0 = workInProgressRootRenderLanes;
+      workInProgressRootRenderLanes$jscomp$0 = getNextLanes(
+        root3,
+        root3 === workInProgressRoot ? workInProgressRootRenderLanes$jscomp$0 : 0,
+        null !== root3.cancelPendingCommit || -1 !== root3.timeoutHandle
+      );
+      if (0 === workInProgressRootRenderLanes$jscomp$0) return null;
+      performWorkOnRoot(root3, workInProgressRootRenderLanes$jscomp$0, didTimeout);
+      scheduleTaskForRootDuringMicrotask(root3, now3());
+      return null != root3.callbackNode && root3.callbackNode === originalCallbackNode ? performWorkOnRootViaSchedulerTask.bind(null, root3) : null;
+    }
+    function performSyncWorkOnRoot(root3, lanes) {
+      if (flushPendingEffects()) return null;
+      performWorkOnRoot(root3, lanes, true);
+    }
+    function scheduleImmediateRootScheduleTask() {
+      scheduleMicrotask(function() {
+        0 !== (executionContext & 6) ? scheduleCallback$3(
+          ImmediatePriority,
+          processRootScheduleInImmediateTask
+        ) : processRootScheduleInMicrotask();
+      });
+    }
+    function requestTransitionLane() {
+      if (0 === currentEventTransitionLane) {
+        var actionScopeLane = currentEntangledLane;
+        0 === actionScopeLane && (actionScopeLane = nextTransitionUpdateLane, nextTransitionUpdateLane <<= 1, 0 === (nextTransitionUpdateLane & 261888) && (nextTransitionUpdateLane = 256));
+        currentEventTransitionLane = actionScopeLane;
+      }
+      return currentEventTransitionLane;
+    }
+    function coerceFormActionProp(actionProp) {
+      return null == actionProp || "symbol" === typeof actionProp || "boolean" === typeof actionProp ? null : "function" === typeof actionProp ? actionProp : sanitizeURL(actionProp);
+    }
+    function extractEvents$1(dispatchQueue, domEventName, maybeTargetInst, nativeEvent, nativeEventTarget) {
+      if ("submit" === domEventName && maybeTargetInst && maybeTargetInst.stateNode === nativeEventTarget) {
+        var action = coerceFormActionProp(
+          (nativeEventTarget[internalPropsKey] || null).action
+        ), submitter = nativeEvent.submitter;
+        submitter && (domEventName = (domEventName = submitter[internalPropsKey] || null) ? coerceFormActionProp(domEventName.formAction) : submitter.getAttribute("formAction"), null !== domEventName && (action = domEventName, submitter = null));
+        var event = new SyntheticEvent(
+          "action",
+          "action",
+          null,
+          nativeEvent,
+          nativeEventTarget
+        );
+        dispatchQueue.push({
+          event,
+          listeners: [
+            {
+              instance: null,
+              listener: function() {
+                if (nativeEvent.defaultPrevented) {
+                  if (0 !== currentEventTransitionLane) {
+                    var formData = new FormData(nativeEventTarget, submitter);
+                    startHostTransition(
+                      maybeTargetInst,
+                      {
+                        pending: true,
+                        data: formData,
+                        method: nativeEventTarget.method,
+                        action
+                      },
+                      null,
+                      formData
+                    );
+                  }
+                } else
+                  "function" === typeof action && (event.preventDefault(), formData = new FormData(nativeEventTarget, submitter), startHostTransition(
+                    maybeTargetInst,
+                    {
+                      pending: true,
+                      data: formData,
+                      method: nativeEventTarget.method,
+                      action
+                    },
+                    action,
+                    formData
+                  ));
+              },
+              currentTarget: nativeEventTarget
+            }
+          ]
+        });
+      }
+    }
+    for (i$jscomp$inline_1667 = 0; i$jscomp$inline_1667 < simpleEventPluginEvents.length; i$jscomp$inline_1667++) {
+      eventName$jscomp$inline_1668 = simpleEventPluginEvents[i$jscomp$inline_1667], domEventName$jscomp$inline_1669 = eventName$jscomp$inline_1668.toLowerCase(), capitalizedEvent$jscomp$inline_1670 = eventName$jscomp$inline_1668[0].toUpperCase() + eventName$jscomp$inline_1668.slice(1);
+      registerSimpleEvent(
+        domEventName$jscomp$inline_1669,
+        "on" + capitalizedEvent$jscomp$inline_1670
+      );
+    }
+    var eventName$jscomp$inline_1668;
+    var domEventName$jscomp$inline_1669;
+    var capitalizedEvent$jscomp$inline_1670;
+    var i$jscomp$inline_1667;
+    registerSimpleEvent(ANIMATION_END, "onAnimationEnd");
+    registerSimpleEvent(ANIMATION_ITERATION, "onAnimationIteration");
+    registerSimpleEvent(ANIMATION_START, "onAnimationStart");
+    registerSimpleEvent("dblclick", "onDoubleClick");
+    registerSimpleEvent("focusin", "onFocus");
+    registerSimpleEvent("focusout", "onBlur");
+    registerSimpleEvent(TRANSITION_RUN, "onTransitionRun");
+    registerSimpleEvent(TRANSITION_START, "onTransitionStart");
+    registerSimpleEvent(TRANSITION_CANCEL, "onTransitionCancel");
+    registerSimpleEvent(TRANSITION_END, "onTransitionEnd");
+    registerDirectEvent("onMouseEnter", ["mouseout", "mouseover"]);
+    registerDirectEvent("onMouseLeave", ["mouseout", "mouseover"]);
+    registerDirectEvent("onPointerEnter", ["pointerout", "pointerover"]);
+    registerDirectEvent("onPointerLeave", ["pointerout", "pointerover"]);
+    registerTwoPhaseEvent(
+      "onChange",
+      "change click focusin focusout input keydown keyup selectionchange".split(" ")
+    );
+    registerTwoPhaseEvent(
+      "onSelect",
+      "focusout contextmenu dragend focusin keydown keyup mousedown mouseup selectionchange".split(
+        " "
+      )
+    );
+    registerTwoPhaseEvent("onBeforeInput", [
+      "compositionend",
+      "keypress",
+      "textInput",
+      "paste"
+    ]);
+    registerTwoPhaseEvent(
+      "onCompositionEnd",
+      "compositionend focusout keydown keypress keyup mousedown".split(" ")
+    );
+    registerTwoPhaseEvent(
+      "onCompositionStart",
+      "compositionstart focusout keydown keypress keyup mousedown".split(" ")
+    );
+    registerTwoPhaseEvent(
+      "onCompositionUpdate",
+      "compositionupdate focusout keydown keypress keyup mousedown".split(" ")
+    );
+    var mediaEventTypes = "abort canplay canplaythrough durationchange emptied encrypted ended error loadeddata loadedmetadata loadstart pause play playing progress ratechange resize seeked seeking stalled suspend timeupdate volumechange waiting".split(
+      " "
+    );
+    var nonDelegatedEvents = new Set(
+      "beforetoggle cancel close invalid load scroll scrollend toggle".split(" ").concat(mediaEventTypes)
+    );
+    function processDispatchQueue(dispatchQueue, eventSystemFlags) {
+      eventSystemFlags = 0 !== (eventSystemFlags & 4);
+      for (var i = 0; i < dispatchQueue.length; i++) {
+        var _dispatchQueue$i = dispatchQueue[i], event = _dispatchQueue$i.event;
+        _dispatchQueue$i = _dispatchQueue$i.listeners;
+        a: {
+          var previousInstance = void 0;
+          if (eventSystemFlags)
+            for (var i$jscomp$0 = _dispatchQueue$i.length - 1; 0 <= i$jscomp$0; i$jscomp$0--) {
+              var _dispatchListeners$i = _dispatchQueue$i[i$jscomp$0], instance = _dispatchListeners$i.instance, currentTarget = _dispatchListeners$i.currentTarget;
+              _dispatchListeners$i = _dispatchListeners$i.listener;
+              if (instance !== previousInstance && event.isPropagationStopped())
+                break a;
+              previousInstance = _dispatchListeners$i;
+              event.currentTarget = currentTarget;
+              try {
+                previousInstance(event);
+              } catch (error) {
+                reportGlobalError(error);
+              }
+              event.currentTarget = null;
+              previousInstance = instance;
+            }
+          else
+            for (i$jscomp$0 = 0; i$jscomp$0 < _dispatchQueue$i.length; i$jscomp$0++) {
+              _dispatchListeners$i = _dispatchQueue$i[i$jscomp$0];
+              instance = _dispatchListeners$i.instance;
+              currentTarget = _dispatchListeners$i.currentTarget;
+              _dispatchListeners$i = _dispatchListeners$i.listener;
+              if (instance !== previousInstance && event.isPropagationStopped())
+                break a;
+              previousInstance = _dispatchListeners$i;
+              event.currentTarget = currentTarget;
+              try {
+                previousInstance(event);
+              } catch (error) {
+                reportGlobalError(error);
+              }
+              event.currentTarget = null;
+              previousInstance = instance;
+            }
+        }
+      }
+    }
+    function listenToNonDelegatedEvent(domEventName, targetElement) {
+      var JSCompiler_inline_result = targetElement[internalEventHandlersKey];
+      void 0 === JSCompiler_inline_result && (JSCompiler_inline_result = targetElement[internalEventHandlersKey] = /* @__PURE__ */ new Set());
+      var listenerSetKey = domEventName + "__bubble";
+      JSCompiler_inline_result.has(listenerSetKey) || (addTrappedEventListener(targetElement, domEventName, 2, false), JSCompiler_inline_result.add(listenerSetKey));
+    }
+    function listenToNativeEvent(domEventName, isCapturePhaseListener, target) {
+      var eventSystemFlags = 0;
+      isCapturePhaseListener && (eventSystemFlags |= 4);
+      addTrappedEventListener(
+        target,
+        domEventName,
+        eventSystemFlags,
+        isCapturePhaseListener
+      );
+    }
+    var listeningMarker = "_reactListening" + Math.random().toString(36).slice(2);
+    function listenToAllSupportedEvents(rootContainerElement) {
+      if (!rootContainerElement[listeningMarker]) {
+        rootContainerElement[listeningMarker] = true;
+        allNativeEvents.forEach(function(domEventName) {
+          "selectionchange" !== domEventName && (nonDelegatedEvents.has(domEventName) || listenToNativeEvent(domEventName, false, rootContainerElement), listenToNativeEvent(domEventName, true, rootContainerElement));
+        });
+        var ownerDocument = 9 === rootContainerElement.nodeType ? rootContainerElement : rootContainerElement.ownerDocument;
+        null === ownerDocument || ownerDocument[listeningMarker] || (ownerDocument[listeningMarker] = true, listenToNativeEvent("selectionchange", false, ownerDocument));
+      }
+    }
+    function addTrappedEventListener(targetContainer, domEventName, eventSystemFlags, isCapturePhaseListener) {
+      switch (getEventPriority(domEventName)) {
+        case 2:
+          var listenerWrapper = dispatchDiscreteEvent;
+          break;
+        case 8:
+          listenerWrapper = dispatchContinuousEvent;
+          break;
+        default:
+          listenerWrapper = dispatchEvent2;
+      }
+      eventSystemFlags = listenerWrapper.bind(
+        null,
+        domEventName,
+        eventSystemFlags,
+        targetContainer
+      );
+      listenerWrapper = void 0;
+      !passiveBrowserEventsSupported || "touchstart" !== domEventName && "touchmove" !== domEventName && "wheel" !== domEventName || (listenerWrapper = true);
+      isCapturePhaseListener ? void 0 !== listenerWrapper ? targetContainer.addEventListener(domEventName, eventSystemFlags, {
+        capture: true,
+        passive: listenerWrapper
+      }) : targetContainer.addEventListener(domEventName, eventSystemFlags, true) : void 0 !== listenerWrapper ? targetContainer.addEventListener(domEventName, eventSystemFlags, {
+        passive: listenerWrapper
+      }) : targetContainer.addEventListener(domEventName, eventSystemFlags, false);
+    }
+    function dispatchEventForPluginEventSystem(domEventName, eventSystemFlags, nativeEvent, targetInst$jscomp$0, targetContainer) {
+      var ancestorInst = targetInst$jscomp$0;
+      if (0 === (eventSystemFlags & 1) && 0 === (eventSystemFlags & 2) && null !== targetInst$jscomp$0)
+        a: for (; ; ) {
+          if (null === targetInst$jscomp$0) return;
+          var nodeTag = targetInst$jscomp$0.tag;
+          if (3 === nodeTag || 4 === nodeTag) {
+            var container = targetInst$jscomp$0.stateNode.containerInfo;
+            if (container === targetContainer) break;
+            if (4 === nodeTag)
+              for (nodeTag = targetInst$jscomp$0.return; null !== nodeTag; ) {
+                var grandTag = nodeTag.tag;
+                if ((3 === grandTag || 4 === grandTag) && nodeTag.stateNode.containerInfo === targetContainer)
+                  return;
+                nodeTag = nodeTag.return;
+              }
+            for (; null !== container; ) {
+              nodeTag = getClosestInstanceFromNode(container);
+              if (null === nodeTag) return;
+              grandTag = nodeTag.tag;
+              if (5 === grandTag || 6 === grandTag || 26 === grandTag || 27 === grandTag) {
+                targetInst$jscomp$0 = ancestorInst = nodeTag;
+                continue a;
+              }
+              container = container.parentNode;
+            }
+          }
+          targetInst$jscomp$0 = targetInst$jscomp$0.return;
+        }
+      batchedUpdates$1(function() {
+        var targetInst = ancestorInst, nativeEventTarget = getEventTarget(nativeEvent), dispatchQueue = [];
+        a: {
+          var reactName = topLevelEventsToReactNames.get(domEventName);
+          if (void 0 !== reactName) {
+            var SyntheticEventCtor = SyntheticEvent, reactEventType = domEventName;
+            switch (domEventName) {
+              case "keypress":
+                if (0 === getEventCharCode(nativeEvent)) break a;
+              case "keydown":
+              case "keyup":
+                SyntheticEventCtor = SyntheticKeyboardEvent;
+                break;
+              case "focusin":
+                reactEventType = "focus";
+                SyntheticEventCtor = SyntheticFocusEvent;
+                break;
+              case "focusout":
+                reactEventType = "blur";
+                SyntheticEventCtor = SyntheticFocusEvent;
+                break;
+              case "beforeblur":
+              case "afterblur":
+                SyntheticEventCtor = SyntheticFocusEvent;
+                break;
+              case "click":
+                if (2 === nativeEvent.button) break a;
+              case "auxclick":
+              case "dblclick":
+              case "mousedown":
+              case "mousemove":
+              case "mouseup":
+              case "mouseout":
+              case "mouseover":
+              case "contextmenu":
+                SyntheticEventCtor = SyntheticMouseEvent;
+                break;
+              case "drag":
+              case "dragend":
+              case "dragenter":
+              case "dragexit":
+              case "dragleave":
+              case "dragover":
+              case "dragstart":
+              case "drop":
+                SyntheticEventCtor = SyntheticDragEvent;
+                break;
+              case "touchcancel":
+              case "touchend":
+              case "touchmove":
+              case "touchstart":
+                SyntheticEventCtor = SyntheticTouchEvent;
+                break;
+              case ANIMATION_END:
+              case ANIMATION_ITERATION:
+              case ANIMATION_START:
+                SyntheticEventCtor = SyntheticAnimationEvent;
+                break;
+              case TRANSITION_END:
+                SyntheticEventCtor = SyntheticTransitionEvent;
+                break;
+              case "scroll":
+              case "scrollend":
+                SyntheticEventCtor = SyntheticUIEvent;
+                break;
+              case "wheel":
+                SyntheticEventCtor = SyntheticWheelEvent;
+                break;
+              case "copy":
+              case "cut":
+              case "paste":
+                SyntheticEventCtor = SyntheticClipboardEvent;
+                break;
+              case "gotpointercapture":
+              case "lostpointercapture":
+              case "pointercancel":
+              case "pointerdown":
+              case "pointermove":
+              case "pointerout":
+              case "pointerover":
+              case "pointerup":
+                SyntheticEventCtor = SyntheticPointerEvent;
+                break;
+              case "submit":
+                SyntheticEventCtor = SyntheticSubmitEvent;
+                break;
+              case "toggle":
+              case "beforetoggle":
+                SyntheticEventCtor = SyntheticToggleEvent;
+            }
+            var inCapturePhase = 0 !== (eventSystemFlags & 4), accumulateTargetOnly = !inCapturePhase && ("scroll" === domEventName || "scrollend" === domEventName), reactEventName = inCapturePhase ? null !== reactName ? reactName + "Capture" : null : reactName;
+            inCapturePhase = [];
+            for (var instance = targetInst, lastHostComponent; null !== instance; ) {
+              var _instance = instance;
+              lastHostComponent = _instance.stateNode;
+              _instance = _instance.tag;
+              5 !== _instance && 26 !== _instance && 27 !== _instance || null === lastHostComponent || null === reactEventName || (_instance = getListener(instance, reactEventName), null != _instance && inCapturePhase.push(
+                createDispatchListener(instance, _instance, lastHostComponent)
+              ));
+              if (accumulateTargetOnly) break;
+              instance = instance.return;
+            }
+            0 < inCapturePhase.length && (reactName = new SyntheticEventCtor(
+              reactName,
+              reactEventType,
+              null,
+              nativeEvent,
+              nativeEventTarget
+            ), dispatchQueue.push({ event: reactName, listeners: inCapturePhase }));
+          }
+        }
+        if (0 === (eventSystemFlags & 7)) {
+          a: {
+            SyntheticEventCtor = "mouseover" === domEventName || "pointerover" === domEventName;
+            reactName = "mouseout" === domEventName || "pointerout" === domEventName;
+            if (SyntheticEventCtor && nativeEvent !== currentReplayingEvent && (reactEventType = nativeEvent.relatedTarget || nativeEvent.fromElement) && (getClosestInstanceFromNode(reactEventType) || reactEventType[internalContainerInstanceKey]))
+              break a;
+            if (reactName || SyntheticEventCtor) {
+              reactEventType = nativeEventTarget.window === nativeEventTarget ? nativeEventTarget : (SyntheticEventCtor = nativeEventTarget.ownerDocument) ? SyntheticEventCtor.defaultView || SyntheticEventCtor.parentWindow : window;
+              if (reactName) {
+                if (SyntheticEventCtor = nativeEvent.relatedTarget || nativeEvent.toElement, reactName = targetInst, SyntheticEventCtor = SyntheticEventCtor ? getClosestInstanceFromNode(SyntheticEventCtor) : null, null !== SyntheticEventCtor && (accumulateTargetOnly = getNearestMountedFiber(SyntheticEventCtor), inCapturePhase = SyntheticEventCtor.tag, SyntheticEventCtor !== accumulateTargetOnly || 5 !== inCapturePhase && 27 !== inCapturePhase && 6 !== inCapturePhase))
+                  SyntheticEventCtor = null;
+              } else reactName = null, SyntheticEventCtor = targetInst;
+              if (reactName !== SyntheticEventCtor) {
+                inCapturePhase = SyntheticMouseEvent;
+                _instance = "onMouseLeave";
+                reactEventName = "onMouseEnter";
+                instance = "mouse";
+                if ("pointerout" === domEventName || "pointerover" === domEventName)
+                  inCapturePhase = SyntheticPointerEvent, _instance = "onPointerLeave", reactEventName = "onPointerEnter", instance = "pointer";
+                accumulateTargetOnly = null == reactName ? reactEventType : getNodeFromInstance(reactName);
+                lastHostComponent = null == SyntheticEventCtor ? reactEventType : getNodeFromInstance(SyntheticEventCtor);
+                reactEventType = new inCapturePhase(
+                  _instance,
+                  instance + "leave",
+                  reactName,
+                  nativeEvent,
+                  nativeEventTarget
+                );
+                reactEventType.target = accumulateTargetOnly;
+                reactEventType.relatedTarget = lastHostComponent;
+                _instance = null;
+                getClosestInstanceFromNode(nativeEventTarget) === targetInst && (inCapturePhase = new inCapturePhase(
+                  reactEventName,
+                  instance + "enter",
+                  SyntheticEventCtor,
+                  nativeEvent,
+                  nativeEventTarget
+                ), inCapturePhase.target = lastHostComponent, inCapturePhase.relatedTarget = accumulateTargetOnly, _instance = inCapturePhase);
+                accumulateTargetOnly = _instance;
+                inCapturePhase = reactName && SyntheticEventCtor ? getLowestCommonAncestor(
+                  reactName,
+                  SyntheticEventCtor,
+                  getParent
+                ) : null;
+                null !== reactName && accumulateEnterLeaveListenersForEvent(
+                  dispatchQueue,
+                  reactEventType,
+                  reactName,
+                  inCapturePhase,
+                  false
+                );
+                null !== SyntheticEventCtor && null !== accumulateTargetOnly && accumulateEnterLeaveListenersForEvent(
+                  dispatchQueue,
+                  accumulateTargetOnly,
+                  SyntheticEventCtor,
+                  inCapturePhase,
+                  true
+                );
+              }
+            }
+          }
+          a: {
+            reactName = targetInst ? getNodeFromInstance(targetInst) : window;
+            SyntheticEventCtor = reactName.nodeName && reactName.nodeName.toLowerCase();
+            if ("select" === SyntheticEventCtor || "input" === SyntheticEventCtor && "file" === reactName.type)
+              var getTargetInstFunc = getTargetInstForChangeEvent;
+            else if (isTextInputElement(reactName))
+              if (isInputEventSupported)
+                getTargetInstFunc = getTargetInstForInputOrChangeEvent;
+              else {
+                getTargetInstFunc = getTargetInstForInputEventPolyfill;
+                var handleEventFunc = handleEventsForInputEventPolyfill;
+              }
+            else
+              SyntheticEventCtor = reactName.nodeName, !SyntheticEventCtor || "input" !== SyntheticEventCtor.toLowerCase() || "checkbox" !== reactName.type && "radio" !== reactName.type ? targetInst && isCustomElement(targetInst.elementType) && (getTargetInstFunc = getTargetInstForChangeEvent) : getTargetInstFunc = getTargetInstForClickEvent;
+            if (getTargetInstFunc && (getTargetInstFunc = getTargetInstFunc(domEventName, targetInst))) {
+              createAndAccumulateChangeEvent(
+                dispatchQueue,
+                getTargetInstFunc,
+                nativeEvent,
+                nativeEventTarget
+              );
+              break a;
+            }
+            handleEventFunc && handleEventFunc(domEventName, reactName, targetInst);
+          }
+          handleEventFunc = targetInst ? getNodeFromInstance(targetInst) : window;
+          switch (domEventName) {
+            case "focusin":
+              if (isTextInputElement(handleEventFunc) || "true" === handleEventFunc.contentEditable)
+                activeElement = handleEventFunc, activeElementInst = targetInst, lastSelection = null;
+              break;
+            case "focusout":
+              lastSelection = activeElementInst = activeElement = null;
+              break;
+            case "mousedown":
+              mouseDown = true;
+              break;
+            case "contextmenu":
+            case "mouseup":
+            case "dragend":
+              mouseDown = false;
+              constructSelectEvent(dispatchQueue, nativeEvent, nativeEventTarget);
+              break;
+            case "selectionchange":
+              if (skipSelectionChangeEvent) break;
+            case "keydown":
+            case "keyup":
+              constructSelectEvent(dispatchQueue, nativeEvent, nativeEventTarget);
+          }
+          var fallbackData;
+          if (canUseCompositionEvent)
+            b: {
+              switch (domEventName) {
+                case "compositionstart":
+                  var eventType = "onCompositionStart";
+                  break b;
+                case "compositionend":
+                  eventType = "onCompositionEnd";
+                  break b;
+                case "compositionupdate":
+                  eventType = "onCompositionUpdate";
+                  break b;
+              }
+              eventType = void 0;
+            }
+          else
+            isComposing ? isFallbackCompositionEnd(domEventName, nativeEvent) && (eventType = "onCompositionEnd") : "keydown" === domEventName && 229 === nativeEvent.keyCode && (eventType = "onCompositionStart");
+          eventType && (useFallbackCompositionData && "ko" !== nativeEvent.locale && (isComposing || "onCompositionStart" !== eventType ? "onCompositionEnd" === eventType && isComposing && (fallbackData = getData()) : (root2 = nativeEventTarget, startText = "value" in root2 ? root2.value : root2.textContent, isComposing = true)), handleEventFunc = accumulateTwoPhaseListeners(targetInst, eventType), 0 < handleEventFunc.length && (eventType = new SyntheticCompositionEvent(
+            eventType,
+            domEventName,
+            null,
+            nativeEvent,
+            nativeEventTarget
+          ), dispatchQueue.push({ event: eventType, listeners: handleEventFunc }), fallbackData ? eventType.data = fallbackData : (fallbackData = getDataFromCustomEvent(nativeEvent), null !== fallbackData && (eventType.data = fallbackData))));
+          if (fallbackData = canUseTextInputEvent ? getNativeBeforeInputChars(domEventName, nativeEvent) : getFallbackBeforeInputChars(domEventName, nativeEvent))
+            eventType = accumulateTwoPhaseListeners(targetInst, "onBeforeInput"), 0 < eventType.length && (handleEventFunc = new SyntheticCompositionEvent(
+              "onBeforeInput",
+              "beforeinput",
+              null,
+              nativeEvent,
+              nativeEventTarget
+            ), dispatchQueue.push({
+              event: handleEventFunc,
+              listeners: eventType
+            }), handleEventFunc.data = fallbackData);
+          extractEvents$1(
+            dispatchQueue,
+            domEventName,
+            targetInst,
+            nativeEvent,
+            nativeEventTarget
+          );
+        }
+        processDispatchQueue(dispatchQueue, eventSystemFlags);
+      });
+    }
+    function createDispatchListener(instance, listener, currentTarget) {
+      return {
+        instance,
+        listener,
+        currentTarget
+      };
+    }
+    function accumulateTwoPhaseListeners(targetFiber, reactName) {
+      for (var captureName = reactName + "Capture", listeners2 = []; null !== targetFiber; ) {
+        var _instance2 = targetFiber, stateNode = _instance2.stateNode;
+        _instance2 = _instance2.tag;
+        5 !== _instance2 && 26 !== _instance2 && 27 !== _instance2 || null === stateNode || (_instance2 = getListener(targetFiber, captureName), null != _instance2 && listeners2.unshift(
+          createDispatchListener(targetFiber, _instance2, stateNode)
+        ), _instance2 = getListener(targetFiber, reactName), null != _instance2 && listeners2.push(
+          createDispatchListener(targetFiber, _instance2, stateNode)
+        ));
+        if (3 === targetFiber.tag) return listeners2;
+        targetFiber = targetFiber.return;
+      }
+      return [];
+    }
+    function getParent(inst) {
+      if (null === inst) return null;
+      do
+        inst = inst.return;
+      while (inst && 5 !== inst.tag && 27 !== inst.tag);
+      return inst ? inst : null;
+    }
+    function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common, inCapturePhase) {
+      for (var registrationName = event._reactName, listeners2 = []; null !== target && target !== common; ) {
+        var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
+        _instance3 = _instance3.tag;
+        if (null !== alternate && alternate === common) break;
+        5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners2.unshift(
+          createDispatchListener(target, stateNode, alternate)
+        )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners2.push(
+          createDispatchListener(target, stateNode, alternate)
+        )));
+        target = target.return;
+      }
+      0 !== listeners2.length && dispatchQueue.push({ event, listeners: listeners2 });
+    }
+    var NORMALIZE_NEWLINES_REGEX = /\r\n?/g;
+    var NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
+    function normalizeMarkupForTextOrAttribute(markup) {
+      return ("string" === typeof markup ? markup : "" + markup).replace(NORMALIZE_NEWLINES_REGEX, "\n").replace(NORMALIZE_NULL_AND_REPLACEMENT_REGEX, "");
+    }
+    function checkForUnmatchedText(serverText, clientText) {
+      clientText = normalizeMarkupForTextOrAttribute(clientText);
+      return normalizeMarkupForTextOrAttribute(serverText) === clientText ? true : false;
+    }
+    function setProp(domElement, tag, key, value2, props, prevValue) {
+      switch (key) {
+        case "children":
+          if ("string" === typeof value2)
+            "body" === tag || "textarea" === tag && "" === value2 || setTextContent(domElement, value2);
+          else if ("number" === typeof value2 || "bigint" === typeof value2)
+            "body" !== tag && setTextContent(domElement, "" + value2);
+          else return;
+          break;
+        case "className":
+          setValueForKnownAttribute(domElement, "class", value2);
+          break;
+        case "tabIndex":
+          setValueForKnownAttribute(domElement, "tabindex", value2);
+          break;
+        case "dir":
+        case "role":
+        case "viewBox":
+        case "width":
+        case "height":
+          setValueForKnownAttribute(domElement, key, value2);
+          break;
+        case "style":
+          setValueForStyles(domElement, value2, prevValue);
+          return;
+        case "data":
+          if ("object" !== tag) {
+            setValueForKnownAttribute(domElement, "data", value2);
+            break;
+          }
+        case "src":
+        case "href":
+          if ("" === value2 && ("a" !== tag || "href" !== key)) {
+            domElement.removeAttribute(key);
+            break;
+          }
+          if (null == value2 || "function" === typeof value2 || "symbol" === typeof value2 || "boolean" === typeof value2) {
+            domElement.removeAttribute(key);
+            break;
+          }
+          value2 = sanitizeURL(value2);
+          domElement.setAttribute(key, value2);
+          break;
+        case "action":
+        case "formAction":
+          if ("function" === typeof value2) {
+            domElement.setAttribute(
+              key,
+              "javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')"
+            );
+            break;
+          } else
+            "function" === typeof prevValue && ("formAction" === key ? ("input" !== tag && setProp(domElement, tag, "name", props.name, props, null), setProp(
+              domElement,
+              tag,
+              "formEncType",
+              props.formEncType,
+              props,
+              null
+            ), setProp(
+              domElement,
+              tag,
+              "formMethod",
+              props.formMethod,
+              props,
+              null
+            ), setProp(
+              domElement,
+              tag,
+              "formTarget",
+              props.formTarget,
+              props,
+              null
+            )) : (setProp(domElement, tag, "encType", props.encType, props, null), setProp(domElement, tag, "method", props.method, props, null), setProp(domElement, tag, "target", props.target, props, null)));
+          if (null == value2 || "symbol" === typeof value2 || "boolean" === typeof value2) {
+            domElement.removeAttribute(key);
+            break;
+          }
+          value2 = sanitizeURL(value2);
+          domElement.setAttribute(key, value2);
+          break;
+        case "onClick":
+          null != value2 && (domElement.onclick = noop$1);
+          return;
+        case "onScroll":
+          null != value2 && listenToNonDelegatedEvent("scroll", domElement);
+          return;
+        case "onScrollEnd":
+          null != value2 && listenToNonDelegatedEvent("scrollend", domElement);
+          return;
+        case "dangerouslySetInnerHTML":
+          if (null != value2) {
+            if ("object" !== typeof value2 || !("__html" in value2))
+              throw Error(formatProdErrorMessage(61));
+            key = value2.__html;
+            if (null != key) {
+              if (null != props.children) throw Error(formatProdErrorMessage(60));
+              (null != prevValue ? prevValue.__html : void 0) !== key && (domElement.innerHTML = key);
+            }
+          }
+          break;
+        case "multiple":
+          domElement.multiple = value2 && "function" !== typeof value2 && "symbol" !== typeof value2;
+          break;
+        case "muted":
+          domElement.muted = value2 && "function" !== typeof value2 && "symbol" !== typeof value2;
+          break;
+        case "suppressContentEditableWarning":
+        case "suppressHydrationWarning":
+        case "defaultValue":
+        case "defaultChecked":
+        case "innerHTML":
+        case "ref":
+          break;
+        case "autoFocus":
+          break;
+        case "xlinkHref":
+          if (null == value2 || "function" === typeof value2 || "boolean" === typeof value2 || "symbol" === typeof value2) {
+            domElement.removeAttribute("xlink:href");
+            break;
+          }
+          key = sanitizeURL(value2);
+          domElement.setAttributeNS(
+            "http://www.w3.org/1999/xlink",
+            "xlink:href",
+            key
+          );
+          break;
+        case "contentEditable":
+        case "spellCheck":
+        case "draggable":
+        case "value":
+        case "autoReverse":
+        case "externalResourcesRequired":
+        case "focusable":
+        case "preserveAlpha":
+          null != value2 && "function" !== typeof value2 && "symbol" !== typeof value2 ? domElement.setAttribute(key, value2) : domElement.removeAttribute(key);
+          break;
+        case "inert":
+        case "allowFullScreen":
+        case "async":
+        case "autoPlay":
+        case "controls":
+        case "credentialless":
+        case "default":
+        case "defer":
+        case "disabled":
+        case "disablePictureInPicture":
+        case "disableRemotePlayback":
+        case "formNoValidate":
+        case "hidden":
+        case "loop":
+        case "noModule":
+        case "noValidate":
+        case "open":
+        case "playsInline":
+        case "readOnly":
+        case "required":
+        case "reversed":
+        case "scoped":
+        case "seamless":
+        case "itemScope":
+          value2 && "function" !== typeof value2 && "symbol" !== typeof value2 ? domElement.setAttribute(key, "") : domElement.removeAttribute(key);
+          break;
+        case "capture":
+        case "download":
+          true === value2 ? domElement.setAttribute(key, "") : false !== value2 && null != value2 && "function" !== typeof value2 && "symbol" !== typeof value2 ? domElement.setAttribute(key, value2) : domElement.removeAttribute(key);
+          break;
+        case "cols":
+        case "rows":
+        case "size":
+        case "span":
+          null != value2 && "function" !== typeof value2 && "symbol" !== typeof value2 && !isNaN(value2) && 1 <= value2 ? domElement.setAttribute(key, value2) : domElement.removeAttribute(key);
+          break;
+        case "rowSpan":
+        case "start":
+          null == value2 || "function" === typeof value2 || "symbol" === typeof value2 || isNaN(value2) ? domElement.removeAttribute(key) : domElement.setAttribute(key, value2);
+          break;
+        case "popover":
+          listenToNonDelegatedEvent("beforetoggle", domElement);
+          listenToNonDelegatedEvent("toggle", domElement);
+          setValueForAttribute(domElement, "popover", value2);
+          break;
+        case "xlinkActuate":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:actuate",
+            value2
+          );
+          break;
+        case "xlinkArcrole":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:arcrole",
+            value2
+          );
+          break;
+        case "xlinkRole":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:role",
+            value2
+          );
+          break;
+        case "xlinkShow":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:show",
+            value2
+          );
+          break;
+        case "xlinkTitle":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:title",
+            value2
+          );
+          break;
+        case "xlinkType":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/1999/xlink",
+            "xlink:type",
+            value2
+          );
+          break;
+        case "xmlBase":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/XML/1998/namespace",
+            "xml:base",
+            value2
+          );
+          break;
+        case "xmlLang":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/XML/1998/namespace",
+            "xml:lang",
+            value2
+          );
+          break;
+        case "xmlSpace":
+          setValueForNamespacedAttribute(
+            domElement,
+            "http://www.w3.org/XML/1998/namespace",
+            "xml:space",
+            value2
+          );
+          break;
+        case "is":
+          setValueForAttribute(domElement, "is", value2);
+          break;
+        case "innerText":
+        case "textContent":
+          return;
+        default:
+          if (!(2 < key.length) || "o" !== key[0] && "O" !== key[0] || "n" !== key[1] && "N" !== key[1])
+            key = aliases.get(key) || key, setValueForAttribute(domElement, key, value2);
+          else return;
+      }
+      viewTransitionMutationContext = true;
+    }
+    function setPropOnCustomElement(domElement, tag, key, value2, props, prevValue) {
+      switch (key) {
+        case "style":
+          setValueForStyles(domElement, value2, prevValue);
+          return;
+        case "dangerouslySetInnerHTML":
+          if (null != value2) {
+            if ("object" !== typeof value2 || !("__html" in value2))
+              throw Error(formatProdErrorMessage(61));
+            key = value2.__html;
+            if (null != key) {
+              if (null != props.children) throw Error(formatProdErrorMessage(60));
+              (null != prevValue ? prevValue.__html : void 0) !== key && (domElement.innerHTML = key);
+            }
+          }
+          break;
+        case "children":
+          if ("string" === typeof value2) setTextContent(domElement, value2);
+          else if ("number" === typeof value2 || "bigint" === typeof value2)
+            setTextContent(domElement, "" + value2);
+          else return;
+          break;
+        case "onScroll":
+          null != value2 && listenToNonDelegatedEvent("scroll", domElement);
+          return;
+        case "onScrollEnd":
+          null != value2 && listenToNonDelegatedEvent("scrollend", domElement);
+          return;
+        case "onClick":
+          null != value2 && (domElement.onclick = noop$1);
+          return;
+        case "suppressContentEditableWarning":
+        case "suppressHydrationWarning":
+        case "innerHTML":
+        case "ref":
+          return;
+        case "innerText":
+        case "textContent":
+          return;
+        default:
+          if (!registrationNameDependencies.hasOwnProperty(key))
+            a: {
+              if ("o" === key[0] && "n" === key[1] && (props = key.endsWith("Capture"), prevValue = key.slice(2, props ? key.length - 7 : void 0), tag = domElement[internalPropsKey] || null, tag = null != tag ? tag[key] : null, "function" === typeof tag && domElement.removeEventListener(prevValue, tag, props), "function" === typeof value2)) {
+                "function" !== typeof tag && null !== tag && (key in domElement ? domElement[key] = null : domElement.hasAttribute(key) && domElement.removeAttribute(key));
+                domElement.addEventListener(prevValue, value2, props);
+                break a;
+              }
+              viewTransitionMutationContext = true;
+              key in domElement ? domElement[key] = value2 : true === value2 ? domElement.setAttribute(key, "") : setValueForAttribute(domElement, key, value2);
+            }
+          return;
+      }
+      viewTransitionMutationContext = true;
+    }
+    function setInitialProperties(domElement, tag, props) {
+      switch (tag) {
+        case "div":
+        case "span":
+        case "svg":
+        case "path":
+        case "a":
+        case "g":
+        case "p":
+        case "li":
+          break;
+        case "img":
+          listenToNonDelegatedEvent("error", domElement);
+          listenToNonDelegatedEvent("load", domElement);
+          var hasSrc = false, hasSrcSet = false, propKey;
+          for (propKey in props)
+            if (props.hasOwnProperty(propKey)) {
+              var propValue = props[propKey];
+              if (null != propValue)
+                switch (propKey) {
+                  case "src":
+                    hasSrc = true;
+                    break;
+                  case "srcSet":
+                    hasSrcSet = true;
+                    break;
+                  case "children":
+                  case "dangerouslySetInnerHTML":
+                    throw Error(formatProdErrorMessage(137, tag));
+                  default:
+                    setProp(domElement, tag, propKey, propValue, props, null);
+                }
+            }
+          hasSrcSet && setProp(domElement, tag, "srcSet", props.srcSet, props, null);
+          hasSrc && setProp(domElement, tag, "src", props.src, props, null);
+          return;
+        case "input":
+          listenToNonDelegatedEvent("invalid", domElement);
+          var defaultValue = propKey = propValue = hasSrcSet = null, checked = null, defaultChecked = null;
+          for (hasSrc in props)
+            if (props.hasOwnProperty(hasSrc)) {
+              var propValue$204 = props[hasSrc];
+              if (null != propValue$204)
+                switch (hasSrc) {
+                  case "name":
+                    hasSrcSet = propValue$204;
+                    break;
+                  case "type":
+                    propValue = propValue$204;
+                    break;
+                  case "checked":
+                    checked = propValue$204;
+                    break;
+                  case "defaultChecked":
+                    defaultChecked = propValue$204;
+                    break;
+                  case "value":
+                    propKey = propValue$204;
+                    break;
+                  case "defaultValue":
+                    defaultValue = propValue$204;
+                    break;
+                  case "children":
+                  case "dangerouslySetInnerHTML":
+                    if (null != propValue$204)
+                      throw Error(formatProdErrorMessage(137, tag));
+                    break;
+                  default:
+                    setProp(domElement, tag, hasSrc, propValue$204, props, null);
+                }
+            }
+          initInput(
+            domElement,
+            propKey,
+            defaultValue,
+            checked,
+            defaultChecked,
+            propValue,
+            hasSrcSet,
+            false
+          );
+          return;
+        case "select":
+          listenToNonDelegatedEvent("invalid", domElement);
+          hasSrc = propValue = propKey = null;
+          for (hasSrcSet in props)
+            if (props.hasOwnProperty(hasSrcSet) && (defaultValue = props[hasSrcSet], null != defaultValue))
+              switch (hasSrcSet) {
+                case "value":
+                  propKey = defaultValue;
+                  break;
+                case "defaultValue":
+                  propValue = defaultValue;
+                  break;
+                case "multiple":
+                  hasSrc = defaultValue;
+                default:
+                  setProp(domElement, tag, hasSrcSet, defaultValue, props, null);
+              }
+          tag = propKey;
+          props = propValue;
+          domElement.multiple = !!hasSrc;
+          null != tag ? updateOptions(domElement, !!hasSrc, tag, false) : null != props && updateOptions(domElement, !!hasSrc, props, true);
+          return;
+        case "textarea":
+          listenToNonDelegatedEvent("invalid", domElement);
+          propKey = hasSrcSet = hasSrc = null;
+          for (propValue in props)
+            if (props.hasOwnProperty(propValue) && (defaultValue = props[propValue], null != defaultValue))
+              switch (propValue) {
+                case "value":
+                  hasSrc = defaultValue;
+                  break;
+                case "defaultValue":
+                  hasSrcSet = defaultValue;
+                  break;
+                case "children":
+                  propKey = defaultValue;
+                  break;
+                case "dangerouslySetInnerHTML":
+                  if (null != defaultValue) throw Error(formatProdErrorMessage(91));
+                  break;
+                default:
+                  setProp(domElement, tag, propValue, defaultValue, props, null);
+              }
+          initTextarea(domElement, hasSrc, hasSrcSet, propKey);
+          return;
+        case "option":
+          for (checked in props)
+            if (props.hasOwnProperty(checked) && (hasSrc = props[checked], null != hasSrc))
+              switch (checked) {
+                case "selected":
+                  domElement.selected = hasSrc && "function" !== typeof hasSrc && "symbol" !== typeof hasSrc;
+                  break;
+                default:
+                  setProp(domElement, tag, checked, hasSrc, props, null);
+              }
+          return;
+        case "dialog":
+          listenToNonDelegatedEvent("beforetoggle", domElement);
+          listenToNonDelegatedEvent("toggle", domElement);
+          listenToNonDelegatedEvent("cancel", domElement);
+          listenToNonDelegatedEvent("close", domElement);
+          break;
+        case "iframe":
+        case "object":
+          listenToNonDelegatedEvent("load", domElement);
+          break;
+        case "video":
+        case "audio":
+          for (hasSrc = 0; hasSrc < mediaEventTypes.length; hasSrc++)
+            listenToNonDelegatedEvent(mediaEventTypes[hasSrc], domElement);
+          break;
+        case "image":
+          listenToNonDelegatedEvent("error", domElement);
+          listenToNonDelegatedEvent("load", domElement);
+          break;
+        case "details":
+          listenToNonDelegatedEvent("toggle", domElement);
+          break;
+        case "embed":
+        case "source":
+        case "link":
+          listenToNonDelegatedEvent("error", domElement), listenToNonDelegatedEvent("load", domElement);
+        case "area":
+        case "base":
+        case "br":
+        case "col":
+        case "hr":
+        case "keygen":
+        case "meta":
+        case "param":
+        case "track":
+        case "wbr":
+        case "menuitem":
+          for (defaultChecked in props)
+            if (props.hasOwnProperty(defaultChecked) && (hasSrc = props[defaultChecked], null != hasSrc))
+              switch (defaultChecked) {
+                case "children":
+                case "dangerouslySetInnerHTML":
+                  throw Error(formatProdErrorMessage(137, tag));
+                default:
+                  setProp(domElement, tag, defaultChecked, hasSrc, props, null);
+              }
+          return;
+        default:
+          if (isCustomElement(tag)) {
+            for (propValue$204 in props)
+              props.hasOwnProperty(propValue$204) && (hasSrc = props[propValue$204], void 0 !== hasSrc && setPropOnCustomElement(
+                domElement,
+                tag,
+                propValue$204,
+                hasSrc,
+                props,
+                void 0
+              ));
+            return;
+          }
+      }
+      for (defaultValue in props)
+        props.hasOwnProperty(defaultValue) && (hasSrc = props[defaultValue], null != hasSrc && setProp(domElement, tag, defaultValue, hasSrc, props, null));
+    }
+    var emptyProps = {};
+    function updateProperties(domElement, tag, lastProps, nextProps) {
+      switch (tag) {
+        case "div":
+        case "span":
+        case "svg":
+        case "path":
+        case "a":
+        case "g":
+        case "p":
+        case "li":
+          break;
+        case "input":
+          var name = null, type = null, value2 = null, defaultValue = null, lastDefaultValue = null, checked = null, defaultChecked = null;
+          for (propKey in lastProps) {
+            var lastProp = lastProps[propKey];
+            if (lastProps.hasOwnProperty(propKey) && null != lastProp)
+              switch (propKey) {
+                case "checked":
+                  break;
+                case "value":
+                  break;
+                case "defaultValue":
+                  lastDefaultValue = lastProp;
+                default:
+                  nextProps.hasOwnProperty(propKey) || setProp(domElement, tag, propKey, null, nextProps, lastProp);
+              }
+          }
+          for (var propKey$221 in nextProps) {
+            var propKey = nextProps[propKey$221];
+            lastProp = lastProps[propKey$221];
+            if (nextProps.hasOwnProperty(propKey$221) && (null != propKey || null != lastProp))
+              switch (propKey$221) {
+                case "type":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  type = propKey;
+                  break;
+                case "name":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  name = propKey;
+                  break;
+                case "checked":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  checked = propKey;
+                  break;
+                case "defaultChecked":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  defaultChecked = propKey;
+                  break;
+                case "value":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  value2 = propKey;
+                  break;
+                case "defaultValue":
+                  propKey !== lastProp && (viewTransitionMutationContext = true);
+                  defaultValue = propKey;
+                  break;
+                case "children":
+                case "dangerouslySetInnerHTML":
+                  if (null != propKey)
+                    throw Error(formatProdErrorMessage(137, tag));
+                  break;
+                default:
+                  propKey !== lastProp && setProp(
+                    domElement,
+                    tag,
+                    propKey$221,
+                    propKey,
+                    nextProps,
+                    lastProp
+                  );
+              }
+          }
+          updateInput(
+            domElement,
+            value2,
+            defaultValue,
+            lastDefaultValue,
+            checked,
+            defaultChecked,
+            type,
+            name
+          );
+          return;
+        case "select":
+          propKey = value2 = defaultValue = propKey$221 = null;
+          for (type in lastProps)
+            if (lastDefaultValue = lastProps[type], lastProps.hasOwnProperty(type) && null != lastDefaultValue)
+              switch (type) {
+                case "value":
+                  break;
+                case "multiple":
+                  propKey = lastDefaultValue;
+                default:
+                  nextProps.hasOwnProperty(type) || setProp(
+                    domElement,
+                    tag,
+                    type,
+                    null,
+                    nextProps,
+                    lastDefaultValue
+                  );
+              }
+          for (name in nextProps)
+            if (type = nextProps[name], lastDefaultValue = lastProps[name], nextProps.hasOwnProperty(name) && (null != type || null != lastDefaultValue))
+              switch (name) {
+                case "value":
+                  type !== lastDefaultValue && (viewTransitionMutationContext = true);
+                  propKey$221 = type;
+                  break;
+                case "defaultValue":
+                  type !== lastDefaultValue && (viewTransitionMutationContext = true);
+                  defaultValue = type;
+                  break;
+                case "multiple":
+                  type !== lastDefaultValue && (viewTransitionMutationContext = true), value2 = type;
+                default:
+                  type !== lastDefaultValue && setProp(
+                    domElement,
+                    tag,
+                    name,
+                    type,
+                    nextProps,
+                    lastDefaultValue
+                  );
+              }
+          tag = defaultValue;
+          lastProps = value2;
+          nextProps = propKey;
+          null != propKey$221 ? updateOptions(domElement, !!lastProps, propKey$221, false) : !!nextProps !== !!lastProps && (null != tag ? updateOptions(domElement, !!lastProps, tag, true) : updateOptions(domElement, !!lastProps, lastProps ? [] : "", false));
+          return;
+        case "textarea":
+          propKey = propKey$221 = null;
+          for (defaultValue in lastProps)
+            if (name = lastProps[defaultValue], lastProps.hasOwnProperty(defaultValue) && null != name && !nextProps.hasOwnProperty(defaultValue))
+              switch (defaultValue) {
+                case "value":
+                  break;
+                case "children":
+                  break;
+                default:
+                  setProp(domElement, tag, defaultValue, null, nextProps, name);
+              }
+          for (value2 in nextProps)
+            if (name = nextProps[value2], type = lastProps[value2], nextProps.hasOwnProperty(value2) && (null != name || null != type))
+              switch (value2) {
+                case "value":
+                  name !== type && (viewTransitionMutationContext = true);
+                  propKey$221 = name;
+                  break;
+                case "defaultValue":
+                  name !== type && (viewTransitionMutationContext = true);
+                  propKey = name;
+                  break;
+                case "children":
+                  break;
+                case "dangerouslySetInnerHTML":
+                  if (null != name) throw Error(formatProdErrorMessage(91));
+                  break;
+                default:
+                  name !== type && setProp(domElement, tag, value2, name, nextProps, type);
+              }
+          updateTextarea(domElement, propKey$221, propKey);
+          return;
+        case "option":
+          for (var propKey$237 in lastProps)
+            if (propKey$221 = lastProps[propKey$237], lastProps.hasOwnProperty(propKey$237) && null != propKey$221 && !nextProps.hasOwnProperty(propKey$237))
+              switch (propKey$237) {
+                case "selected":
+                  domElement.selected = false;
+                  break;
+                default:
+                  setProp(
+                    domElement,
+                    tag,
+                    propKey$237,
+                    null,
+                    nextProps,
+                    propKey$221
+                  );
+              }
+          for (lastDefaultValue in nextProps)
+            if (propKey$221 = nextProps[lastDefaultValue], propKey = lastProps[lastDefaultValue], nextProps.hasOwnProperty(lastDefaultValue) && propKey$221 !== propKey && (null != propKey$221 || null != propKey))
+              switch (lastDefaultValue) {
+                case "selected":
+                  propKey$221 !== propKey && (viewTransitionMutationContext = true);
+                  domElement.selected = propKey$221 && "function" !== typeof propKey$221 && "symbol" !== typeof propKey$221;
+                  break;
+                default:
+                  setProp(
+                    domElement,
+                    tag,
+                    lastDefaultValue,
+                    propKey$221,
+                    nextProps,
+                    propKey
+                  );
+              }
+          return;
+        case "img":
+        case "link":
+        case "area":
+        case "base":
+        case "br":
+        case "col":
+        case "embed":
+        case "hr":
+        case "keygen":
+        case "meta":
+        case "param":
+        case "source":
+        case "track":
+        case "wbr":
+        case "menuitem":
+          for (var propKey$242 in lastProps)
+            propKey$221 = lastProps[propKey$242], lastProps.hasOwnProperty(propKey$242) && null != propKey$221 && !nextProps.hasOwnProperty(propKey$242) && setProp(domElement, tag, propKey$242, null, nextProps, propKey$221);
+          for (checked in nextProps)
+            if (propKey$221 = nextProps[checked], propKey = lastProps[checked], nextProps.hasOwnProperty(checked) && propKey$221 !== propKey && (null != propKey$221 || null != propKey))
+              switch (checked) {
+                case "children":
+                case "dangerouslySetInnerHTML":
+                  if (null != propKey$221)
+                    throw Error(formatProdErrorMessage(137, tag));
+                  break;
+                default:
+                  setProp(
+                    domElement,
+                    tag,
+                    checked,
+                    propKey$221,
+                    nextProps,
+                    propKey
+                  );
+              }
+          return;
+        default:
+          if (isCustomElement(tag)) {
+            for (var propKey$247 in lastProps)
+              propKey$221 = lastProps[propKey$247], lastProps.hasOwnProperty(propKey$247) && void 0 !== propKey$221 && !nextProps.hasOwnProperty(propKey$247) && setPropOnCustomElement(
+                domElement,
+                tag,
+                propKey$247,
+                void 0,
+                nextProps,
+                propKey$221
+              );
+            for (defaultChecked in nextProps)
+              propKey$221 = nextProps[defaultChecked], propKey = lastProps[defaultChecked], !nextProps.hasOwnProperty(defaultChecked) || propKey$221 === propKey || void 0 === propKey$221 && void 0 === propKey || setPropOnCustomElement(
+                domElement,
+                tag,
+                defaultChecked,
+                propKey$221,
+                nextProps,
+                propKey
+              );
+            return;
+          }
+      }
+      for (var propKey$252 in lastProps)
+        propKey$221 = lastProps[propKey$252], lastProps.hasOwnProperty(propKey$252) && null != propKey$221 && !nextProps.hasOwnProperty(propKey$252) && setProp(domElement, tag, propKey$252, null, nextProps, propKey$221);
+      for (lastProp in nextProps)
+        propKey$221 = nextProps[lastProp], propKey = lastProps[lastProp], !nextProps.hasOwnProperty(lastProp) || propKey$221 === propKey || null == propKey$221 && null == propKey || setProp(domElement, tag, lastProp, propKey$221, nextProps, propKey);
+    }
+    function isLikelyStaticResource(initiatorType) {
+      switch (initiatorType) {
+        case "css":
+        case "script":
+        case "font":
+        case "img":
+        case "image":
+        case "input":
+        case "link":
+          return true;
+        default:
+          return false;
+      }
+    }
+    function estimateBandwidth() {
+      if ("function" === typeof performance.getEntriesByType) {
+        for (var count = 0, bits = 0, resourceEntries = performance.getEntriesByType("resource"), i = 0; i < resourceEntries.length; i++) {
+          var entry = resourceEntries[i], transferSize = entry.transferSize, initiatorType = entry.initiatorType, duration = entry.duration;
+          if (transferSize && duration && isLikelyStaticResource(initiatorType)) {
+            initiatorType = 0;
+            duration = entry.responseEnd;
+            for (i += 1; i < resourceEntries.length; i++) {
+              var overlapEntry = resourceEntries[i], overlapStartTime = overlapEntry.startTime;
+              if (overlapStartTime > duration) break;
+              var overlapTransferSize = overlapEntry.transferSize, overlapInitiatorType = overlapEntry.initiatorType;
+              overlapTransferSize && isLikelyStaticResource(overlapInitiatorType) && (overlapEntry = overlapEntry.responseEnd, initiatorType += overlapTransferSize * (overlapEntry < duration ? 1 : (duration - overlapStartTime) / (overlapEntry - overlapStartTime)));
+            }
+            --i;
+            bits += 8 * (transferSize + initiatorType) / (entry.duration / 1e3);
+            count++;
+            if (10 < count) break;
+          }
+        }
+        if (0 < count) return bits / count / 1e6;
+      }
+      return navigator.connection && (count = navigator.connection.downlink, "number" === typeof count) ? count : 5;
+    }
+    var eventsEnabled = null;
+    var selectionInformation = null;
+    function getOwnerDocumentFromRootContainer(rootContainerElement) {
+      return 9 === rootContainerElement.nodeType ? rootContainerElement : rootContainerElement.ownerDocument;
+    }
+    function getOwnHostContext(namespaceURI) {
+      switch (namespaceURI) {
+        case "http://www.w3.org/2000/svg":
+          return 1;
+        case "http://www.w3.org/1998/Math/MathML":
+          return 2;
+        default:
+          return 0;
+      }
+    }
+    function getChildHostContextProd(parentNamespace, type) {
+      if (0 === parentNamespace)
+        switch (type) {
+          case "svg":
+            return 1;
+          case "math":
+            return 2;
+          default:
+            return 0;
+        }
+      return 1 === parentNamespace && "foreignObject" === type ? 0 : parentNamespace;
+    }
+    function createHoistableInstance(type, props, rootContainerInstance, internalInstanceHandle) {
+      rootContainerInstance = getOwnerDocumentFromRootContainer(
+        rootContainerInstance
+      ).createElement(type);
+      rootContainerInstance[internalInstanceKey] = internalInstanceHandle;
+      rootContainerInstance[internalPropsKey] = props;
+      setInitialProperties(rootContainerInstance, type, props);
+      markNodeAsHoistable(rootContainerInstance);
+      return rootContainerInstance;
+    }
+    function shouldSetTextContent(type, props) {
+      return "textarea" === type || "noscript" === type || "string" === typeof props.children || "number" === typeof props.children || "bigint" === typeof props.children || "object" === typeof props.dangerouslySetInnerHTML && null !== props.dangerouslySetInnerHTML && null != props.dangerouslySetInnerHTML.__html;
+    }
+    var currentPopstateTransitionEvent = null;
+    function shouldAttemptEagerTransition() {
+      var event = window.event;
+      if (event && "popstate" === event.type) {
+        if (event === currentPopstateTransitionEvent) return false;
+        currentPopstateTransitionEvent = event;
+        return true;
+      }
+      currentPopstateTransitionEvent = null;
+      return false;
+    }
+    var scheduleTimeout = "function" === typeof setTimeout ? setTimeout : void 0;
+    var cancelTimeout = "function" === typeof clearTimeout ? clearTimeout : void 0;
+    var localPromise = "function" === typeof Promise ? Promise : void 0;
+    var localRequestAnimationFrame = "function" === typeof requestAnimationFrame ? requestAnimationFrame : scheduleTimeout;
+    var scheduleMicrotask = "function" === typeof queueMicrotask ? queueMicrotask : "undefined" !== typeof localPromise ? function(callback) {
+      return localPromise.resolve(null).then(callback).catch(handleErrorInNextTick);
+    } : scheduleTimeout;
+    function handleErrorInNextTick(error) {
+      setTimeout(function() {
+        throw error;
+      });
+    }
+    function isSingletonScope(type) {
+      return "head" === type;
+    }
+    function clearHydrationBoundary(parentInstance, hydrationInstance) {
+      var node = hydrationInstance, depth = 0;
+      do {
+        var nextNode = node.nextSibling;
+        parentInstance.removeChild(node);
+        if (nextNode && 8 === nextNode.nodeType)
+          if (node = nextNode.data, "/$" === node || "/&" === node) {
+            if (0 === depth) {
+              parentInstance.removeChild(nextNode);
+              retryIfBlockedOn(hydrationInstance);
+              return;
+            }
+            depth--;
+          } else if ("$" === node || "$?" === node || "$~" === node || "$!" === node || "&" === node)
+            depth++;
+          else if ("html" === node)
+            clearSingletonPreambleContribution(
+              parentInstance.ownerDocument.documentElement
+            );
+          else if ("head" === node) {
+            node = parentInstance.ownerDocument.head;
+            clearSingletonPreambleContribution(node);
+            for (var node$jscomp$0 = node.firstChild; node$jscomp$0; ) {
+              var nextNode$jscomp$0 = node$jscomp$0.nextSibling, nodeName = node$jscomp$0.nodeName;
+              node$jscomp$0[internalHoistableMarker] || "SCRIPT" === nodeName || "STYLE" === nodeName || "LINK" === nodeName && "stylesheet" === node$jscomp$0.rel.toLowerCase() || node.removeChild(node$jscomp$0);
+              node$jscomp$0 = nextNode$jscomp$0;
+            }
+          } else
+            "body" === node && clearSingletonPreambleContribution(parentInstance.ownerDocument.body);
+        node = nextNode;
+      } while (node);
+      retryIfBlockedOn(hydrationInstance);
+    }
+    function hideOrUnhideDehydratedBoundary(suspenseInstance, isHidden) {
+      var node = suspenseInstance;
+      suspenseInstance = 0;
+      do {
+        var nextNode = node.nextSibling;
+        1 === node.nodeType ? isHidden ? (node._stashedDisplay = node.style.display, node.style.display = "none") : (node.style.display = node._stashedDisplay || "", "" === node.getAttribute("style") && node.removeAttribute("style")) : 3 === node.nodeType && (isHidden ? (node._stashedText = node.nodeValue, node.nodeValue = "") : node.nodeValue = node._stashedText || "");
+        if (nextNode && 8 === nextNode.nodeType)
+          if (node = nextNode.data, "/$" === node)
+            if (0 === suspenseInstance) break;
+            else suspenseInstance--;
+          else
+            "$" !== node && "$?" !== node && "$~" !== node && "$!" !== node || suspenseInstance++;
+        node = nextNode;
+      } while (node);
+    }
+    function applyViewTransitionName(instance, name, className) {
+      name = CSS.escape(name) !== name ? "r-" + btoa(name).replace(/=/g, "") : name;
+      instance.style.viewTransitionName = name;
+      null != className && (instance.style.viewTransitionClass = className);
+      className = getComputedStyle(instance);
+      if ("inline" === className.display) {
+        name = instance.getClientRects();
+        if (1 === name.length) var JSCompiler_inline_result = 1;
+        else
+          for (var i = JSCompiler_inline_result = 0; i < name.length; i++) {
+            var rect = name[i];
+            0 < rect.width && 0 < rect.height && JSCompiler_inline_result++;
+          }
+        1 === JSCompiler_inline_result && (instance = instance.style, instance.display = 1 === name.length ? "inline-block" : "block", instance.marginTop = "-" + className.paddingTop, instance.marginBottom = "-" + className.paddingBottom);
+      }
+    }
+    function restoreViewTransitionName(instance, props) {
+      instance = instance.style;
+      props = props.style;
+      var viewTransitionName = null != props ? props.hasOwnProperty("viewTransitionName") ? props.viewTransitionName : props.hasOwnProperty("view-transition-name") ? props["view-transition-name"] : null : null;
+      instance.viewTransitionName = null == viewTransitionName || "boolean" === typeof viewTransitionName ? "" : ("" + viewTransitionName).trim();
+      viewTransitionName = null != props ? props.hasOwnProperty("viewTransitionClass") ? props.viewTransitionClass : props.hasOwnProperty("view-transition-class") ? props["view-transition-class"] : null : null;
+      instance.viewTransitionClass = null == viewTransitionName || "boolean" === typeof viewTransitionName ? "" : ("" + viewTransitionName).trim();
+      "inline-block" === instance.display && (null == props ? instance.display = instance.margin = "" : (viewTransitionName = props.display, instance.display = null == viewTransitionName || "boolean" === typeof viewTransitionName ? "" : viewTransitionName, viewTransitionName = props.margin, null != viewTransitionName ? instance.margin = viewTransitionName : (viewTransitionName = props.hasOwnProperty("marginTop") ? props.marginTop : props["margin-top"], instance.marginTop = null == viewTransitionName || "boolean" === typeof viewTransitionName ? "" : viewTransitionName, props = props.hasOwnProperty("marginBottom") ? props.marginBottom : props["margin-bottom"], instance.marginBottom = null == props || "boolean" === typeof props ? "" : props)));
+    }
+    function createMeasurement(rect, computedStyle, element) {
+      element = element.ownerDocument.defaultView;
+      return {
+        rect,
+        abs: "absolute" === computedStyle.position || "fixed" === computedStyle.position,
+        clip: "none" !== computedStyle.clipPath || "visible" !== computedStyle.overflow || "none" !== computedStyle.filter || "none" !== computedStyle.mask || "none" !== computedStyle.mask || "0px" !== computedStyle.borderRadius,
+        view: 0 <= rect.bottom && 0 <= rect.right && rect.top <= element.innerHeight && rect.left <= element.innerWidth
+      };
+    }
+    function measureInstance(instance) {
+      var rect = instance.getBoundingClientRect(), computedStyle = getComputedStyle(instance);
+      return createMeasurement(rect, computedStyle, instance);
+    }
+    function measureClonedInstance(instance) {
+      var measuredRect = instance.getBoundingClientRect();
+      measuredRect = new DOMRect(
+        measuredRect.x + 2e4,
+        measuredRect.y + 2e4,
+        measuredRect.width,
+        measuredRect.height
+      );
+      var computedStyle = getComputedStyle(instance);
+      return createMeasurement(measuredRect, computedStyle, instance);
+    }
+    function forceLayout(ownerDocument) {
+      return ownerDocument.documentElement.clientHeight;
+    }
+    function waitForImageToLoad(resolve) {
+      this.addEventListener("load", resolve);
+      this.addEventListener("error", resolve);
+    }
+    function startViewTransition(suspendedState, rootContainer, transitionTypes, mutationCallback, layoutCallback, afterMutationCallback, spawnedWorkCallback, passiveCallback, errorCallback) {
+      var ownerDocument = 9 === rootContainer.nodeType ? rootContainer : rootContainer.ownerDocument;
+      try {
+        var transition2 = ownerDocument.startViewTransition({
+          update: function() {
+            var ownerWindow = ownerDocument.defaultView, pendingNavigation = ownerWindow.navigation && ownerWindow.navigation.transition, previousFontLoadingStatus = ownerDocument.fonts.status;
+            mutationCallback();
+            var blockingPromises = [];
+            "loaded" === previousFontLoadingStatus && (forceLayout(ownerDocument), "loading" === ownerDocument.fonts.status && blockingPromises.push(ownerDocument.fonts.ready));
+            previousFontLoadingStatus = blockingPromises.length;
+            if (null !== suspendedState)
+              for (var suspenseyImages = suspendedState.suspenseyImages, imgBytes = 0, i = 0; i < suspenseyImages.length; i++) {
+                var suspenseyImage = suspenseyImages[i];
+                if (!suspenseyImage.complete) {
+                  var rect = suspenseyImage.getBoundingClientRect();
+                  if (0 < rect.bottom && 0 < rect.right && rect.top < ownerWindow.innerHeight && rect.left < ownerWindow.innerWidth) {
+                    imgBytes += estimateImageBytes(suspenseyImage);
+                    if (imgBytes > estimatedBytesWithinLimit) {
+                      blockingPromises.length = previousFontLoadingStatus;
+                      break;
+                    }
+                    suspenseyImage = new Promise(
+                      waitForImageToLoad.bind(suspenseyImage)
+                    );
+                    blockingPromises.push(suspenseyImage);
+                  }
+                }
+              }
+            if (0 < blockingPromises.length)
+              return ownerWindow = Promise.race([
+                Promise.all(blockingPromises),
+                new Promise(function(resolve) {
+                  return setTimeout(resolve, 500);
+                })
+              ]).then(layoutCallback, layoutCallback), (pendingNavigation ? Promise.allSettled([pendingNavigation.finished, ownerWindow]) : ownerWindow).then(afterMutationCallback, afterMutationCallback);
+            layoutCallback();
+            if (pendingNavigation)
+              return pendingNavigation.finished.then(
+                afterMutationCallback,
+                afterMutationCallback
+              );
+            afterMutationCallback();
+          },
+          types: transitionTypes
+        });
+        ownerDocument.__reactViewTransition = transition2;
+        var viewTransitionAnimations = [];
+        transition2.ready.then(
+          function() {
+            for (var animations = ownerDocument.documentElement.getAnimations({
+              subtree: true
+            }), i = 0; i < animations.length; i++) {
+              var animation = animations[i], effect = animation.effect, pseudoElement = effect.pseudoElement;
+              if (null != pseudoElement && pseudoElement.startsWith("::view-transition")) {
+                viewTransitionAnimations.push(animation);
+                animation = effect.getKeyframes();
+                for (var height = pseudoElement = void 0, unchangedDimensions = true, j = 0; j < animation.length; j++) {
+                  var keyframe = animation[j], w = keyframe.width;
+                  if (void 0 === pseudoElement) pseudoElement = w;
+                  else if (pseudoElement !== w) {
+                    unchangedDimensions = false;
+                    break;
+                  }
+                  w = keyframe.height;
+                  if (void 0 === height) height = w;
+                  else if (height !== w) {
+                    unchangedDimensions = false;
+                    break;
+                  }
+                  delete keyframe.width;
+                  delete keyframe.height;
+                  "none" === keyframe.transform && delete keyframe.transform;
+                }
+                unchangedDimensions && void 0 !== pseudoElement && void 0 !== height && (effect.setKeyframes(animation), unchangedDimensions = getComputedStyle(
+                  effect.target,
+                  effect.pseudoElement
+                ), unchangedDimensions.width !== pseudoElement || unchangedDimensions.height !== height) && (unchangedDimensions = animation[0], unchangedDimensions.width = pseudoElement, unchangedDimensions.height = height, unchangedDimensions = animation[animation.length - 1], unchangedDimensions.width = pseudoElement, unchangedDimensions.height = height, effect.setKeyframes(animation));
+              }
+            }
+            spawnedWorkCallback();
+          },
+          function(error) {
+            ownerDocument.__reactViewTransition === transition2 && (ownerDocument.__reactViewTransition = null);
+            try {
+              if ("object" === typeof error && null !== error)
+                switch (error.name) {
+                  case "InvalidStateError":
+                    if ("View transition was skipped because document visibility state is hidden." === error.message || "Skipping view transition because document visibility state has become hidden." === error.message || "Skipping view transition because viewport size changed." === error.message || "Transition was aborted because of invalid state" === error.message)
+                      error = null;
+                }
+              null !== error && errorCallback(error);
+            } finally {
+              mutationCallback(), layoutCallback(), spawnedWorkCallback();
+            }
+          }
+        );
+        transition2.finished.finally(function() {
+          for (var i = 0; i < viewTransitionAnimations.length; i++)
+            viewTransitionAnimations[i].cancel();
+          ownerDocument.__reactViewTransition === transition2 && (ownerDocument.__reactViewTransition = null);
+          passiveCallback();
+        });
+        return transition2;
+      } catch (x) {
+        return mutationCallback(), layoutCallback(), spawnedWorkCallback(), null;
+      }
+    }
+    function ViewTransitionPseudoElement(pseudo, name) {
+      this._scope = document.documentElement;
+      this._selector = "::view-transition-" + pseudo + "(" + name + ")";
+    }
+    ViewTransitionPseudoElement.prototype.animate = function(keyframes, options2) {
+      options2 = "number" === typeof options2 ? { duration: options2 } : assign({}, options2);
+      options2.pseudoElement = this._selector;
+      return this._scope.animate(keyframes, options2);
+    };
+    ViewTransitionPseudoElement.prototype.getAnimations = function() {
+      for (var scope = this._scope, selector2 = this._selector, animations = scope.getAnimations({ subtree: true }), result = [], i = 0; i < animations.length; i++) {
+        var effect = animations[i].effect;
+        null !== effect && effect.target === scope && effect.pseudoElement === selector2 && result.push(animations[i]);
+      }
+      return result;
+    };
+    ViewTransitionPseudoElement.prototype.getComputedStyle = function() {
+      return getComputedStyle(this._scope, this._selector);
+    };
+    function createViewTransitionInstance(name) {
+      return {
+        name,
+        group: new ViewTransitionPseudoElement("group", name),
+        imagePair: new ViewTransitionPseudoElement("image-pair", name),
+        old: new ViewTransitionPseudoElement("old", name),
+        new: new ViewTransitionPseudoElement("new", name)
+      };
+    }
+    function FragmentInstance(fragmentFiber) {
+      this._fragmentFiber = fragmentFiber;
+      this._observers = this._eventListeners = null;
+    }
+    FragmentInstance.prototype.addEventListener = function(type, listener, optionsOrUseCapture) {
+      var signal = null, cleanup = null;
+      if (null != optionsOrUseCapture && "boolean" !== typeof optionsOrUseCapture && (signal = optionsOrUseCapture.signal || null, null !== signal && signal.aborted))
+        return;
+      null === this._eventListeners && (this._eventListeners = []);
+      var listeners2 = this._eventListeners;
+      if (-1 === indexOfEventListener(listeners2, type, listener, optionsOrUseCapture)) {
+        var fragmentInstance = this, attachedListener = listener;
+        null != optionsOrUseCapture && "boolean" !== typeof optionsOrUseCapture && true === optionsOrUseCapture.once && (attachedListener = function(event) {
+          fragmentInstance.removeEventListener(
+            type,
+            listener,
+            optionsOrUseCapture
+          );
+          "function" === typeof listener ? listener.call(this, event) : listener.handleEvent(event);
+        });
+        null !== signal && (cleanup = fragmentInstance.removeEventListener.bind(
+          fragmentInstance,
+          type,
+          listener,
+          optionsOrUseCapture
+        ), signal.addEventListener("abort", cleanup, { once: true }), cleanup = signal.removeEventListener.bind(signal, "abort", cleanup));
+        signal = getAttachOptions(optionsOrUseCapture);
+        listeners2.push({
+          type,
+          listener,
+          optionsOrUseCapture,
+          attachedListener,
+          cleanup
+        });
+        traverseVisibleInstancesAndTextInstances(
+          this._fragmentFiber.child,
+          false,
+          addEventListenerToChild,
+          type,
+          attachedListener,
+          signal
+        );
+      }
+      this._eventListeners = listeners2;
+    };
+    function addEventListenerToChild(child, type, listener, optionsOrUseCapture) {
+      getInstanceFromHostFiber(child).addEventListener(
+        type,
+        listener,
+        optionsOrUseCapture
+      );
+      return false;
+    }
+    FragmentInstance.prototype.removeEventListener = function(type, listener, optionsOrUseCapture) {
+      var listeners2 = this._eventListeners;
+      if (null !== listeners2 && (listener = indexOfEventListener(
+        listeners2,
+        type,
+        listener,
+        optionsOrUseCapture
+      ), -1 !== listener)) {
+        var _listeners$index = listeners2[listener];
+        optionsOrUseCapture = _listeners$index.attachedListener;
+        var cleanup = _listeners$index.cleanup;
+        _listeners$index = getAttachOptions(_listeners$index.optionsOrUseCapture);
+        traverseVisibleInstancesAndTextInstances(
+          this._fragmentFiber.child,
+          false,
+          removeEventListenerFromChild,
+          type,
+          optionsOrUseCapture,
+          _listeners$index
+        );
+        listeners2.splice(listener, 1);
+        null !== cleanup && cleanup();
+      }
+    };
+    function removeEventListenerFromChild(child, type, listener, optionsOrUseCapture) {
+      getInstanceFromHostFiber(child).removeEventListener(
+        type,
+        listener,
+        optionsOrUseCapture
+      );
+      return false;
+    }
+    function getAttachOptions(opts) {
+      return null != opts && "boolean" !== typeof opts && (true === opts.once || opts.signal instanceof AbortSignal) ? { capture: opts.capture, passive: opts.passive } : opts;
+    }
+    function normalizeListenerOptions(opts) {
+      return null == opts ? "c=0" : "boolean" === typeof opts ? "c=" + (opts ? "1" : "0") : "c=" + (opts.capture ? "1" : "0");
+    }
+    function indexOfEventListener(eventListeners, type, listener, optionsOrUseCapture) {
+      if (0 === eventListeners.length) return -1;
+      optionsOrUseCapture = normalizeListenerOptions(optionsOrUseCapture);
+      for (var i = 0; i < eventListeners.length; i++) {
+        var item = eventListeners[i];
+        if (item.type === type && item.listener === listener && normalizeListenerOptions(item.optionsOrUseCapture) === optionsOrUseCapture)
+          return i;
+      }
+      return -1;
+    }
+    FragmentInstance.prototype.dispatchEvent = function(event) {
+      var parentHostFiber = getFragmentParentInstanceOrContainerFiber(
+        this._fragmentFiber
+      );
+      if (null === parentHostFiber) return true;
+      parentHostFiber = getInstanceFromHostFiber(parentHostFiber);
+      var eventListeners = this._eventListeners;
+      if (null !== eventListeners && 0 < eventListeners.length || !event.bubbles) {
+        var temp = 9 === parentHostFiber.nodeType ? parentHostFiber.createComment("") : document.createTextNode("");
+        if (eventListeners)
+          for (var i = 0; i < eventListeners.length; i++) {
+            var _eventListeners$i = eventListeners[i];
+            temp.addEventListener(
+              _eventListeners$i.type,
+              _eventListeners$i.attachedListener,
+              getAttachOptions(_eventListeners$i.optionsOrUseCapture)
+            );
+          }
+        parentHostFiber.appendChild(temp);
+        event = temp.dispatchEvent(event);
+        if (eventListeners)
+          for (i = 0; i < eventListeners.length; i++)
+            _eventListeners$i = eventListeners[i], temp.removeEventListener(
+              _eventListeners$i.type,
+              _eventListeners$i.attachedListener,
+              getAttachOptions(_eventListeners$i.optionsOrUseCapture)
+            );
+        parentHostFiber.removeChild(temp);
+        return event;
+      }
+      return parentHostFiber.dispatchEvent(event);
+    };
+    FragmentInstance.prototype.focus = function(focusOptions) {
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        true,
+        setFocusOnFiberIfFocusable,
+        focusOptions,
+        void 0,
+        void 0
+      );
+    };
+    function setFocusOnFiberIfFocusable(fiber, focusOptions) {
+      if (6 === fiber.tag) return false;
+      fiber = getInstanceFromHostFiber(fiber);
+      return setFocusIfFocusable(fiber, focusOptions);
+    }
+    FragmentInstance.prototype.focusLast = function(focusOptions) {
+      var children2 = [];
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        true,
+        collectChildren,
+        children2,
+        void 0,
+        void 0
+      );
+      for (var i = children2.length - 1; 0 <= i && !setFocusOnFiberIfFocusable(children2[i], focusOptions); i--) ;
+    };
+    function collectChildren(child, collection) {
+      collection.push(child);
+      return false;
+    }
+    FragmentInstance.prototype.blur = function() {
+      var parentHostFiber = getFragmentParentInstanceOrContainerFiber(
+        this._fragmentFiber
+      );
+      null !== parentHostFiber && (parentHostFiber = getInstanceFromHostFiber(parentHostFiber), parentHostFiber = getOwnerDocumentFromRootContainer(parentHostFiber).activeElement, null !== parentHostFiber && traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        false,
+        blurActiveElementWithinFragment,
+        parentHostFiber,
+        void 0,
+        void 0
+      ));
+    };
+    function blurActiveElementWithinFragment(child, activeElement2) {
+      if (6 === child.tag) return false;
+      child = getInstanceFromHostFiber(child);
+      return child === activeElement2 || child.contains(activeElement2) ? (activeElement2.blur(), true) : false;
+    }
+    FragmentInstance.prototype.observeUsing = function(observer) {
+      null === this._observers && (this._observers = /* @__PURE__ */ new Set());
+      this._observers.add(observer);
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        false,
+        observeChild,
+        observer,
+        void 0,
+        void 0
+      );
+    };
+    function observeChild(child, observer) {
+      if (6 === child.tag) return false;
+      child = getInstanceFromHostFiber(child);
+      observer.observe(child);
+      return false;
+    }
+    FragmentInstance.prototype.unobserveUsing = function(observer) {
+      var observers = this._observers;
+      if (null !== observers && observers.has(observer)) {
+        observers.delete(observer);
+        traverseVisibleInstancesAndTextInstances(
+          this._fragmentFiber.child,
+          false,
+          unobserveChild,
+          observer,
+          void 0,
+          void 0
+        );
+        for (var i = observers = 0; i < pendingIntersectionUnobserves.length; i++) {
+          var pending2 = pendingIntersectionUnobserves[i];
+          pending2.fragmentInstance === this && pending2.observer === observer ? observer.unobserve(pending2.instance) : pendingIntersectionUnobserves[observers++] = pending2;
+        }
+        pendingIntersectionUnobserves.length = observers;
+      }
+    };
+    function unobserveChild(child, observer) {
+      if (6 === child.tag) return false;
+      child = getInstanceFromHostFiber(child);
+      observer.unobserve(child);
+      return false;
+    }
+    var pendingIntersectionUnobserves = [];
+    var intersectionUnobserveScheduled = false;
+    function schedulePendingIntersectionUnobserve(fragmentInstance, observer, instance) {
+      pendingIntersectionUnobserves.push({
+        fragmentInstance,
+        observer,
+        instance
+      });
+      intersectionUnobserveScheduled || (intersectionUnobserveScheduled = true, requestPostPaintCallback(function() {
+        intersectionUnobserveScheduled = false;
+        var pending2 = pendingIntersectionUnobserves;
+        pendingIntersectionUnobserves = [];
+        for (var i = 0; i < pending2.length; i++) {
+          var item = pending2[i];
+          item.observer.unobserve(item.instance);
+        }
+      }));
+    }
+    FragmentInstance.prototype.getClientRects = function() {
+      var rects = [];
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        false,
+        collectClientRects,
+        rects,
+        void 0,
+        void 0
+      );
+      return rects;
+    };
+    function collectClientRects(child, rects) {
+      if (6 === child.tag) {
+        child = child.stateNode;
+        var range = child.ownerDocument.createRange();
+        range.selectNodeContents(child);
+        rects.push.apply(rects, range.getClientRects());
+      } else
+        child = getInstanceFromHostFiber(child), rects.push.apply(rects, child.getClientRects());
+      return false;
+    }
+    FragmentInstance.prototype.getRootNode = function(getRootNodeOptions) {
+      var parentHostFiber = getFragmentParentInstanceOrContainerFiber(
+        this._fragmentFiber
+      );
+      return null === parentHostFiber ? this : getInstanceFromHostFiber(parentHostFiber).getRootNode(getRootNodeOptions);
+    };
+    FragmentInstance.prototype.compareDocumentPosition = function(otherNode) {
+      var parentHostFiber = getFragmentParentInstanceOrContainerFiber(
+        this._fragmentFiber
+      );
+      if (null === parentHostFiber) return Node.DOCUMENT_POSITION_DISCONNECTED;
+      var children2 = [];
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        false,
+        collectChildren,
+        children2,
+        void 0,
+        void 0
+      );
+      var parentHostInstance = getInstanceFromHostFiber(parentHostFiber);
+      if (0 === children2.length) {
+        children2 = parentHostInstance;
+        if (fiberIsPortaledIntoHost(this._fragmentFiber)) {
+          a: {
+            for (parentHostFiber = this._fragmentFiber.return; null !== parentHostFiber; ) {
+              if (4 === parentHostFiber.tag) {
+                parentHostFiber = parentHostFiber.stateNode.containerInfo;
+                break a;
+              }
+              if (3 === parentHostFiber.tag || 5 === parentHostFiber.tag || 27 === parentHostFiber.tag)
+                break;
+              parentHostFiber = parentHostFiber.return;
+            }
+            parentHostFiber = null;
+          }
+          null != parentHostFiber && (children2 = parentHostFiber);
+        }
+        parentHostFiber = this._fragmentFiber;
+        var result = parentHostInstance = children2.compareDocumentPosition(otherNode);
+        children2 === otherNode ? result = Node.DOCUMENT_POSITION_CONTAINS : parentHostInstance & Node.DOCUMENT_POSITION_CONTAINED_BY && (children2 = getFragmentInstanceOrTextInstanceSiblings(parentHostFiber)[1], null === children2 ? result = Node.DOCUMENT_POSITION_PRECEDING : (otherNode = getInstanceFromHostFiber(children2).compareDocumentPosition(
+          otherNode
+        ), result = 0 === otherNode || otherNode & Node.DOCUMENT_POSITION_FOLLOWING ? Node.DOCUMENT_POSITION_FOLLOWING : Node.DOCUMENT_POSITION_PRECEDING));
+        return result |= Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC;
+      }
+      parentHostFiber = getInstanceFromHostFiber(children2[0]);
+      result = getInstanceFromHostFiber(children2[children2.length - 1]);
+      var parentHostInstanceFromDOM = fiberIsPortaledIntoHost(this._fragmentFiber) ? parentHostFiber.parentElement : parentHostInstance;
+      if (null == parentHostInstanceFromDOM)
+        return Node.DOCUMENT_POSITION_DISCONNECTED;
+      parentHostInstance = parentHostInstanceFromDOM.compareDocumentPosition(parentHostFiber) & Node.DOCUMENT_POSITION_CONTAINED_BY;
+      parentHostInstanceFromDOM = parentHostInstanceFromDOM.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_CONTAINED_BY;
+      var firstResult = parentHostFiber.compareDocumentPosition(otherNode), lastResult = result.compareDocumentPosition(otherNode), otherNodeIsWithinFirstOrLastChild = firstResult & Node.DOCUMENT_POSITION_CONTAINED_BY || lastResult & Node.DOCUMENT_POSITION_CONTAINED_BY;
+      lastResult = parentHostInstance && parentHostInstanceFromDOM && firstResult & Node.DOCUMENT_POSITION_FOLLOWING && lastResult & Node.DOCUMENT_POSITION_PRECEDING;
+      parentHostFiber = parentHostInstance && parentHostFiber === otherNode || parentHostInstanceFromDOM && result === otherNode || otherNodeIsWithinFirstOrLastChild || lastResult ? Node.DOCUMENT_POSITION_CONTAINED_BY : !parentHostInstance && parentHostFiber === otherNode || !parentHostInstanceFromDOM && result === otherNode ? Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC : firstResult;
+      return parentHostFiber & Node.DOCUMENT_POSITION_DISCONNECTED || parentHostFiber & Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC || validateDocumentPositionWithFiberTree(
+        parentHostFiber,
+        this._fragmentFiber,
+        children2[0],
+        children2[children2.length - 1],
+        otherNode
+      ) ? parentHostFiber : Node.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC;
+    };
+    function validateDocumentPositionWithFiberTree(documentPosition, fragmentFiber, precedingBoundaryFiber, followingBoundaryFiber, otherNode) {
+      var otherFiber = getClosestInstanceFromNode(otherNode);
+      if (documentPosition & Node.DOCUMENT_POSITION_CONTAINED_BY) {
+        if (precedingBoundaryFiber = !!otherFiber)
+          a: {
+            for (; null !== otherFiber; ) {
+              if (7 === otherFiber.tag && (otherFiber === fragmentFiber || otherFiber.alternate === fragmentFiber)) {
+                precedingBoundaryFiber = true;
+                break a;
+              }
+              otherFiber = otherFiber.return;
+            }
+            precedingBoundaryFiber = false;
+          }
+        return precedingBoundaryFiber;
+      }
+      if (documentPosition & Node.DOCUMENT_POSITION_CONTAINS) {
+        if (null === otherFiber)
+          return otherFiber = otherNode.ownerDocument, otherNode === otherFiber || otherNode === otherFiber.documentElement || otherNode === otherFiber.body;
+        a: {
+          otherFiber = fragmentFiber;
+          for (fragmentFiber = getFragmentParentInstanceOrContainerFiber(fragmentFiber); null !== otherFiber; ) {
+            if (!(5 !== otherFiber.tag && 3 !== otherFiber.tag && 27 !== otherFiber.tag || otherFiber !== fragmentFiber && otherFiber.alternate !== fragmentFiber)) {
+              otherFiber = true;
+              break a;
+            }
+            otherFiber = otherFiber.return;
+          }
+          otherFiber = false;
+        }
+        return otherFiber;
+      }
+      return documentPosition & Node.DOCUMENT_POSITION_PRECEDING ? ((fragmentFiber = !!otherFiber) && !(fragmentFiber = otherFiber === precedingBoundaryFiber) && (fragmentFiber = getLowestCommonAncestor(
+        precedingBoundaryFiber,
+        otherFiber,
+        getParentForFragmentAncestors
+      ), null === fragmentFiber ? fragmentFiber = false : (traverseVisibleInstancesAndTextInstances(
+        fragmentFiber,
+        true,
+        isFiberPrecedingCheck,
+        otherFiber,
+        precedingBoundaryFiber
+      ), otherFiber = searchTarget, searchTarget = null, fragmentFiber = null !== otherFiber)), fragmentFiber) : documentPosition & Node.DOCUMENT_POSITION_FOLLOWING ? ((fragmentFiber = !!otherFiber) && !(fragmentFiber = otherFiber === followingBoundaryFiber) && (fragmentFiber = getLowestCommonAncestor(
+        followingBoundaryFiber,
+        otherFiber,
+        getParentForFragmentAncestors
+      ), null === fragmentFiber ? fragmentFiber = false : (traverseVisibleInstancesAndTextInstances(
+        fragmentFiber,
+        true,
+        isFiberFollowingCheck,
+        otherFiber,
+        followingBoundaryFiber
+      ), otherFiber = searchTarget, searchBoundary = searchTarget = null, fragmentFiber = null !== otherFiber)), fragmentFiber) : false;
+    }
+    function scrollTextNodeIntoView(textNode, resolvedAlignToTop) {
+      var range = textNode.ownerDocument.createRange();
+      range.selectNodeContents(textNode);
+      textNode = range.getBoundingClientRect();
+      window.scrollTo(
+        window.scrollX + textNode.left,
+        resolvedAlignToTop ? window.scrollY + textNode.top : window.scrollY + textNode.bottom - window.innerHeight
+      );
+    }
+    FragmentInstance.prototype.scrollIntoView = function(alignToTop) {
+      if ("object" === typeof alignToTop) throw Error(formatProdErrorMessage(566));
+      var children2 = [];
+      traverseVisibleInstancesAndTextInstances(
+        this._fragmentFiber.child,
+        false,
+        collectChildren,
+        children2,
+        void 0,
+        void 0
+      );
+      var resolvedAlignToTop = false !== alignToTop;
+      if (0 === children2.length) {
+        var hostSiblings = getFragmentInstanceOrTextInstanceSiblings(
+          this._fragmentFiber
+        );
+        hostSiblings = resolvedAlignToTop ? hostSiblings[1] || hostSiblings[0] || getFragmentParentInstanceOrContainerFiber(this._fragmentFiber) : hostSiblings[0] || hostSiblings[1];
+        if (null === hostSiblings) return;
+        if (6 === hostSiblings.tag) {
+          alignToTop = getInstanceFromHostFiber(hostSiblings);
+          scrollTextNodeIntoView(alignToTop, resolvedAlignToTop);
+          return;
+        }
+        hostSiblings = getInstanceFromHostFiber(hostSiblings);
+        if (9 !== hostSiblings.nodeType) {
+          if (11 === hostSiblings.nodeType) {
+            resolvedAlignToTop = "host" in hostSiblings ? hostSiblings.host : null;
+            null !== resolvedAlignToTop && resolvedAlignToTop.scrollIntoView(alignToTop);
+            return;
+          }
+          hostSiblings.scrollIntoView(alignToTop);
+        }
+      }
+      for (hostSiblings = resolvedAlignToTop ? children2.length - 1 : 0; hostSiblings !== (resolvedAlignToTop ? -1 : children2.length); ) {
+        var child = children2[hostSiblings];
+        6 === child.tag ? (child = getInstanceFromHostFiber(child), scrollTextNodeIntoView(child, resolvedAlignToTop)) : getInstanceFromHostFiber(child).scrollIntoView(alignToTop);
+        hostSiblings += resolvedAlignToTop ? -1 : 1;
+      }
+    };
+    function addFragmentHandleToFiber(child, fragmentInstance) {
+      child = getInstanceFromHostFiber(child);
+      addFragmentHandleToInstance(child, fragmentInstance);
+      return false;
+    }
+    function addFragmentHandleToInstance(instance, fragmentInstance) {
+      null == instance.reactFragments && (instance.reactFragments = /* @__PURE__ */ new Set());
+      instance.reactFragments.add(fragmentInstance);
+    }
+    function commitNewChildToFragmentInstance(childInstance, fragmentInstance) {
+      var eventListeners = fragmentInstance._eventListeners;
+      if (null !== eventListeners)
+        for (var i$jscomp$0 = 0; i$jscomp$0 < eventListeners.length; i$jscomp$0++) {
+          var _eventListeners$i3 = eventListeners[i$jscomp$0];
+          childInstance.addEventListener(
+            _eventListeners$i3.type,
+            _eventListeners$i3.attachedListener,
+            getAttachOptions(_eventListeners$i3.optionsOrUseCapture)
+          );
+        }
+      3 !== childInstance.nodeType && (eventListeners = fragmentInstance._observers, null !== eventListeners && eventListeners.forEach(function(observer) {
+        for (var writeIdx = 0, i = 0; i < pendingIntersectionUnobserves.length; i++) {
+          var pending2 = pendingIntersectionUnobserves[i];
+          if (pending2.fragmentInstance !== fragmentInstance || pending2.observer !== observer || pending2.instance !== childInstance)
+            pendingIntersectionUnobserves[writeIdx++] = pending2;
+        }
+        pendingIntersectionUnobserves.length = writeIdx;
+        observer.observe(childInstance);
+      }), addFragmentHandleToInstance(childInstance, fragmentInstance));
+    }
+    function deleteChildFromFragmentInstance(childInstance, fragmentInstance) {
+      var eventListeners = fragmentInstance._eventListeners;
+      if (null !== eventListeners)
+        for (var i = 0; i < eventListeners.length; i++) {
+          var _eventListeners$i4 = eventListeners[i];
+          childInstance.removeEventListener(
+            _eventListeners$i4.type,
+            _eventListeners$i4.attachedListener,
+            getAttachOptions(_eventListeners$i4.optionsOrUseCapture)
+          );
+        }
+      3 !== childInstance.nodeType && (eventListeners = fragmentInstance._observers, null !== eventListeners && eventListeners.forEach(function(observer) {
+        "string" === typeof observer.rootMargin ? schedulePendingIntersectionUnobserve(
+          fragmentInstance,
+          observer,
+          childInstance
+        ) : observer.unobserve(childInstance);
+      }), null != childInstance.reactFragments && childInstance.reactFragments.delete(fragmentInstance));
+    }
+    function clearContainerSparingly(container) {
+      var nextNode = container.firstChild;
+      nextNode && 10 === nextNode.nodeType && (nextNode = nextNode.nextSibling);
+      for (; nextNode; ) {
+        var node = nextNode;
+        nextNode = nextNode.nextSibling;
+        switch (node.nodeName) {
+          case "HTML":
+          case "HEAD":
+          case "BODY":
+            clearContainerSparingly(node);
+            detachDeletedInstance(node);
+            continue;
+          case "SCRIPT":
+          case "STYLE":
+            continue;
+          case "LINK":
+            if ("stylesheet" === node.rel.toLowerCase()) continue;
+        }
+        container.removeChild(node);
+      }
+    }
+    function canHydrateInstance(instance, type, props, inRootOrSingleton) {
+      for (; 1 === instance.nodeType; ) {
+        var anyProps = props;
+        if (instance.nodeName.toLowerCase() !== type.toLowerCase()) {
+          if (!inRootOrSingleton && ("INPUT" !== instance.nodeName || "hidden" !== instance.type))
+            break;
+        } else if (!inRootOrSingleton)
+          if ("input" === type && "hidden" === instance.type) {
+            var name = null == anyProps.name ? null : "" + anyProps.name;
+            if ("hidden" === anyProps.type && instance.getAttribute("name") === name)
+              return instance;
+          } else return instance;
+        else if (!instance[internalHoistableMarker])
+          switch (type) {
+            case "meta":
+              if (!instance.hasAttribute("itemprop")) break;
+              return instance;
+            case "link":
+              name = instance.getAttribute("rel");
+              if ("stylesheet" === name && instance.hasAttribute("data-precedence"))
+                break;
+              else if (name !== anyProps.rel || instance.getAttribute("href") !== (null == anyProps.href || "" === anyProps.href ? null : anyProps.href) || instance.getAttribute("crossorigin") !== (null == anyProps.crossOrigin ? null : anyProps.crossOrigin) || instance.getAttribute("title") !== (null == anyProps.title ? null : anyProps.title))
+                break;
+              return instance;
+            case "style":
+              if (instance.hasAttribute("data-precedence")) break;
+              return instance;
+            case "script":
+              name = instance.getAttribute("src");
+              if ((name !== (null == anyProps.src ? null : anyProps.src) || instance.getAttribute("type") !== (null == anyProps.type ? null : anyProps.type) || instance.getAttribute("crossorigin") !== (null == anyProps.crossOrigin ? null : anyProps.crossOrigin)) && name && instance.hasAttribute("async") && !instance.hasAttribute("itemprop"))
+                break;
+              return instance;
+            default:
+              return instance;
+          }
+        instance = getNextHydratable(instance.nextSibling);
+        if (null === instance) break;
+      }
+      return null;
+    }
+    function canHydrateTextInstance(instance, text, inRootOrSingleton) {
+      if ("" === text) return null;
+      for (; 3 !== instance.nodeType; ) {
+        if ((1 !== instance.nodeType || "INPUT" !== instance.nodeName || "hidden" !== instance.type) && !inRootOrSingleton)
+          return null;
+        instance = getNextHydratable(instance.nextSibling);
+        if (null === instance) return null;
+      }
+      return instance;
+    }
+    function canHydrateHydrationBoundary(instance, inRootOrSingleton) {
+      for (; 8 !== instance.nodeType; ) {
+        if ((1 !== instance.nodeType || "INPUT" !== instance.nodeName || "hidden" !== instance.type) && !inRootOrSingleton)
+          return null;
+        instance = getNextHydratable(instance.nextSibling);
+        if (null === instance) return null;
+      }
+      return instance;
+    }
+    function isSuspenseInstancePending(instance) {
+      return "$?" === instance.data || "$~" === instance.data;
+    }
+    function isSuspenseInstanceFallback(instance) {
+      return "$!" === instance.data || "$?" === instance.data && "loading" !== instance.ownerDocument.readyState;
+    }
+    function registerSuspenseInstanceRetry(instance, callback) {
+      var ownerDocument = instance.ownerDocument;
+      if ("$~" === instance.data) instance._reactRetry = callback;
+      else if ("$?" !== instance.data || "loading" !== ownerDocument.readyState)
+        callback();
+      else {
+        var listener = function() {
+          callback();
+          ownerDocument.removeEventListener("DOMContentLoaded", listener);
+        };
+        ownerDocument.addEventListener("DOMContentLoaded", listener);
+        instance._reactRetry = listener;
+      }
+    }
+    function getNextHydratable(node) {
+      for (; null != node; node = node.nextSibling) {
+        var nodeType = node.nodeType;
+        if (1 === nodeType || 3 === nodeType) break;
+        if (8 === nodeType) {
+          nodeType = node.data;
+          if ("$" === nodeType || "$!" === nodeType || "$?" === nodeType || "$~" === nodeType || "&" === nodeType || "F!" === nodeType || "F" === nodeType)
+            break;
+          if ("/$" === nodeType || "/&" === nodeType) return null;
+        }
+      }
+      return node;
+    }
+    var previousHydratableOnEnteringScopedSingleton = null;
+    function getNextHydratableInstanceAfterHydrationBoundary(hydrationInstance) {
+      hydrationInstance = hydrationInstance.nextSibling;
+      for (var depth = 0; hydrationInstance; ) {
+        if (8 === hydrationInstance.nodeType) {
+          var data = hydrationInstance.data;
+          if ("/$" === data || "/&" === data) {
+            if (0 === depth)
+              return getNextHydratable(hydrationInstance.nextSibling);
+            depth--;
+          } else
+            "$" !== data && "$!" !== data && "$?" !== data && "$~" !== data && "&" !== data || depth++;
+        }
+        hydrationInstance = hydrationInstance.nextSibling;
+      }
+      return null;
+    }
+    function getParentHydrationBoundary(targetInstance) {
+      targetInstance = targetInstance.previousSibling;
+      for (var depth = 0; targetInstance; ) {
+        if (8 === targetInstance.nodeType) {
+          var data = targetInstance.data;
+          if ("$" === data || "$!" === data || "$?" === data || "$~" === data || "&" === data) {
+            if (0 === depth) return targetInstance;
+            depth--;
+          } else "/$" !== data && "/&" !== data || depth++;
+        }
+        targetInstance = targetInstance.previousSibling;
+      }
+      return null;
+    }
+    function setFocusIfFocusable(node, focusOptions) {
+      function handleFocus() {
+        didFocus = true;
+      }
+      if (node.ownerDocument.activeElement === node) return true;
+      var didFocus = false;
+      try {
+        node.ownerDocument.addEventListener("focus", handleFocus, true), (node.focus || HTMLElement.prototype.focus).call(node, focusOptions);
+      } finally {
+        node.ownerDocument.removeEventListener("focus", handleFocus, true);
+      }
+      return didFocus;
+    }
+    function requestPostPaintCallback(callback) {
+      localRequestAnimationFrame(function() {
+        localRequestAnimationFrame(function(time) {
+          return callback(time);
+        });
+      });
+    }
+    function resolveSingletonInstance(type, props, rootContainerInstance) {
+      props = getOwnerDocumentFromRootContainer(rootContainerInstance);
+      switch (type) {
+        case "html":
+          type = props.documentElement;
+          if (!type) throw Error(formatProdErrorMessage(452));
+          return type;
+        case "head":
+          type = props.head;
+          if (!type) throw Error(formatProdErrorMessage(453));
+          return type;
+        case "body":
+          type = props.body;
+          if (!type) throw Error(formatProdErrorMessage(454));
+          return type;
+        default:
+          throw Error(formatProdErrorMessage(451));
+      }
+    }
+    function releaseSingletonInstance(instance, type, props) {
+      for (var propKey in props) {
+        var propValue = props[propKey];
+        props.hasOwnProperty(propKey) && null != propValue && setProp(instance, type, propKey, null, emptyProps, propValue);
+      }
+      null != props.dangerouslySetInnerHTML && (instance.textContent = "");
+      instance.onclick === noop$1 && (instance.onclick = null);
+      detachDeletedInstance(instance);
+    }
+    function clearSingletonPreambleContribution(instance) {
+      for (var attributes = instance.attributes; attributes.length; )
+        instance.removeAttributeNode(attributes[0]);
+      detachDeletedInstance(instance);
+    }
+    var preloadPropsMap = /* @__PURE__ */ new Map();
+    var preconnectsSet = /* @__PURE__ */ new Set();
+    function getHoistableRoot(container) {
+      if ("function" === typeof container.getRootNode) {
+        var rootNode = container.getRootNode();
+        if (9 === rootNode.nodeType || 11 === rootNode.nodeType) return rootNode;
+      }
+      return 9 === container.nodeType ? container : container.ownerDocument;
+    }
+    var previousDispatcher = ReactDOMSharedInternals.d;
+    ReactDOMSharedInternals.d = {
+      f: flushSyncWork,
+      r: requestFormReset,
+      D: prefetchDNS,
+      C: preconnect,
+      L: preload,
+      m: preloadModule,
+      X: preinitScript,
+      S: preinitStyle,
+      M: preinitModuleScript
+    };
+    function flushSyncWork() {
+      var previousWasRendering = previousDispatcher.f(), wasRendering = flushSyncWork$1();
+      return previousWasRendering || wasRendering;
+    }
+    function requestFormReset(form) {
+      var formInst = getInstanceFromNode(form);
+      null !== formInst && 5 === formInst.tag && "form" === formInst.type ? requestFormReset$1(formInst) : previousDispatcher.r(form);
+    }
+    var globalDocument = "undefined" === typeof document ? null : document;
+    function preconnectAs(rel, href, crossOrigin) {
+      var ownerDocument = globalDocument;
+      if (ownerDocument && "string" === typeof href && href) {
+        var limitedEscapedHref = escapeSelectorAttributeValueInsideDoubleQuotes(href);
+        limitedEscapedHref = 'link[rel="' + rel + '"][href="' + limitedEscapedHref + '"]';
+        "string" === typeof crossOrigin && (limitedEscapedHref += '[crossorigin="' + crossOrigin + '"]');
+        preconnectsSet.has(limitedEscapedHref) || (preconnectsSet.add(limitedEscapedHref), rel = { rel, crossOrigin, href }, null === ownerDocument.querySelector(limitedEscapedHref) && (href = ownerDocument.createElement("link"), setInitialProperties(href, "link", rel), markNodeAsHoistable(href), ownerDocument.head.appendChild(href)));
+      }
+    }
+    function prefetchDNS(href) {
+      previousDispatcher.D(href);
+      preconnectAs("dns-prefetch", href, null);
+    }
+    function preconnect(href, crossOrigin) {
+      previousDispatcher.C(href, crossOrigin);
+      preconnectAs("preconnect", href, crossOrigin);
+    }
+    function preload(href, as, options2) {
+      previousDispatcher.L(href, as, options2);
+      var ownerDocument = globalDocument;
+      if (ownerDocument && href && as) {
+        var preloadSelector = 'link[rel="preload"][as="' + escapeSelectorAttributeValueInsideDoubleQuotes(as) + '"]';
+        "image" === as ? options2 && options2.imageSrcSet ? (preloadSelector += '[imagesrcset="' + escapeSelectorAttributeValueInsideDoubleQuotes(
+          options2.imageSrcSet
+        ) + '"]', "string" === typeof options2.imageSizes && (preloadSelector += '[imagesizes="' + escapeSelectorAttributeValueInsideDoubleQuotes(
+          options2.imageSizes
+        ) + '"]')) : preloadSelector += '[href="' + escapeSelectorAttributeValueInsideDoubleQuotes(href) + '"]' : preloadSelector += '[href="' + escapeSelectorAttributeValueInsideDoubleQuotes(href) + '"]';
+        var key = preloadSelector;
+        switch (as) {
+          case "style":
+            key = getStyleKey(href);
+            break;
+          case "script":
+            key = getScriptKey(href);
+        }
+        if (!(preloadPropsMap.has(key) || (href = assign(
+          {
+            rel: "preload",
+            href: "image" === as && options2 && options2.imageSrcSet ? void 0 : href,
+            as
+          },
+          options2
+        ), preloadPropsMap.set(key, href), null !== ownerDocument.querySelector(preloadSelector) || "style" === as && ownerDocument.querySelector(getStylesheetSelectorFromKey(key)) || "script" === as && ownerDocument.querySelector(getScriptSelectorFromKey(key))))) {
+          var instance = ownerDocument.createElement("link");
+          setInitialProperties(instance, "link", href);
+          "style" === as && (instance[internalLoadPendingKey] = true, instance.onload = instance.onerror = function() {
+            clearPendingLoadOnNode(instance);
+          });
+          markNodeAsHoistable(instance);
+          ownerDocument.head.appendChild(instance);
+        }
+      }
+    }
+    function preloadModule(href, options2) {
+      previousDispatcher.m(href, options2);
+      var ownerDocument = globalDocument;
+      if (ownerDocument && href) {
+        var as = options2 && "string" === typeof options2.as ? options2.as : "script", preloadSelector = 'link[rel="modulepreload"][as="' + escapeSelectorAttributeValueInsideDoubleQuotes(as) + '"][href="' + escapeSelectorAttributeValueInsideDoubleQuotes(href) + '"]', key = preloadSelector;
+        switch (as) {
+          case "audioworklet":
+          case "paintworklet":
+          case "serviceworker":
+          case "sharedworker":
+          case "worker":
+          case "script":
+            key = getScriptKey(href);
+        }
+        if (!preloadPropsMap.has(key) && (href = assign({ rel: "modulepreload", href }, options2), preloadPropsMap.set(key, href), null === ownerDocument.querySelector(preloadSelector))) {
+          switch (as) {
+            case "audioworklet":
+            case "paintworklet":
+            case "serviceworker":
+            case "sharedworker":
+            case "worker":
+            case "script":
+              if (ownerDocument.querySelector(getScriptSelectorFromKey(key)))
+                return;
+          }
+          as = ownerDocument.createElement("link");
+          setInitialProperties(as, "link", href);
+          markNodeAsHoistable(as);
+          ownerDocument.head.appendChild(as);
+        }
+      }
+    }
+    function preinitStyle(href, precedence, options2) {
+      previousDispatcher.S(href, precedence, options2);
+      var ownerDocument = globalDocument;
+      if (ownerDocument && href) {
+        var styles = getResourcesFromRoot(ownerDocument).hoistableStyles, key = getStyleKey(href);
+        precedence = precedence || "default";
+        var resource = styles.get(key);
+        if (!resource) {
+          var state = { loading: 0, preload: null };
+          if (resource = ownerDocument.querySelector(
+            getStylesheetSelectorFromKey(key)
+          ))
+            state.loading = 5;
+          else {
+            href = assign(
+              { rel: "stylesheet", href, "data-precedence": precedence },
+              options2
+            );
+            (options2 = preloadPropsMap.get(key)) && adoptPreloadPropsForStylesheet(href, options2);
+            var link2 = resource = ownerDocument.createElement("link");
+            markNodeAsHoistable(link2);
+            setInitialProperties(link2, "link", href);
+            link2._p = new Promise(function(resolve, reject) {
+              link2.onload = resolve;
+              link2.onerror = reject;
+            });
+            link2.addEventListener("load", function() {
+              state.loading |= 1;
+            });
+            link2.addEventListener("error", function() {
+              state.loading |= 2;
+            });
+            state.loading |= 4;
+            insertStylesheet(resource, precedence, ownerDocument);
+          }
+          resource = {
+            type: "stylesheet",
+            instance: resource,
+            count: 1,
+            state
+          };
+          styles.set(key, resource);
+        }
+      }
+    }
+    function preinitScript(src, options2) {
+      previousDispatcher.X(src, options2);
+      var ownerDocument = globalDocument;
+      if (ownerDocument && src) {
+        var scripts = getResourcesFromRoot(ownerDocument).hoistableScripts, key = getScriptKey(src), resource = scripts.get(key);
+        resource || (resource = ownerDocument.querySelector(getScriptSelectorFromKey(key)), resource || (src = assign({ src, async: true }, options2), (options2 = preloadPropsMap.get(key)) && adoptPreloadPropsForScript(src, options2), resource = ownerDocument.createElement("script"), markNodeAsHoistable(resource), setInitialProperties(resource, "link", src), ownerDocument.head.appendChild(resource)), resource = {
+          type: "script",
+          instance: resource,
+          count: 1,
+          state: null
+        }, scripts.set(key, resource));
+      }
+    }
+    function preinitModuleScript(src, options2) {
+      previousDispatcher.M(src, options2);
+      var ownerDocument = globalDocument;
+      if (ownerDocument && src) {
+        var scripts = getResourcesFromRoot(ownerDocument).hoistableScripts, key = getScriptKey(src), resource = scripts.get(key);
+        resource || (resource = ownerDocument.querySelector(getScriptSelectorFromKey(key)), resource || (src = assign({ src, async: true, type: "module" }, options2), (options2 = preloadPropsMap.get(key)) && adoptPreloadPropsForScript(src, options2), resource = ownerDocument.createElement("script"), markNodeAsHoistable(resource), setInitialProperties(resource, "link", src), ownerDocument.head.appendChild(resource)), resource = {
+          type: "script",
+          instance: resource,
+          count: 1,
+          state: null
+        }, scripts.set(key, resource));
+      }
+    }
+    function getResource(type, currentProps, pendingProps, currentResource) {
+      var JSCompiler_inline_result = (JSCompiler_inline_result = rootInstanceStackCursor.current) ? getHoistableRoot(JSCompiler_inline_result) : null;
+      if (!JSCompiler_inline_result) throw Error(formatProdErrorMessage(446));
+      switch (type) {
+        case "meta":
+        case "title":
+          return null;
+        case "style":
+          return "string" === typeof pendingProps.precedence && "string" === typeof pendingProps.href ? (pendingProps = getStyleKey(pendingProps.href), currentProps = getResourcesFromRoot(
+            JSCompiler_inline_result
+          ).hoistableStyles, currentResource = currentProps.get(pendingProps), currentResource || (currentResource = {
+            type: "style",
+            instance: null,
+            count: 0,
+            state: null
+          }, currentProps.set(pendingProps, currentResource)), currentResource) : { type: "void", instance: null, count: 0, state: null };
+        case "link":
+          if ("stylesheet" === pendingProps.rel && "string" === typeof pendingProps.href && "string" === typeof pendingProps.precedence) {
+            type = getStyleKey(pendingProps.href);
+            var styles$268 = getResourcesFromRoot(
+              JSCompiler_inline_result
+            ).hoistableStyles, resource$269 = styles$268.get(type);
+            resource$269 || (JSCompiler_inline_result = JSCompiler_inline_result.ownerDocument || JSCompiler_inline_result, resource$269 = {
+              type: "stylesheet",
+              instance: null,
+              count: 0,
+              state: { loading: 0, preload: null }
+            }, styles$268.set(type, resource$269), (styles$268 = JSCompiler_inline_result.querySelector(
+              getStylesheetSelectorFromKey(type)
+            )) ? styles$268._p || (resource$269.instance = styles$268, resource$269.state.loading = 5) : (styles$268 = preloadPropsMap.get(type), styles$268 || (styles$268 = {
+              rel: "preload",
+              as: "style",
+              href: pendingProps.href,
+              crossOrigin: pendingProps.crossOrigin,
+              integrity: pendingProps.integrity,
+              media: pendingProps.media,
+              hrefLang: pendingProps.hrefLang,
+              referrerPolicy: pendingProps.referrerPolicy
+            }, preloadPropsMap.set(type, styles$268)), preloadStylesheet(
+              JSCompiler_inline_result,
+              type,
+              styles$268,
+              resource$269.state
+            )));
+            if (currentProps && null === currentResource)
+              throw Error(formatProdErrorMessage(528, ""));
+            return resource$269;
+          }
+          if (currentProps && null !== currentResource)
+            throw Error(formatProdErrorMessage(529, ""));
+          return null;
+        case "script":
+          return currentProps = pendingProps.async, pendingProps = pendingProps.src, "string" === typeof pendingProps && currentProps && "function" !== typeof currentProps && "symbol" !== typeof currentProps ? (pendingProps = getScriptKey(pendingProps), currentProps = getResourcesFromRoot(
+            JSCompiler_inline_result
+          ).hoistableScripts, currentResource = currentProps.get(pendingProps), currentResource || (currentResource = {
+            type: "script",
+            instance: null,
+            count: 0,
+            state: null
+          }, currentProps.set(pendingProps, currentResource)), currentResource) : { type: "void", instance: null, count: 0, state: null };
+        default:
+          throw Error(formatProdErrorMessage(444, type));
+      }
+    }
+    function getStyleKey(href) {
+      return 'href="' + escapeSelectorAttributeValueInsideDoubleQuotes(href) + '"';
+    }
+    function getStylesheetSelectorFromKey(key) {
+      return 'link[rel="stylesheet"][' + key + "]";
+    }
+    function stylesheetPropsFromRawProps(rawProps) {
+      return assign({}, rawProps, {
+        "data-precedence": rawProps.precedence,
+        precedence: null
+      });
+    }
+    function preloadStylesheet(ownerDocument, key, preloadProps, state) {
+      if (key = ownerDocument.querySelector(
+        'link[rel="preload"][as="style"][' + key + "]"
+      )) {
+        if (true !== key[internalLoadPendingKey]) {
+          state.loading = 1;
+          return;
+        }
+      } else
+        key = ownerDocument.createElement("link"), key[internalLoadPendingKey] = true, key.onload = key.onerror = clearPendingLoadOnNode.bind(null, key), setInitialProperties(key, "link", preloadProps), markNodeAsHoistable(key), ownerDocument.head.appendChild(key);
+      state.preload = key;
+      key.addEventListener("load", function() {
+        return state.loading |= 1;
+      });
+      key.addEventListener("error", function() {
+        return state.loading |= 2;
+      });
+    }
+    function getScriptKey(src) {
+      return '[src="' + escapeSelectorAttributeValueInsideDoubleQuotes(src) + '"]';
+    }
+    function getScriptSelectorFromKey(key) {
+      return "script[async]" + key;
+    }
+    function acquireResource(hoistableRoot, resource, props) {
+      resource.count++;
+      if (null === resource.instance)
+        switch (resource.type) {
+          case "style":
+            var instance = hoistableRoot.querySelector(
+              'style[data-href~="' + escapeSelectorAttributeValueInsideDoubleQuotes(props.href) + '"]'
+            );
+            if (instance)
+              return resource.instance = instance, markNodeAsHoistable(instance), instance;
+            var styleProps = assign({}, props, {
+              "data-href": props.href,
+              "data-precedence": props.precedence,
+              href: null,
+              precedence: null
+            });
+            instance = (hoistableRoot.ownerDocument || hoistableRoot).createElement(
+              "style"
+            );
+            markNodeAsHoistable(instance);
+            setInitialProperties(instance, "style", styleProps);
+            insertStylesheet(instance, props.precedence, hoistableRoot);
+            return resource.instance = instance;
+          case "stylesheet":
+            styleProps = getStyleKey(props.href);
+            var instance$274 = hoistableRoot.querySelector(
+              getStylesheetSelectorFromKey(styleProps)
+            );
+            if (instance$274)
+              return resource.state.loading |= 4, resource.instance = instance$274, markNodeAsHoistable(instance$274), instance$274;
+            instance = stylesheetPropsFromRawProps(props);
+            (styleProps = preloadPropsMap.get(styleProps)) && adoptPreloadPropsForStylesheet(instance, styleProps);
+            instance$274 = (hoistableRoot.ownerDocument || hoistableRoot).createElement("link");
+            markNodeAsHoistable(instance$274);
+            var linkInstance = instance$274;
+            linkInstance._p = new Promise(function(resolve, reject) {
+              linkInstance.onload = resolve;
+              linkInstance.onerror = reject;
+            });
+            setInitialProperties(instance$274, "link", instance);
+            resource.state.loading |= 4;
+            insertStylesheet(instance$274, props.precedence, hoistableRoot);
+            return resource.instance = instance$274;
+          case "script":
+            instance$274 = getScriptKey(props.src);
+            if (styleProps = hoistableRoot.querySelector(
+              getScriptSelectorFromKey(instance$274)
+            ))
+              return resource.instance = styleProps, markNodeAsHoistable(styleProps), styleProps;
+            instance = props;
+            if (styleProps = preloadPropsMap.get(instance$274))
+              instance = assign({}, props), adoptPreloadPropsForScript(instance, styleProps);
+            hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
+            styleProps = hoistableRoot.createElement("script");
+            markNodeAsHoistable(styleProps);
+            setInitialProperties(styleProps, "link", instance);
+            hoistableRoot.head.appendChild(styleProps);
+            return resource.instance = styleProps;
+          case "void":
+            return null;
+          default:
+            throw Error(formatProdErrorMessage(443, resource.type));
+        }
+      else
+        "stylesheet" === resource.type && 0 === (resource.state.loading & 4) && (instance = resource.instance, resource.state.loading |= 4, insertStylesheet(instance, props.precedence, hoistableRoot));
+      return resource.instance;
+    }
+    function insertStylesheet(instance, precedence, root3) {
+      for (var nodes = root3.querySelectorAll(
+        'link[rel="stylesheet"][data-precedence],style[data-precedence]'
+      ), last = nodes.length ? nodes[nodes.length - 1] : null, prior = last, i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.dataset.precedence === precedence) prior = node;
+        else if (prior !== last) break;
+      }
+      prior ? prior.parentNode.insertBefore(instance, prior.nextSibling) : (precedence = 9 === root3.nodeType ? root3.head : root3, precedence.insertBefore(instance, precedence.firstChild));
+    }
+    function adoptPreloadPropsForStylesheet(stylesheetProps, preloadProps) {
+      null == stylesheetProps.crossOrigin && (stylesheetProps.crossOrigin = preloadProps.crossOrigin);
+      null == stylesheetProps.referrerPolicy && (stylesheetProps.referrerPolicy = preloadProps.referrerPolicy);
+      null == stylesheetProps.title && (stylesheetProps.title = preloadProps.title);
+    }
+    function adoptPreloadPropsForScript(scriptProps, preloadProps) {
+      null == scriptProps.crossOrigin && (scriptProps.crossOrigin = preloadProps.crossOrigin);
+      null == scriptProps.referrerPolicy && (scriptProps.referrerPolicy = preloadProps.referrerPolicy);
+      null == scriptProps.integrity && (scriptProps.integrity = preloadProps.integrity);
+    }
+    var tagCaches = null;
+    function getHydratableHoistableCache(type, keyAttribute, ownerDocument) {
+      if (null === tagCaches) {
+        var cache2 = /* @__PURE__ */ new Map();
+        var caches = tagCaches = /* @__PURE__ */ new Map();
+        caches.set(ownerDocument, cache2);
+      } else
+        caches = tagCaches, cache2 = caches.get(ownerDocument), cache2 || (cache2 = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache2));
+      if (cache2.has(type)) return cache2;
+      cache2.set(type, null);
+      ownerDocument = ownerDocument.getElementsByTagName(type);
+      for (caches = 0; caches < ownerDocument.length; caches++) {
+        var node = ownerDocument[caches];
+        if (!(node[internalHoistableMarker] || node[internalInstanceKey] || "link" === type && "stylesheet" === node.getAttribute("rel")) && "http://www.w3.org/2000/svg" !== node.namespaceURI) {
+          var nodeKey = node.getAttribute(keyAttribute) || "";
+          nodeKey = type + nodeKey;
+          var existing = cache2.get(nodeKey);
+          existing ? existing.push(node) : cache2.set(nodeKey, [node]);
+        }
+      }
+      return cache2;
+    }
+    function mountHoistable(hoistableRoot, type, instance) {
+      hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
+      hoistableRoot.head.insertBefore(
+        instance,
+        "title" === type ? hoistableRoot.querySelector("head > title") : null
+      );
+    }
+    function isHostHoistableType(type, props, hostContext) {
+      if (1 === hostContext || null != props.itemProp) return false;
+      switch (type) {
+        case "meta":
+        case "title":
+          return true;
+        case "style":
+          if ("string" !== typeof props.precedence || "string" !== typeof props.href || "" === props.href)
+            break;
+          return true;
+        case "link":
+          if ("string" !== typeof props.rel || "string" !== typeof props.href || "" === props.href || props.onLoad || props.onError)
+            break;
+          switch (props.rel) {
+            case "stylesheet":
+              return type = props.disabled, "string" === typeof props.precedence && null == type;
+            default:
+              return true;
+          }
+        case "script":
+          if (props.async && "function" !== typeof props.async && "symbol" !== typeof props.async && !props.onLoad && !props.onError && props.src && "string" === typeof props.src)
+            return true;
+      }
+      return false;
+    }
+    function maySuspendCommit(type, props) {
+      return "img" === type && null != props.src && "" !== props.src && null == props.onLoad && "lazy" !== props.loading;
+    }
+    function preloadResource(resource) {
+      return "stylesheet" === resource.type && 0 === (resource.state.loading & 3) ? false : true;
+    }
+    function estimateImageBytes(instance) {
+      return (instance.width || 100) * (instance.height || 100) * ("number" === typeof devicePixelRatio ? devicePixelRatio : 1) * 0.25;
+    }
+    function suspendInstance(state, instance) {
+      "function" === typeof instance.decode && (state.imgCount++, instance.complete || (state.imgBytes += estimateImageBytes(instance), state.suspenseyImages.push(instance)), state = onUnsuspendImg.bind(state), instance.decode().then(state, state));
+    }
+    function suspendResource(state, hoistableRoot, resource, props) {
+      if ("stylesheet" === resource.type && ("string" !== typeof props.media || false !== matchMedia(props.media).matches) && 0 === (resource.state.loading & 4)) {
+        if (null === resource.instance) {
+          var key = getStyleKey(props.href), instance = hoistableRoot.querySelector(
+            getStylesheetSelectorFromKey(key)
+          );
+          if (instance) {
+            hoistableRoot = instance._p;
+            null !== hoistableRoot && "object" === typeof hoistableRoot && "function" === typeof hoistableRoot.then && (state.count++, state = onUnsuspend.bind(state), hoistableRoot.then(state, state));
+            resource.state.loading |= 4;
+            resource.instance = instance;
+            markNodeAsHoistable(instance);
+            return;
+          }
+          instance = hoistableRoot.ownerDocument || hoistableRoot;
+          props = stylesheetPropsFromRawProps(props);
+          (key = preloadPropsMap.get(key)) && adoptPreloadPropsForStylesheet(props, key);
+          instance = instance.createElement("link");
+          markNodeAsHoistable(instance);
+          var linkInstance = instance;
+          linkInstance._p = new Promise(function(resolve, reject) {
+            linkInstance.onload = resolve;
+            linkInstance.onerror = reject;
+          });
+          setInitialProperties(instance, "link", props);
+          resource.instance = instance;
+        }
+        null === state.stylesheets && (state.stylesheets = /* @__PURE__ */ new Map());
+        state.stylesheets.set(resource, hoistableRoot);
+        (hoistableRoot = resource.state.preload) && 0 === (resource.state.loading & 3) && (state.count++, resource = onUnsuspend.bind(state), hoistableRoot.addEventListener("load", resource), hoistableRoot.addEventListener("error", resource));
+      }
+    }
+    var estimatedBytesWithinLimit = 0;
+    function waitForCommitToBeReady(state, timeoutOffset) {
+      state.stylesheets && 0 === state.count && insertSuspendedStylesheets(state, state.stylesheets);
+      return 0 < state.count || 0 < state.imgCount ? function(commit) {
+        var stylesheetTimer = setTimeout(function() {
+          state.stylesheets && insertSuspendedStylesheets(state, state.stylesheets);
+          if (state.unsuspend) {
+            var unsuspend = state.unsuspend;
+            state.unsuspend = null;
+            unsuspend();
+          }
+        }, 6e4 + timeoutOffset);
+        0 < state.imgBytes && 0 === estimatedBytesWithinLimit && (estimatedBytesWithinLimit = 62500 * estimateBandwidth());
+        var imgTimer = setTimeout(
+          function() {
+            state.waitingForImages = false;
+            if (0 === state.count && (state.stylesheets && insertSuspendedStylesheets(state, state.stylesheets), state.unsuspend)) {
+              var unsuspend = state.unsuspend;
+              state.unsuspend = null;
+              unsuspend();
+            }
+          },
+          (state.imgBytes > estimatedBytesWithinLimit ? 50 : 800) + timeoutOffset
+        );
+        state.unsuspend = commit;
+        return function() {
+          state.unsuspend = null;
+          clearTimeout(stylesheetTimer);
+          clearTimeout(imgTimer);
+        };
+      } : null;
+    }
+    function checkIfFullyUnsuspended(state) {
+      if (0 === state.count && (0 === state.imgCount || !state.waitingForImages)) {
+        if (state.stylesheets) insertSuspendedStylesheets(state, state.stylesheets);
+        else if (state.unsuspend) {
+          var unsuspend = state.unsuspend;
+          state.unsuspend = null;
+          unsuspend();
+        }
+      }
+    }
+    function onUnsuspend() {
+      this.count--;
+      checkIfFullyUnsuspended(this);
+    }
+    function onUnsuspendImg() {
+      this.imgCount--;
+      checkIfFullyUnsuspended(this);
+    }
+    var precedencesByRoot = null;
+    function insertSuspendedStylesheets(state, resources) {
+      state.stylesheets = null;
+      null !== state.unsuspend && (state.count++, precedencesByRoot = /* @__PURE__ */ new Map(), resources.forEach(insertStylesheetIntoRoot, state), precedencesByRoot = null, onUnsuspend.call(state));
+    }
+    function insertStylesheetIntoRoot(root3, resource) {
+      if (!(resource.state.loading & 4)) {
+        var precedences = precedencesByRoot.get(root3);
+        if (precedences) var last = precedences.get(null);
+        else {
+          precedences = /* @__PURE__ */ new Map();
+          precedencesByRoot.set(root3, precedences);
+          for (var nodes = root3.querySelectorAll(
+            "link[data-precedence],style[data-precedence]"
+          ), i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            if ("LINK" === node.nodeName || "not all" !== node.getAttribute("media"))
+              precedences.set(node.dataset.precedence, node), last = node;
+          }
+          last && precedences.set(null, last);
+        }
+        nodes = resource.instance;
+        node = nodes.getAttribute("data-precedence");
+        i = precedences.get(node) || last;
+        i === last && precedences.set(null, nodes);
+        precedences.set(node, nodes);
+        this.count++;
+        last = onUnsuspend.bind(this);
+        nodes.addEventListener("load", last);
+        nodes.addEventListener("error", last);
+        i ? i.parentNode.insertBefore(nodes, i.nextSibling) : (root3 = 9 === root3.nodeType ? root3.head : root3, root3.insertBefore(nodes, root3.firstChild));
+        resource.state.loading |= 4;
+      }
+    }
+    var HostTransitionContext = {
+      $$typeof: REACT_CONTEXT_TYPE,
+      Provider: null,
+      Consumer: null,
+      _currentValue: sharedNotPendingObject,
+      _currentValue2: sharedNotPendingObject,
+      _threadCount: 0
+    };
+    function FiberRootNode(containerInfo, tag, hydrate, identifierPrefix, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator, formState) {
+      this.tag = 1;
+      this.containerInfo = containerInfo;
+      this.pingCache = this.current = this.pendingChildren = null;
+      this.timeoutHandle = -1;
+      this.callbackNode = this.next = this.pendingContext = this.context = this.cancelPendingCommit = null;
+      this.callbackPriority = 0;
+      this.expirationTimes = createLaneMap(-1);
+      this.entangledLanes = this.shellSuspendCounter = this.errorRecoveryDisabledLanes = this.expiredLanes = this.warmLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0;
+      this.entanglements = createLaneMap(0);
+      this.hiddenUpdates = createLaneMap(null);
+      this.identifierPrefix = identifierPrefix;
+      this.onUncaughtError = onUncaughtError;
+      this.onCaughtError = onCaughtError;
+      this.onRecoverableError = onRecoverableError;
+      this.pooledCache = null;
+      this.pooledCacheLanes = 0;
+      this.formState = formState;
+      this.transitionTypes = null;
+      this.incompleteTransitions = /* @__PURE__ */ new Map();
+    }
+    function createFiberRoot(containerInfo, tag, hydrate, initialChildren, hydrationCallbacks, isStrictMode, identifierPrefix, formState, onUncaughtError, onCaughtError, onRecoverableError, onDefaultTransitionIndicator) {
+      containerInfo = new FiberRootNode(
+        containerInfo,
+        tag,
+        hydrate,
+        identifierPrefix,
+        onUncaughtError,
+        onCaughtError,
+        onRecoverableError,
+        onDefaultTransitionIndicator,
+        formState
+      );
+      tag = 1;
+      true === isStrictMode && (tag |= 24);
+      isStrictMode = createFiberImplClass(3, null, null, tag);
+      containerInfo.current = isStrictMode;
+      isStrictMode.stateNode = containerInfo;
+      tag = createCache();
+      tag.refCount++;
+      containerInfo.pooledCache = tag;
+      tag.refCount++;
+      isStrictMode.memoizedState = {
+        element: initialChildren,
+        isDehydrated: hydrate,
+        cache: tag
+      };
+      initializeUpdateQueue(isStrictMode);
+      return containerInfo;
+    }
+    function getContextForSubtree(parentComponent) {
+      if (!parentComponent) return emptyContextObject;
+      parentComponent = emptyContextObject;
+      return parentComponent;
+    }
+    function updateContainerImpl(rootFiber, lane, element, container, parentComponent, callback) {
+      parentComponent = getContextForSubtree(parentComponent);
+      null === container.context ? container.context = parentComponent : container.pendingContext = parentComponent;
+      container = createUpdate(lane);
+      container.payload = { element };
+      callback = void 0 === callback ? null : callback;
+      null !== callback && (container.callback = callback);
+      element = enqueueUpdate(rootFiber, container, lane);
+      null !== element && (scheduleUpdateOnFiber(element, rootFiber, lane), entangleTransitions(element, rootFiber, lane));
+    }
+    function markRetryLaneImpl(fiber, retryLane) {
+      fiber = fiber.memoizedState;
+      if (null !== fiber && null !== fiber.dehydrated) {
+        var a = fiber.retryLane;
+        fiber.retryLane = 0 !== a && a < retryLane ? a : retryLane;
+      }
+    }
+    function markRetryLaneIfNotHydrated(fiber, retryLane) {
+      markRetryLaneImpl(fiber, retryLane);
+      (fiber = fiber.alternate) && markRetryLaneImpl(fiber, retryLane);
+    }
+    function attemptContinuousHydration(fiber) {
+      if (13 === fiber.tag || 31 === fiber.tag) {
+        var root3 = enqueueConcurrentRenderForLane(fiber, 67108864);
+        null !== root3 && scheduleUpdateOnFiber(root3, fiber, 67108864);
+        markRetryLaneIfNotHydrated(fiber, 67108864);
+      }
+    }
+    function attemptHydrationAtCurrentPriority(fiber) {
+      if (13 === fiber.tag || 31 === fiber.tag) {
+        var lane = requestUpdateLane();
+        lane = getBumpedLaneForHydrationByLane(lane);
+        var root3 = enqueueConcurrentRenderForLane(fiber, lane);
+        null !== root3 && scheduleUpdateOnFiber(root3, fiber, lane);
+        markRetryLaneIfNotHydrated(fiber, lane);
+      }
+    }
+    var _enabled = true;
+    function dispatchDiscreteEvent(domEventName, eventSystemFlags, container, nativeEvent) {
+      var prevTransition = ReactSharedInternals.T;
+      ReactSharedInternals.T = null;
+      var previousPriority = ReactDOMSharedInternals.p;
+      try {
+        ReactDOMSharedInternals.p = 2, dispatchEvent2(domEventName, eventSystemFlags, container, nativeEvent);
+      } finally {
+        ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = prevTransition;
+      }
+    }
+    function dispatchContinuousEvent(domEventName, eventSystemFlags, container, nativeEvent) {
+      var prevTransition = ReactSharedInternals.T;
+      ReactSharedInternals.T = null;
+      var previousPriority = ReactDOMSharedInternals.p;
+      try {
+        ReactDOMSharedInternals.p = 8, dispatchEvent2(domEventName, eventSystemFlags, container, nativeEvent);
+      } finally {
+        ReactDOMSharedInternals.p = previousPriority, ReactSharedInternals.T = prevTransition;
+      }
+    }
+    function dispatchEvent2(domEventName, eventSystemFlags, targetContainer, nativeEvent) {
+      if (_enabled) {
+        var blockedOn = findInstanceBlockingEvent(nativeEvent);
+        if (null === blockedOn)
+          dispatchEventForPluginEventSystem(
+            domEventName,
+            eventSystemFlags,
+            nativeEvent,
+            return_targetInst,
+            targetContainer
+          ), clearIfContinuousEvent(domEventName, nativeEvent);
+        else if (queueIfContinuousEvent(
+          blockedOn,
+          domEventName,
+          eventSystemFlags,
+          targetContainer,
+          nativeEvent
+        ))
+          nativeEvent.stopPropagation();
+        else if (clearIfContinuousEvent(domEventName, nativeEvent), eventSystemFlags & 4 && -1 < discreteReplayableEvents.indexOf(domEventName)) {
+          for (; null !== blockedOn; ) {
+            var fiber = getInstanceFromNode(blockedOn);
+            if (null !== fiber)
+              switch (fiber.tag) {
+                case 3:
+                  fiber = fiber.stateNode;
+                  if (fiber.current.memoizedState.isDehydrated) {
+                    var lanes = getHighestPriorityLanes(fiber.pendingLanes);
+                    if (0 !== lanes) {
+                      var root3 = fiber;
+                      root3.pendingLanes |= 2;
+                      for (root3.entangledLanes |= 2; lanes; ) {
+                        var lane = 1 << 31 - clz32(lanes);
+                        root3.entanglements[1] |= lane;
+                        lanes &= ~lane;
+                      }
+                      ensureRootIsScheduled(fiber);
+                      0 === (executionContext & 6) && (workInProgressRootRenderTargetTime = now3() + 500, flushSyncWorkAcrossRoots_impl(0, false));
+                    }
+                  }
+                  break;
+                case 31:
+                case 13:
+                  root3 = enqueueConcurrentRenderForLane(fiber, 2), null !== root3 && scheduleUpdateOnFiber(root3, fiber, 2), flushSyncWork$1(), markRetryLaneIfNotHydrated(fiber, 2);
+              }
+            fiber = findInstanceBlockingEvent(nativeEvent);
+            null === fiber && dispatchEventForPluginEventSystem(
+              domEventName,
+              eventSystemFlags,
+              nativeEvent,
+              return_targetInst,
+              targetContainer
+            );
+            if (fiber === blockedOn) break;
+            blockedOn = fiber;
+          }
+          null !== blockedOn && nativeEvent.stopPropagation();
+        } else
+          dispatchEventForPluginEventSystem(
+            domEventName,
+            eventSystemFlags,
+            nativeEvent,
+            null,
+            targetContainer
+          );
+      }
+    }
+    function findInstanceBlockingEvent(nativeEvent) {
+      nativeEvent = getEventTarget(nativeEvent);
+      return findInstanceBlockingTarget(nativeEvent);
+    }
+    var return_targetInst = null;
+    function findInstanceBlockingTarget(targetNode) {
+      return_targetInst = null;
+      targetNode = getClosestInstanceFromNode(targetNode);
+      if (null !== targetNode) {
+        var nearestMounted = getNearestMountedFiber(targetNode);
+        if (null === nearestMounted) targetNode = null;
+        else {
+          var tag = nearestMounted.tag;
+          if (13 === tag) {
+            targetNode = getSuspenseInstanceFromFiber(nearestMounted);
+            if (null !== targetNode) return targetNode;
+            targetNode = null;
+          } else if (31 === tag) {
+            targetNode = getActivityInstanceFromFiber(nearestMounted);
+            if (null !== targetNode) return targetNode;
+            targetNode = null;
+          } else if (3 === tag) {
+            if (nearestMounted.stateNode.current.memoizedState.isDehydrated)
+              return 3 === nearestMounted.tag ? nearestMounted.stateNode.containerInfo : null;
+            targetNode = null;
+          } else nearestMounted !== targetNode && (targetNode = null);
+        }
+      }
+      return_targetInst = targetNode;
+      return null;
+    }
+    function getEventPriority(domEventName) {
+      switch (domEventName) {
+        case "beforetoggle":
+        case "cancel":
+        case "click":
+        case "close":
+        case "contextmenu":
+        case "copy":
+        case "cut":
+        case "auxclick":
+        case "dblclick":
+        case "dragend":
+        case "dragstart":
+        case "drop":
+        case "focusin":
+        case "focusout":
+        case "input":
+        case "invalid":
+        case "keydown":
+        case "keypress":
+        case "keyup":
+        case "mousedown":
+        case "mouseup":
+        case "paste":
+        case "pause":
+        case "play":
+        case "pointercancel":
+        case "pointerdown":
+        case "pointerup":
+        case "ratechange":
+        case "reset":
+        case "seeked":
+        case "submit":
+        case "toggle":
+        case "touchcancel":
+        case "touchend":
+        case "touchstart":
+        case "volumechange":
+        case "change":
+        case "selectionchange":
+        case "textInput":
+        case "compositionstart":
+        case "compositionend":
+        case "compositionupdate":
+        case "beforeblur":
+        case "afterblur":
+        case "beforeinput":
+        case "blur":
+        case "fullscreenchange":
+        case "fullscreenerror":
+        case "focus":
+        case "hashchange":
+        case "popstate":
+        case "select":
+        case "selectstart":
+          return 2;
+        case "drag":
+        case "dragenter":
+        case "dragexit":
+        case "dragleave":
+        case "dragover":
+        case "mousemove":
+        case "mouseout":
+        case "mouseover":
+        case "pointermove":
+        case "pointerout":
+        case "pointerover":
+        case "resize":
+        case "scroll":
+        case "touchmove":
+        case "wheel":
+        case "mouseenter":
+        case "mouseleave":
+        case "pointerenter":
+        case "pointerleave":
+          return 8;
+        case "message":
+          switch (getCurrentPriorityLevel()) {
+            case ImmediatePriority:
+              return 2;
+            case UserBlockingPriority:
+              return 8;
+            case NormalPriority$1:
+            case LowPriority:
+              return 32;
+            case IdlePriority:
+              return 268435456;
+            default:
+              return 32;
+          }
+        default:
+          return 32;
+      }
+    }
+    var hasScheduledReplayAttempt = false;
+    var queuedFocus = null;
+    var queuedDrag = null;
+    var queuedMouse = null;
+    var queuedPointers = /* @__PURE__ */ new Map();
+    var queuedPointerCaptures = /* @__PURE__ */ new Map();
+    var queuedExplicitHydrationTargets = [];
+    var discreteReplayableEvents = "mousedown mouseup touchcancel touchend touchstart auxclick dblclick pointercancel pointerdown pointerup dragend dragstart drop compositionend compositionstart keydown keypress keyup input textInput copy cut paste click change contextmenu reset".split(
+      " "
+    );
+    function clearIfContinuousEvent(domEventName, nativeEvent) {
+      switch (domEventName) {
+        case "focusin":
+        case "focusout":
+          queuedFocus = null;
+          break;
+        case "dragenter":
+        case "dragleave":
+          queuedDrag = null;
+          break;
+        case "mouseover":
+        case "mouseout":
+          queuedMouse = null;
+          break;
+        case "pointerover":
+        case "pointerout":
+          queuedPointers.delete(nativeEvent.pointerId);
+          break;
+        case "gotpointercapture":
+        case "lostpointercapture":
+          queuedPointerCaptures.delete(nativeEvent.pointerId);
+      }
+    }
+    function accumulateOrCreateContinuousQueuedReplayableEvent(existingQueuedEvent, blockedOn, domEventName, eventSystemFlags, targetContainer, nativeEvent) {
+      if (null === existingQueuedEvent || existingQueuedEvent.nativeEvent !== nativeEvent)
+        return existingQueuedEvent = {
+          blockedOn,
+          domEventName,
+          eventSystemFlags,
+          nativeEvent,
+          targetContainers: [targetContainer]
+        }, null !== blockedOn && (blockedOn = getInstanceFromNode(blockedOn), null !== blockedOn && attemptContinuousHydration(blockedOn)), existingQueuedEvent;
+      existingQueuedEvent.eventSystemFlags |= eventSystemFlags;
+      blockedOn = existingQueuedEvent.targetContainers;
+      null !== targetContainer && -1 === blockedOn.indexOf(targetContainer) && blockedOn.push(targetContainer);
+      return existingQueuedEvent;
+    }
+    function queueIfContinuousEvent(blockedOn, domEventName, eventSystemFlags, targetContainer, nativeEvent) {
+      switch (domEventName) {
+        case "focusin":
+          return queuedFocus = accumulateOrCreateContinuousQueuedReplayableEvent(
+            queuedFocus,
+            blockedOn,
+            domEventName,
+            eventSystemFlags,
+            targetContainer,
+            nativeEvent
+          ), true;
+        case "dragenter":
+          return queuedDrag = accumulateOrCreateContinuousQueuedReplayableEvent(
+            queuedDrag,
+            blockedOn,
+            domEventName,
+            eventSystemFlags,
+            targetContainer,
+            nativeEvent
+          ), true;
+        case "mouseover":
+          return queuedMouse = accumulateOrCreateContinuousQueuedReplayableEvent(
+            queuedMouse,
+            blockedOn,
+            domEventName,
+            eventSystemFlags,
+            targetContainer,
+            nativeEvent
+          ), true;
+        case "pointerover":
+          var pointerId = nativeEvent.pointerId;
+          queuedPointers.set(
+            pointerId,
+            accumulateOrCreateContinuousQueuedReplayableEvent(
+              queuedPointers.get(pointerId) || null,
+              blockedOn,
+              domEventName,
+              eventSystemFlags,
+              targetContainer,
+              nativeEvent
+            )
+          );
+          return true;
+        case "gotpointercapture":
+          return pointerId = nativeEvent.pointerId, queuedPointerCaptures.set(
+            pointerId,
+            accumulateOrCreateContinuousQueuedReplayableEvent(
+              queuedPointerCaptures.get(pointerId) || null,
+              blockedOn,
+              domEventName,
+              eventSystemFlags,
+              targetContainer,
+              nativeEvent
+            )
+          ), true;
+      }
+      return false;
+    }
+    function attemptExplicitHydrationTarget(queuedTarget) {
+      var targetInst = getClosestInstanceFromNode(queuedTarget.target);
+      if (null !== targetInst) {
+        var nearestMounted = getNearestMountedFiber(targetInst);
+        if (null !== nearestMounted) {
+          if (targetInst = nearestMounted.tag, 13 === targetInst) {
+            if (targetInst = getSuspenseInstanceFromFiber(nearestMounted), null !== targetInst) {
+              queuedTarget.blockedOn = targetInst;
+              runWithPriority(queuedTarget.priority, function() {
+                attemptHydrationAtCurrentPriority(nearestMounted);
+              });
+              return;
+            }
+          } else if (31 === targetInst) {
+            if (targetInst = getActivityInstanceFromFiber(nearestMounted), null !== targetInst) {
+              queuedTarget.blockedOn = targetInst;
+              runWithPriority(queuedTarget.priority, function() {
+                attemptHydrationAtCurrentPriority(nearestMounted);
+              });
+              return;
+            }
+          } else if (3 === targetInst && nearestMounted.stateNode.current.memoizedState.isDehydrated) {
+            queuedTarget.blockedOn = 3 === nearestMounted.tag ? nearestMounted.stateNode.containerInfo : null;
+            return;
+          }
+        }
+      }
+      queuedTarget.blockedOn = null;
+    }
+    function attemptReplayContinuousQueuedEvent(queuedEvent) {
+      if (null !== queuedEvent.blockedOn) return false;
+      for (var targetContainers = queuedEvent.targetContainers; 0 < targetContainers.length; ) {
+        var nextBlockedOn = findInstanceBlockingEvent(queuedEvent.nativeEvent);
+        if (null === nextBlockedOn) {
+          nextBlockedOn = queuedEvent.nativeEvent;
+          var nativeEventClone = new nextBlockedOn.constructor(
+            nextBlockedOn.type,
+            nextBlockedOn
+          );
+          currentReplayingEvent = nativeEventClone;
+          nextBlockedOn.target.dispatchEvent(nativeEventClone);
+          currentReplayingEvent = null;
+        } else
+          return targetContainers = getInstanceFromNode(nextBlockedOn), null !== targetContainers && attemptContinuousHydration(targetContainers), queuedEvent.blockedOn = nextBlockedOn, false;
+        targetContainers.shift();
+      }
+      return true;
+    }
+    function attemptReplayContinuousQueuedEventInMap(queuedEvent, key, map) {
+      attemptReplayContinuousQueuedEvent(queuedEvent) && map.delete(key);
+    }
+    function replayUnblockedEvents() {
+      hasScheduledReplayAttempt = false;
+      null !== queuedFocus && attemptReplayContinuousQueuedEvent(queuedFocus) && (queuedFocus = null);
+      null !== queuedDrag && attemptReplayContinuousQueuedEvent(queuedDrag) && (queuedDrag = null);
+      null !== queuedMouse && attemptReplayContinuousQueuedEvent(queuedMouse) && (queuedMouse = null);
+      queuedPointers.forEach(attemptReplayContinuousQueuedEventInMap);
+      queuedPointerCaptures.forEach(attemptReplayContinuousQueuedEventInMap);
+    }
+    function scheduleCallbackIfUnblocked(queuedEvent, unblocked) {
+      queuedEvent.blockedOn === unblocked && (queuedEvent.blockedOn = null, hasScheduledReplayAttempt || (hasScheduledReplayAttempt = true, Scheduler.unstable_scheduleCallback(
+        Scheduler.unstable_NormalPriority,
+        replayUnblockedEvents
+      )));
+    }
+    var lastScheduledReplayQueue = null;
+    function scheduleReplayQueueIfNeeded(formReplayingQueue) {
+      lastScheduledReplayQueue !== formReplayingQueue && (lastScheduledReplayQueue = formReplayingQueue, Scheduler.unstable_scheduleCallback(
+        Scheduler.unstable_NormalPriority,
+        function() {
+          lastScheduledReplayQueue === formReplayingQueue && (lastScheduledReplayQueue = null);
+          for (var i = 0; i < formReplayingQueue.length; i += 3) {
+            var form = formReplayingQueue[i], submitterOrAction = formReplayingQueue[i + 1], formData = formReplayingQueue[i + 2];
+            if ("function" !== typeof submitterOrAction)
+              if (null === findInstanceBlockingTarget(submitterOrAction || form))
+                continue;
+              else break;
+            var formInst = getInstanceFromNode(form);
+            null !== formInst && (formReplayingQueue.splice(i, 3), i -= 3, startHostTransition(
+              formInst,
+              {
+                pending: true,
+                data: formData,
+                method: form.method,
+                action: submitterOrAction
+              },
+              submitterOrAction,
+              formData
+            ));
+          }
+        }
+      ));
+    }
+    function retryIfBlockedOn(unblocked) {
+      function unblock(queuedEvent) {
+        return scheduleCallbackIfUnblocked(queuedEvent, unblocked);
+      }
+      null !== queuedFocus && scheduleCallbackIfUnblocked(queuedFocus, unblocked);
+      null !== queuedDrag && scheduleCallbackIfUnblocked(queuedDrag, unblocked);
+      null !== queuedMouse && scheduleCallbackIfUnblocked(queuedMouse, unblocked);
+      queuedPointers.forEach(unblock);
+      queuedPointerCaptures.forEach(unblock);
+      for (var i = 0; i < queuedExplicitHydrationTargets.length; i++) {
+        var queuedTarget = queuedExplicitHydrationTargets[i];
+        queuedTarget.blockedOn === unblocked && (queuedTarget.blockedOn = null);
+      }
+      for (; 0 < queuedExplicitHydrationTargets.length && (i = queuedExplicitHydrationTargets[0], null === i.blockedOn); )
+        attemptExplicitHydrationTarget(i), null === i.blockedOn && queuedExplicitHydrationTargets.shift();
+      i = (unblocked.ownerDocument || unblocked).$$reactFormReplay;
+      if (null != i)
+        for (queuedTarget = 0; queuedTarget < i.length; queuedTarget += 3) {
+          var form = i[queuedTarget], submitterOrAction = i[queuedTarget + 1], formProps = form[internalPropsKey] || null;
+          if ("function" === typeof submitterOrAction)
+            formProps || scheduleReplayQueueIfNeeded(i);
+          else if (formProps) {
+            var action = null;
+            if (submitterOrAction && submitterOrAction.hasAttribute("formAction"))
+              if (form = submitterOrAction, formProps = submitterOrAction[internalPropsKey] || null)
+                action = formProps.formAction;
+              else {
+                if (null !== findInstanceBlockingTarget(form)) continue;
+              }
+            else action = formProps.action;
+            "function" === typeof action ? i[queuedTarget + 1] = action : (i.splice(queuedTarget, 3), queuedTarget -= 3);
+            scheduleReplayQueueIfNeeded(i);
+          }
+        }
+    }
+    function defaultOnDefaultTransitionIndicator() {
+      function handleNavigate(event) {
+        event.canIntercept && "react-transition" === event.info && event.intercept({
+          handler: function() {
+            return new Promise(function(resolve) {
+              return pendingResolve = resolve;
+            });
+          },
+          focusReset: "manual",
+          scroll: "manual"
+        });
+      }
+      function handleNavigateComplete() {
+        null !== pendingResolve && (pendingResolve(), pendingResolve = null);
+        isCancelled || setTimeout(startFakeNavigation, 20);
+      }
+      function startFakeNavigation() {
+        if (!isCancelled && !navigation.transition) {
+          var currentEntry = navigation.currentEntry;
+          currentEntry && null != currentEntry.url && navigation.navigate(currentEntry.url, {
+            state: currentEntry.getState(),
+            info: "react-transition",
+            history: "replace"
+          });
+        }
+      }
+      if ("object" === typeof navigation) {
+        var isCancelled = false, pendingResolve = null;
+        navigation.addEventListener("navigate", handleNavigate);
+        navigation.addEventListener("navigatesuccess", handleNavigateComplete);
+        navigation.addEventListener("navigateerror", handleNavigateComplete);
+        setTimeout(startFakeNavigation, 100);
+        return function() {
+          isCancelled = true;
+          navigation.removeEventListener("navigate", handleNavigate);
+          navigation.removeEventListener("navigatesuccess", handleNavigateComplete);
+          navigation.removeEventListener("navigateerror", handleNavigateComplete);
+          null !== pendingResolve && (pendingResolve(), pendingResolve = null);
+        };
+      }
+    }
+    function ReactDOMRoot(internalRoot) {
+      this._internalRoot = internalRoot;
+    }
+    ReactDOMHydrationRoot.prototype.render = ReactDOMRoot.prototype.render = function(children2) {
+      var root3 = this._internalRoot;
+      if (null === root3) throw Error(formatProdErrorMessage(409));
+      var current = root3.current, lane = requestUpdateLane();
+      updateContainerImpl(current, lane, children2, root3, null, null);
+    };
+    ReactDOMHydrationRoot.prototype.unmount = ReactDOMRoot.prototype.unmount = function() {
+      var root3 = this._internalRoot;
+      if (null !== root3) {
+        this._internalRoot = null;
+        var container = root3.containerInfo;
+        updateContainerImpl(root3.current, 2, null, root3, null, null);
+        flushSyncWork$1();
+        container[internalContainerInstanceKey] = null;
+      }
+    };
+    function ReactDOMHydrationRoot(internalRoot) {
+      this._internalRoot = internalRoot;
+    }
+    ReactDOMHydrationRoot.prototype.unstable_scheduleHydration = function(target) {
+      if (target) {
+        var updatePriority = resolveUpdatePriority();
+        target = { blockedOn: null, target, priority: updatePriority };
+        for (var i = 0; i < queuedExplicitHydrationTargets.length && 0 !== updatePriority && updatePriority < queuedExplicitHydrationTargets[i].priority; i++) ;
+        queuedExplicitHydrationTargets.splice(i, 0, target);
+        0 === i && attemptExplicitHydrationTarget(target);
+      }
+    };
+    var isomorphicReactPackageVersion$jscomp$inline_2043 = React.version;
+    if ("19.3.1" !== isomorphicReactPackageVersion$jscomp$inline_2043)
+      throw Error(
+        formatProdErrorMessage(
+          527,
+          isomorphicReactPackageVersion$jscomp$inline_2043,
+          "19.3.1"
+        )
+      );
+    ReactDOMSharedInternals.findDOMNode = function(componentOrElement) {
+      var fiber = componentOrElement._reactInternals;
+      if (void 0 === fiber) {
+        if ("function" === typeof componentOrElement.render)
+          throw Error(formatProdErrorMessage(188));
+        componentOrElement = Object.keys(componentOrElement).join(",");
+        throw Error(formatProdErrorMessage(268, componentOrElement));
+      }
+      componentOrElement = findCurrentFiberUsingSlowPath(fiber);
+      componentOrElement = null !== componentOrElement ? findCurrentHostFiberImpl(componentOrElement) : null;
+      componentOrElement = null === componentOrElement ? null : componentOrElement.stateNode;
+      return componentOrElement;
+    };
+    var internals$jscomp$inline_2586 = {
+      bundleType: 0,
+      version: "19.3.1",
+      rendererPackageName: "react-dom",
+      currentDispatcherRef: ReactSharedInternals,
+      reconcilerVersion: "19.3.1"
+    };
+    if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
+      hook$jscomp$inline_2587 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+      if (!hook$jscomp$inline_2587.isDisabled && hook$jscomp$inline_2587.supportsFiber)
+        try {
+          rendererID = hook$jscomp$inline_2587.inject(
+            internals$jscomp$inline_2586
+          ), injectedHook = hook$jscomp$inline_2587;
+        } catch (err) {
+        }
+    }
+    var hook$jscomp$inline_2587;
+    exports.createRoot = function(container, options2) {
+      if (!isValidContainer(container)) throw Error(formatProdErrorMessage(299));
+      var isStrictMode = false, identifierPrefix = "", onUncaughtError = defaultOnUncaughtError, onCaughtError = defaultOnCaughtError, onRecoverableError = defaultOnRecoverableError;
+      null !== options2 && void 0 !== options2 && (true === options2.unstable_strictMode && (isStrictMode = true), void 0 !== options2.identifierPrefix && (identifierPrefix = options2.identifierPrefix), void 0 !== options2.onUncaughtError && (onUncaughtError = options2.onUncaughtError), void 0 !== options2.onCaughtError && (onCaughtError = options2.onCaughtError), void 0 !== options2.onRecoverableError && (onRecoverableError = options2.onRecoverableError));
+      options2 = createFiberRoot(
+        container,
+        1,
+        false,
+        null,
+        null,
+        isStrictMode,
+        identifierPrefix,
+        null,
+        onUncaughtError,
+        onCaughtError,
+        onRecoverableError,
+        defaultOnDefaultTransitionIndicator
+      );
+      container[internalContainerInstanceKey] = options2.current;
+      listenToAllSupportedEvents(container);
+      return new ReactDOMRoot(options2);
+    };
+    exports.hydrateRoot = function(container, initialChildren, options2) {
+      if (!isValidContainer(container)) throw Error(formatProdErrorMessage(299));
+      var isStrictMode = false, identifierPrefix = "", onUncaughtError = defaultOnUncaughtError, onCaughtError = defaultOnCaughtError, onRecoverableError = defaultOnRecoverableError, formState = null;
+      null !== options2 && void 0 !== options2 && (true === options2.unstable_strictMode && (isStrictMode = true), void 0 !== options2.identifierPrefix && (identifierPrefix = options2.identifierPrefix), void 0 !== options2.onUncaughtError && (onUncaughtError = options2.onUncaughtError), void 0 !== options2.onCaughtError && (onCaughtError = options2.onCaughtError), void 0 !== options2.onRecoverableError && (onRecoverableError = options2.onRecoverableError), void 0 !== options2.formState && (formState = options2.formState));
+      initialChildren = createFiberRoot(
+        container,
+        1,
+        true,
+        initialChildren,
+        null != options2 ? options2 : null,
+        isStrictMode,
+        identifierPrefix,
+        formState,
+        onUncaughtError,
+        onCaughtError,
+        onRecoverableError,
+        defaultOnDefaultTransitionIndicator
+      );
+      initialChildren.context = getContextForSubtree(null);
+      options2 = initialChildren.current;
+      isStrictMode = requestUpdateLane();
+      isStrictMode = getBumpedLaneForHydrationByLane(isStrictMode);
+      identifierPrefix = createUpdate(isStrictMode);
+      identifierPrefix.callback = null;
+      enqueueUpdate(options2, identifierPrefix, isStrictMode);
+      options2 = isStrictMode;
+      initialChildren.current.lanes = options2;
+      markRootUpdated$1(initialChildren, options2);
+      ensureRootIsScheduled(initialChildren);
+      container[internalContainerInstanceKey] = initialChildren.current;
+      listenToAllSupportedEvents(container);
+      return new ReactDOMHydrationRoot(initialChildren);
+    };
+    exports.version = "19.3.1";
+  }
+});
+
+// node_modules/react-dom/client.js
+var require_client = __commonJS({
+  "node_modules/react-dom/client.js"(exports, module) {
+    "use strict";
+    function checkDCE() {
+      if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") {
+        return;
+      }
+      if (false) {
+        throw new Error("^_^");
+      }
+      try {
+        __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    if (true) {
+      checkDCE();
+      module.exports = require_react_dom_client_production();
+    } else {
+      module.exports = null;
+    }
   }
 });
 
@@ -131,13 +14004,13 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState13 = React.useState;
-    var useEffect12 = React.useEffect;
-    var useLayoutEffect3 = React.useLayoutEffect;
+    var useState25 = React.useState;
+    var useEffect21 = React.useEffect;
+    var useLayoutEffect5 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe, getSnapshot) {
-      var value2 = getSnapshot(), _useState = useState13({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
-      useLayoutEffect3(
+      var value2 = getSnapshot(), _useState = useState25({ inst: { value: value2, getSnapshot } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+      useLayoutEffect5(
         function() {
           inst.value = value2;
           inst.getSnapshot = getSnapshot;
@@ -145,7 +14018,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe, value2, getSnapshot]
       );
-      useEffect12(
+      useEffect21(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe(function() {
@@ -207,12 +14080,12 @@ var require_with_selector_production = __commonJS({
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useSyncExternalStore = shim.useSyncExternalStore;
-    var useRef7 = React.useRef;
-    var useEffect12 = React.useEffect;
+    var useRef14 = React.useRef;
+    var useEffect21 = React.useEffect;
     var useMemo7 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
-      var instRef = useRef7(null);
+      var instRef = useRef14(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
         instRef.current = inst;
@@ -252,7 +14125,7 @@ var require_with_selector_production = __commonJS({
         [getSnapshot, getServerSnapshot, selector2, isEqual]
       );
       var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-      useEffect12(
+      useEffect21(
         function() {
           inst.hasValue = true;
           inst.value = value2;
@@ -576,11 +14449,11 @@ var require_graph = __commonJS({
       neighbors(v) {
         var preds = this.predecessors(v);
         if (preds) {
-          const union = new Set(preds);
+          const union2 = new Set(preds);
           for (var succ of this.successors(v)) {
-            union.add(succ);
+            union2.add(succ);
           }
-          return Array.from(union.values());
+          return Array.from(union2.values());
         }
       }
       isLeaf(v) {
@@ -1356,7 +15229,7 @@ var require_dfs = __commonJS({
       if (!Array.isArray(vs)) {
         vs = [vs];
       }
-      var navigation = g.isDirected() ? (v) => g.successors(v) : (v) => g.neighbors(v);
+      var navigation2 = g.isDirected() ? (v) => g.successors(v) : (v) => g.neighbors(v);
       var orderFunc = order === "post" ? postOrderDfs : preOrderDfs;
       var acc = [];
       var visited = {};
@@ -1364,11 +15237,11 @@ var require_dfs = __commonJS({
         if (!g.hasNode(v)) {
           throw new Error("Graph does not have node: " + v);
         }
-        orderFunc(v, navigation, visited, acc);
+        orderFunc(v, navigation2, visited, acc);
       });
       return acc;
     }
-    function postOrderDfs(v, navigation, visited, acc) {
+    function postOrderDfs(v, navigation2, visited, acc) {
       var stack = [[v, false]];
       while (stack.length > 0) {
         var curr = stack.pop();
@@ -1378,19 +15251,19 @@ var require_dfs = __commonJS({
           if (!Object.hasOwn(visited, curr[0])) {
             visited[curr[0]] = true;
             stack.push([curr[0], true]);
-            forEachRight(navigation(curr[0]), (w) => stack.push([w, false]));
+            forEachRight(navigation2(curr[0]), (w) => stack.push([w, false]));
           }
         }
       }
     }
-    function preOrderDfs(v, navigation, visited, acc) {
+    function preOrderDfs(v, navigation2, visited, acc) {
       var stack = [v];
       while (stack.length > 0) {
         var curr = stack.pop();
         if (!Object.hasOwn(visited, curr)) {
           visited[curr] = true;
           acc.push(curr);
-          forEachRight(navigation(curr), (w) => stack.push(w));
+          forEachRight(navigation2(curr), (w) => stack.push(w));
         }
       }
     }
@@ -3777,11 +17650,8 @@ var require_dagre = __commonJS({
 });
 
 // src/ui/main.tsx
-var import_react32 = __toESM(require_react(), 1);
+var import_react45 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
-
-// src/ui/App.tsx
-var import_react31 = __toESM(require_react(), 1);
 
 // node_modules/@xyflow/react/dist/esm/index.js
 var import_jsx_runtime = __toESM(require_jsx_runtime());
@@ -12531,26 +26401,6 @@ function EdgeLabelRenderer({ children: children2 }) {
   }
   return (0, import_react_dom.createPortal)(children2, edgeLabelRenderer);
 }
-var selector$4 = (options) => (s) => {
-  if (!options.includeHiddenNodes) {
-    return s.nodesInitialized;
-  }
-  if (s.nodeLookup.size === 0) {
-    return false;
-  }
-  for (const [, { internals }] of s.nodeLookup) {
-    if (internals.handleBounds === void 0 || !nodeHasDimensions(internals.userNode)) {
-      return false;
-    }
-  }
-  return true;
-};
-function useNodesInitialized(options = {
-  includeHiddenNodes: false
-}) {
-  const initialized = useStore(selector$4(options));
-  return initialized;
-}
 var error014 = errorMessages["error014"]();
 function LinePattern({ dimensions, lineWidth, variant, className }) {
   return (0, import_jsx_runtime.jsx)("path", { strokeWidth: lineWidth, d: `M${dimensions[0] / 2} 0 V${dimensions[1]} M0 ${dimensions[1] / 2} H${dimensions[0]}`, className: cc(["react-flow__background-pattern", variant, className]) });
@@ -13003,7 +26853,7 @@ function NodeResizer({ nodeId, isVisible = true, handleClassName, handleStyle, l
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_react17 = __toESM(require_react(), 1);
+var import_react18 = __toESM(require_react(), 1);
 
 // src/ui/actions/entity-actions.ts
 function actionsFor(entity, state, viewOnly = false) {
@@ -13077,11 +26927,36 @@ function taskActions(task, state, make) {
 }
 
 // src/ui/actions/use-action-runner.tsx
+var import_react4 = __toESM(require_react(), 1);
+
+// src/ui/lazy.tsx
 var import_react3 = __toESM(require_react(), 1);
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+function lazyNamed(load, name) {
+  const Inner = (0, import_react3.lazy)(async () => ({ default: (await load())[name] }));
+  function Lazy(props) {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_react3.Suspense, { fallback: null, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Inner, { ...props }) });
+  }
+  Lazy.displayName = `Lazy(${name})`;
+  return Lazy;
+}
+var dialogs = () => import("./chunks/ActionDialogs-RO6GTPL7.js");
+var RetryDialog = lazyNamed(dialogs, "RetryDialog");
+var TaskDialog = lazyNamed(dialogs, "TaskDialog");
+var LaunchDialog = lazyNamed(dialogs, "LaunchDialog");
+var MessageDialog = lazyNamed(dialogs, "MessageDialog");
+var GateDialog = lazyNamed(dialogs, "GateDialog");
+var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-7UCSMS7T.js"), "LabelsDialog");
+var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-VBEKGC6K.js"), "ProjectsDialog");
+var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-72RFHVFK.js"), "LaunchRunDialog");
+var GitPanel = lazyNamed(() => import("./chunks/GitPanel-GA4AOAQH.js"), "GitPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-CZVSKE34.js"), "BottomPanel");
+
+// src/ui/actions/use-action-runner.tsx
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 function useActionRunner() {
   const { runCommand, openDialog, viewStore } = useApp();
-  return (0, import_react3.useCallback)(
+  return (0, import_react4.useCallback)(
     (action) => {
       if (action.disabled) return;
       const p = action.params;
@@ -13090,19 +26965,19 @@ function useActionRunner() {
           viewStore.set({ selectedId: p.id });
           return;
         case "ui.retryDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(RetryDialog, { taskId: p.taskId, runId: p.runId, mode: p.mode === "dispatch" ? "dispatch" : "retry", onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(RetryDialog, { taskId: p.taskId, runId: p.runId, mode: p.mode === "dispatch" ? "dispatch" : "retry", onClose: close }));
           return;
         case "ui.taskDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(TaskDialog, { runId: p.runId, deps: p.deps ?? [], onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TaskDialog, { runId: p.runId, deps: p.deps ?? [], onClose: close }));
           return;
         case "ui.launchDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(LaunchDialog, { workspaceId: p.workspaceId, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(LaunchDialog, { workspaceId: p.workspaceId, onClose: close }));
           return;
         case "ui.messageDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MessageDialog, { runId: p.runId, to: p.to, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(MessageDialog, { runId: p.runId, to: p.to, onClose: close }));
           return;
         case "ui.gateDialog":
-          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(GateDialog, { gateId: p.gateId, runId: p.runId, onClose: close }));
+          openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GateDialog, { gateId: p.gateId, runId: p.runId, onClose: close }));
           return;
         default: {
           const confirm = action.kind === "agent.stop" ? { title: "Stop this worker?", message: "Orca stops the worker\u2019s agent terminal and its helpers. The worktree and its files are kept.", label: "Stop worker", danger: true } : action.kind === "task.cancel" ? { title: "Cancel this task?", message: "Agent Flow stops the task\u2019s running worker, then marks the task cancelled. A later retry can reopen it.", label: "Cancel task", danger: true } : void 0;
@@ -13154,9 +27029,22 @@ function stabilize(cache2, next) {
 }
 
 // src/ui/graph/fit.ts
-var READABLE_ZOOM = 0.75;
+var READABLE_ZOOM = 1;
 var MAX_ZOOM = 1.1;
 var PAD = 24;
+function readableCluster(cards, size) {
+  let cluster = null;
+  for (const card of cards) {
+    const grown = cluster ? union(cluster, card) : card;
+    if (!cluster || grown.width * READABLE_ZOOM <= size.width - 2 * PAD && grown.height * READABLE_ZOOM <= size.height - 2 * PAD) cluster = grown;
+  }
+  return cluster;
+}
+function union(a, b) {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+}
 function planViewport(whole, focus, size) {
   const room = { width: Math.max(1, size.width - 2 * PAD), height: Math.max(1, size.height - 2 * PAD) };
   const fitZoom = (r) => Math.min(MAX_ZOOM, room.width / Math.max(1, r.width), room.height / Math.max(1, r.height));
@@ -13169,12 +27057,12 @@ function planViewport(whole, focus, size) {
 }
 
 // src/ui/edges/FlowEdge.tsx
-var import_react6 = __toESM(require_react(), 1);
+var import_react7 = __toESM(require_react(), 1);
 
 // src/ui/state/motion.ts
-var import_react4 = __toESM(require_react(), 1);
+var import_react5 = __toESM(require_react(), 1);
 var MAX_ANIMATED_EDGES = 150;
-var MotionContext = (0, import_react4.createContext)({ enabled: true, allow: () => true });
+var MotionContext = (0, import_react5.createContext)({ enabled: true, allow: () => true });
 function prefersReducedMotion() {
   try {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13201,7 +27089,7 @@ var animatedEdgeCount = (s) => {
 };
 
 // src/ui/edges/FlowEdge.tsx
-var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 var STATUS_COLOR = {
   running: "#3b82f6",
   waiting: "#06b6d4",
@@ -13215,9 +27103,9 @@ var STATUS_COLOR = {
   done: "#22c55e",
   cancelled: "#9ca3af"
 };
-var FlowEdge = (0, import_react6.memo)(function FlowEdge2(props) {
+var FlowEdge = (0, import_react7.memo)(function FlowEdge2(props) {
   const { id: id2, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, markerEnd, selected: selected2 } = props;
-  const motion = (0, import_react6.useContext)(MotionContext);
+  const motion = (0, import_react7.useContext)(MotionContext);
   const category = data?.category ?? "hierarchy";
   const status = data?.status ?? "ready";
   const [path, labelX, labelY] = category === "message" ? getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, curvature: 0.35 }) : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 14, offset: 18 });
@@ -13228,17 +27116,17 @@ var FlowEdge = (0, import_react6.memo)(function FlowEdge2(props) {
   const pathId = `af-path-${id2.replace(/[^A-Za-z0-9_-]/g, "_")}`;
   const particles = status === "running" || status === "review" || status === "testing" || category === "message" ? 3 : 1;
   const duration = category === "message" ? 1.4 : 2.2;
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("g", { className: `af-edge ${animate ? "active" : ""}`, "data-status": status, "data-category": category, children: [
-    animate || selected2 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: path, className: "glow" }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(BaseEdge, { id: pathId, path, markerEnd, className: "base", interactionWidth: 18 }),
-    dots ? Array.from({ length: particles }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { r: category === "message" ? 3.2 : 2.8, className: "particle", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("animateMotion", { dur: `${duration}s`, begin: `${i * duration / particles}s`, repeatCount: "indefinite", rotate: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("mpath", { href: `#${pathId}` }) }) }, `${data?.pulseKey ?? 0}-${i}`)) : null,
-    data?.label && (selected2 || animate) ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(EdgeLabelRenderer, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "af-edge-label", style: { transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }, children: data.label }) }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("g", { className: `af-edge ${animate ? "active" : ""}`, "data-status": status, "data-category": category, children: [
+    animate || selected2 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: path, className: "glow" }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(BaseEdge, { id: pathId, path, markerEnd, className: "base", interactionWidth: 18 }),
+    dots ? Array.from({ length: particles }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { r: category === "message" ? 3.2 : 2.8, className: "particle", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("animateMotion", { dur: `${duration}s`, begin: `${i * duration / particles}s`, repeatCount: "indefinite", rotate: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("mpath", { href: `#${pathId}` }) }) }, `${data?.pulseKey ?? 0}-${i}`)) : null,
+    data?.label && (selected2 || animate) ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(EdgeLabelRenderer, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-edge-label", style: { transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }, children: data.label }) }) : null
   ] });
 });
 var edgeTypes = { flow: FlowEdge };
 
 // src/ui/state/use-status-colors.ts
-var import_react7 = __toESM(require_react(), 1);
+var import_react8 = __toESM(require_react(), 1);
 var TOKEN = { running: "running", waiting: "waiting", ready: "ready", idle: "ready", unknown: "ready", blocked: "blocked", failed: "failed", review: "review", testing: "review", done: "done", cancelled: "cancelled" };
 function read() {
   if (typeof document === "undefined") return STATUS_COLOR;
@@ -13248,8 +27136,8 @@ function read() {
   return out;
 }
 function useStatusColors() {
-  const [colors, setColors] = (0, import_react7.useState)(read);
-  (0, import_react7.useEffect)(() => {
+  const [colors, setColors] = (0, import_react8.useState)(read);
+  (0, import_react8.useEffect)(() => {
     const media = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
     const update = () => setColors(read());
     media?.addEventListener("change", update);
@@ -13264,6 +27152,10 @@ function useStatusColors() {
 }
 
 // src/ui/state/view-store.ts
+var CLOSED_AT_FIRST = /* @__PURE__ */ new Set(["finished", "projects", "runs", "tasks", "resources"]);
+function isSectionClosed(panels, id2) {
+  return panels.closedSections?.[id2] ?? CLOSED_AT_FIRST.has(id2);
+}
 function layoutKey(view) {
   return view.groupByProject ? `${view.mode}:projects` : view.mode;
 }
@@ -13273,12 +27165,14 @@ function defaultView2(compact) {
     selectedId: null,
     collapsed: {},
     filters: { search: "", runId: "all", showFinished: true, showIdle: true, showToolCalls: false, activeOnly: true, projectKey: "all" },
-    panels: { left: !compact, right: !compact, bottom: !compact, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
+    panels: { left: !compact, right: !compact, bottom: false, leftWidth: 260, rightWidth: 380, bottomHeight: 220, closedSections: {} },
     bottomTab: "timeline",
     positions: {},
     layoutRevision: 0,
     groupByProject: true,
-    boxSizes: {}
+    boxSizes: {},
+    // One card fills Orca's side panel; a list answers "who needs me?" there.
+    compactView: compact ? "agents" : "board"
   };
 }
 var ViewStore = class {
@@ -13296,11 +27190,13 @@ var ViewStore = class {
       ...this.state,
       ...saved.mode === "hierarchy" || saved.mode === "workflow" ? { mode: saved.mode } : {},
       collapsed: saved.collapsed ?? this.state.collapsed,
-      filters: { ...this.state.filters, ...saved.filters ?? {} },
+      // Not the search: a word forgotten since yesterday would make the board look empty.
+      filters: { ...this.state.filters, ...saved.filters ?? {}, search: "" },
       panels: { ...this.state.panels, ...saved.panels ?? {} },
       positions: saved.positions ?? {},
       groupByProject: saved.groupByProject ?? this.state.groupByProject,
-      boxSizes: saved.boxSizes ?? {}
+      boxSizes: saved.boxSizes ?? {},
+      ...saved.compactView === "agents" || saved.compactView === "board" ? { compactView: saved.compactView } : {}
     };
     this.emit();
   }
@@ -13342,8 +27238,8 @@ var ViewStore = class {
     if (!this.persistence) return;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => {
-      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes } = this.state;
-      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes });
+      const { mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView } = this.state;
+      this.persistence.save({ mode, collapsed, filters, panels, positions, groupByProject, boxSizes, compactView });
     }, 600);
   }
 };
@@ -13366,375 +27262,130 @@ function localStoragePersistence(key) {
   };
 }
 
-// src/ui/graph/activity.ts
-var ACTIVE_WINDOW_MS = 15e3;
-function buildActivity(events, now3) {
-  const pairs = /* @__PURE__ */ new Map();
-  const touched = /* @__PURE__ */ new Map();
-  for (let i = events.length - 1; i >= 0; i--) {
-    const event = events[i];
-    if (now3 - event.ts > ACTIVE_WINDOW_MS || event.ts > now3 + 5e3) continue;
-    touched.set(event.entityId, Math.max(touched.get(event.entityId) ?? 0, event.seq));
-    if (event.targetId) {
-      touched.set(event.targetId, Math.max(touched.get(event.targetId) ?? 0, event.seq));
-      pairs.set(`${event.entityId}\u2192${event.targetId}`, Math.max(pairs.get(`${event.entityId}\u2192${event.targetId}`) ?? 0, event.seq));
-      pairs.set(`${event.targetId}\u2192${event.entityId}`, Math.max(pairs.get(`${event.targetId}\u2192${event.entityId}`) ?? 0, event.seq));
-    }
-  }
-  return { pairs, touched };
-}
-function pairActivity(index2, a, b) {
-  return index2.pairs.get(`${a}\u2192${b}`) ?? 0;
-}
-
-// src/ui/graph/node-data.ts
-function agentNode(agent, state, extra = {}) {
-  const kind = agent.role === "lead" ? "lead" : agent.role === "subagent" ? "subagent" : "agent";
-  const role = roleLabel(agent, state);
-  const chips = [];
-  const details = agentDetails(agent);
-  if (agent.failureCount > 0) chips.push({ label: `${agent.failureCount} failure${agent.failureCount > 1 ? "s" : ""}`, tone: "danger" });
-  const workingSubagents = agent.live || agent.role === "subagent" ? 0 : liveSubagentsOf(agent.id, state);
-  if (workingSubagents) chips.push({ label: `${workingSubagents} sub-agent${workingSubagents > 1 ? "s" : ""} working`, tone: "accent", title: "Its own reply is finished; sub-agents it started are still working" });
-  const task = agent.taskId ? state.tasks[agent.taskId] : void 0;
-  const title = kind === "lead" ? "Lead orchestrator" : kind === "subagent" ? agent.subagentType && agent.subagentType !== "general-purpose" ? agent.subagentType : "Subagent" : role ?? agent.title ?? agentKindLabel(agent.agent);
-  const subtitle = kind === "lead" ? state.runs[agent.runId ?? ""]?.objective ?? agent.description : kind === "subagent" ? agent.description ?? agent.title : distinct(title, task?.displayName, task?.title, agent.description, role ? agent.title : null) ?? agentKindLabel(agent.agent);
-  return {
-    id: agent.id,
-    type: kind,
-    position: { x: 0, y: 0 },
-    data: {
-      kind,
-      title,
-      subtitle: subtitle ?? null,
-      status: workingSubagents ? "running" : kind === "lead" ? leadStatus(agent, state) : agentStatus(agent),
-      entity: { type: "agent", id: agent.id },
-      live: agent.live,
-      chips,
-      details,
-      since: agent.startedAt,
-      until: agent.live ? null : agent.endedAt,
-      tokens: agent.tokens,
-      progress: kind === "lead" ? runProgress(agent.runId, state) : null,
-      childCount: 0,
-      collapsible: false,
-      collapsed: false,
-      // Only a real reason; the status line already says "Failed".
-      error: agent.state === "failed" && agent.outcome && !/^fail(ed|ure)?$/i.test(agent.outcome) ? agent.outcome : null,
-      highlighted: false,
-      dimmed: false,
-      agentKind: agent.agent,
-      ...extra
-    }
-  };
-}
-function taskNode(task, state, extra = {}) {
-  const kind = task.kind === "review" ? "review" : task.kind === "test" ? "test" : "task";
-  const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
-  const chips = [];
-  const details = owner ? [{ icon: "agent", text: [agentKindLabel(owner.agent), shortModel(owner.model), owner.effort].filter(Boolean).join(" \xB7 "), title: `Owner: ${owner.title ?? owner.id}${owner.model ? ` (${owner.model})` : ""}` }] : [];
-  if (owner?.branch) details.push({ icon: "branch", text: owner.branch, title: `Branch: ${owner.branch}`, mono: true });
-  if (task.kind === "merge") chips.push({ label: "merge", tone: "muted", title: "Kind inferred from the title" });
-  if (task.kind === "plan") chips.push({ label: "plan", tone: "muted", title: "Kind inferred from the title" });
-  if (task.retryCount > 0) chips.push({ label: `retry \xD7${task.retryCount}`, tone: "warning" });
-  if (task.deps.length) chips.push({ label: `${task.deps.length} dep${task.deps.length > 1 ? "s" : ""}`, tone: "muted" });
-  return {
-    id: task.id,
-    type: kind,
-    position: { x: 0, y: 0 },
-    data: {
-      kind,
-      title: task.displayName ?? task.title,
-      subtitle: task.displayName ? task.title : null,
-      status: taskStatus(task),
-      entity: { type: "task", id: task.id },
-      live: Boolean(owner?.live),
-      chips,
-      details,
-      since: owner?.startedAt ?? task.createdAt,
-      until: task.completedAt,
-      tokens: owner?.tokens ?? null,
-      progress: null,
-      childCount: 0,
-      collapsible: false,
-      collapsed: false,
-      error: task.state === "FAILED" ? task.result?.message ?? null : null,
-      highlighted: false,
-      dimmed: false,
-      taskState: task.state,
-      agentKind: owner?.agent ?? null,
-      ...extra
-    }
-  };
-}
-function worktreeNode(id2, path, worktree, status) {
-  const name = worktree?.name ?? path.split("/").filter(Boolean).pop() ?? path;
-  return {
-    id: id2,
-    type: "worktree",
-    position: { x: 0, y: 0 },
-    data: {
-      kind: "worktree",
-      title: name,
-      subtitle: worktree?.branch ?? null,
-      status,
-      entity: { type: "worktree", id: worktree?.id ?? path },
-      live: false,
-      chips: worktree?.project ? [{ label: worktree.project, tone: "muted" }] : [],
-      since: null,
-      until: null,
-      tokens: null,
-      progress: null,
-      childCount: 0,
-      collapsible: false,
-      collapsed: false,
-      error: null,
-      highlighted: false,
-      dimmed: false,
-      path
-    }
-  };
-}
-function groupNode(id2, kind, title, subtitle, status, extra = {}) {
-  return {
-    id: id2,
-    type: kind,
-    position: { x: 0, y: 0 },
-    data: {
-      kind,
-      title,
-      subtitle,
-      status,
-      entity: { type: "team", id: id2 },
-      live: false,
-      chips: [],
-      since: null,
-      until: null,
-      tokens: null,
-      progress: null,
-      childCount: 0,
-      collapsible: true,
-      collapsed: false,
-      error: null,
-      highlighted: false,
-      dimmed: false,
-      ...extra
-    }
-  };
-}
-function agentDetails(agent) {
-  const details = [];
-  const model = shortModel(agent.model);
-  if (model || agent.effort) details.push({ icon: "model", text: [model ?? agentKindLabel(agent.agent), agent.effort].filter(Boolean).join(" \xB7 "), title: [agent.model, agent.effort && `effort ${agent.effort}`].filter(Boolean).join(", ") });
-  if (agent.branch) details.push({ icon: "branch", text: agent.branch, title: `Branch: ${agent.branch}`, mono: true });
-  if (agent.account?.label) details.push({ icon: "account", text: agent.account.label, title: `Account (${agent.account.source === "session-file" ? "from session file" : agent.account.source})` });
-  return details;
-}
-function edge(source, target, category, status, activity, liveTarget, label = null) {
-  const pulse = pairActivity(activity, source, target);
-  return {
-    id: `${category}:${source}->${target}`,
-    source,
-    target,
-    type: "flow",
-    data: { category, status, active: isAnimatedStatus(status) && liveTarget || pulse > 0, pulseKey: pulse, label }
-  };
-}
-function aggregateStatus(statuses) {
-  const order = ["failed", "blocked", "running", "review", "testing", "waiting", "ready", "unknown", "idle", "cancelled", "done"];
-  for (const status of order) if (statuses.includes(status)) return status;
-  return "unknown";
-}
-function distinct(title, ...values) {
-  for (const value2 of values) if (value2 && value2.trim() && value2.trim() !== title.trim()) return value2;
-  return null;
-}
-function liveSubagentsOf(agentId, state) {
-  let count = 0;
-  for (const other of Object.values(state.agents)) if (other.role === "subagent" && other.parentId === agentId && other.live) count++;
-  return count;
-}
-function leadStatus(agent, state) {
-  const run = agent.runId ? state.runs[agent.runId] : void 0;
-  if (agent.live) return agentStatus(agent);
-  if (!run) return "unknown";
-  return run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle";
-}
-function runProgress(runId, state) {
-  if (!runId) return null;
-  const tasks = Object.values(state.tasks).filter((task) => task.runId === runId);
-  if (!tasks.length) return null;
-  return { done: tasks.filter((task) => ["DONE", "MERGED", "APPROVED", "CANCELLED"].includes(task.state)).length, total: tasks.length };
-}
-function roleLabel(agent, state) {
-  const roles = state.labels.agentRoles;
-  return agent.model && roles[agent.model] || agent.title && roles[agent.title] || agent.agent && roles[agent.agent] || null;
-}
-
-// src/ui/graph/visibility.ts
-var STANDALONE_STALE_MS = 2 * 60 * 60 * 1e3;
-var ACTIVE_STATES = /* @__PURE__ */ new Set(["working", "waiting", "blocked"]);
-function isActiveAgent(agent) {
-  return agent.live && ACTIVE_STATES.has(agent.state);
-}
-function visibleAgents(state, filters, now3) {
-  if (filters.activeOnly) return activeAgentsWithAncestors(state, filters);
-  const agents = Object.values(state.agents);
-  const superseded = new Set(agents.map((agent) => agent.retryOfDispatchId).filter((id2) => Boolean(id2)));
-  return agents.filter((agent) => {
-    if (filters.runId !== "all" && agent.runId !== filters.runId) return false;
-    if (agent.dispatchId && superseded.has(agent.dispatchId)) return false;
-    const status = agentStatus(agent);
-    if (!filters.showFinished && agent.role !== "lead" && isFinished(status) && status !== "failed") return false;
-    if (agent.role === "agent" && !agent.runId && !agent.live) {
-      if (!filters.showIdle) return false;
-      if (now3 - agent.lastSeenAt > STANDALONE_STALE_MS) return false;
-    }
-    if (agent.role === "lead" && filters.runId === "all" && !filters.showFinished) {
-      const run = state.runs[agent.runId ?? ""];
-      if (run && run.state !== "active") return false;
-    }
-    return true;
-  });
-}
-function activeAgentsWithAncestors(state, filters) {
-  const keep = /* @__PURE__ */ new Map();
-  for (const agent of Object.values(state.agents)) {
-    if (!isActiveAgent(agent) || agent.role === "lead") continue;
-    if (filters.runId !== "all" && agent.runId !== filters.runId) continue;
-    let cursor = agent;
-    while (cursor && !keep.has(cursor.id)) {
-      keep.set(cursor.id, cursor);
-      cursor = cursor.parentId ? state.agents[cursor.parentId] : void 0;
-    }
-    const lead = agent.runId ? state.agents[`lead:${agent.runId}`] : void 0;
-    if (lead) keep.set(lead.id, lead);
-  }
-  return [...keep.values()];
-}
-var ACTIVE_TASK_STATES = /* @__PURE__ */ new Set(["RUNNING", "REVIEW", "TESTING", "BLOCKED", "RETRYING"]);
-function visibleTasks(state, filters) {
-  return Object.values(state.tasks).filter((task) => {
-    if (filters.runId !== "all" && task.runId !== filters.runId) return false;
-    if (filters.activeOnly) {
-      const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
-      return ACTIVE_TASK_STATES.has(task.state) || Boolean(owner && isActiveAgent(owner));
-    }
-    if (!filters.showFinished) {
-      const status = taskStatus(task);
-      if (isFinished(status) && status !== "failed") return false;
-    }
-    return true;
-  });
-}
-function matchesSearch(search, ...values) {
-  const q = search.trim().toLowerCase();
-  if (!q) return false;
-  return values.some((value2) => value2?.toLowerCase().includes(q));
-}
-
-// src/ui/graph/build-hierarchy.ts
-var FINISHED_FOLD_THRESHOLD = 4;
-function buildHierarchy(state, view, activity, now3) {
-  const nodes = [];
-  const edges = [];
-  const agents = visibleAgents(state, view.filters, now3);
+// src/ui/graph/members.ts
+function boardMembers(state, filters, now3, { foldFinished = true, keepId = null } = {}) {
+  const finished = foldFinished ? finishedAgents(state, now3, keepId) : null;
+  const agents = visibleAgents(state, filters, now3, finished, keepId);
   const visible = new Set(agents.map((agent) => agent.id));
   const children2 = /* @__PURE__ */ new Map();
   for (const agent of agents) {
-    if (agent.role === "subagent" && agent.parentId && visible.has(agent.parentId)) push(children2, agent.parentId, agent);
+    const parent = parentNodeId(agent, state, visible);
+    if (!parent) continue;
+    const list = children2.get(parent);
+    if (list) list.push(agent);
+    else children2.set(parent, [agent]);
   }
+  return { agents, finished: finished ?? /* @__PURE__ */ new Map(), children: children2 };
+}
+function finishedMembers({ children: children2, finished }, nodeId) {
+  return (children2.get(nodeId) ?? []).filter((agent) => finished.has(agent.id) && !(agent.workflowId && agent.parentId === nodeId));
+}
+function parentNodeId(agent, state, visible) {
+  if (agent.role === "lead") return null;
+  const parentShown = agent.parentId !== null && visible.has(agent.parentId);
+  if (agent.role === "worker" && agent.runId) {
+    const lead = `lead:${agent.runId}`;
+    if (!visible.has(lead)) return null;
+    if (parentShown && agent.parentId !== lead) return agent.parentId;
+    const team = teamName(agent, state);
+    return team ? `${teamPrefix(agent.runId)}${team}` : lead;
+  }
+  if (agent.role === "subagent" && parentShown) return agent.parentId;
+  return `ws:${agent.worktreePath ?? agent.workspaceId ?? "unknown"}`;
+}
+var teamPrefix = (runId) => `team:${runId}:`;
+function teamName(agent, state) {
+  const account = agent.account;
+  if (!account) return null;
+  const labels = state.labels.accountTeams;
+  return account.accountId && labels[account.accountId] || account.label || null;
+}
+
+// src/ui/graph/build-hierarchy.ts
+function buildHierarchy(state, view, activity, now3, options = {}) {
+  const nodes = [];
+  const edges = [];
+  const members = boardMembers(state, view.filters, now3, options);
+  const { agents, finished, children: children2 } = members;
   const search = view.filters.search;
   const addAgent = (agent, parentId, parentLive = true) => {
     const kids = children2.get(agent.id) ?? [];
     const collapsed = Boolean(view.collapsed[agent.id]);
     const node = agentNode(agent, state, { childCount: kids.length, collapsible: kids.length > 0, collapsed });
-    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent);
+    decorate(node, search, agent.title, agent.description, agent.model, agent.account?.label, agent.branch, agent.agent, agentKindLabel(agent.agent), agent.subagentType);
     nodes.push(node);
-    if (parentId) edges.push(edge(parentId, agent.id, agent.role === "subagent" ? "hierarchy" : "assignment", agentStatus(agent), activity, agent.live && parentLive));
-    if (!collapsed) addSubagents(kids, agent.id, agent.live);
+    edges.push(edge(parentId, agent.id, agent.role === "subagent" ? "hierarchy" : "assignment", agentStatus(agent), activity, agent.live && parentLive));
+    if (!collapsed) addChildren(agent.id, agent.live);
   };
-  const addSubagents = (kids, parentId, parentLive) => {
+  const hiddenText = (hidden) => hidden.flatMap((agent) => [agentName(agent, state), agent.description, agent.model, agent.branch]);
+  const addChildren = (parentId, parentLive = true) => {
+    const folded = finishedMembers(members, parentId);
+    const fold = folded.length >= FINISHED_GROUP_MIN ? new Set(folded) : null;
     const runs = /* @__PURE__ */ new Map();
-    for (const kid of kids) {
-      if (kid.workflowId) push(runs, kid.workflowId, kid);
+    for (const kid of children2.get(parentId) ?? []) {
+      if (fold?.has(kid)) continue;
+      if (kid.workflowId && kid.parentId === parentId) push(runs, kid.workflowId, kid);
       else addAgent(kid, parentId, parentLive);
     }
-    for (const [workflowId, members] of runs) {
-      const groupId = `workflow:${parentId}:${workflowId}`;
-      const ordered = orderByPhase(members);
+    for (const [workflowId, run] of runs) {
+      const groupId2 = `workflow:${parentId}:${workflowId}`;
+      const ordered = orderByPhase(run);
       const live = ordered.some((member) => member.live);
-      const collapsed = isCollapsed(view, groupId, !live);
-      const group = groupNode(groupId, "team", `Workflow ${workflowId.slice(0, 8)}`, phaseSummary(ordered), aggregateStatus(ordered.map(agentStatus)), { childCount: ordered.length, collapsed, live, groupKind: "workflow" });
-      decorate(group, search, workflowId, ...ordered.map((member) => member.workflowPhase));
-      nodes.push(group);
-      edges.push(edge(parentId, groupId, "hierarchy", group.data.status, activity, live && parentLive));
-      if (!collapsed) for (const member of ordered) addAgent(member, groupId, live);
+      const collapsed2 = isCollapsed(view, groupId2, !live);
+      const group2 = groupNode(groupId2, "team", `Workflow ${workflowId.slice(0, 8)}`, phaseSummary(ordered), aggregateStatus(ordered.map(agentStatus)), { childCount: ordered.length, collapsed: collapsed2, live, groupKind: "workflow" });
+      decorate(group2, search, workflowId, ...ordered.map((member) => member.workflowPhase));
+      nodes.push(group2);
+      edges.push(edge(parentId, groupId2, "hierarchy", group2.data.status, activity, live && parentLive));
+      if (!collapsed2) for (const member of ordered) addAgent(member, groupId2, live);
     }
-  };
-  const addMembers = (members, parentId) => {
-    const finished = members.filter((m) => !m.live && (m.state === "done" || m.state === "idle"));
-    const shown2 = finished.length > FINISHED_FOLD_THRESHOLD ? members.filter((m) => !finished.includes(m)) : members;
-    for (const member of shown2) addAgent(member, parentId);
-    if (shown2.length === members.length) return;
-    const groupId = `finished:${parentId}`;
+    if (!fold) return;
+    const groupId = finishedCardId(parentId);
     const collapsed = isCollapsed(view, groupId, true);
-    const group = groupNode(groupId, "team", `Finished (${finished.length})`, "Completed workers", "done", { childCount: finished.length, collapsed, groupKind: "finished" });
+    const infos = folded.map((agent) => finished.get(agent.id));
+    const group = finishedNode(groupId, `Finished (${folded.length})`, infos, folded.map((agent) => agent.id), collapsed);
+    decorate(group, search, ...hiddenText(folded));
     nodes.push(group);
     edges.push(edge(parentId, groupId, "hierarchy", "done", activity, false));
-    if (!collapsed) for (const member of finished) addAgent(member, groupId);
+    if (!collapsed) for (const agent of folded) addAgent(agent, groupId);
   };
-  const leads = agents.filter((agent) => agent.role === "lead");
-  for (const lead of leads) {
-    const workers = agents.filter((agent) => agent.role === "worker" && agent.runId === lead.runId && (!agent.parentId || agent.parentId === lead.id || !visible.has(agent.parentId)));
+  for (const lead of agents.filter((agent) => agent.role === "lead")) {
+    const workers = agents.filter((agent) => agent.role === "worker" && agent.runId === lead.runId);
     const leadCollapsed = isCollapsed(view, lead.id, !view.filters.activeOnly && state.runs[lead.runId ?? ""]?.state !== "active" && view.filters.runId === "all");
     const leadNode = agentNode(lead, state, { childCount: workers.length, collapsible: workers.length > 0, collapsed: leadCollapsed });
     decorate(leadNode, search, lead.description, state.runs[lead.runId ?? ""]?.objective);
     nodes.push(leadNode);
     if (leadCollapsed) continue;
-    addSubagents(children2.get(lead.id) ?? [], lead.id, lead.live);
-    const teams = /* @__PURE__ */ new Map();
-    const direct = [];
-    for (const worker of workers) {
-      const team = teamName(worker, state);
-      if (team) push(teams, team, worker);
-      else direct.push(worker);
-    }
-    for (const [team, members] of teams) {
-      const teamId = `team:${lead.runId}:${team}`;
+    addChildren(lead.id, lead.live);
+    const prefix = teamPrefix(lead.runId);
+    for (const [teamId, team] of children2) {
+      if (!teamId.startsWith(prefix)) continue;
+      const name = teamId.slice(prefix.length);
       const collapsed = Boolean(view.collapsed[teamId]);
-      const teamNode = groupNode(teamId, "team", team, members[0]?.account?.label && members[0].account.label !== team ? members[0].account.label : agentKindLabel(members[0]?.agent ?? null), aggregateStatus(members.map(agentStatus)), {
-        childCount: members.length,
+      const teamNode = groupNode(teamId, "team", name, teamSummary(name, team), aggregateStatus(team.map(agentStatus)), {
+        childCount: team.length,
         collapsed,
-        live: members.some((member) => member.live)
+        live: team.some((member) => member.live)
       });
-      decorate(teamNode, search, team);
+      decorate(teamNode, search, name);
       nodes.push(teamNode);
       edges.push(edge(lead.id, teamId, "hierarchy", teamNode.data.status, activity, teamNode.data.live));
-      if (!collapsed) addMembers(members, teamId);
-    }
-    addMembers(direct, lead.id);
-    for (const worker of agents.filter((a) => a.role === "worker" && a.parentId && a.parentId !== lead.id && visible.has(a.parentId) && a.runId === lead.runId)) {
-      if (nodes.some((node) => node.id === worker.id)) continue;
-      addAgent(worker, worker.parentId);
+      if (!collapsed) addChildren(teamId);
     }
   }
-  const standalone = agents.filter((agent) => agent.role === "agent" || agent.role === "subagent" && (!agent.parentId || !visible.has(agent.parentId)) || agent.role === "worker" && !agent.runId);
-  const byWorktree = /* @__PURE__ */ new Map();
-  for (const agent of standalone) push(byWorktree, agent.worktreePath ?? agent.workspaceId ?? "unknown", agent);
-  for (const [key, members] of byWorktree) {
+  for (const [groupId, group] of children2) {
+    if (!groupId.startsWith("ws:")) continue;
+    const key = groupId.slice(3);
     const worktree = Object.values(state.worktrees).find((w) => w.path === key || w.id === key);
-    const groupId = `ws:${key}`;
-    const collapsed = Boolean(view.collapsed[groupId]);
-    const group = groupNode(groupId, "team", worktree?.name ?? (key === "unknown" ? "Unattributed agents" : key.split("/").pop() ?? key), worktree?.branch ?? "Agents outside an orchestration run", aggregateStatus(members.map(agentStatus)), {
-      childCount: members.length,
+    const collapsed = isCollapsed(view, groupId, group.every((member) => finished.has(member.id)));
+    const node = groupNode(groupId, "team", worktree?.name ?? (key === "unknown" ? "Unattributed agents" : key.split("/").pop() ?? key), worktree?.branch ?? "Agents outside an orchestration run", aggregateStatus(group.map(agentStatus)), {
+      childCount: group.length,
       collapsed,
-      live: members.some((member) => member.live),
+      live: group.some((member) => member.live),
       groupKind: "workspace"
     });
-    decorate(group, search, worktree?.name, worktree?.branch, key);
-    nodes.push(group);
-    if (!collapsed) for (const member of members) addAgent(member, groupId);
+    decorate(node, search, worktree?.name, worktree?.branch, key, ...collapsed ? hiddenText(group) : []);
+    nodes.push(node);
+    if (!collapsed) addChildren(groupId);
   }
   const shown = new Set(nodes.map((node) => node.id));
   for (const message of state.messages.slice(-80)) {
@@ -13746,11 +27397,9 @@ function buildHierarchy(state, view, activity, now3) {
   }
   return { nodes, edges };
 }
-function teamName(agent, state) {
-  const account = agent.account;
-  if (!account) return null;
-  const labels = state.labels.accountTeams;
-  return account.accountId && labels[account.accountId] || account.label || null;
+function teamSummary(team, members) {
+  const account = members[0]?.account?.label;
+  return `${members.length} agent${members.length === 1 ? "" : "s"}${account && account !== team ? ` \xB7 ${account}` : ""}`;
 }
 function orderByPhase(members) {
   const byStart = [...members].sort((a, b) => (a.startedAt ?? Infinity) - (b.startedAt ?? Infinity));
@@ -13782,11 +27431,20 @@ function push(map, key, value2) {
 }
 
 // src/ui/graph/build-workflow.ts
-var FINISHED_FOLD_THRESHOLD2 = 6;
-function buildWorkflow(state, view, activity) {
+function foldableTasks(tasks, state, now3, keepId = null) {
+  const neededBy = new Set(tasks.filter((t) => !isFinished(taskStatus(t))).flatMap((t) => [...t.deps, ...t.parentId ? [t.parentId] : []]));
+  const out = /* @__PURE__ */ new Map();
+  for (const task of tasks) {
+    if (task.id === keepId || neededBy.has(task.id)) continue;
+    const info = finishedTask(task, state.runs[task.runId], now3);
+    if (info) out.set(task, info);
+  }
+  return out;
+}
+function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepId = null } = {}) {
   const nodes = [];
   const edges = [];
-  const tasks = visibleTasks(state, view.filters);
+  const tasks = visibleTasks(state, view.filters, keepId);
   const byRun = /* @__PURE__ */ new Map();
   for (const task of tasks) {
     const list = byRun.get(task.runId);
@@ -13804,21 +27462,23 @@ function buildWorkflow(state, view, activity) {
       nodes.push(node);
     }
     if (collapsed) continue;
-    const neededBy = new Set(runTasks.filter((t) => !isFinished(taskStatus(t))).flatMap((t) => [...t.deps, ...t.parentId ? [t.parentId] : []]));
-    const foldable = runTasks.filter((t) => isFinished(taskStatus(t)) && taskStatus(t) !== "failed" && !neededBy.has(t.id));
+    const foldable = foldFinished ? foldableTasks(runTasks, state, now3, keepId) : /* @__PURE__ */ new Map();
     let shownTasks = runTasks;
-    if (foldable.length > FINISHED_FOLD_THRESHOLD2) {
-      const groupId = `finished:${leadId}`;
+    if (foldable.size >= FINISHED_GROUP_MIN) {
+      const groupId = finishedCardId(leadId);
       const groupCollapsed = isCollapsed(view, groupId, true);
-      nodes.push(groupNode(groupId, "team", `Finished tasks (${foldable.length})`, "Completed, nothing waits on them", "done", { childCount: foldable.length, collapsed: groupCollapsed, groupKind: "finished" }));
+      const folded = [...foldable.keys()];
+      const group = finishedNode(groupId, `Finished tasks (${folded.length})`, [...foldable.values()], folded.map((t) => t.id), groupCollapsed);
+      highlight(group, search, ...folded.flatMap((t) => [t.title, t.displayName]));
+      nodes.push(group);
       if (lead) edges.push(edge(leadId, groupId, "hierarchy", "done", activity, false));
-      if (groupCollapsed) shownTasks = runTasks.filter((t) => !foldable.includes(t));
+      if (groupCollapsed) shownTasks = runTasks.filter((t) => !foldable.has(t));
     }
     const ids = new Set(shownTasks.map((task) => task.id));
     for (const task of shownTasks) {
       const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
       const node = taskNode(task, state);
-      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model);
+      highlight(node, search, task.title, task.displayName, owner?.title, owner?.model, owner?.agent);
       nodes.push(node);
       const status = taskStatus(task);
       const liveOwner = Boolean(owner?.live);
@@ -13902,13 +27562,13 @@ function highlight(node, search, ...values) {
 
 // src/ui/graph/layout.ts
 var NODE_SIZE = {
-  lead: { width: 300, height: 124 },
+  lead: { width: 300, height: 152 },
   team: { width: 240, height: 84 },
-  agent: { width: 300, height: 150 },
+  agent: { width: 300, height: 168 },
   subagent: { width: 280, height: 100 },
-  task: { width: 300, height: 138 },
-  review: { width: 300, height: 138 },
-  test: { width: 300, height: 138 },
+  task: { width: 300, height: 150 },
+  review: { width: 300, height: 150 },
+  test: { width: 300, height: 150 },
   worktree: { width: 220, height: 72 },
   blocker: { width: 220, height: 80 },
   /** Project boxes are sized from their content; this is the collapsed size. */
@@ -14076,10 +27736,10 @@ function childBottoms(parentId, input, placed) {
 }
 
 // src/ui/graph/build-graph.ts
-function buildRawGraph(state, events, view, now3) {
+function buildRawGraph(state, events, view, now3, options = {}) {
   return timed("build", () => {
     const activity = buildActivity(events, now3);
-    const raw = view.mode === "hierarchy" ? buildHierarchy(state, view, activity, now3) : buildWorkflow(state, view, activity);
+    const raw = view.mode === "hierarchy" ? buildHierarchy(state, view, activity, now3, options) : buildWorkflow(state, view, activity, now3, options);
     const nodes = dedupe(raw.nodes);
     const ids = new Set(nodes.map((node) => node.id));
     const edges = dedupe(raw.edges).filter((e) => ids.has(e.source) && ids.has(e.target));
@@ -14108,23 +27768,29 @@ var COLLAPSED_BOX = { width: 340, height: BOX_HEADER + 8 };
 function assignProjects(graph, state) {
   const resolver = new ProjectResolver(state);
   const out = /* @__PURE__ */ new Map();
-  const placeOf = (node) => {
-    const e = node.data.entity;
-    const of = (agent) => ({ path: agent?.worktreePath ?? null, repoRoot: agent?.repoRoot ?? null, projectId: agent?.projectId ?? null });
-    if (e.type === "agent") {
-      const agent = state.agents[e.id];
-      if (!agent || agent.role === "lead") return void 0;
+  const recordPlace = (id2) => {
+    const of = (agent2) => ({ path: agent2?.worktreePath ?? null, repoRoot: agent2?.repoRoot ?? null, projectId: agent2?.projectId ?? null });
+    const agent = state.agents[id2];
+    if (agent) {
+      if (agent.role === "lead") return void 0;
       return agent.worktreePath || agent.projectId ? of(agent) : of(agent.parentId ? state.agents[agent.parentId] : void 0);
     }
-    if (e.type === "task") {
-      const task = state.tasks[e.id];
-      const owner = task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
-      return owner?.worktreePath || owner?.projectId ? of(owner) : void 0;
-    }
+    const task = state.tasks[id2];
+    const owner = task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
+    return owner?.worktreePath || owner?.projectId ? of(owner) : void 0;
+  };
+  const placeOf = (node) => {
+    const e = node.data.entity;
+    if (e.type === "agent" || e.type === "task") return recordPlace(e.id);
     if (node.type === "worktree") return { path: typeof node.data.path === "string" ? node.data.path : null, repoRoot: null, projectId: null };
     return void 0;
   };
   for (const node of graph.nodes) {
+    const folded = majority((node.data.foldedIds ?? []).map(recordPlace).filter((place2) => Boolean(place2)).map((place2) => resolver.resolve(place2.path, place2.repoRoot, place2.projectId)));
+    if (folded) {
+      out.set(node.id, folded);
+      continue;
+    }
     const place = placeOf(node);
     if (place !== void 0) out.set(node.id, resolver.resolve(place.path, place.repoRoot, place.projectId));
   }
@@ -14241,9 +27907,10 @@ function assembleProjectGraph(graph, assignment, layout, state) {
     const members = byBox.get(box.key) ?? [];
     const info = assignment.get(members[0]?.id ?? "");
     const kinds = [...new Set(members.map((m) => typeof m.data.agentKind === "string" ? m.data.agentKind : null).filter((k) => Boolean(k)))];
-    const taskIds = members.filter((m) => m.data.entity.type === "task").map((m) => m.data.entity.id);
+    const folded = members.flatMap((m) => m.data.foldedIds ?? []);
+    const taskIds = [.../* @__PURE__ */ new Set([...members.filter((m) => m.data.entity.type === "task").map((m) => m.data.entity.id), ...folded.filter((id2) => state.tasks[id2])])];
     const owners = taskIds.map((id2) => state.tasks[id2]?.assigneeAgentId).filter((id2) => Boolean(id2));
-    const agentIds = [.../* @__PURE__ */ new Set([...members.filter((m) => m.data.entity.type === "agent" && m.data.kind !== "lead").map((m) => m.data.entity.id), ...owners])];
+    const agentIds = [.../* @__PURE__ */ new Set([...members.filter((m) => m.data.entity.type === "agent" && m.data.kind !== "lead").map((m) => m.data.entity.id), ...folded.filter((id2) => state.agents[id2]), ...owners])];
     const liveAgents = agentIds.filter((id2) => state.agents[id2]?.live).length;
     nodes.push({
       id: boxNodeId(box.key),
@@ -14299,19 +27966,24 @@ function filterByProject(graph, assignment, projectKey) {
   const ids = new Set(nodes.map((n) => n.id));
   return { nodes, edges: graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) };
 }
+function hiddenByActive(state, view, now3, options = {}) {
+  if (!view.filters.activeOnly) return false;
+  const graph = buildRawGraph(state, [], { ...view, filters: { ...view.filters, activeOnly: false } }, now3, options);
+  return filterByProject(graph, assignProjects(graph, state), view.filters.projectKey).nodes.length > 0;
+}
 
 // src/ui/nodes/index.tsx
-var import_react13 = __toESM(require_react(), 1);
+var import_react14 = __toESM(require_react(), 1);
 
 // src/ui/nodes/NodeShell.tsx
-var import_react10 = __toESM(require_react(), 1);
+var import_react11 = __toESM(require_react(), 1);
 
 // src/ui/state/canvas-actions.ts
-var import_react8 = __toESM(require_react(), 1);
-var CanvasActionsContext = (0, import_react8.createContext)({ toggleCollapsed: () => void 0 });
+var import_react9 = __toESM(require_react(), 1);
+var CanvasActionsContext = (0, import_react9.createContext)({ toggleCollapsed: () => void 0 });
 
 // src/ui/nodes/NodeShell.tsx
-var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 var KIND_ICON = {
   lead: "crown",
   team: "users",
@@ -14324,48 +27996,48 @@ var KIND_ICON = {
   blocker: "block",
   project: "folder"
 };
-var NodeShell = (0, import_react10.memo)(function NodeShell2({ id: id2, data }) {
-  const actions = (0, import_react10.useContext)(CanvasActionsContext);
+var NodeShell = (0, import_react11.memo)(function NodeShell2({ id: id2, data }) {
+  const actions = (0, import_react11.useContext)(CanvasActionsContext);
   const vertical = data.direction !== "LR";
   const compact = data.kind === "team" || data.kind === "subagent" || data.kind === "worktree" || data.kind === "blocker";
   const tokens = formatTokens(data.tokens);
-  const agentKind = typeof data.agentKind === "string" ? data.agentKind : null;
+  const agentKind = data.agentKind ?? null;
   const showsLogo = Boolean(agentKind) && (data.kind === "agent" || data.kind === "subagent" || data.kind === "lead" || data.kind === "task" || data.kind === "review" || data.kind === "test");
   const classes = ["af-node", compact ? "compact" : "", data.live ? "live" : "", data.dimmed ? "dimmed" : "", data.highlighted ? "highlighted" : ""].filter(Boolean).join(" ");
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: classes, "data-kind": data.kind, "data-status": data.status, "aria-label": cardLabel(data), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Handle, { type: "target", position: vertical ? Position.Top : Position.Left, isConnectable: false }),
-    showsLogo ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-icon has-logo", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AgentLogo, { agent: agentKind, size: compact ? 32 : 40 }),
-      data.kind !== "agent" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "af-kind-badge", title: KIND_LABEL[data.kind], children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: KIND_ICON[data.kind], size: 11 }) }) : null
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-icon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: KIND_ICON[data.kind], size: compact ? 16 : 19 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-title", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StatusDot, { status: data.status, live: data.live }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "t", title: data.title, children: data.title })
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: classes, "data-kind": data.kind, "data-status": data.status, "aria-label": cardLabel(data), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Handle, { type: "target", position: vertical ? Position.Top : Position.Left, isConnectable: false }),
+    showsLogo ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-icon has-logo", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AgentLogo, { agent: agentKind, size: compact ? 32 : 40 }),
+      data.kind !== "agent" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-kind-badge", title: KIND_LABEL[data.kind], children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: KIND_ICON[data.kind], size: 11 }) }) : null
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-icon", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: data.groupKind === "finished" ? "check" : KIND_ICON[data.kind], size: compact ? 16 : 19 }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-title", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(StatusDot, { status: data.status, live: data.live }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "t", title: data.title, children: data.title })
       ] }),
-      data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-sub", title: data.subtitle, children: data.subtitle }) : null,
-      data.details?.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-details", children: data.details.slice(0, compact ? 1 : 3).map((d) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: `af-node-detail ${d.mono ? "mono" : ""}`, title: d.title ?? d.text, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Icon, { name: d.icon === "agent" ? "bot" : d.icon, size: 12 }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: d.text })
+      data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-sub", title: data.subtitle, children: data.subtitle }) : null,
+      data.details?.length ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-details", children: data.details.slice(0, compact ? 1 : 3).map((d) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `af-node-detail ${d.mono ? "mono" : ""}`, title: d.title ?? d.text, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: d.icon === "agent" ? "bot" : d.icon, size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: d.text })
       ] }, d.icon + d.text)) }) : null,
-      data.chips.length && !compact ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-meta", children: data.chips.slice(0, 4).map((chip) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Chip, { tone: chip.tone, title: chip.title, children: chip.label }, chip.label)) }) : null,
-      data.error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-error", title: data.error, children: data.error }) : null,
-      data.progress ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "af-node-progress", title: `${data.progress.done} of ${data.progress.total} tasks finished`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("i", { style: { width: `${Math.round(data.progress.done / Math.max(1, data.progress.total) * 100)}%` } }) }) : null,
-      !compact ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "af-node-foot", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "status", children: STATUS_LABEL[data.status] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Duration, { since: data.since, until: data.until }),
-        tokens ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { title: "Tokens (Agent Session History)", children: [
+      data.chips.length && !compact ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-meta", children: data.chips.slice(0, 4).map((chip) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Chip, { tone: chip.tone, title: chip.title, children: chip.label }, chip.label)) }) : null,
+      data.error ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-error", title: data.error, children: data.error }) : null,
+      data.progress ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-node-progress", title: `${data.progress.done} of ${data.progress.total} tasks finished`, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("i", { style: { width: `${Math.round(data.progress.done / Math.max(1, data.progress.total) * 100)}%` } }) }) : null,
+      !compact ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-node-foot", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "status", children: STATUS_LABEL[data.status] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Duration, { since: data.since, until: data.until }),
+        tokens ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { title: "Tokens (Agent Session History)", children: [
           tokens,
           " tok"
         ] }) : null,
-        data.progress ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+        data.progress ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
           data.progress.done,
           "/",
           data.progress.total
         ] }) : null
       ] }) : null
     ] }),
-    data.collapsible && data.childCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    data.collapsible && data.childCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
       "button",
       {
         className: "af-node-toggle nodrag",
@@ -14378,15 +28050,21 @@ var NodeShell = (0, import_react10.memo)(function NodeShell2({ id: id2, data }) 
         children: data.collapsed ? `+${data.childCount}` : "\u2212"
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Handle, { type: "source", position: vertical ? Position.Bottom : Position.Right, isConnectable: false })
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Handle, { type: "source", position: vertical ? Position.Bottom : Position.Right, isConnectable: false })
   ] });
 });
 
 // src/ui/nodes/ProjectNode.tsx
-var import_react12 = __toESM(require_react(), 1);
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
-var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data, selected: selected2 }) {
-  const actions = (0, import_react12.useContext)(CanvasActionsContext);
+var import_react13 = __toESM(require_react(), 1);
+var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
+var HEAD_PADDING = 12;
+var HEAD_ROOM = 360;
+function ProjectHead({ left, width, children: children2 }) {
+  const shift = useStore((s) => Math.round(Math.max(0, Math.min(-s.transform[0] / s.transform[2] - left, width - HEAD_ROOM))));
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "af-project-head", style: shift ? { paddingLeft: HEAD_PADDING + shift } : void 0, children: children2 });
+}
+var ProjectNode = (0, import_react13.memo)(function ProjectNode2({ id: id2, data, selected: selected2, positionAbsoluteX, width }) {
+  const actions = (0, import_react13.useContext)(CanvasActionsContext);
   const color2 = typeof data.projectColor === "string" ? data.projectColor : null;
   const kinds = Array.isArray(data.agentKinds) ? data.agentKinds : [];
   const live = typeof data.liveAgents === "number" ? data.liveAgents : 0;
@@ -14394,24 +28072,24 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
   const tasks = typeof data.taskCount === "number" ? data.taskCount : 0;
   const countLabel = live ? `${live} live` : total ? `${total} agent${total === 1 ? "" : "s"}` : tasks ? `${tasks} task${tasks === 1 ? "" : "s"}` : "Empty";
   const key = typeof data.projectKey === "string" ? data.projectKey : id2;
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: `af-project ${data.collapsed ? "collapsed" : ""}`, style: color2 ? { "--pc": color2 } : void 0, "data-status": data.status, children: [
-    !data.collapsed ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NodeResizer, { isVisible: Boolean(selected2), minWidth: 320, minHeight: 140, lineClassName: "af-project-resize", handleClassName: "af-project-handle", onResizeEnd: (_, size) => actions.resizeBox?.(key, { width: size.width, height: size.height }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-project-icon", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: "folder", size: 16 }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-titles", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-title", title: data.title, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: `af-project ${data.collapsed ? "collapsed" : ""}`, style: color2 ? { "--pc": color2 } : void 0, "data-status": data.status, children: [
+    !data.collapsed ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeResizer, { isVisible: Boolean(selected2), minWidth: 320, minHeight: 140, lineClassName: "af-project-resize", handleClassName: "af-project-handle", onResizeEnd: (_, size) => actions.resizeBox?.(key, { width: size.width, height: size.height }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(ProjectHead, { left: positionAbsoluteX, width: data.collapsed ? 0 : width ?? 0, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-project-icon", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: "folder", size: 16 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-titles", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-title", title: data.title, children: [
           data.title,
-          data.projectSource === "rule" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-chip", title: "Grouped by your path rule", children: "rule" }) : null
+          data.projectSource === "rule" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-chip", title: "Grouped by your path rule", children: "rule" }) : null
         ] }),
-        data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "af-project-path", title: data.subtitle, children: data.subtitle }) : null
+        data.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "af-project-path", title: data.subtitle, children: data.subtitle }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "af-project-meta", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "af-project-logos", children: kinds.slice(0, 5).map((kind) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AgentLogo, { agent: kind, size: 18, radius: 5 }, kind)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "af-project-count", title: `${live} live of ${total} agents${tasks ? `, ${tasks} tasks` : ""} shown`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(StatusDot, { status: live ? "running" : data.status, live: live > 0 }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "af-project-meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "af-project-logos", children: kinds.slice(0, 5).map((kind) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(AgentLogo, { agent: kind, size: 18, radius: 5 }, kind)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "af-project-count", title: `${live} live of ${total} agents${tasks ? `, ${tasks} tasks` : ""} shown`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(StatusDot, { status: live ? "running" : data.status, live: live > 0 }),
           countLabel
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
           "button",
           {
             className: "af-btn ghost icon sm nodrag",
@@ -14421,7 +28099,7 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
               event.stopPropagation();
               actions.toggleCollapsed(id2, data.collapsed);
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Icon, { name: data.collapsed ? "chevron" : "down", size: 14 })
+            children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { name: data.collapsed ? "chevron" : "down", size: 14 })
           }
         )
       ] })
@@ -14430,16 +28108,16 @@ var ProjectNode = (0, import_react12.memo)(function ProjectNode2({ id: id2, data
 });
 
 // src/ui/nodes/index.tsx
-var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-var LeadNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TeamNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var AgentNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var SubagentNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TaskNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var ReviewNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var TestNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var WorktreeNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
-var BlockerNode = (0, import_react13.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NodeShell, { id: props.id, data: props.data }));
+var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+var LeadNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TeamNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var AgentNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var SubagentNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TaskNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var ReviewNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var TestNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var WorktreeNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
+var BlockerNode = (0, import_react14.memo)((props) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(NodeShell, { id: props.id, data: props.data }));
 var nodeTypes = {
   lead: LeadNode,
   team: TeamNode,
@@ -14453,8 +28131,34 @@ var nodeTypes = {
   project: ProjectNode
 };
 
+// src/ui/panels/toolbar/StartRunButton.tsx
+var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+function StartRunButton({ iconOnly }) {
+  const { openDialog } = useApp();
+  const blocked = useLaunchBlocked();
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly, disabled: Boolean(blocked), title: blocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" });
+}
+
+// src/ui/canvas/EmptyBoard.tsx
+var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+function EmptyBoard() {
+  const { viewStore } = useApp();
+  const { loaded, error, state, mode: source } = useFlowView();
+  const view = useViewState();
+  const { mode, filters } = view;
+  const show = (label, change) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { onClick: () => viewStore.setFilters(change), children: label });
+  const [title, below] = !loaded ? ["Connecting to Orca\u2026", error] : mode === "hierarchy" && !Object.keys(state.agents).length ? ["No agents yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: "Start one in Orca and it shows up here." }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartRunButton, {})
+  ] })] : mode === "workflow" && !Object.keys(state.tasks).length ? ["No tasks yet", /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { children: "This view shows the tasks of a run. Start one and they appear here." }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StartRunButton, {})
+  ] })] : hiddenByActive(state, view, Date.now(), { foldFinished: source === "live" }) ? ["Nothing is running right now.", show("Show all", { activeOnly: false })] : filters.runId !== "all" || filters.projectKey !== "all" ? ["Nothing here matches these filters", show("Clear filters", { runId: "all", projectKey: "all" })] : ["Nothing to show", "Everything here has been put away. It is still under Finished, or in History."];
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(EmptyState, { title, children: below }) });
+}
+
 // src/ui/canvas/SelectionBar.tsx
-var import_react15 = __toESM(require_react(), 1);
+var import_react16 = __toESM(require_react(), 1);
 
 // src/ui/actions/batch-actions.ts
 var RETRYABLE = ["FAILED", "CANCELLED", "BLOCKED", "DONE"];
@@ -14489,11 +28193,11 @@ function batchConfirm(action) {
 }
 
 // src/ui/actions/use-batch-runner.ts
-var import_react14 = __toESM(require_react(), 1);
+var import_react15 = __toESM(require_react(), 1);
 function useBatchRunner() {
   const { client, toast, confirmAction, showManual } = useApp();
-  const [busy, setBusy] = (0, import_react14.useState)(null);
-  const run = (0, import_react14.useCallback)(
+  const [busy, setBusy] = (0, import_react15.useState)(null);
+  const run = (0, import_react15.useCallback)(
     async (action) => {
       if (!action.commands.length || busy) return;
       if (!await confirmAction(batchConfirm(action))) return;
@@ -14524,29 +28228,29 @@ function useBatchRunner() {
 }
 
 // src/ui/canvas/SelectionBar.tsx
-var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
 function SelectionBar({ entities, onClear }) {
   const { client } = useApp();
   const flow = useFlowView();
   const viewOnly = client.transport.kind === "http" && flow.state.capabilities.dashboardControls !== true;
-  const actions = (0, import_react15.useMemo)(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === "replay"), [entities, flow.state, viewOnly, flow.mode]);
+  const actions = (0, import_react16.useMemo)(() => batchActionsFor(entities, flow.state, viewOnly || flow.mode === "replay"), [entities, flow.state, viewOnly, flow.mode]);
   const { run, busy } = useBatchRunner();
   if (entities.length < 2) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-selection-bar", role: "toolbar", "aria-label": `${entities.length} selected`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { children: [
       entities.length,
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-sel-label", children: " selected" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-sel-label", children: " selected" })
     ] }),
     actions.map((action) => {
       const n = action.commands.length;
       const short = action.label.split(" ")[0];
-      const button = /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
-        n ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "af-count", children: n }) : null
+      const button = /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Button, { size: "sm", icon: action.icon, variant: action.danger && n ? "danger" : void 0, disabled: !n || Boolean(busy), onClick: () => void run(action), "aria-label": `${action.label} (${n})`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-sel-label", children: busy === action.id ? `${short}\u2026` : short }),
+        n ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-count", children: n }) : null
       ] });
-      return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tip, { content: n ? `${action.label}: ${n}` : action.reason, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { tabIndex: n ? -1 : 0, children: button }) }, action.id);
     }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", onClick: onClear, title: "Clear selection (Esc)", "aria-label": "Clear selection" })
   ] });
 }
 
@@ -14576,12 +28280,17 @@ function firstBox(boxes) {
 }
 
 // src/ui/canvas/FlowCanvas.tsx
-var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 var ARROWS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 function canvasKeyTarget(target) {
   if (target === document.body || target === document.documentElement || target === null) return true;
   return target instanceof Element && Boolean(target.closest(".af-canvas")) && !target.closest("[role=menu],[role=dialog],[role=listbox],input,textarea,select");
 }
+function pressable(target) {
+  return target instanceof Element && Boolean(target.closest("button, a[href], [role=button]"));
+}
+var FAR_ZOOM = 0.6;
+var BOX_HEAD_ROOM = BOX_HEADER + BOX_PAD / 2;
 var EMPTY_POSITIONS = {};
 var FOCUS_STATUSES = /* @__PURE__ */ new Set(["running", "blocked", "failed", "waiting", "review", "testing"]);
 function sameSet(a, b) {
@@ -14589,8 +28298,19 @@ function sameSet(a, b) {
   for (const item of a) if (!b.has(item)) return false;
   return true;
 }
+function hasStopped(id2, state) {
+  const agent = state.agents[id2];
+  if (agent) return agent.role !== "lead" && !isActiveAgent(agent);
+  return Boolean(state.tasks[id2]) && isFinished(taskStatus(state.tasks[id2]));
+}
+function drawnByItself(graph, id2, state) {
+  if (!graph.nodes.some((node) => node.id === id2)) return false;
+  const folded = new Set(graph.nodes.flatMap((node) => node.data.foldedIds ?? []));
+  for (let at = id2, steps = 0; at && steps < 20; at = state.agents[at]?.parentId, steps++) if (folded.has(at)) return false;
+  return true;
+}
 function FlowCanvas() {
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CanvasInner, {}) });
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CanvasInner, {}) });
 }
 function CanvasInner() {
   const { viewStore, client } = useApp();
@@ -14598,27 +28318,33 @@ function CanvasInner() {
   const view = useViewState();
   const nowBucket = useNow(true, 2e3);
   const rf = useReactFlow();
+  const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const runAction = useActionRunner();
-  const [drag2, setDrag] = (0, import_react17.useState)({});
-  const [selection2, setSelection] = (0, import_react17.useState)(/* @__PURE__ */ new Set());
-  const selectionRef = (0, import_react17.useRef)(selection2);
+  const [drag2, setDrag] = (0, import_react18.useState)({});
+  const [selection2, setSelection] = (0, import_react18.useState)(/* @__PURE__ */ new Set());
+  const selectionRef = (0, import_react18.useRef)(selection2);
   selectionRef.current = selection2;
-  const [resizing, setResizing] = (0, import_react17.useState)({});
-  const [menu, setMenu] = (0, import_react17.useState)(null);
-  const reduced = (0, import_react17.useMemo)(prefersReducedMotion, []);
+  const [resizing, setResizing] = (0, import_react18.useState)({});
+  const [menu, setMenu] = (0, import_react18.useState)(null);
+  const reduced = (0, import_react18.useMemo)(prefersReducedMotion, []);
   const statusColor = useStatusColors();
-  const graphView = (0, import_react17.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
-  const allNodes = (0, import_react17.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket), [flow.state, flow.events, graphView, nowBucket]);
-  const assignment = (0, import_react17.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
-  const raw = (0, import_react17.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
+  const graphView = (0, import_react18.useMemo)(() => ({ ...view, selectedId: null, panels: view.panels, bottomTab: "timeline" }), [view.mode, view.filters, view.collapsed, view.positions, view.layoutRevision, view.groupByProject, view.boxSizes]);
+  const held = (0, import_react18.useRef)(null);
+  if (held.current !== view.selectedId) held.current = null;
+  const keepId = held.current && hasStopped(held.current, flow.state) ? held.current : null;
+  const foldFinished = flow.mode === "live";
+  const allNodes = (0, import_react18.useMemo)(() => buildRawGraph(flow.state, flow.events, graphView, nowBucket, { foldFinished, keepId }), [flow.state, flow.events, graphView, nowBucket, foldFinished, keepId]);
+  if (view.selectedId && !held.current && drawnByItself(allNodes, view.selectedId, flow.state)) held.current = view.selectedId;
+  const assignment = (0, import_react18.useMemo)(() => assignProjects(allNodes, flow.state), [allNodes, flow.state]);
+  const raw = (0, import_react18.useMemo)(() => filterByProject(allNodes, assignment, graphView.filters.projectKey), [allNodes, assignment, graphView.filters.projectKey]);
   const grouped = graphView.groupByProject;
   const shape = structureKey(raw) + (grouped ? "#" + assignmentKey(assignment) : "");
   const manual = graphView.positions[layoutKey(graphView)] ?? EMPTY_POSITIONS;
-  const [layoutTick, setLayoutTick] = (0, import_react17.useState)(0);
-  (0, import_react17.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
-  const flatPositions = (0, import_react17.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
-  const boxLayout = (0, import_react17.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
-  const graph = (0, import_react17.useMemo)(() => {
+  const [layoutTick, setLayoutTick] = (0, import_react18.useState)(0);
+  (0, import_react18.useEffect)(() => onLayoutReady(() => setLayoutTick((t) => t + 1)), []);
+  const flatPositions = (0, import_react18.useMemo)(() => grouped ? null : layoutPositions(raw, graphView), [shape, grouped, graphView.mode, manual, graphView.layoutRevision, layoutTick]);
+  const boxLayout = (0, import_react18.useMemo)(() => grouped ? layoutProjects(raw, assignment, graphView, manual) : null, [shape, grouped, graphView.mode, manual, graphView.layoutRevision, graphView.collapsed, graphView.boxSizes, layoutTick]);
+  const graph = (0, import_react18.useMemo)(() => {
     const sized = (n) => n.type === "project" ? n : { ...n, width: NODE_SIZE[n.data.kind].width, height: NODE_SIZE[n.data.kind].height };
     if (boxLayout) {
       const assembled = assembleProjectGraph(raw, assignment, boxLayout, flow.state);
@@ -14626,9 +28352,9 @@ function CanvasInner() {
     }
     return { nodes: raw.nodes.map((n) => sized({ ...n, position: flatPositions?.get(n.id) ?? n.position })), edges: raw.edges };
   }, [raw, assignment, boxLayout, flatPositions, flow.state]);
-  const nodeCache = (0, import_react17.useRef)(emptyCache());
-  const edgeCache = (0, import_react17.useRef)(emptyCache());
-  const nodes = (0, import_react17.useMemo)(
+  const nodeCache = (0, import_react18.useRef)(emptyCache());
+  const edgeCache = (0, import_react18.useRef)(emptyCache());
+  const nodes = (0, import_react18.useMemo)(
     () => stabilize(
       nodeCache.current,
       graph.nodes.map((node) => ({
@@ -14644,14 +28370,14 @@ function CanvasInner() {
     ),
     [graph.nodes, drag2, resizing, view.mode, selection2, view.selectedId]
   );
-  const nodesReadyAt = (0, import_react17.useRef)(0);
-  nodesReadyAt.current = (0, import_react17.useMemo)(() => now2(), [nodes]);
-  (0, import_react17.useEffect)(() => {
+  const nodesReadyAt = (0, import_react18.useRef)(0);
+  nodesReadyAt.current = (0, import_react18.useMemo)(() => now2(), [nodes]);
+  (0, import_react18.useEffect)(() => {
     const started = nodesReadyAt.current;
     const frame2 = requestAnimationFrame(() => mark("paint", now2() - started));
     return () => cancelAnimationFrame(frame2);
   }, [nodes]);
-  const edges = (0, import_react17.useMemo)(
+  const edges = (0, import_react18.useMemo)(
     () => stabilize(
       edgeCache.current,
       graph.edges.map((e) => ({
@@ -14662,11 +28388,11 @@ function CanvasInner() {
     [graph.edges, statusColor]
   );
   const activeKey = edges.filter((e) => e.data?.active).map((e) => e.id).join("|");
-  const motion = (0, import_react17.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
-  const fittedFor = (0, import_react17.useRef)("");
-  const userMoved = (0, import_react17.useRef)(false);
-  const containerRef = (0, import_react17.useRef)(null);
-  const fit = (0, import_react17.useCallback)(() => {
+  const motion = (0, import_react18.useMemo)(() => createMotion(activeKey ? activeKey.split("|") : [], reduced), [activeKey, reduced]);
+  const fittedFor = (0, import_react18.useRef)("");
+  const userMoved = (0, import_react18.useRef)(false);
+  const containerRef = (0, import_react18.useRef)(null);
+  const fit = (0, import_react18.useCallback)(() => {
     const first = boxLayout && boxLayout.boxes.length > 1 && view.filters.projectKey === "all" ? boxLayout.boxes[0] : null;
     requestAnimationFrame(() => {
       const rect = containerRef.current?.getBoundingClientRect();
@@ -14675,19 +28401,22 @@ function CanvasInner() {
       const whole = rf.getNodesBounds(first ? [`box:${first.key}`] : all);
       const cards = all.filter((n) => n.type !== "project");
       const busy = cards.filter((n) => FOCUS_STATUSES.has(String(n.data.status)));
-      const focus = (busy.length ? busy : cards).slice(0, 12);
-      void rf.setViewport(planViewport(whole, focus.length ? rf.getNodesBounds(focus) : null, rect), { duration: 250 });
+      const work = busy.filter((n) => n.type !== "team" && n.type !== "lead");
+      const focus = (work.length ? work : busy.length ? busy : cards).slice(0, 12).map((n) => {
+        const card = rf.getNodesBounds([n]);
+        return boxLayout ? { ...card, y: card.y - BOX_HEAD_ROOM, height: card.height + BOX_HEAD_ROOM } : card;
+      });
+      void rf.setViewport(planViewport(whole, readableCluster(focus, rect), rect), { duration: 250 });
     });
   }, [boxLayout, view.filters.projectKey, rf]);
-  const measured = useNodesInitialized();
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const key = `${view.mode}|${view.filters.runId}|${view.filters.projectKey}|${view.groupByProject}|${view.filters.activeOnly}|${view.layoutRevision}|${nodes.length > 0}`;
-    if (fittedFor.current === key || !nodes.length || !measured) return;
+    if (fittedFor.current === key || !nodes.length) return;
     fittedFor.current = key;
     userMoved.current = false;
     fit();
-  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, measured, fit]);
-  (0, import_react17.useEffect)(() => {
+  }, [view.mode, view.filters.runId, view.filters.projectKey, view.groupByProject, view.filters.activeOnly, view.layoutRevision, nodes.length, fit]);
+  (0, import_react18.useEffect)(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let timer2 = null;
@@ -14702,7 +28431,7 @@ function CanvasInner() {
       if (timer2) clearTimeout(timer2);
     };
   }, [fit]);
-  (0, import_react17.useEffect)(
+  (0, import_react18.useEffect)(
     () => onFocusRequest((id2) => {
       const attempt = (left) => {
         if (!rf.getNode(id2)) {
@@ -14710,13 +28439,13 @@ function CanvasInner() {
           return;
         }
         userMoved.current = true;
-        requestAnimationFrame(() => rf.fitView({ nodes: [{ id: id2 }], padding: 0.6, duration: 300, maxZoom: 1.2 }));
+        requestAnimationFrame(() => requestAnimationFrame(() => rf.fitView({ nodes: [{ id: id2 }], padding: 0.6, duration: 300, minZoom: READABLE_ZOOM, maxZoom: 1.2 })));
       };
       attempt(6);
     }),
     [rf]
   );
-  const onNodesChange = (0, import_react17.useCallback)(
+  const onNodesChange = (0, import_react18.useCallback)(
     (changes) => {
       const moving = {};
       const done = {};
@@ -14757,7 +28486,7 @@ function CanvasInner() {
     },
     [viewStore]
   );
-  const onNodeDragStop = (0, import_react17.useCallback)(
+  const onNodeDragStop = (0, import_react18.useCallback)(
     (_, _node, dragged) => {
       const positions = {};
       for (const node of dragged) positions[node.id] = node.position;
@@ -14766,7 +28495,7 @@ function CanvasInner() {
     },
     [viewStore]
   );
-  const onNodeContextMenu = (0, import_react17.useCallback)(
+  const onNodeContextMenu = (0, import_react18.useCallback)(
     (event, node) => {
       event.preventDefault();
       viewStore.set({ selectedId: node.id });
@@ -14778,32 +28507,34 @@ function CanvasInner() {
         ...actions.length ? ["separator"] : [],
         ...actions.map((action) => ({ label: action.label, icon: action.icon, disabled: action.disabled, title: action.reason ?? void 0, danger: action.danger, onSelect: () => runAction(action) }))
       ];
-      setMenu({ x: event.clientX, y: event.clientY, items });
+      setMenu({ x: event.clientX, y: event.clientY, items, cardId: node.id });
     },
     [client, viewStore, runAction]
   );
-  const cardIds = (0, import_react17.useRef)([]);
+  const cardIds = (0, import_react18.useRef)([]);
   cardIds.current = nodes.filter((n) => n.type !== "project").map((n) => n.id);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const onKey = (event) => {
-      if (isTypingTarget(event.target)) return;
+      const card = event.target instanceof Element && event.target.matches(".react-flow__node:not(.react-flow__node-project)") ? event.target.getAttribute("data-id") : null;
+      if (event.defaultPrevented && !(card && event.key === " ") || isTypingTarget(event.target)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         setSelection(new Set(cardIds.current));
         return;
       }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "f") rf.fitView({ padding: 0.15, duration: 300 });
-      else if (event.key === "l") viewStore.resetLayout();
+      if (event.key === "f") {
+        userMoved.current = true;
+        void rf.fitView({ padding: 0.15, duration: 300 });
+      } else if (event.key === "l") viewStore.resetLayout();
       else if (event.key === "1") viewStore.set({ mode: "hierarchy" });
       else if (event.key === "2") viewStore.set({ mode: "workflow" });
       else if (event.key === "Escape") {
         setSelection(/* @__PURE__ */ new Set());
         viewStore.set({ selectedId: null });
       } else if (ARROWS[event.key] && canvasKeyTarget(event.target)) moveSelection(ARROWS[event.key]);
-      else if (event.key === " " && event.target instanceof Element && event.target.matches(".react-flow__node")) {
-        selectCard(event.target.getAttribute("data-id"));
-      } else if (event.key === "Enter" && viewStore.get().selectedId) viewStore.setPanels({ right: true });
+      else if (card && (event.key === " " || event.key === "Enter" && !viewStore.get().selectedId && selectionRef.current.size < 2)) selectCard(card);
+      else if (event.key === "Enter" && viewStore.get().selectedId && canvasKeyTarget(event.target) && !pressable(event.target)) viewStore.setPanels({ right: true });
       else return;
       event.preventDefault();
     };
@@ -14829,7 +28560,7 @@ function CanvasInner() {
         void rf.setCenter(p.x + w / zoom3 / 2, p.y + h / zoom3 / 2, { zoom: zoom3, duration: 200 });
       }
     }
-    setTimeout(() => containerRef.current?.querySelector(`.react-flow__node[data-id="${CSS.escape(id2)}"]`)?.focus({ preventScroll: true }), 220);
+    setTimeout(() => focusCard(id2), 220);
   };
   const moveSelection = (direction) => {
     const boxes = rf.getNodes().filter((n) => n.type !== "project" && !n.hidden).map((n) => {
@@ -14842,20 +28573,23 @@ function CanvasInner() {
     const from = boxes.find((b) => b.id === current) ?? boxes.find((b) => b.id === focused);
     selectCard(from ? nextInDirection(from, boxes, direction) : firstBox(boxes));
   };
-  const selectedEntities = (0, import_react17.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
-  const clearSelection = (0, import_react17.useCallback)(() => {
+  const selectedEntities = (0, import_react18.useMemo)(() => selection2.size < 2 ? [] : nodes.filter((n) => selection2.has(n.id) && n.type !== "project").map((n) => n.data.entity), [nodes, selection2]);
+  const clearSelection = (0, import_react18.useCallback)(() => {
     setSelection(/* @__PURE__ */ new Set());
     viewStore.set({ selectedId: null });
   }, [viewStore]);
-  const closeMenu = (0, import_react17.useCallback)(() => setMenu(null), []);
-  const canvasActions = (0, import_react17.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
-  if (!nodes.length) {
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "af-canvas", style: { display: "grid", placeItems: "center" }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(EmptyState, { title: !flow.loaded ? "Connecting to Orca\u2026" : "No agents to show yet", children: flow.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: flow.error }) : view.mode === "workflow" ? "The workflow view shows orchestration tasks. Start an orchestration run (orca orchestration) and its tasks appear here." : "Agents appear here as soon as Orca reports them: open an agent tab, or start an orchestration run." }) });
-  }
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+  const focusCard = (id2) => containerRef.current?.querySelector(`.react-flow__node[data-id="${CSS.escape(id2)}"]`)?.focus({ preventScroll: true });
+  const closeMenu = (cardId) => {
+    setMenu(null);
+    if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest("[role=menu]")) focusCard(cardId);
+  };
+  const canvasActions = (0, import_react18.useMemo)(() => ({ toggleCollapsed: (id2, current) => viewStore.toggleCollapsed(id2, current), resizeBox: (key, size) => viewStore.saveBoxSize(key, size) }), [viewStore]);
+  if (!nodes.length) return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(EmptyBoard, {});
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
     "div",
     {
       className: "af-canvas",
+      "data-far": far || void 0,
       ref: containerRef,
       onPointerDownCapture: () => {
         if (containerRef.current) delete containerRef.current.dataset.kbd;
@@ -14865,13 +28599,13 @@ function CanvasInner() {
         if (!target.matches?.(".react-flow__node:focus-visible") || target.matches(".react-flow__node-project")) return;
         const id2 = target.getAttribute("data-id");
         if (containerRef.current) containerRef.current.dataset.kbd = "1";
-        if (id2 && id2 !== viewStore.get().selectedId) {
+        if (id2 && id2 !== viewStore.get().selectedId && !isGivingFocusBack()) {
           setSelection(/* @__PURE__ */ new Set());
           viewStore.set({ selectedId: id2 });
         }
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MotionContext.Provider, { value: motion, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CanvasActionsContext.Provider, { value: canvasActions, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
           index,
           {
             nodes,
@@ -14899,8 +28633,8 @@ function CanvasInner() {
             proOptions: { hideAttribution: true },
             onlyRenderVisibleElements: nodes.length > 120,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Background, { variant: BackgroundVariant.Dots, gap: 18, size: 1.4, color: "var(--af-canvas-dot)" }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
                 MiniMap,
                 {
                   pannable: true,
@@ -14912,211 +28646,535 @@ function CanvasInner() {
                   maskColor: "color-mix(in srgb, var(--af-bg) 60%, transparent)"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Controls, { showInteractive: false })
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+                Controls,
+                {
+                  showInteractive: false,
+                  onFitView: () => {
+                    userMoved.current = true;
+                  }
+                }
+              )
             ]
           }
         ) }) }),
-        menu ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onClose: closeMenu }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
+        menu ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ContextMenu, { x: menu.x, y: menu.y, items: menu.items, onChoose: () => focusCard(menu.cardId), onClose: () => closeMenu(menu.cardId) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SelectionBar, { entities: selectedEntities, onClear: clearSelection })
       ]
     }
   );
 }
 
-// src/ui/panels/ReplayBar.tsx
-var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
-function ReplayBar() {
-  const { client, viewStore } = useApp();
-  const flow = useFlowView();
-  if (flow.mode !== "replay" || !flow.replay) return null;
-  const { cursor, total, runId } = flow.replay;
-  const current = flow.events[flow.events.length - 1];
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "af-replay-bar", role: "region", "aria-label": "Replay", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "Replay" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "af-muted", children: flow.state.runs[runId]?.objective.slice(0, 60) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(0), children: "Start" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("input", { type: "range", min: 0, max: total, value: cursor, onChange: (e) => client.seekReplay(Number(e.target.value)), "aria-label": "Replay position" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "af-muted", style: { whiteSpace: "nowrap" }, children: [
-      cursor,
-      "/",
-      total,
-      current ? ` \xB7 ${clock(current.ts)}` : ""
+// src/ui/panels/CompactSwitch.tsx
+var import_react37 = __toESM(require_react(), 1);
+
+// src/ui/panels/AgentList.tsx
+var import_react23 = __toESM(require_react(), 1);
+
+// src/ui/components/ListRow.tsx
+var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+function ListRow({ control, name, detail, detailTitle, agentKind, status, end, endTitle: endTitle2, spoken, current, onOpen, nested }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "af-list-item", "data-nested": nested ? "" : void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { type: "button", className: "af-list-row", ...control, "aria-label": [name, ...spoken, agentKind ? agentKindLabel(agentKind) : null].filter(Boolean).join(", "), "aria-current": current || void 0, onClick: onOpen, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "af-list-logo", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(AgentLogo, { agent: agentKind, size: 20 }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-dot", "data-status": status })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-name", title: name, children: name }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-detail", title: detailTitle ?? (typeof detail === "string" ? detail : void 0), children: detail }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-list-end", title: endTitle2, children: end })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { size: "sm", variant: "primary", onClick: () => {
-      client.exitReplay();
-      viewStore.setFilters({ runId: "all" });
-    }, children: "Back to live" })
+    nested ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", className: "af-list-nest", ...control, "aria-expanded": nested.open, "aria-label": nested.label, onClick: nested.onToggle, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: nested.open ? "down" : "chevron", size: 14 }) }) : null
   ] });
 }
 
-// src/ui/panels/explorer-data.ts
-var import_react18 = __toESM(require_react(), 1);
-var SECTIONS = [
-  { id: "projects", title: "Projects", icon: "folder" },
-  { id: "runs", title: "Runs", icon: "play" },
-  { id: "agents", title: "Agents", icon: "bot" },
-  { id: "subagents", title: "Subagents", icon: "spark" },
-  { id: "tasks", title: "Tasks", icon: "task" },
-  { id: "accounts", title: "Accounts", icon: "account" },
-  { id: "models", title: "Models in use", icon: "cpu" }
-];
-function useExplorerData() {
-  const { state } = useFlowView();
-  const view = useViewState();
-  const projects = useProjectList();
-  const agents = (0, import_react18.useMemo)(() => Object.values(state.agents).filter((a) => a.role !== "lead" && (view.filters.runId === "all" || a.runId === view.filters.runId) && (!view.filters.activeOnly || isActiveAgent(a))), [state.agents, view.filters.runId, view.filters.activeOnly]);
-  const live = agents.filter((a) => a.live);
-  const subagents = agents.filter((a) => a.role === "subagent");
-  const teams = (0, import_react18.useMemo)(() => {
-    const map = /* @__PURE__ */ new Map();
-    for (const agent of agents) {
-      if (agent.role === "subagent") continue;
-      const key = agent.account?.accountId && state.labels.accountTeams[agent.account.accountId] || agent.account?.label || "Account unknown";
-      map.set(key, [...map.get(key) ?? [], agent]);
-    }
-    return [...map.entries()].sort((a, b) => b[1].filter((x) => x.live).length - a[1].filter((x) => x.live).length);
-  }, [agents, state.labels.accountTeams]);
-  const tasks = visibleTasks(state, view.filters);
-  const runs = Object.values(state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
-  const models = (0, import_react18.useMemo)(() => {
-    const map = /* @__PURE__ */ new Map();
-    for (const agent of agents) if (agent.model) map.set(agent.model, (map.get(agent.model) ?? 0) + (agent.live ? 1 : 0));
-    return [...map.entries()];
-  }, [agents]);
-  const accounts = Object.values(state.accounts);
-  const counts = {
-    projects: projects.length,
-    runs: runs.length,
-    agents: live.length ? `${live.length} live` : agents.length,
-    subagents: subagents.length,
-    tasks: tasks.length,
-    accounts: accounts.length,
-    models: models.length
+// src/ui/components/NestedRows.tsx
+var import_react19 = __toESM(require_react(), 1);
+var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+var FIRST_ROWS = 10;
+var MORE_ROWS = 20;
+var moreKey = (id2) => `more:${id2}`;
+function useNested() {
+  const [limits, setLimits] = (0, import_react19.useState)({});
+  const set3 = (id2, limit2) => setLimits((all) => ({ ...all, [id2]: limit2 }));
+  const limit = (id2) => limits[id2] ?? 0;
+  return {
+    isOpen: (id2) => limit(id2) > 0,
+    toggle: (id2) => set3(id2, limit(id2) ? 0 : FIRST_ROWS),
+    limit,
+    more: (id2) => set3(id2, limit(id2) + MORE_ROWS),
+    /** The keys to give `useRowKeys` after the key of the row itself. */
+    keys: (id2, rows) => limit(id2) ? [...rows.slice(0, limit(id2)).map((row) => row.id), ...rows.length > limit(id2) ? [moreKey(id2)] : []] : []
   };
-  return { projects, agents, live, subagents, teams, tasks, runs, models, accounts, counts };
 }
-function revealSection(id2) {
-  requestAnimationFrame(() => document.getElementById(`af-section-${id2}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+function NestedRows({ id: id2, rows, nested, keys, children: children2 }) {
+  const limit = nested.limit(id2);
+  if (!limit) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("ul", { className: "af-list af-list-nested", children: [
+    rows.slice(0, limit).map((row) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("li", { children: children2(row) }, row.id)),
+    rows.length > limit ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+      "button",
+      {
+        type: "button",
+        className: "af-btn ghost sm af-list-more",
+        ...keys.control(moreKey(id2)),
+        onClick: () => {
+          keys.focusRow(rows[limit].id);
+          nested.more(id2);
+        },
+        children: [
+          "Show ",
+          Math.min(MORE_ROWS, rows.length - limit),
+          " more"
+        ]
+      }
+    ) }) : null
+  ] });
 }
 
-// src/ui/panels/Explorer.tsx
-var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
-function Explorer() {
-  const { viewStore } = useApp();
-  const { state } = useFlowView();
-  const view = useViewState();
-  const select2 = (id2) => {
-    viewStore.set({ selectedId: id2 });
-    requestFocus(id2);
-  };
-  const { projects, subagents, teams, tasks, runs, models, accounts, counts } = useExplorerData();
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-panel-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "grow", children: "Explorer" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "collapseLeft", title: "Collapse the sidebar to icons", "aria-label": "Collapse sidebar", onClick: () => viewStore.setPanels({ left: false }) })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(ScrollArea, { className: "af-scroll", label: "Explorer sections", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "projects", title: "Projects", count: counts.projects, children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.projectKey === p.key, onClick: () => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? "all" : p.key }), status: p.live ? "running" : "idle", live: p.live > 0, label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 }, p.key)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "runs", title: "Runs", count: counts.runs, children: runs.length ? runs.map((run) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.filters.runId === run.id, onClick: () => viewStore.setFilters({ runId: view.filters.runId === run.id ? "all" : run.id }), status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state === "failed" ? "failed" : "idle", label: run.objective, meta: `${run.taskCount}` }, run.id)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "af-muted", style: { fontSize: 12 }, children: "No orchestration runs." }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "agents", title: "Agents", count: counts.agents, children: teams.map(([team, members]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Group, { title: team, children: members.map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.title ?? agentKindLabel(agent.agent), meta: agentKindLabel(agent.agent), agent: agent.agent }, agent.id)) }, team)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "subagents", title: "Subagents", count: counts.subagents, children: subagents.slice(-40).reverse().map((agent) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === agent.id, onClick: () => select2(agent.id), status: agentStatus(agent), live: agent.live, label: agent.description ?? agent.title ?? "Subagent", meta: agent.subagentType ?? void 0, agent: agent.agent }, agent.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "tasks", title: "Tasks", count: counts.tasks, children: tasks.slice(0, 200).map((task) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Row, { selected: view.selectedId === task.id, onClick: () => select2(task.id), status: taskStatus(task), label: task.displayName ?? task.title, meta: task.state.toLowerCase() }, task.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "accounts", title: "Accounts", count: counts.accounts, children: accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, title: account.id, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "account", size: 13 }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "label", children: [
-          state.labels.accountTeams[account.id] ? `${state.labels.accountTeams[account.id]} \xB7 ` : "",
-          account.email ?? account.id
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Chip, { children: account.provider }),
-        account.active ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Chip, { tone: "success", title: "Account Orca uses for new launches", children: "active" }) : null
-      ] }, account.id)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Section, { id: "models", title: "Models in use", count: counts.models, children: models.map(([model, liveCount]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-tree-row", style: { cursor: "default" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "cpu", size: 13 }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", title: model, children: shortModel(model) }),
-        liveCount ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Chip, { tone: "accent", children: [
-          liveCount,
-          " live"
-        ] }) : null
-      ] }, model)) })
+// src/ui/panels/AttentionButton.tsx
+var import_react20 = __toESM(require_react(), 1);
+var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+var ATTENTION_ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
+var ATTENTION_STATUS = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
+function openAttention(viewStore, item) {
+  if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
+  viewStore.set((s) => ({ selectedId: item.selectId, panels: { ...s.panels, right: true } }));
+  requestFocus(item.selectId);
+}
+var AttentionTrigger = (0, import_react20.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
+  return (
+    // The visible "need you" text is hidden on narrow toolbars; the accessible name always says it.
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "alert", size: 13 }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { children: count }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: "af-attention-label", children: [
+        "need",
+        count > 1 ? "" : "s",
+        " you"
+      ] })
     ] })
+  );
+});
+function AttentionButton() {
+  const { viewStore } = useApp();
+  const flow = useFlowView();
+  const now3 = useNow(true, 3e4);
+  const items = (0, import_react20.useMemo)(() => flow.mode === "live" ? attentionItems(flow.state, now3) : [], [flow.state, flow.mode, now3]);
+  if (!items.length) return null;
+  const urgent = items.some((item) => item.kind === "blocked" || item.kind === "gate");
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    Menu,
+    {
+      wide: true,
+      label: "Needs your attention",
+      trigger: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(AttentionTrigger, { count: items.length, urgent }),
+      items: items.slice(0, 30).map((item) => ({
+        label: item.title,
+        description: item.detail,
+        meta: item.since ? timeAgo(item.since, now3) : void 0,
+        icon: ATTENTION_ICON[item.kind],
+        status: ATTENTION_STATUS[item.kind],
+        onSelect: () => openAttention(viewStore, item)
+      }))
+    }
+  );
+}
+
+// src/ui/panels/FinishedList.tsx
+var import_react21 = __toESM(require_react(), 1);
+
+// src/shared/retention.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var SUBAGENT_RETENTION_DAYS = 3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
+var STANDALONE_RETENTION_DAYS = 7;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
+
+// src/ui/panels/FinishedList.tsx
+var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+var FIRST_ROWS2 = 10;
+var MORE_ROWS2 = 20;
+function FinishedList({ items, noun = "agents", onOpen, currentId, query, onQuery, searchable, bundle, onHistory }) {
+  const now3 = useNow(true, 6e4);
+  const [time, setTime] = (0, import_react21.useState)("any");
+  const [result, setResult] = (0, import_react21.useState)("any");
+  const filterKey = [query, time, result].join("\n");
+  const [page, setPage] = (0, import_react21.useState)({ filterKey, rows: FIRST_ROWS2 });
+  const limit = page.filterKey === filterKey ? page.rows : FIRST_ROWS2;
+  const nested = useNested();
+  const found = filterFinished(items, { query, time, result }, now3);
+  const filtered = Boolean(query.trim()) || time !== "any" || result !== "any";
+  const rows = bundle && !filtered ? bundleSubagents(found) : found;
+  const shown = rows.slice(0, limit);
+  const keys = useRowKeys(shown.flatMap((row) => [row.id, ...isBundle(row) ? nested.keys(row.id, row.items) : []]));
+  if (!items.length && !filtered) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-side-note", children: noun === "tasks" ? "No finished tasks yet." : "Nothing has finished yet. Agents move here when their work is over." });
+  const left = rows.length - limit;
+  const clear = () => {
+    setTime("any");
+    setResult("any");
+    onQuery("");
+  };
+  const single = (row) => {
+    const parent = bundle && filtered && row.parent ? `of ${row.parent.name}` : null;
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+      ListRow,
+      {
+        control: keys.control(row.id),
+        name: row.name,
+        detail: parent ?? row.detail,
+        detailTitle: [parent, row.detail].filter(Boolean).join(" \xB7 "),
+        agentKind: row.agentKind,
+        status: outcomeOf(row).status,
+        end: `${outcomeWord(row)} \xB7 ${roughDuration(now3 - row.at).text}`,
+        endTitle: endTitle(row),
+        spoken: [parent, outcomeWord(row), row.detail.replaceAll(" \xB7 ", ", "), `${roughDuration(now3 - row.at).spoken} ago`],
+        current: row.id === currentId,
+        onOpen: () => onOpen(row.id)
+      }
+    );
+  };
+  const bundled = (row) => {
+    const open = nested.isOpen(row.id);
+    const name = `${row.items.length} subagents of ${row.parent.name}`;
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("button", { type: "button", className: "af-list-row af-list-bundle", ...keys.control(row.id), "aria-expanded": open, "aria-label": `${name}, ${outcomeSummary(row.items).replaceAll(" \xB7 ", ", ")}`, onClick: () => nested.toggle(row.id), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-list-logo", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "users", size: 16 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "af-list-name", title: name, children: [
+          row.items.length,
+          " subagents"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "af-list-detail", title: row.parent.name, children: [
+          "of ",
+          row.parent.name
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-list-end", children: roughDuration(now3 - row.at).text }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: open ? "down" : "chevron", size: 14 })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(NestedRows, { id: row.id, rows: row.items, nested, keys, children: single })
+    ] });
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-finished", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section af-finished-filters", children: [
+      searchable ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-search", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "search", size: 13 }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("input", { className: "af-input", type: "search", placeholder: `Find in finished ${noun}`, "aria-label": `Find in finished ${noun}`, value: query, onChange: (e) => onQuery(e.target.value) })
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Select, { ariaLabel: "Finished when", value: time, onChange: (v) => setTime(v), options: TIMES }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Select, { ariaLabel: "Result", value: result, onChange: (v) => setResult(v), options: RESULTS }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted af-small", role: "status", children: filtered && found.length && found.length < items.length ? `${found.length} of ${items.length} ${noun}` : "" })
+    ] }),
+    found.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { ...keys.list, children: groupByTime(shown, now3).map((group) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("section", { "aria-label": group.title, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { className: "af-list-head", children: group.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("ul", { className: "af-list", children: group.items.map((row) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("li", { children: isBundle(row) ? bundled(row) : single(row) }, row.id)) })
+    ] }, group.title)) }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "af-list-none", children: query.trim() ? `No finished ${noun} match \u201C${query.trim()}\u201D${time !== "any" || result !== "any" ? " and these filters" : ""}.` : `No finished ${noun} match these filters.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", onClick: clear, children: "Clear filters" })
+    ] }),
+    left > 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+      Button,
+      {
+        variant: "ghost",
+        size: "sm",
+        className: "af-list-more",
+        onClick: () => {
+          keys.focusRow(rows[limit].id);
+          setPage({ filterKey, rows: limit + MORE_ROWS2 });
+        },
+        children: [
+          "Show ",
+          Math.min(MORE_ROWS2, left),
+          " more"
+        ]
+      }
+    ) : null,
+    items.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Kept, { oldest: items[items.length - 1].at, now: now3, noun, onHistory }) : null
   ] });
 }
-function Section({ id: id2, title, count, children: children2 }) {
-  const { viewStore } = useApp();
-  const view = useViewState();
-  const open = !view.panels.closedSections?.[id2];
-  const setOpen = (next) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections ?? {}, [id2]: !next } });
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-section", id: `af-section-${id2}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("h4", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "af-btn ghost icon sm", onClick: () => setOpen(!open), "aria-expanded": open, "aria-label": `${open ? "Collapse" : "Expand"} ${title}`, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: open ? "down" : "chevron", size: 12 }) }),
-      title,
-      count !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-chip", children: count }) : null
-    ] }),
+function Kept({ oldest, now: now3, noun, onHistory }) {
+  const history2 = onHistory ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+    "Runs stay in",
+    " ",
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", className: "af-link", onClick: onHistory, children: "History" }),
+    "."
+  ] }) : "Runs stay in History on the full board.";
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("p", { className: "af-finished-kept", children: [
+    "Goes back to ",
+    dayAndTime(oldest, now3),
+    ". ",
+    noun === "agents" ? `Subagents are kept ${days(SUBAGENT_RETENTION_DAYS)}, other agents ${days(STANDALONE_RETENTION_DAYS)}. ` : "",
+    history2
+  ] });
+}
+var TIMES = [
+  { value: "any", label: "Any time" },
+  { value: "hour", label: "Last hour" },
+  { value: "today", label: "Today" },
+  { value: "3days", label: "Last 3 days" }
+];
+var RESULTS = [
+  { value: "any", label: "Any result" },
+  { value: "done", label: "Done" },
+  { value: "failed", label: "Failed" },
+  { value: "other", label: "Stopped or ended" }
+];
+var outcomeOf = (row) => OUTCOMES.find((outcome) => outcome.id === row.outcome);
+var outcomeWord = (row) => outcomeOf(row).word.replace(/^./, (c) => c.toUpperCase());
+function endTitle(row) {
+  const when = new Date(row.at).toLocaleString();
+  return row.outcome === "ended" ? `It stopped without reporting a result, ${when}` : when;
+}
+var days = (n) => `${n} day${n === 1 ? "" : "s"}`;
+function dayAndTime(ts, now3) {
+  const time = new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (new Date(ts).toDateString() === new Date(now3).toDateString()) return `today, ${time}`;
+  return `${new Date(ts).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+}
+
+// src/ui/panels/SidebarSection.tsx
+var import_react22 = __toESM(require_react(), 1);
+var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
+var MORE_ROWS3 = 20;
+function Section({ id: id2, count, open, onOpen, children: children2 }) {
+  const title = sectionTitle(id2);
+  const element = (0, import_react22.useRef)(null);
+  (0, import_react22.useLayoutEffect)(() => {
+    const section = element.current;
+    return () => {
+      if (!section.contains(document.activeElement)) return;
+      const next = [section.nextElementSibling, section.previousElementSibling].find((el) => el?.matches(".af-side-section"));
+      if (next) return next.querySelector("button")?.focus();
+      requestAnimationFrame(() => document.activeElement === document.body && document.querySelector(".af-side-section > h3 button")?.focus());
+    };
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { className: "af-side-section", id: `af-section-${id2}`, "aria-labelledby": `af-section-title-${id2}`, ref: element, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h3", { children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", "aria-expanded": open, "aria-label": `${open ? "Collapse" : "Expand"} ${title}`, "aria-describedby": `af-section-count-${id2}`, onClick: () => onOpen(!open), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: open ? "down" : "chevron", size: 12 }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { id: `af-section-title-${id2}`, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "af-side-count", id: `af-section-count-${id2}`, children: count })
+    ] }) }),
     open ? children2 : null
   ] });
 }
-function Group({ title, children: children2 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { style: { marginBottom: 6 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "af-muted", style: { fontSize: 11, padding: "2px 6px", display: "flex", gap: 6, alignItems: "center" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "users", size: 12 }),
-      title
-    ] }),
-    children2
-  ] });
-}
-function Row({ label, meta, status, live, selected: selected2, onClick, agent }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "af-tree-row", "aria-selected": selected2, onClick, title: label, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StatusDot, { status, live }),
-    agent !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(AgentLogo, { agent, size: 16, radius: 4 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "label", children: label }),
-    meta ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "af-muted", style: { fontSize: 11 }, children: meta }) : null
+function RowList({ rows, first = 8, resetKey = "", nested }) {
+  const [page, setPage] = (0, import_react22.useState)({ resetKey, limit: first });
+  const limit = page.resetKey === resetKey ? page.limit : first;
+  const shown = rows.slice(0, limit);
+  const keys = useRowKeys(shown.flatMap((row) => [row.id, ...nested?.keys(row.id, row.under ?? []) ?? []]));
+  const left = rows.length - limit;
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "af-side-list", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("ul", { className: "af-list", ...keys.list, children: shown.map((row) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("li", { children: [
+      row.render(keys.control(row.id)),
+      nested && row.under?.length ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(NestedRows, { id: row.id, rows: row.under, nested, keys, children: (child) => child.render(keys.control(child.id)) }) : null
+    ] }, row.id)) }),
+    left > 0 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+      Button,
+      {
+        variant: "ghost",
+        size: "sm",
+        className: "af-list-more",
+        onClick: () => {
+          keys.focusRow(rows[limit].id);
+          setPage({ resetKey, limit: limit + MORE_ROWS3 });
+        },
+        children: [
+          "Show ",
+          Math.min(MORE_ROWS3, left),
+          " more"
+        ]
+      }
+    ) : null,
+    limit > first && rows.length > first ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      Button,
+      {
+        variant: "ghost",
+        size: "sm",
+        className: "af-list-more",
+        onClick: () => {
+          keys.focusRow(rows[first - 1].id);
+          setPage({ resetKey, limit: first });
+        },
+        children: "Show fewer"
+      }
+    ) : null
   ] });
 }
 
-// src/ui/panels/ExplorerRail.tsx
-var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
-function ExplorerRail() {
+// src/ui/panels/AgentList.tsx
+var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
+function AgentSearch() {
   const { viewStore } = useApp();
-  const { counts } = useExplorerData();
-  const open = (sectionId) => {
-    const closed = { ...viewStore.get().panels.closedSections ?? {} };
-    if (sectionId) closed[sectionId] = false;
-    viewStore.setPanels({ left: true, closedSections: closed });
-    if (sectionId) revealSection(sectionId);
-  };
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => open() }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
-    SECTIONS.map((section) => {
-      const count = counts[section.id];
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Tip, { content: `${section.title}: ${count}`, side: "right", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "af-btn ghost sm af-rail-item", "aria-label": `${section.title}, ${count}. Open in sidebar`, onClick: () => open(section.id), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Icon, { name: section.icon, size: 14 }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "af-rail-count", "aria-hidden": true, children: typeof count === "string" ? parseInt(count, 10) : count })
-      ] }) }, section.id);
-    })
+  const { search } = useViewState().filters;
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-search", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "search", size: 13 }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("input", { className: "af-input", type: "search", placeholder: "Find an agent", "aria-label": "Find an agent", value: search, onChange: (e) => viewStore.setFilters({ search: e.target.value }) })
   ] });
+}
+function useTopOnSearch() {
+  const viewport = (0, import_react23.useRef)(null);
+  const search = useViewState().filters.search.trim();
+  const shown = (0, import_react23.useRef)(search);
+  (0, import_react23.useLayoutEffect)(() => {
+    if (shown.current === search || !viewport.current?.clientHeight) return;
+    shown.current = search;
+    viewport.current.scrollTop = 0;
+  });
+  return viewport;
+}
+function AgentSections({ groups, onHistory }) {
+  const { viewStore } = useApp();
+  const { loaded, state, mode } = useFlowView();
+  const view = useViewState();
+  const now3 = useNow(true, 3e4);
+  const search = view.filters.search.trim();
+  const { counts } = groups;
+  const [folded, setFolded] = (0, import_react23.useState)({ search: "", ids: [] });
+  const foldedNow = folded.search === search ? folded.ids : [];
+  const nested = useNested();
+  if (!loaded) return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(LoadingRows, { label: "Loading agents\u2026", rows: 6 });
+  if (!Object.keys(state.agents).length) return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "af-side-note alone", children: "No agents yet. Start one in Orca and it shows up here." });
+  const total = counts.attention + counts.working + counts.waiting + counts.finished;
+  const filter2 = view.filters.runId !== "all" && mode === "live" || view.filters.projectKey !== "all" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(ActiveFilter, {}) : null;
+  if (search && !total)
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+      filter2,
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-side-note alone", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("p", { children: [
+          "No agents match \u201C",
+          search,
+          "\u201D."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Button, { size: "sm", onClick: () => viewStore.setFilters({ search: "" }), children: "Clear search" }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(MatchCount, { search, total: 0 })
+      ] })
+    ] });
+  const section = (id2, list) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+    Section,
+    {
+      id: id2,
+      count: counts[id2],
+      open: search ? !foldedNow.includes(id2) : !isSectionClosed(view.panels, id2),
+      onOpen: (open2) => search ? setFolded({ search, ids: open2 ? foldedNow.filter((x) => x !== id2) : [...foldedNow, id2] }) : viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id2]: !open2 } }),
+      children: list
+    }
+  );
+  const open = (id2) => viewStore.set((s) => ({ selectedId: id2, panels: { ...s.panels, right: true } }));
+  const openOnBoard = (id2) => {
+    open(id2);
+    requestFocus(id2);
+  };
+  const agentRow = (row) => ({
+    id: row.id,
+    render: (control) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(LiveRow, { row, control, now: now3, oneProject: view.filters.projectKey !== "all", current: view.selectedId === row.id, open: nested.isOpen(row.id), onToggle: () => nested.toggle(row.id), onOpen: () => openOnBoard(row.id) }),
+    under: row.subagents.map(agentRow)
+  });
+  const attentionRow = (row) => ({ id: row.key, render: (control) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(NeedsYouRow, { row, control, now: now3, current: view.selectedId === row.item.selectId, onOpen: () => openAttention(viewStore, row.item) }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+    filter2,
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(MatchCount, { search, total }),
+    groups.attention.length ? section("attention", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { first: 5, resetKey: search, rows: groups.attention.map(attentionRow) })) : null,
+    groups.working.length || !search ? section("working", groups.working.length ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { nested, resetKey: search, rows: groups.working.map(agentRow) }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "af-side-note", children: "Nothing is running." })) : null,
+    groups.waiting.length ? section("waiting", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RowList, { nested, first: 5, resetKey: search, rows: groups.waiting.map(agentRow) })) : null,
+    groups.finished.length || !search ? section("finished", /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FinishedList, { items: groups.finished, query: search, onQuery: (next) => viewStore.setFilters({ search: next }), bundle: true, onOpen: open, currentId: view.selectedId, onHistory })) : null
+  ] });
+}
+function ActiveFilter() {
+  const { viewStore } = useApp();
+  const { state } = useFlowView();
+  const { runId, projectKey } = useViewState().filters;
+  const projects = useProjectList();
+  const names = [
+    projectKey === "all" ? null : projects.find((p) => p.key === projectKey)?.name ?? "a project that is gone",
+    runId === "all" ? null : state.runs[runId]?.objective ?? "a run that is gone"
+  ];
+  const text = `Only ${names.filter(Boolean).join(" \xB7 ")}`;
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-side-line af-side-filter", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "label", title: text, children: text }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      Button,
+      {
+        size: "sm",
+        "aria-label": "Show all projects and runs",
+        onClick: () => {
+          viewStore.setFilters({ runId: "all", projectKey: "all" });
+          requestAnimationFrame(() => document.querySelector(".af-side-section > h3 button")?.focus());
+        },
+        children: "Show all"
+      }
+    )
+  ] });
+}
+function LiveRow({ row, now: now3, oneProject, open, onToggle, ...rest }) {
+  const { kind, project, model } = row.print;
+  const place = oneProject ? null : project;
+  const time = roughDuration(now3 - row.since);
+  const word = row.status === "running" ? "Working" : STATUS_LABEL[row.status];
+  const n = row.subagents.length;
+  const subagents = n ? `${n} subagent${n === 1 ? "" : "s"}` : null;
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+    ListRow,
+    {
+      ...rest,
+      name: row.name,
+      agentKind: row.agentKind,
+      status: row.status,
+      detail: (n ? [kind, place] : [kind, place, model, row.effort]).filter(Boolean).join(" \xB7 "),
+      detailTitle: [kind, place, model, row.effort].filter(Boolean).join(" \xB7 "),
+      end: [subagents, time.text].filter(Boolean).join(" \xB7 "),
+      endTitle: `${word} for ${time.spoken}, since ${new Date(row.since).toLocaleString()}`,
+      spoken: [word, place, model, row.effort, subagents, time.spoken],
+      nested: n ? { label: `Subagents of ${row.name}`, open, onToggle } : void 0
+    }
+  );
+}
+function NeedsYouRow({ row, now: now3, ...rest }) {
+  const { item } = row;
+  const time = item.since === null ? null : roughDuration(now3 - item.since);
+  const status = ATTENTION_STATUS[item.kind];
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+    ListRow,
+    {
+      ...rest,
+      name: item.title,
+      agentKind: row.agentKind,
+      status,
+      detail: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-list-reason", "data-status": status, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: ATTENTION_ICON[item.kind], size: 12 }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: item.detail })
+      ] }),
+      detailTitle: item.detail,
+      end: time?.text ?? "",
+      spoken: [item.detail, time?.spoken]
+    }
+  );
+}
+function MatchCount({ search, total }) {
+  const [said, setSaid] = (0, import_react23.useState)("");
+  (0, import_react23.useEffect)(() => {
+    const timer2 = setTimeout(() => setSaid(search ? `${total || "No"} agent${total === 1 ? " matches" : "s match"}` : ""), 300);
+    return () => clearTimeout(timer2);
+  }, [search, total]);
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "af-sr-only", role: "status", children: said });
 }
 
 // src/ui/panels/Inspector.tsx
-var import_react23 = __toESM(require_react(), 1);
+var import_react36 = __toESM(require_react(), 1);
 
 // src/ui/components/CostEstimate.tsx
-var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
 function CostEstimate({ tokens, model }) {
   const usd = estimateCostUsd(tokens, model);
   if (usd == null) return null;
   const hint = `Estimated from ${tokens.toLocaleString("en-US")} tokens at a blended public list price for ${model}. Orca does not report cost.`;
-  return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Tip, { content: hint, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: "af-cost-estimate", tabIndex: 0, "aria-label": hint, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Tip, { content: hint, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: "af-cost-estimate", tabIndex: 0, "aria-label": hint, children: [
     formatCostUsd(usd),
     " ",
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "af-muted", children: "est." })
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "af-muted", children: "est." })
   ] }) });
 }
 
 // src/ui/panels/inspector/OutputPanel.tsx
-var import_react22 = __toESM(require_react(), 1);
+var import_react34 = __toESM(require_react(), 1);
 
 // src/ui/panels/inspector/PromptComposer.tsx
 var confirmedChats = /* @__PURE__ */ new Set();
@@ -15146,9 +29204,418 @@ function usePromptSender(agent) {
   return { route, send: mode === "replay" || !route.canSend ? null : send };
 }
 
+// src/ui/chat/ChatComposer.tsx
+var import_react29 = __toESM(require_react(), 1);
+
+// src/ui/chat/pending/PendingRequestCard.tsx
+var import_react25 = __toESM(require_react(), 1);
+
+// src/ui/chat/pending/QuestionPicker.tsx
+var import_react24 = __toESM(require_react(), 1);
+var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
+function QuestionPicker({ questions, disabled, resetKey, onSubmit }) {
+  const [picked, setPicked] = (0, import_react24.useState)({});
+  (0, import_react24.useEffect)(() => setPicked({}), [resetKey]);
+  const oneTap = questions.length === 1 && !questions[0].multiSelect;
+  const keyOf = (q, i) => q.id ?? `q${i}`;
+  const labelOf = (id2) => questions.flatMap((q) => q.options).find((o) => o.id === id2)?.label ?? id2;
+  const complete = questions.every((q, i) => (picked[keyOf(q, i)] ?? []).length > 0);
+  const toggle = (q, i, optionId) => {
+    if (oneTap) return onSubmit([optionId], [labelOf(optionId)]);
+    const key = keyOf(q, i);
+    const current = picked[key] ?? [];
+    const next = q.multiSelect ? current.includes(optionId) ? current.filter((id2) => id2 !== optionId) : [...current, optionId] : [optionId];
+    setPicked({ ...picked, [key]: next });
+  };
+  const all = Object.values(picked).flat();
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-pending-questions", children: [
+    questions.map((q, i) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("fieldset", { className: "af-pending-question", disabled, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("legend", { children: [
+        q.header ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-chip", children: q.header }) : null,
+        " ",
+        q.question,
+        q.multiSelect ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-muted", children: " (choose any)" }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "af-pending-options", role: q.multiSelect ? "group" : "radiogroup", "aria-label": q.question, children: q.options.map(
+        (o) => o.id ? /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "af-pending-option",
+            role: q.multiSelect ? "checkbox" : "radio",
+            "aria-checked": (picked[keyOf(q, i)] ?? []).includes(o.id),
+            onClick: () => toggle(q, i, o.id),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-pending-mark", "aria-hidden": true, children: (picked[keyOf(q, i)] ?? []).includes(o.id) ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Icon, { name: "check", size: 12 }) : null }),
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("span", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("b", { children: o.label }),
+                o.description ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("small", { children: o.description }) : null
+              ] })
+            ]
+          },
+          o.id
+        ) : null
+      ) })
+    ] }, keyOf(q, i))),
+    oneTap ? null : /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "af-pending-choices", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Button, { size: "sm", variant: "primary", icon: "send", disabled: disabled || !complete, onClick: () => onSubmit(all, all.map(labelOf)), children: "Send answer" }),
+      complete ? null : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: "af-muted", children: "Answer every question to send." })
+    ] })
+  ] });
+}
+
+// src/ui/chat/pending/PendingRequestCard.tsx
+var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
+function PendingRequestCard({ agent, pending: pending2, onAnswered }) {
+  const { runCommand, toast } = useApp();
+  const [busy, setBusy] = (0, import_react25.useState)(false);
+  const target = pending2.target;
+  const targetKey = target ? target.kind === "chat" ? `${target.itemId}@${target.revision}` : target.fingerprint : "";
+  (0, import_react25.useEffect)(() => setBusy(false), [targetKey]);
+  const send = async (answer, label, risky) => {
+    if (!target) return;
+    setBusy(true);
+    try {
+      const where = target.kind === "chat" ? { itemId: target.itemId, revision: String(target.revision), optionIds: answer.optionIds } : { key: answer.key, fingerprint: target.fingerprint };
+      const confirm = risky ? { title: "Allow from now on?", message: `\u201C${label}\u201D keeps allowing similar actions for ${agent.title ?? "this agent"} without asking you again.`, label: "Choose it", danger: true } : void 0;
+      const response = await runCommand("agent.answer", { agentId: agent.id, ...where }, confirm);
+      if (response?.ok) {
+        const result = response.result;
+        if (!result.answered) toast(result.message, "blocked");
+      }
+      onAnswered();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const choose = (choice) => send(target?.kind === "chat" ? { optionIds: [choice.key] } : { key: choice.key }, choice.label, choice.risky);
+  const canAnswer = pending2.answer.can && Boolean(target);
+  const pickQuestions = target?.kind === "chat" && pending2.questions.length > 0;
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("section", { className: "af-pending", "aria-label": "Needs your answer", role: "region", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("header", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "alert", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("b", { children: pending2.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-pending-tag", children: "Needs your answer" })
+    ] }),
+    pending2.detail ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("pre", { className: "af-pre af-pending-detail", children: pending2.detail }) : null,
+    pickQuestions ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(QuestionPicker, { questions: pending2.questions, disabled: !canAnswer || busy, resetKey: targetKey, onSubmit: (optionIds, labels) => void send({ optionIds }, labels.join(", "), false) }) : pending2.questions.map((q, i) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "af-pending-question", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("p", { children: [
+        q.header ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-chip", children: q.header }) : null,
+        " ",
+        q.question
+      ] }),
+      pending2.choices.length ? null : /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("ul", { children: q.options.map((o) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("b", { children: o.label }),
+        o.description ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { children: [
+          " \u2014 ",
+          o.description
+        ] }) : null
+      ] }, o.label)) })
+    ] }, i)),
+    pending2.choices.length ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "af-pending-choices", role: "group", "aria-label": "Choices", children: pending2.choices.map((choice, i) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(Button, { size: "sm", variant: i === 0 ? "primary" : choice.risky ? "ghost" : "default", disabled: !canAnswer || busy, title: target?.kind === "terminal" ? `Presses ${choice.key} in the agent\u2019s terminal` : void 0, onClick: () => void choose(choice), children: [
+      target?.kind === "terminal" ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "af-pending-key", children: choice.key }) : null,
+      choice.label
+    ] }, choice.key)) }) : null,
+    pending2.answer.can ? null : /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "af-pending-note", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: pending2.answer.why }),
+      agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Button, { size: "sm", icon: "terminal", onClick: () => void runCommand("terminal.focus", { terminalId: agent.terminalId }), children: "Open terminal" }) : null
+    ] })
+  ] });
+}
+
+// src/ui/chat/pending/use-pending-request.ts
+var import_react26 = __toESM(require_react(), 1);
+var POLL_MS = 3e3;
+function usePendingRequest(agent) {
+  const { client } = useApp();
+  const [pending2, setPending] = (0, import_react26.useState)(null);
+  const waiting = agent.live && (agent.state === "blocked" || agent.state === "waiting");
+  const current = (0, import_react26.useRef)(agent.id);
+  current.current = agent.id;
+  const load = (0, import_react26.useCallback)(async () => {
+    const forAgent = agent.id;
+    const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.pending", params: { agentId: forAgent } }).catch(() => null);
+    if (current.current !== forAgent) return;
+    setPending(response?.ok ? response.result.pending ?? null : null);
+  }, [client, agent.id]);
+  (0, import_react26.useEffect)(() => {
+    setPending(null);
+    if (!waiting) return;
+    void load();
+    const timer2 = setInterval(() => {
+      if (!document.hidden) void load();
+    }, POLL_MS);
+    return () => clearInterval(timer2);
+  }, [waiting, load, agent.version]);
+  return { pending: waiting ? pending2 : null, reload: () => void load() };
+}
+
+// src/ui/chat/PromptActions.tsx
+var import_react27 = __toESM(require_react(), 1);
+var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
+function usePromptAction(agent) {
+  const [on, setOn] = (0, import_react27.useState)(false);
+  const reset = (0, import_react27.useCallback)(() => setOn(false), []);
+  const parallelBlocked = agent.agent === "claude" ? null : `${agentKindLabel(agent.agent)} is not known to have subagents. Use an agent team instead.`;
+  return { parallel: on && !parallelBlocked, parallelBlocked, setParallel: setOn, reset };
+}
+function PromptActions({ agent, action, text, hasImages, onTeamLaunched }) {
+  const { openDialog } = useApp();
+  const launchBlocked = useLaunchBlocked();
+  const teamBlocked = launchBlocked ?? (hasImages ? "An agent team cannot take attached images yet. Remove them first." : null);
+  const openTeam = () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LaunchRunDialog, { prompt: text, workspaceId: agent.workspaceId, onClose: close, onLaunched: onTeamLaunched }));
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "af-prompt-chips", role: "group", "aria-label": "Improve this prompt", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ToggleGroup, { className: "af-prompt-toggle", type: "multiple", value: action.parallel ? ["parallel"] : [], onValueChange: (values) => action.setParallel(values.includes("parallel")), children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Tip, { side: "top", content: `Parallel subagents: ${action.parallelBlocked ?? "adds instructions to split the work and run its parts as subagents at the same time"}`, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(ToggleGroupItem, { value: "parallel", className: "af-prompt-chip", "aria-label": "Parallel subagents", "aria-disabled": Boolean(action.parallelBlocked), onClick: (e) => action.parallelBlocked && e.preventDefault(), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "parallel", size: 14 }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: "Parallel subagents" })
+    ] }) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Tip, { side: "top", content: `Agent team: ${teamBlocked ?? "start a new run, choose agents and which one leads"}`, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("button", { type: "button", className: "af-prompt-chip", "aria-label": "Agent team\u2026", "aria-disabled": Boolean(teamBlocked), onClick: () => !teamBlocked && openTeam(), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "users", size: 13 }),
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: "Agent team\u2026" })
+    ] }) })
+  ] });
+}
+function PromptPreview({ preview }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("details", { className: "af-prompt-preview", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("summary", { children: "See the prompt that will be sent" }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("pre", { className: "af-pre", children: preview })
+  ] });
+}
+
+// src/ui/chat/use-image-attachments.ts
+var import_react28 = __toESM(require_react(), 1);
+var IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+var MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+var MAX_IMAGES = 5;
+var CHUNK = 48e3;
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+    reader.onerror = () => reject(reader.error ?? new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+}
+function useImageAttachments() {
+  const { client } = useApp();
+  const [items, setItems] = (0, import_react28.useState)([]);
+  const urls = (0, import_react28.useRef)(/* @__PURE__ */ new Set());
+  const patch = (key, change) => setItems((list) => list.map((item) => item.key === key ? { ...item, ...change } : item));
+  const upload = (0, import_react28.useCallback)(
+    async (key, file) => {
+      try {
+        const data = await readBase64(file);
+        const uploadId = crypto.randomUUID();
+        for (let offset = 0; ; offset += CHUNK) {
+          const chunk = data.slice(offset, offset + CHUNK);
+          const done = offset + CHUNK >= data.length;
+          const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.attach", params: { uploadId, mediaType: file.type, chunk, offset: String(offset), done } });
+          if (!response.ok) throw new Error(response.error.message);
+          if (done) {
+            patch(key, { state: "ready", attachmentId: response.result.attachmentId });
+            return;
+          }
+        }
+      } catch (error) {
+        patch(key, { state: "error", error: error.message });
+      }
+    },
+    [client]
+  );
+  const add = (0, import_react28.useCallback)(
+    (files) => {
+      const problems = [];
+      const accepted = [];
+      let room = MAX_IMAGES - items.length;
+      for (const file of files) {
+        if (!IMAGE_TYPES.includes(file.type)) problems.push(`${file.name || "That file"} is not a PNG, JPEG, WebP or GIF image.`);
+        else if (file.size > MAX_IMAGE_BYTES) problems.push(`${file.name || "That image"} is larger than 10 MB.`);
+        else if (room <= 0) problems.push(`At most ${MAX_IMAGES} images per message.`);
+        else {
+          room--;
+          const url = URL.createObjectURL(file);
+          urls.current.add(url);
+          const item = { key: crypto.randomUUID(), name: file.name || "Pasted image", url, state: "uploading" };
+          accepted.push(item);
+          void upload(item.key, file);
+        }
+      }
+      if (accepted.length) setItems((list) => [...list, ...accepted]);
+      return problems.length ? [...new Set(problems)].join(" ") : null;
+    },
+    [items.length, upload]
+  );
+  const remove2 = (0, import_react28.useCallback)((key) => {
+    setItems((list) => {
+      const item = list.find((i) => i.key === key);
+      if (item) {
+        URL.revokeObjectURL(item.url);
+        urls.current.delete(item.url);
+      }
+      return list.filter((i) => i.key !== key);
+    });
+  }, []);
+  const clear = (0, import_react28.useCallback)(() => {
+    setItems((list) => {
+      for (const item of list) {
+        URL.revokeObjectURL(item.url);
+        urls.current.delete(item.url);
+      }
+      return [];
+    });
+  }, []);
+  (0, import_react28.useEffect)(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  return {
+    items,
+    add,
+    remove: remove2,
+    clear,
+    readyIds: items.filter((i) => i.state === "ready").map((i) => i.attachmentId),
+    uploading: items.some((i) => i.state === "uploading"),
+    failed: items.some((i) => i.state === "error")
+  };
+}
+
+// src/ui/chat/ChatComposer.tsx
+var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
+function routeLabel(agent) {
+  if (agent.terminalId) return "Terminal";
+  if (agent.paneKey?.startsWith("structured-agent-session-")) return "Chat session";
+  if (agent.dispatchId) return "Orchestration";
+  return "No route";
+}
+var imagesOf = (list) => [...list ?? []].filter((file) => file.type.startsWith("image/"));
+function ChatComposer({ agent, send, note }) {
+  const [text, setText] = (0, import_react29.useState)("");
+  const [state, setState] = (0, import_react29.useState)({ sending: false, error: null });
+  const [dragging, setDragging] = (0, import_react29.useState)(false);
+  const images = useImageAttachments();
+  const fileInput = (0, import_react29.useRef)(null);
+  const action = usePromptAction(agent);
+  const request = usePendingRequest(agent);
+  const outgoing = action.parallel && text.trim() ? buildParallelPrompt(text) : text.trim();
+  const name = agent.title ?? "this agent";
+  const resetAction = action.reset;
+  (0, import_react29.useEffect)(() => resetAction(), [agent.id, resetAction]);
+  const canSend = Boolean(send) && !state.sending && !images.uploading && !images.failed && Boolean(text.trim() || images.readyIds.length);
+  const addImages = (files) => {
+    const problem = images.add(files);
+    setState((s) => ({ ...s, error: problem }));
+  };
+  const submit = async () => {
+    if (!send || !canSend) return;
+    if (outgoing.length > MAX_PROMPT) return setState({ sending: false, error: `Too long by ${outgoing.length - MAX_PROMPT} characters once the parallel instructions are added.` });
+    setState({ sending: true, error: null });
+    try {
+      const ok = await send(outgoing, images.readyIds);
+      if (ok) {
+        setText("");
+        images.clear();
+        action.reset();
+      }
+      setState({ sending: false, error: ok ? null : "Not sent. The reason is in the notification; your message is kept." });
+    } catch (error) {
+      setState({ sending: false, error: error.message });
+    }
+  };
+  const onDrop = (event) => {
+    setDragging(false);
+    const files = imagesOf(event.dataTransfer?.files);
+    if (!send || !files.length) return;
+    event.preventDefault();
+    addImages(files);
+  };
+  const model = shortModel(agent.model);
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-chat-composer", children: [
+    request.pending ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PendingRequestCard, { agent, pending: request.pending, onAnswered: request.reload }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+      "div",
+      {
+        className: `af-chat-composer-card ${send ? "" : "disabled"} ${state.sending ? "sending" : ""} ${dragging ? "dragging" : ""}`,
+        onDragOver: (e) => {
+          if (!send || ![...e.dataTransfer?.types ?? []].includes("Files")) return;
+          e.preventDefault();
+          setDragging(true);
+        },
+        onDragLeave: () => setDragging(false),
+        onDrop,
+        children: [
+          images.items.length ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-chat-attachments", "aria-label": "Attached images", children: images.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: `af-chat-attachment ${item.state}`, title: item.state === "error" ? `Not attached: ${item.error}` : item.name, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("img", { src: item.url, alt: item.name }),
+            item.state === "uploading" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-attachment-busy", "aria-label": "Uploading", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-spinner dark" }) }) : null,
+            item.state === "error" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-attachment-busy", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "alert", size: 16 }) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "button", className: "af-chat-attachment-remove", "aria-label": `Remove ${item.name}`, onClick: () => images.remove(item.key), children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "close", size: 11 }) })
+          ] }, item.key)) }) : null,
+          send ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+            "textarea",
+            {
+              className: "af-chat-input",
+              rows: 2,
+              maxLength: 2e4,
+              value: text,
+              placeholder: `Message ${name}`,
+              onChange: (e) => setText(e.target.value),
+              onPaste: (e) => {
+                const files = imagesOf(e.clipboardData?.files);
+                if (!files.length) return;
+                e.preventDefault();
+                addImages(files);
+              },
+              onKeyDown: (e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void submit();
+                }
+              },
+              "aria-label": `Message ${name}`
+            }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-chat-input af-chat-cannot", role: "note", children: note }),
+          send && action.parallel && text.trim() ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PromptPreview, { preview: outgoing }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-chat-toolbar", children: [
+            send ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: "Attach images (or paste / drop them): PNG, JPEG, WebP, GIF, up to 10 MB, 5 per message", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "button", className: "af-chat-icon-btn big", "aria-label": "Attach images", onClick: () => fileInput.current?.click(), children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "paperclip", size: 16 }) }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+                "input",
+                {
+                  ref: fileInput,
+                  type: "file",
+                  accept: IMAGE_TYPES.join(","),
+                  multiple: true,
+                  hidden: true,
+                  onChange: (e) => {
+                    addImages(imagesOf(e.currentTarget.files));
+                    e.currentTarget.value = "";
+                  }
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PromptActions, { agent, action, text, hasImages: images.items.length > 0, onTeamLaunched: () => setText("") })
+            ] }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: note, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "af-chat-pill", tabIndex: 0, "aria-label": `Delivery: ${routeLabel(agent)}. ${note}`, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: agent.terminalId ? "terminal" : "message", size: 13 }),
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-route", children: routeLabel(agent) })
+            ] }) }),
+            model ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: "The agent's model and effort, as its session reports them. Orca has no API to change them from here.", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: "af-chat-pill model", tabIndex: 0, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("b", { children: model }),
+              agent.effort ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: agent.effort }) : null
+            ] }) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-toolbar-end", children: send ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Tip, { content: images.uploading ? "Waiting for images to upload\u2026" : "Enter to send \xB7 Shift+Enter for a new line", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("button", { type: "button", className: "af-chat-send", onClick: () => void submit(), disabled: !canSend, "aria-label": "Send message", children: state.sending ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: "af-chat-spinner", "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Icon, { name: "arrowUp", size: 16 }) }) }) : null })
+          ] })
+        ]
+      }
+    ),
+    state.error ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-chat-composer-error", role: "alert", children: state.error }) : null,
+    images.items.filter((item) => item.state === "error").map((item) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "af-chat-composer-error", role: "alert", children: [
+      item.name,
+      " could not be attached: ",
+      item.error,
+      " Remove it to send the rest."
+    ] }, item.key))
+  ] });
+}
+
 // src/ui/chat/ChatBoundary.tsx
-var import_react19 = __toESM(require_react(), 1);
-var ChatBoundary = class extends import_react19.Component {
+var import_react30 = __toESM(require_react(), 1);
+var ChatBoundary = class extends import_react30.Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -15161,16 +29628,53 @@ var ChatBoundary = class extends import_react19.Component {
   }
 };
 
+// src/ui/chat/ChatLoading.tsx
+var import_react31 = __toESM(require_react(), 1);
+var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
+var QUICK_MS = 300;
+var SLOW_MS = 5e3;
+function ChatLoading() {
+  const [stage, setStage] = (0, import_react31.useState)("quick");
+  (0, import_react31.useEffect)(() => {
+    const timers = [setTimeout(() => setStage("loading"), QUICK_MS), setTimeout(() => setStage("slow"), SLOW_MS)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-chat-loading", "aria-busy": "true", children: [
+    stage === "quick" ? null : /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("i", { className: "from-person" }),
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("i", {}),
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("i", { className: "long" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("div", { className: "af-muted af-small", role: "status", children: stage === "quick" ? "" : stage === "loading" ? "Loading chat\u2026" : "Still loading. Long chats take a few seconds." })
+  ] });
+}
+
 // src/ui/chat/LazyAgentChat.tsx
-var import_react20 = __toESM(require_react(), 1);
-var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-var AgentChatImpl = (0, import_react20.lazy)(() => import("./chunks/AgentChat-T7U4WRVH.js").then((m) => ({ default: m.AgentChat })));
+var import_react32 = __toESM(require_react(), 1);
+var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
+var AgentChatImpl = (0, import_react32.lazy)(() => import("./chunks/AgentChat-P7AKFM6K.js").then((m) => ({ default: m.AgentChat })));
 function AgentChat(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_react20.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "af-empty", children: "Loading chat\u2026" }), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(AgentChatImpl, { ...props }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(import_react32.Suspense, { fallback: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(ChatLoading, {}), children: /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(AgentChatImpl, { ...props }) });
 }
 function preloadChat() {
-  void import("./chunks/AgentChat-T7U4WRVH.js");
+  void import("./chunks/AgentChat-P7AKFM6K.js");
 }
+
+// src/ui/chat/last-output.ts
+var LastOutputs = class {
+  constructor(max = 12) {
+    this.max = max;
+  }
+  byAgent = /* @__PURE__ */ new Map();
+  get(agentId) {
+    return this.byAgent.get(agentId) ?? null;
+  }
+  set(agentId, shown) {
+    this.byAgent.delete(agentId);
+    this.byAgent.set(agentId, shown);
+    if (this.byAgent.size > this.max) this.byAgent.delete(this.byAgent.keys().next().value);
+  }
+};
 
 // src/ui/chat/search-conversation.ts
 function blockText(block) {
@@ -15221,7 +29725,7 @@ function searchConversation(messages, query) {
 }
 
 // src/ui/components/use-text-highlight.ts
-var import_react21 = __toESM(require_react(), 1);
+var import_react33 = __toESM(require_react(), 1);
 var NAME = "af-find";
 var MAX_RANGES = 1e3;
 function registry() {
@@ -15230,7 +29734,7 @@ function registry() {
   return css?.highlights && Highlight ? { highlights: css.highlights, Highlight } : null;
 }
 function useTextHighlight(container, query) {
-  (0, import_react21.useEffect)(() => {
+  (0, import_react33.useEffect)(() => {
     const api = registry();
     const root2 = container.current;
     const needle = query.trim().toLowerCase();
@@ -15271,71 +29775,65 @@ function useTextHighlight(container, query) {
 }
 
 // src/ui/panels/inspector/OutputPanel.tsx
-var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
 var WINDOW = 600;
+var lastOutputs = new LastOutputs();
 function OutputPanel({ agent }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(AgentOutput, { agent }, agent.id);
+}
+function AgentOutput({ agent }) {
   const { client } = useApp();
-  const [output, setOutput] = (0, import_react22.useState)(null);
-  const [error, setError] = (0, import_react22.useState)(null);
-  const [follow, setFollow] = (0, import_react22.useState)(true);
+  const [output, setOutput] = (0, import_react34.useState)(() => lastOutputs.get(agent.id)?.output ?? null);
+  const [error, setError] = (0, import_react34.useState)(null);
+  const [follow, setFollow] = (0, import_react34.useState)(true);
   const { route, send } = usePromptSender(agent);
-  const [earlier, setEarlier] = (0, import_react22.useState)({ messages: [], hasMore: true, loading: false });
-  const ref = (0, import_react22.useRef)(null);
-  const bodyRef = (0, import_react22.useRef)(null);
-  const [find2, setFind] = (0, import_react22.useState)(null);
+  const [earlier, setEarlier] = (0, import_react34.useState)({ messages: [], hasMore: true, loading: false });
+  const ref = (0, import_react34.useRef)(null);
+  const bodyRef = (0, import_react34.useRef)(null);
+  const [find2, setFind] = (0, import_react34.useState)(null);
   useTextHighlight(bodyRef, find2 ?? "");
-  const inFlight = (0, import_react22.useRef)(null);
-  const again = (0, import_react22.useRef)(false);
-  const current = (0, import_react22.useRef)(agent.id);
-  current.current = agent.id;
-  const version = (0, import_react22.useRef)(null);
-  const load = (0, import_react22.useCallback)(async () => {
-    const forAgent = agent.id;
-    if (inFlight.current === forAgent) {
+  const inFlight = (0, import_react34.useRef)(false);
+  const again = (0, import_react34.useRef)(false);
+  const version = (0, import_react34.useRef)(lastOutputs.get(agent.id)?.version ?? null);
+  const load = (0, import_react34.useCallback)(async () => {
+    if (inFlight.current) {
       again.current = true;
       return;
     }
-    inFlight.current = forAgent;
+    inFlight.current = true;
     again.current = false;
     try {
-      const params = { agentId: forAgent };
+      const params = { agentId: agent.id };
       if (version.current) params.since = version.current;
       const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.readOutput", params });
-      if (current.current !== forAgent) return;
       if (response.ok) {
         const result = response.result;
         setError(null);
         if ("unchanged" in result) return;
         version.current = result.version ?? null;
+        lastOutputs.set(agent.id, { output: result, version: version.current });
         setOutput(result);
-      } else setError(response.error.message);
+      } else setError(response.error);
     } finally {
-      if (inFlight.current === forAgent) inFlight.current = null;
+      inFlight.current = false;
     }
-    if (again.current && current.current === forAgent) {
+    if (again.current) {
       again.current = false;
       void loadRef.current();
     }
   }, [client, agent.id]);
-  const loadRef = (0, import_react22.useRef)(load);
+  const loadRef = (0, import_react34.useRef)(load);
   loadRef.current = load;
   const push2 = output?.kind === "conversation" && output.push === true;
   const announced = !push2 && output !== null && "events" in output && output.events === true;
   const pollMs = !agent.live ? 0 : push2 ? agent.state === "working" ? 15e3 : 3e4 : announced ? agent.state === "working" ? 5e3 : 2e4 : agent.state === "working" ? 2500 : 8e3;
-  (0, import_react22.useEffect)(
+  (0, import_react34.useEffect)(
     () => client.onOutput((agentId) => {
-      if (agentId === current.current && !document.hidden) void load();
+      if (agentId === agent.id && !document.hidden) void load();
     }),
-    [client, load]
+    [client, load, agent.id]
   );
-  (0, import_react22.useEffect)(() => {
-    version.current = null;
-    setOutput(null);
-    setError(null);
-    setEarlier({ messages: [], hasMore: true, loading: false });
-    setFind(null);
-  }, [agent.id]);
-  (0, import_react22.useEffect)(() => {
+  (0, import_react34.useEffect)(() => {
     void load();
     if (!pollMs) {
       const last = setTimeout(() => void load(), 3e3);
@@ -15353,7 +29851,7 @@ function OutputPanel({ agent }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [load, pollMs]);
-  (0, import_react22.useEffect)(() => {
+  (0, import_react34.useEffect)(() => {
     if (follow && ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [output, follow]);
   const chatSend = send ? async (text, attachments) => {
@@ -15361,11 +29859,20 @@ function OutputPanel({ agent }) {
     if (ok && !push2) setTimeout(() => void load(), 1500);
     return ok;
   } : null;
-  if (error || !output)
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { style: { flex: 1 }, children: error ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(EmptyState, { icon: "terminal", title: "No output", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "af-empty", children: "Loading\u2026" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
-    ] });
+  const frame2 = (content) => /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: content }),
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
+  ] });
+  const tryAgain = /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", icon: "retry", onClick: () => void load(), children: "Try again" });
+  if (!output)
+    return frame2(
+      !error ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ChatLoading, {}) : error.code === "unavailable" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(EmptyState, { icon: "terminal", title: "No output", children: error.message }) : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-empty", role: "alert", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Icon, { name: "alert", size: 28 }),
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("h3", { children: "Couldn\u2019t load this chat." }),
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { children: error.message }),
+        tryAgain
+      ] })
+    );
   const needle = (find2 ?? "").trim().toLowerCase();
   const allLines = output.kind === "lines" ? output.lines.slice(-WINDOW) : [];
   const lines = needle ? allLines.filter((line) => line.toLowerCase().includes(needle)) : allLines;
@@ -15379,7 +29886,6 @@ function OutputPanel({ agent }) {
     if (!first || earlier.loading) return;
     setEarlier((e) => ({ ...e, loading: true }));
     const response = await client.transport.command({ requestId: newRequestId(), kind: "agent.readOutput", params: { agentId: agent.id, before: first } });
-    if (current.current !== agent.id) return;
     if (!response.ok) {
       setEarlier((e) => ({ ...e, loading: false }));
       return;
@@ -15388,55 +29894,61 @@ function OutputPanel({ agent }) {
     setEarlier((e) => ({ messages: mergeMessages(older.messages, e.messages), hasMore: older.messages.length > 0 && older.truncated, loading: false }));
   };
   const status = agent.live ? agent.state === "working" ? "Working" : agent.state === "waiting" ? "Waiting for input" : agent.state === "blocked" ? "Needs attention" : "Idle" : "Not running";
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", flexDirection: "column", height: "100%" }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "center", padding: "6px 10px", borderBottom: "1px solid var(--af-border)", fontSize: 12, flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: `af-chat-status ${agent.live && agent.state === "working" ? "working" : ""}`, "data-status": agent.live ? agent.state === "working" ? "running" : agent.state === "blocked" ? "blocked" : "waiting" : "idle", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-dot" }),
-        status
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", title: output.kind === "conversation" ? output.source : "terminal", children: output.kind === "conversation" ? needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages` : `Terminal${output.lines.length > WINDOW ? ` \xB7 last ${WINDOW} lines` : ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { style: { flex: 1 } }),
-      find2 === null ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: "Find in output", onClick: () => setFind("") }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: "af-find", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Icon, { name: "search", size: 12 }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-          "input",
-          {
-            className: "af-input",
-            autoFocus: true,
-            placeholder: output.kind === "conversation" ? "Find in conversation" : "Find in output",
-            "aria-label": "Find in output",
-            value: find2,
-            onChange: (e) => setFind(e.target.value),
-            onKeyDown: (e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setFind(null);
+  return frame2(
+    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(import_jsx_runtime25.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { style: { display: "flex", gap: 8, alignItems: "center", padding: "6px 10px", borderBottom: "1px solid var(--af-border)", fontSize: "var(--af-text-xs)", flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("span", { className: `af-chat-status ${agent.live && agent.state === "working" ? "working" : ""}`, "data-status": agent.live ? agent.state === "working" ? "running" : agent.state === "blocked" ? "blocked" : "waiting" : "idle", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "af-dot" }),
+          status
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "af-muted", title: output.kind === "conversation" ? output.source : "terminal", children: output.kind === "conversation" ? needle ? `${conversation.length} of ${fullConversation.length} messages` : `${conversation.length} messages` : `Terminal${output.lines.length > WINDOW ? ` \xB7 last ${WINDOW} lines` : ""}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { style: { flex: 1 } }),
+        find2 === null ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", iconOnly: true, icon: "search", title: "Find in output", onClick: () => setFind("") }) : /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("span", { className: "af-find", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Icon, { name: "search", size: 12 }),
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+            "input",
+            {
+              className: "af-input",
+              autoFocus: true,
+              placeholder: output.kind === "conversation" ? "Find in conversation" : "Find in output",
+              "aria-label": "Find in output",
+              value: find2,
+              onChange: (e) => setFind(e.target.value),
+              onKeyDown: (e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setFind(null);
+                }
               }
             }
-          }
-        ),
-        needle ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", "aria-live": "polite", children: matchCount ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "No matches" }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", iconOnly: true, icon: "close", title: "Close find (Esc)", onClick: () => setFind(null) })
+          ),
+          needle ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "af-muted", "aria-live": "polite", children: matchCount ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "No matches" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", iconOnly: true, icon: "close", title: "Close find (Esc)", onClick: () => setFind(null) })
+        ] }),
+        output.kind === "lines" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Switch, { checked: follow, onChange: setFollow, label: "Follow", title: "Keep scrolled to the newest output" }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", icon: "retry", iconOnly: find2 !== null, title: "Refresh", onClick: () => void load(), children: find2 === null ? "Refresh" : null }),
+        agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Button, { size: "sm", icon: "terminal", iconOnly: find2 !== null, title: "Open the agent\u2019s terminal", onClick: () => void client.transport.command({ requestId: newRequestId(), kind: "terminal.focus", params: { terminalId: agent.terminalId } }), children: find2 === null ? "Open" : null }) : null
       ] }),
-      output.kind === "lines" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Switch, { checked: follow, onChange: setFollow, label: "Follow", title: "Keep scrolled to the newest output" }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", icon: "retry", iconOnly: find2 !== null, title: "Refresh", onClick: () => void load(), children: find2 === null ? "Refresh" : null }),
-      agent.terminalId ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { size: "sm", icon: "terminal", iconOnly: find2 !== null, title: "Open the agent\u2019s terminal", onClick: () => void client.transport.command({ requestId: newRequestId(), kind: "terminal.focus", params: { terminalId: agent.terminalId } }), children: find2 === null ? "Open" : null }) : null
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { ref: bodyRef, style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: output.kind === "conversation" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatBoundary, { fallback: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(EmptyState, { icon: "alert", title: "This conversation could not be shown", children: "Refresh to try again; the agent itself is not affected." }), children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-      AgentChat,
-      {
-        agent,
-        messages: conversation,
-        truncated: false,
-        onLoadEarlier: canLoadEarlier && !needle ? loadEarlier : null,
-        loadingEarlier: earlier.loading,
-        send: chatSend,
-        sendNote: route.canSend ? route.how : route.why,
-        working: agent.live && agent.state === "working"
-      }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ScrollArea, { ref, style: { flex: 1, minHeight: 200 }, label: "Agent output", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "af-log", children: lines.length ? lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "line", children: line || " " }, i)) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: "af-muted", children: needle ? "No lines match." : "No output yet." }) }) }) }),
-    output.kind === "conversation" ? null : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ChatComposer, { agent, send: chatSend, note: route.canSend ? route.how : route.why })
-  ] });
+      error ? /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-note warn af-chat-stale", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("span", { children: [
+          "Couldn\u2019t update this chat. ",
+          error.message
+        ] }),
+        tryAgain
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { ref: bodyRef, style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: output.kind === "conversation" ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ChatBoundary, { fallback: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(EmptyState, { icon: "alert", title: "This conversation could not be shown", children: "Refresh to try again; the agent itself is not affected." }), children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(
+        AgentChat,
+        {
+          agent,
+          messages: conversation,
+          truncated: false,
+          onLoadEarlier: canLoadEarlier && !needle ? loadEarlier : null,
+          loadingEarlier: earlier.loading,
+          working: agent.live && agent.state === "working"
+        }
+      ) }) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ScrollArea, { ref, style: { flex: 1, minHeight: 200 }, label: "Agent output", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-log", children: lines.length ? lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "line", children: line || " " }, i)) : /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "af-muted", children: needle ? "No lines match." : "No output yet." }) }) }) })
+    ] })
+  );
 }
 function mergeMessages(older, newer) {
   if (!older.length) return newer;
@@ -15444,37 +29956,132 @@ function mergeMessages(older, newer) {
   return [...older.filter((m) => !seen.has(m.id)), ...newer];
 }
 
+// src/ui/panels/FinishedCardPanel.tsx
+var import_react35 = __toESM(require_react(), 1);
+var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
+function FinishedCardPanel({ cardId, hidden, openedId, compact, onOpen }) {
+  const { viewStore } = useApp();
+  const { state } = useFlowView();
+  const { filters, mode } = useViewState();
+  const now3 = useNow(!hidden, 2e3);
+  const [query, setQuery] = (0, import_react35.useState)(filters.search);
+  const parentId = cardId.slice(FINISHED_CARD.length);
+  const noun = mode === "workflow" ? "tasks" : "agents";
+  const items = (0, import_react35.useMemo)(() => {
+    const all = { ...filters, activeOnly: false };
+    if (noun === "tasks") {
+      const tasks = visibleTasks(state, all).filter((task) => `lead:${task.runId}` === parentId);
+      return taskItems(foldableTasks(tasks, state, now3), state);
+    }
+    const members = boardMembers(state, all, now3);
+    return agentItems(finishedMembers(members, parentId), members.finished, state);
+  }, [state, filters, now3, noun, parentId]);
+  const panel = (0, import_react35.useRef)(null);
+  (0, import_react35.useEffect)(() => {
+    if (!hidden && openedId) panel.current?.querySelector(`[data-row="${CSS.escape(openedId)}"]`)?.focus();
+  }, [hidden, openedId]);
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-finished-panel", hidden, ref: panel, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-panel-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("span", { className: "grow", children: [
+        "Finished",
+        noun === "tasks" ? " tasks" : "",
+        " (",
+        items.length,
+        ")"
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => closeInspector(viewStore) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)(ScrollArea, { className: "af-scroll", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsxs)("div", { className: "af-section", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("strong", { children: parentTitle(parentId, state) }),
+        /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: "af-muted af-small", children: outcomeSummary(items) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(
+        FinishedList,
+        {
+          items,
+          noun,
+          currentId: openedId,
+          query,
+          searchable: true,
+          onQuery: setQuery,
+          onOpen,
+          onHistory: compact ? void 0 : () => viewStore.set((s) => ({ bottomTab: "history", panels: { ...s.panels, bottom: true } }))
+        }
+      )
+    ] })
+  ] });
+}
+function parentTitle(id2, state) {
+  const agent = state.agents[id2];
+  if (agent) return agentName(agent, state);
+  if (id2.startsWith("team:")) return id2.split(":").slice(2).join(":");
+  const key = id2.slice("ws:".length);
+  return Object.values(state.worktrees).find((w) => w.path === key || w.id === key)?.name ?? key.split("/").pop() ?? key;
+}
+
 // src/ui/panels/Inspector.tsx
-var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
-function Inspector() {
+var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
+function Inspector({ compact = false }) {
+  const { viewStore } = useApp();
+  const { mode } = useFlowView();
+  const { selectedId } = useViewState();
+  const [list, setList] = (0, import_react36.useState)(null);
+  const isCard = mode === "live" && Boolean(selectedId?.startsWith(FINISHED_CARD));
+  const current = isCard ? list?.cardId === selectedId ? list : { cardId: selectedId, openedId: null } : list && list.openedId === selectedId && selectedId ? list : null;
+  if (current !== list) setList(current);
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    current ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
+      FinishedCardPanel,
+      {
+        cardId: current.cardId,
+        hidden: !isCard,
+        openedId: current.openedId,
+        compact,
+        onOpen: (id2) => {
+          setList({ cardId: current.cardId, openedId: id2 });
+          viewStore.set({ selectedId: id2 });
+        }
+      },
+      current.cardId
+    ) : null,
+    isCard ? null : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(EntityInspector, { onBack: current ? () => viewStore.set({ selectedId: current.cardId }) : void 0 })
+  ] });
+}
+function EntityInspector({ onBack }) {
   const { viewStore } = useApp();
   const { state, events } = useFlowView();
   const view = useViewState();
-  const [tab, setTab] = (0, import_react23.useState)("overview");
-  const entity = (0, import_react23.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
-  (0, import_react23.useEffect)(() => setTab((t) => t === "output" || t === "git" ? t : "overview"), [view.selectedId]);
-  (0, import_react23.useEffect)(() => {
+  const [tab, setTab] = (0, import_react36.useState)("overview");
+  const entity = (0, import_react36.useMemo)(() => resolveEntity(view.selectedId, state), [view.selectedId, state]);
+  (0, import_react36.useEffect)(() => {
+    const agent2 = view.selectedId ? state.agents[view.selectedId] : void 0;
+    const asking = agent2?.live && agent2.state === "blocked";
+    setTab((t) => asking || t === "output" ? "output" : t === "git" ? t : "overview");
+  }, [view.selectedId]);
+  (0, import_react36.useEffect)(() => {
     if (view.selectedId) preloadChat();
   }, [view.selectedId]);
   if (!entity) {
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-panel-head", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "grow", children: "Inspector" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(EmptyState, { icon: "eye", title: "Nothing selected", children: "Click a node to see its task, output, activity, worktree and controls. Right-click a node for quick actions." })
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-panel-head", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "grow", children: "Inspector" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(EmptyState, { icon: "eye", title: "Nothing selected", children: "Click a node to see its task, output, activity, worktree and controls. Right-click a node for quick actions." })
     ] });
   }
   const agent = entity.type === "agent" ? state.agents[entity.id] : void 0;
   const task = entity.type === "task" ? state.tasks[entity.id] : agent?.taskId ? state.tasks[agent.taskId] : void 0;
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : void 0) ?? (entity.type === "worktree" ? state.worktrees[entity.id]?.path ?? entity.id : void 0);
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0);
-  const title = agent ? agent.role === "lead" ? "Lead orchestrator" : agent.title ?? agentKindLabel(agent.agent) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision gate" : entity.id;
+  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === "worktree" ? state.worktrees[entity.id]?.name ?? entity.id : entity.type === "gate" ? "Decision gate" : entity.id;
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean));
   const relatedEvents = events.filter((event) => related.has(event.entityId) || event.targetId && related.has(event.targetId));
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-panel-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "grow", title, children: title }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => viewStore.set({ selectedId: null }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-panel-head", children: [
+      onBack ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", variant: "ghost", icon: "collapseLeft", "aria-label": "Back to the finished list", autoFocus: true, onClick: onBack, children: "Back" }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "grow", title, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "close", "aria-label": "Close inspector", onClick: () => closeInspector(viewStore) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
       Tabs,
       {
         fill: true,
@@ -15489,11 +30096,11 @@ function Inspector() {
         ]
       }
     ),
-    tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(ScrollArea, { className: "af-scroll", children: [
-      tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Overview, { entity, state }) : null,
-      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Activity, { events: relatedEvents, agent, state }) : null,
-      tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
-      tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Controls2, { entity, state }) : null
+    tab === "output" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-scroll af-scroll-chat", children: outputAgent ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(OutputPanel, { agent: outputAgent }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(EmptyState, { icon: "terminal", title: "No output source", children: "Output is available for agents and for tasks that have a worker." }) }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(ScrollArea, { className: "af-scroll", children: [
+      tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Overview, { entity, state }) : null,
+      tab === "activity" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Activity, { events: relatedEvents, agent, state }) : null,
+      tab === "git" ? worktreePath ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(GitPanel, { path: worktreePath }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(EmptyState, { icon: "branch", title: "No worktree", children: "Orca did not report a worktree for this item." }) : null,
+      tab === "controls" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Controls2, { entity, state }) : null
     ] })
   ] });
 }
@@ -15511,35 +30118,35 @@ function resolveEntity(id2, state) {
   return null;
 }
 function Overview({ entity, state }) {
-  if (entity.type === "agent") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(AgentOverview, { agent: state.agents[entity.id], state });
-  if (entity.type === "task") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(TaskOverview, { task: state.tasks[entity.id], state });
+  if (entity.type === "agent") return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(AgentOverview, { agent: state.agents[entity.id], state });
+  if (entity.type === "task") return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(TaskOverview, { task: state.tasks[entity.id], state });
   if (entity.type === "gate") {
     const gate = state.gates[entity.id];
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dl", { className: "af-kv", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Status" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: gate.status }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Task" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: gate.taskId ? state.tasks[gate.taskId]?.title ?? gate.taskId : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Question" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: gate.question ?? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Resolution" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Pending", children: gate.resolution }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dl", { className: "af-kv", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Status" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: gate.status }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Task" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: gate.taskId ? state.tasks[gate.taskId]?.title ?? gate.taskId : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Question" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: gate.question ?? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Resolution" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { unavailable: "Pending", children: gate.resolution }) })
     ] }) });
   }
   const wt = state.worktrees[entity.id] ?? Object.values(state.worktrees).find((w) => w.path === entity.id);
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dl", { className: "af-kv", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Name" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: wt?.name ?? entity.id }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Path" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: wt?.path ?? entity.id }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Branch" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: wt?.branch }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Project" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: wt?.project }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Host" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: wt?.hostId }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Terminals" }),
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: wt?.terminalCount }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dl", { className: "af-kv", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Name" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: wt?.name ?? entity.id }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Path" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: wt?.path ?? entity.id }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Branch" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: wt?.branch }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Project" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: wt?.project }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Host" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: wt?.hostId }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Terminals" }),
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: wt?.terminalCount }) })
   ] }) });
 }
 function AgentOverview({ agent, state }) {
@@ -15553,153 +30160,153 @@ function AgentOverview({ agent, state }) {
     viewStore.set({ selectedId: agent.parentId });
     requestFocus(agent.parentId);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${parent.title ?? parent.id}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dl", { className: "af-kv", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Status" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(StatusText, { status: agentStatus(agent) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    isSubagent && agent.parentId ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-section af-overview-actions", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", icon: "arrowUp", onClick: jumpToParent, disabled: !parent, title: parent ? `Select ${agentName(parent, state)}` : "Parent agent is no longer known", children: "Jump to parent" }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-section", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dl", { className: "af-kv", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Status" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StatusText, { status: agentStatus(agent) }),
         " ",
-        agent.live ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
+        agent.live ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Chip, { tone: "accent", title: `Evidence: ${agent.evidence.join(", ")}`, children: "live" }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Chip, { title: "No live runtime evidence right now", children: "not live" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Role" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Role" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { children: [
         agent.role,
         agent.subagentType ? ` \xB7 ${agent.subagentType}` : ""
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Agent" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.agent ? agentKindLabel(agent.agent) : null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Model" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.model }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Effort" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.effort }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Account" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agent.account ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Agent" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.agent ? agentKindLabel(agent.agent) : null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Model" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.model }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Effort" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.effort }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Account" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agent.account ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
         agent.account.label ?? agent.account.accountId,
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "af-muted", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "af-muted", children: [
           "(",
           agent.account.source === "session-file" ? "from session file" : agent.account.source === "launch-capture" ? "captured at launch" : agent.account.source,
           ")"
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Unknown: no session or launch evidence", children: null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Duration" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Tokens" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Not in Agent Session History", children: formatTokens(agent.tokens) }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Cost" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: estimateCostUsd(agent.tokens, agent.model) != null ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-unavailable", children: agent.tokens == null ? "Orca does not report cost" : "Orca does not report cost; no list price for this model" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Messages" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.messageCount }) }),
-      run ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Run" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: run.objective })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { unavailable: "Unknown: no session or launch evidence", children: null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Duration" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.startedAt ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Duration, { since: agent.startedAt, until: agent.live ? null : agent.endedAt }) : null }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Tokens" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { unavailable: "Not in Agent Session History", children: formatTokens(agent.tokens) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Cost" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: estimateCostUsd(agent.tokens, agent.model) != null ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(CostEstimate, { tokens: agent.tokens, model: agent.model }) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-unavailable", children: agent.tokens == null ? "Orca does not report cost" : "Orca does not report cost; no list price for this model" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Messages" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.messageCount }) }),
+      run ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Run" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: run.objective })
       ] }) : null,
-      parent ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Parent" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: parent.title ?? parent.id })
+      parent ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Parent" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agentName(parent, state) })
       ] }) : null,
-      isSubagent && agent.workflowId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Workflow" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", title: agent.workflowId, children: agent.workflowId.slice(0, 8) })
+      isSubagent && agent.workflowId ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Workflow" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", title: agent.workflowId, children: agent.workflowId.slice(0, 8) })
       ] }) : null,
-      isSubagent && agent.workflowPhase ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Phase" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agent.workflowPhase })
+      isSubagent && agent.workflowPhase ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Phase" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agent.workflowPhase })
       ] }) : null,
-      isSubagent && typeof agent.spawnDepth === "number" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Depth" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agent.spawnDepth })
+      isSubagent && typeof agent.spawnDepth === "number" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Depth" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agent.spawnDepth })
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Worktree" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.worktreePath }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Branch" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.branch }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Session" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: agent.sessionId }) }),
-      agent.dispatchId ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Dispatch" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { className: "af-mono", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Worktree" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.worktreePath }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Branch" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.branch }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Session" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: agent.sessionId }) }),
+      agent.dispatchId ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Dispatch" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { className: "af-mono", children: [
           agent.dispatchId,
           agent.retryOfDispatchId ? ` (retry of ${agent.retryOfDispatchId})` : ""
         ] })
       ] }) : null,
-      agent.failureCount ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Failures" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agent.failureCount })
+      agent.failureCount ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Failures" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agent.failureCount })
       ] }) : null,
-      agent.outcome ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Outcome" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: agent.outcome })
+      agent.outcome ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Outcome" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: agent.outcome })
       ] }) : null
     ] }) }),
-    agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: "Brief" }),
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", children: agent.description })
+    agent.description && agent.role === "subagent" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { children: "Brief" }),
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-pre", children: agent.description })
     ] }) : null,
-    task ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(TaskOverview, { task, state, heading: "Current task" }) : null
+    task ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(TaskOverview, { task, state, heading: "Current task" }) : null
   ] });
 }
 function TaskOverview({ task, state, heading }) {
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : void 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      heading ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: heading }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dl", { className: "af-kv", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Title" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: task.title }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Status" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(StatusText, { status: taskStatus(task) }),
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      heading ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { children: heading }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dl", { className: "af-kv", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Title" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: task.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Status" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(StatusText, { status: taskStatus(task) }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: "af-muted", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("span", { className: "af-muted", children: [
             "(Orca: ",
             task.orcaStatus,
             ")"
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Kind" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Kind" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { children: [
           task.kind,
           " ",
-          task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
+          task.kind !== "task" ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted", children: "(inferred from title)" }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Owner" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${owner.title ?? owner.id} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Depends on" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Attempts" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("dd", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Owner" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { unavailable: "Not dispatched", children: owner ? `${agentName(owner, state)} \xB7 ${agentKindLabel(owner.agent)}` : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Depends on" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(", ") : "None" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Attempts" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("dd", { children: [
           task.dispatchIds.length,
           task.retryCount ? ` (${task.retryCount} retr${task.retryCount > 1 ? "ies" : "y"})` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Created" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { children: task.createdAt ? new Date(task.createdAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Completed" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Value, { unavailable: "Not yet", children: task.completedAt ? new Date(task.completedAt).toLocaleString() : null }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dt", { children: "Run" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("dd", { className: "af-mono", children: task.runId })
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Created" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { children: task.createdAt ? new Date(task.createdAt).toLocaleString() : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Completed" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Value, { unavailable: "Not yet", children: task.completedAt ? new Date(task.completedAt).toLocaleString() : null }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dt", { children: "Run" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("dd", { className: "af-mono", children: task.runId })
       ] })
     ] }),
-    task.result ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("h4", { children: [
+    task.result ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("h4", { children: [
         "Result ",
-        task.result.outcome ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: task.result.outcome === "succeeded" ? "success" : "danger", children: task.result.outcome }) : null
+        task.result.outcome ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Chip, { tone: task.result.outcome === "succeeded" ? "success" : "danger", children: task.result.outcome }) : null
       ] }),
-      task.result.message ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }) : null,
-      task.result.filesModified.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { style: { marginTop: 8 }, children: "Files modified" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", children: task.result.filesModified.join("\n") })
+      task.result.message ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(FullText, { preview: task.result.message, detailKey: `result:${task.id}`, bare: true }) : null,
+      task.result.filesModified.length ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { style: { marginTop: 8 }, children: "Files modified" }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-pre", children: task.result.filesModified.join("\n") })
       ] }) : null
     ] }) : null,
-    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }) : null
+    task.spec ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(FullText, { title: "Spec and acceptance criteria", preview: task.spec, detailKey: `task:${task.id}` }) : null
   ] });
 }
 function FullText({ title, preview, detailKey, bare }) {
   const { client } = useApp();
-  const [full, setFull] = (0, import_react23.useState)(null);
-  const [error, setError] = (0, import_react23.useState)(null);
-  (0, import_react23.useEffect)(() => {
+  const [full, setFull] = (0, import_react36.useState)(null);
+  const [error, setError] = (0, import_react36.useState)(null);
+  (0, import_react36.useEffect)(() => {
     setFull(null);
     setError(null);
   }, [detailKey]);
@@ -15709,53 +30316,53 @@ function FullText({ title, preview, detailKey, bare }) {
     if (response.ok) setFull(response.result.text);
     else setError(response.error.message);
   };
-  const body = /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", style: full ? { maxHeight: 640 } : void 0, children: full ?? preview }),
-    truncated && !full ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { marginTop: 6 }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { size: "sm", icon: "down", onClick: () => void load(), children: "Show full text" }),
-      error ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", style: { marginLeft: 8, fontSize: 12 }, children: error }) : null
+  const body = /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-pre", style: full ? { maxHeight: 640 } : void 0, children: full ?? preview }),
+    truncated && !full ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { marginTop: 6 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Button, { size: "sm", icon: "down", onClick: () => void load(), children: "Show full text" }),
+      error ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted af-small", style: { marginLeft: 8 }, children: error }) : null
     ] }) : null
   ] });
   if (bare) return body;
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-    title ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: title }) : null,
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+    title ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { children: title }) : null,
     body
   ] });
 }
 function Activity({ events, agent, state }) {
   const tools = agent ? state.toolCalls.filter((call) => call.agentId === agent.id).slice(-60).reverse() : [];
   const messages = agent ? state.messages.filter((m) => m.fromAgentId === agent.id || m.toAgentId === agent.id).slice(-40).reverse() : [];
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: "Events" }),
-      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "64px 1fr", padding: "2px 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(event.ts) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "sum", title: event.summary, children: event.summary })
-      ] }, event.id)) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", children: "No events recorded yet." })
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(import_jsx_runtime27.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { children: "Events" }),
+      events.length ? [...events].reverse().slice(0, 150).map((event) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-timeline-row", style: { gridTemplateColumns: "auto 1fr", padding: "2px 0" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted", children: clock(event.ts) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "sum", title: event.summary, children: event.summary })
+      ] }, event.id)) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-muted", children: "No events recorded yet." })
     ] }),
-    agent ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("h4", { children: [
+    agent ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("h4", { children: [
         "Tool calls ",
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", style: { textTransform: "none" }, children: "(Orca hooks)" })
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted", children: "(Orca hooks)" })
       ] }),
-      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { display: "flex", gap: 6, fontSize: 12, padding: "2px 0" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(call.at) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: call.phase === "started" ? "accent" : "muted", children: call.tool }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: call.summary, children: call.summary })
-      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", style: { fontSize: 12 }, children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
+      tools.length ? tools.map((call) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { display: "flex", gap: 6, padding: "2px 0" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted af-small", children: clock(call.at) }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Chip, { tone: call.phase === "started" ? "accent" : "muted", children: call.tool }),
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, title: call.summary, children: call.summary })
+      ] }, `${call.id}-${call.phase}`)) : /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-muted", children: "None seen. Orca reports tool calls for agents in Orca terminals on this machine." })
     ] }) : null,
-    messages.length ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "af-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h4", { children: "Messages" }),
-      messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { marginBottom: 8 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { fontSize: 12 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "message", size: 12 }),
+    messages.length ? /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "af-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h4", { children: "Messages" }),
+      messages.map((m) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { marginBottom: 8 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Icon, { name: "message", size: 12 }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("b", { children: m.type }),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("b", { children: m.type }),
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "af-muted", children: clock(m.createdAt) })
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { className: "af-muted af-small", children: clock(m.createdAt) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { style: { fontSize: 12 }, children: m.subject }),
-        m.body ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-pre", style: { maxHeight: 140 }, children: m.body }) : null
+        /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { children: m.subject }),
+        m.body ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-pre", style: { maxHeight: 140 }, children: m.body }) : null
       ] }, m.id))
     ] }) : null
   ] });
@@ -15764,95 +30371,219 @@ function Controls2({ entity, state }) {
   const runAction = useActionRunner();
   const { client } = useApp();
   const actions = actionsFor(entity, state, client.transport.kind === "http" && state.capabilities.dashboardControls !== true);
-  if (!actions.length) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(EmptyState, { icon: "settings", title: "No controls", children: "Orca offers no plugin controls for this item." });
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-section", style: { display: "grid", gap: 10 }, children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { style: { display: "grid", gap: 4 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Button, { icon: action.icon, variant: action.danger ? "danger" : "default", disabled: action.disabled, onClick: () => runAction(action), style: { justifyContent: "flex-start" }, children: [
+  if (!actions.length) return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(EmptyState, { icon: "settings", title: "No controls", children: "Orca offers no plugin controls for this item." });
+  return /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-section", style: { display: "grid", gap: 10 }, children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { style: { display: "grid", gap: 4 }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)(Button, { icon: action.icon, variant: action.danger ? "danger" : "default", disabled: action.disabled, onClick: () => runAction(action), style: { justifyContent: "flex-start" }, children: [
       action.label,
-      action.viaCoordinator && !action.disabled ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Chip, { tone: "warning", children: "coordinator" }) : null
+      action.viaCoordinator && !action.disabled ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Chip, { tone: "warning", children: "coordinator" }) : null
     ] }),
-    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "af-muted", style: { fontSize: 11.5 }, children: action.reason }) : null
+    action.reason ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "af-muted af-small", children: action.reason }) : null
   ] }, action.id)) });
 }
 
-// src/ui/graph/attention.ts
-var RECENT_FAILURE_MS = 2 * 60 * 60 * 1e3;
-var ORDER = { blocked: 0, gate: 1, "failed-task": 2, "failed-agent": 3 };
-function attentionItems(state, now3) {
-  const items = [];
-  for (const agent of Object.values(state.agents)) {
-    const name = agent.title ?? agent.id;
-    if (agent.live && agent.state === "blocked") {
-      items.push({ kind: "blocked", selectId: agent.id, title: name, detail: "Blocked: waiting for a permission or answer", since: agent.stateSince });
-    } else if (agent.state === "failed" && agent.role !== "subagent") {
-      const at = agent.endedAt ?? agent.stateSince ?? agent.lastSeenAt;
-      if (now3 - at <= RECENT_FAILURE_MS) items.push({ kind: "failed-agent", selectId: agent.id, title: name, detail: "Agent failed", since: at });
+// src/ui/panels/CompactSwitch.tsx
+var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+function CompactAgents() {
+  const groups = useAgentGroups();
+  const viewport = useTopOnSearch();
+  const { compactView } = useViewState();
+  return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(CompactSwitch, { needYou: groups.needYou }),
+    /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("section", { className: "af-side left", "aria-label": "Agents", hidden: compactView !== "agents", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h2", { className: "af-sr-only", children: "Agents" }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "af-side-find", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(AgentSearch, {}) }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(ScrollArea, { className: "af-scroll", ref: viewport, children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(AgentSections, { groups }) })
+    ] })
+  ] });
+}
+function CompactSwitch({ needYou }) {
+  const { viewStore } = useApp();
+  const { compactView } = useViewState();
+  return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "af-compact-switch", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(
+    Segmented,
+    {
+      ariaLabel: "Show",
+      value: compactView,
+      onChange: (next) => viewStore.set({ compactView: next }),
+      options: [
+        {
+          value: "agents",
+          label: needYou ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+            "Agents ",
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "af-compact-count", children: [
+              needYou,
+              " need",
+              needYou === 1 ? "s" : "",
+              " you"
+            ] })
+          ] }) : "Agents"
+        },
+        { value: "board", label: "Board" }
+      ]
     }
-  }
-  for (const gate of Object.values(state.gates)) {
-    if (gate.status !== "pending") continue;
-    const task = gate.taskId ? state.tasks[gate.taskId] : void 0;
-    items.push({ kind: "gate", selectId: task?.id ?? gate.id, title: task ? task.displayName ?? task.title : "Decision", detail: gate.question ? `Decision: ${gate.question}` : "Waiting for a decision", since: gate.createdAt });
-  }
-  for (const task of Object.values(state.tasks)) {
-    if (task.state !== "FAILED") continue;
-    const at = task.completedAt ?? task.createdAt;
-    if (at === null || now3 - at > RECENT_FAILURE_MS) continue;
-    if (state.runs[task.runId]?.state !== "active") continue;
-    items.push({ kind: "failed-task", selectId: task.id, title: task.displayName ?? task.title, detail: task.result?.message ? `Failed: ${task.result.message.split("\n")[0].slice(0, 120)}` : "Task failed", since: at });
-  }
-  return items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || (b.since ?? 0) - (a.since ?? 0));
+  ) });
+}
+function CompactInspector() {
+  const { viewStore } = useApp();
+  const element = (0, import_react37.useRef)(null);
+  (0, import_react37.useEffect)(() => element.current?.focus({ preventScroll: true }), []);
+  (0, import_react37.useEffect)(() => {
+    const onKey = (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || isTypingTarget(event.target)) return;
+      event.preventDefault();
+      closeInspector(viewStore);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [viewStore]);
+  return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("aside", { ref: element, tabIndex: -1, className: "af-side right af-compact-inspector", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Inspector, { compact: true }) });
 }
 
-// src/ui/panels/AttentionButton.tsx
-var import_react24 = __toESM(require_react(), 1);
-var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
-var ICON = { blocked: "alert", gate: "task", "failed-task": "block", "failed-agent": "block" };
-var TONE = { blocked: "blocked", gate: "review", "failed-task": "failed", "failed-agent": "failed" };
-var AttentionTrigger = (0, import_react24.forwardRef)(function AttentionTrigger2({ count, urgent, ...rest }, ref) {
-  return (
-    // The visible "need you" text is hidden on narrow toolbars; the accessible name always says it.
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { ref, type: "button", "aria-label": `${count} need${count > 1 ? "" : "s"} you`, className: `af-attention-btn ${urgent ? "urgent" : ""}`, title: `${count} item${count > 1 ? "s" : ""} need${count > 1 ? "" : "s"} your attention`, ...rest, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "alert", size: 13 }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: count }),
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { className: "af-attention-label", children: [
-        "need",
-        count > 1 ? "" : "s",
-        " you"
-      ] })
-    ] })
-  );
-});
-function AttentionButton() {
-  const { viewStore } = useApp();
+// src/ui/panels/ReplayBar.tsx
+var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+function ReplayBar() {
+  const { client, viewStore } = useApp();
   const flow = useFlowView();
-  const now3 = useNow(true, 3e4);
-  const items = (0, import_react24.useMemo)(() => flow.mode === "live" ? attentionItems(flow.state, now3) : [], [flow.state, flow.mode, now3]);
-  if (!items.length) return null;
-  const urgent = items.some((item) => item.kind === "blocked" || item.kind === "gate");
-  return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
-    Menu,
-    {
-      wide: true,
-      label: "Needs your attention",
-      trigger: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(AttentionTrigger, { count: items.length, urgent }),
-      items: items.slice(0, 30).map((item) => ({
-        label: item.title,
-        description: item.detail,
-        meta: item.since ? timeAgo(item.since, now3) : void 0,
-        icon: ICON[item.kind],
-        status: TONE[item.kind],
-        onSelect: () => {
-          if (item.kind === "failed-task" || item.kind === "failed-agent") viewStore.setFilters({ activeOnly: false });
-          viewStore.set({ selectedId: item.selectId, panels: { ...viewStore.get().panels, right: true } });
-          requestFocus(item.selectId);
-        }
-      }))
-    }
-  );
+  if (flow.mode !== "replay" || !flow.replay) return null;
+  const { cursor, total, runId } = flow.replay;
+  const current = flow.events[flow.events.length - 1];
+  return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "af-replay-bar", role: "region", "aria-label": "Replay", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "Replay" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { className: "af-muted", children: flow.state.runs[runId]?.objective.slice(0, 60) }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(0), children: "Start" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor - 1), children: "\u25C0" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("input", { type: "range", min: 0, max: total, value: cursor, onChange: (e) => client.seekReplay(Number(e.target.value)), "aria-label": "Replay position" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Button, { size: "sm", onClick: () => client.seekReplay(cursor + 1), children: "\u25B6" }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("span", { className: "af-muted", style: { whiteSpace: "nowrap" }, children: [
+      cursor,
+      "/",
+      total,
+      current ? ` \xB7 ${clock(current.ts)}` : ""
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Button, { size: "sm", variant: "primary", onClick: () => {
+      client.exitReplay();
+      viewStore.setFilters({ runId: "all" });
+    }, children: "Back to live" })
+  ] });
+}
+
+// src/ui/panels/Explorer.tsx
+var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
+function Explorer() {
+  const { viewStore } = useApp();
+  const { state, loaded } = useFlowView();
+  const view = useViewState();
+  const groups = useAgentGroups();
+  const viewport = useTopOnSearch();
+  const lists = useBoardLists();
+  const counts = sectionCounts(groups, lists);
+  const section = (id2, list) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Section, { id: id2, count: counts[id2], open: !isSectionClosed(view.panels, id2), onOpen: (open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id2]: !open } }), children: list });
+  const filterRow = (kind, id2, props) => {
+    const chosen = view.filters[kind] === id2;
+    return { id: id2, render: (control) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Line, { ...props, control, pressed: chosen, onClick: () => viewStore.setFilters({ [kind]: chosen ? "all" : id2 }) }) };
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "af-sr-only", children: "Explorer" }),
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "af-side-find", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(AgentSearch, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "collapseLeft", title: "Collapse the sidebar to icons", "aria-label": "Collapse sidebar", onClick: () => setSidebarOpen(viewStore, false) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(ScrollArea, { className: "af-scroll", ref: viewport, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(AgentSections, { groups, onHistory: () => viewStore.set((s) => ({ bottomTab: "history", panels: { ...s.panels, bottom: true } })) }),
+      loaded ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        section(
+          "projects",
+          lists.projects.length ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RowList, { rows: lists.projects.map((p) => filterRow("projectKey", p.key, { status: p.live ? "running" : "idle", label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : void 0 })) }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "af-side-note", children: "No projects yet." })
+        ),
+        section(
+          "runs",
+          lists.runs.length ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RowList, { rows: lists.runs.map((run) => filterRow("runId", run.id, { status: run.state === "active" ? "running" : run.state === "completed" ? "done" : run.state, label: run.objective, meta: `${run.taskCount}` })) }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "af-side-note", children: "No orchestration runs." })
+        ),
+        section(
+          "tasks",
+          lists.tasks.length ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+            RowList,
+            {
+              rows: lists.tasks.map((task) => ({
+                id: task.id,
+                render: (control) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+                  Line,
+                  {
+                    control,
+                    status: taskStatus(task),
+                    label: task.displayName ?? task.title,
+                    meta: task.state.toLowerCase(),
+                    current: view.selectedId === task.id,
+                    onClick: () => {
+                      viewStore.set({ selectedId: task.id });
+                      requestFocus(task.id);
+                    }
+                  }
+                )
+              }))
+            }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "af-side-note", children: view.filters.activeOnly && Object.keys(state.tasks).length ? "No tasks are active. Choose All to see the rest." : "No tasks yet." })
+        ),
+        section(
+          "resources",
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "af-side-list", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h4", { className: "af-list-head", children: "Accounts" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("ul", { className: "af-list", children: lists.accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("li", { className: "af-side-line", title: account.id, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Icon, { name: "account", size: 13 }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "label", children: [
+                state.labels.accountTeams[account.id] ? `${state.labels.accountTeams[account.id]} \xB7 ` : "",
+                account.email ?? account.id
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Chip, { children: account.provider }),
+              account.active ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Chip, { tone: "success", title: "Account Orca uses for new launches", children: "active" }) : null
+            ] }, account.id)) }),
+            lists.accounts.length ? null : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "af-side-note", children: "No accounts found." }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h4", { className: "af-list-head", children: "Models in use" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("ul", { className: "af-list", children: lists.models.map(([model, agents]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("li", { className: "af-side-line", title: model, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Icon, { name: "cpu", size: 13 }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "label", children: shortModel(model) }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "meta", children: [
+                agents,
+                " live"
+              ] })
+            ] }, model)) }),
+            lists.models.length ? null : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "af-side-note", children: "No live agent names its model." })
+          ] })
+        )
+      ] }) : null
+    ] })
+  ] });
+}
+function Line({ control, status, label, meta, pressed, current, onClick }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: "af-side-line", ...control, "aria-pressed": pressed, "aria-current": current || void 0, onClick, title: label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(StatusDot, { status }),
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "label", children: label }),
+    meta ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "meta", children: meta }) : null
+  ] });
+}
+
+// src/ui/panels/ExplorerRail.tsx
+var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
+function ExplorerRail() {
+  const { viewStore } = useApp();
+  const { loaded } = useFlowView();
+  const counts = sectionCounts(useAgentGroups(), useBoardLists());
+  return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("nav", { className: "af-rail", "aria-label": "Explorer (collapsed)", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button, { size: "sm", iconOnly: true, variant: "ghost", icon: "expandRight", title: "Expand the sidebar", "aria-label": "Expand sidebar", onClick: () => setSidebarOpen(viewStore, true) }),
+    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "af-rail-sep", "aria-hidden": true }),
+    SECTIONS.map(({ id: id2, title, icon }) => {
+      const count = counts[id2];
+      const text = loaded ? `${count}` : "\u2026";
+      return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Tip, { content: `${title}: ${text}`, side: "right", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "af-btn ghost sm af-rail-item", "data-urgent": id2 === "attention" && count > 0 ? "" : void 0, "aria-label": `${title}, ${text}. Open in sidebar`, onClick: () => openSection(viewStore, id2), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Icon, { name: icon, size: 14 }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "af-rail-count", "aria-hidden": true, children: !loaded ? "" : count > 99 ? "99+" : count })
+      ] }) }, id2);
+    })
+  ] });
 }
 
 // src/ui/panels/RunSummaryChip.tsx
-var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
 function runHint(state, summary2) {
   if (!summary2) return state;
   const parts = [state];
@@ -15875,50 +30606,50 @@ function RunSummaryChip({ runId }) {
   const tokens = formatTokens(summary2.tokens);
   const cost = summary2.costUsd != null ? formatCostUsd(summary2.costUsd) : null;
   const pct = summary2.total ? Math.round(summary2.done / summary2.total * 100) : 0;
-  const details = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "af-run-summary-tip", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: summary2.done }),
+  const details = /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "af-run-summary-tip", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("b", { children: summary2.done }),
       " of ",
       summary2.total,
       " tasks done",
       summary2.running ? `, ${summary2.running} running` : "",
       summary2.failed ? `, ${summary2.failed} failed` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
       "Time: ",
       elapsed ?? "not reported"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
       "Tokens: ",
       tokens ? `${tokens}${summary2.tokensPartial ? " (some agents did not report a count)" : ""}` : "not reported by Orca"
     ] }),
-    cost ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+    cost ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
       "Cost: ",
       cost,
       " estimated from tokens at blended public list prices. Orca does not report cost."
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
       summary2.agents,
       " agents",
       summary2.accounts.length ? ` \xB7 accounts: ${summary2.accounts.join(", ")}` : ""
     ] })
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Tip, { content: details, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-run-summary", tabIndex: 0, "aria-label": `Run progress: ${summary2.done} of ${summary2.total} tasks done`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-run-progress", "aria-hidden": true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { style: { width: `${pct}%` } }),
-      summary2.failed ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "failed", style: { width: `${summary2.total ? summary2.failed / summary2.total * 100 : 0}%` } }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(Tip, { content: details, children: /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { className: "af-run-summary", tabIndex: 0, "aria-label": `Run progress: ${summary2.done} of ${summary2.total} tasks done`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { className: "af-run-progress", "aria-hidden": true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { style: { width: `${pct}%` } }),
+      summary2.failed ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "failed", style: { width: `${summary2.total ? summary2.failed / summary2.total * 100 : 0}%` } }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { children: [
       summary2.done,
       "/",
       summary2.total
     ] }),
-    elapsed ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "af-muted", children: elapsed }) : null,
-    tokens ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-muted", children: [
+    elapsed ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: "af-muted", children: elapsed }) : null,
+    tokens ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { className: "af-muted", children: [
       summary2.tokensPartial ? "\u2265" : "",
       tokens
     ] }) : null,
-    tokens && cost ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "af-muted af-cost-estimate", children: [
+    tokens && cost ? /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("span", { className: "af-muted af-cost-estimate", children: [
       cost,
       " est."
     ] }) : null
@@ -15926,8 +30657,8 @@ function RunSummaryChip({ runId }) {
 }
 
 // src/ui/panels/toolbar/MoreMenu.tsx
-var import_react25 = __toESM(require_react(), 1);
-var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
+var import_react38 = __toESM(require_react(), 1);
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
 function MoreMenu({ level, actions }) {
   const { viewStore } = useApp();
   const view = useViewState();
@@ -15955,22 +30686,22 @@ function MoreMenu({ level, actions }) {
       ...projects.map((p) => choice(p.name, view.filters.projectKey === p.key, () => viewStore.setFilters({ projectKey: p.key })))
     ]);
   groups.push(actions.map(({ title, icon, onClick, pressed }) => ({ label: title, icon: pressed ? "check" : icon, onSelect: onClick })));
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Menu, { wide: true, align: "end", trigger: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(MoreTrigger, {}), items: groups.flatMap((group, i) => i ? ["separator", ...group] : group) });
 }
-var MoreTrigger = (0, import_react25.forwardRef)(function MoreTrigger2(props, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Icon, { name: "more", size: 15 }) });
+var MoreTrigger = (0, import_react38.forwardRef)(function MoreTrigger2(props, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("button", { ref, type: "button", className: "af-btn icon sm", "aria-label": "More controls", title: "More controls", ...props, children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Icon, { name: "more", size: 15 }) });
 });
 
 // src/ui/panels/toolbar/ToolbarSearch.tsx
-var import_react26 = __toESM(require_react(), 1);
-var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
+var import_react39 = __toESM(require_react(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
 function ToolbarSearch({ collapsed }) {
   const { viewStore } = useApp();
   const { filters } = useViewState();
-  const [open, setOpen] = (0, import_react26.useState)(false);
-  const input = (0, import_react26.useRef)(null);
-  const wantFocus = (0, import_react26.useRef)(false);
-  (0, import_react26.useEffect)(() => {
+  const [open, setOpen] = (0, import_react39.useState)(false);
+  const input = (0, import_react39.useRef)(null);
+  const wantFocus = (0, import_react39.useRef)(false);
+  (0, import_react39.useEffect)(() => {
     const onKey = (event) => {
       if (event.key !== "/" || isTypingTarget(event.target)) return;
       event.preventDefault();
@@ -15981,13 +30712,13 @@ function ToolbarSearch({ collapsed }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  (0, import_react26.useEffect)(() => {
+  (0, import_react39.useEffect)(() => {
     if (!open || !wantFocus.current) return;
     wantFocus.current = false;
     input.current?.focus();
   }, [open]);
   if (collapsed && !open)
-    return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
       Button,
       {
         size: "sm",
@@ -16001,9 +30732,9 @@ function ToolbarSearch({ collapsed }) {
         }
       }
     );
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: `af-search ${collapsed ? "over" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Icon, { name: "search", size: 13 }),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: `af-search ${collapsed ? "over" : ""}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Icon, { name: "search", size: 13 }),
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
       "input",
       {
         ref: input,
@@ -16021,8 +30752,27 @@ function ToolbarSearch({ collapsed }) {
   ] });
 }
 
+// src/ui/state/use-layout.ts
+var import_react40 = __toESM(require_react(), 1);
+var NARROW_PX = 900;
+var MEDIUM_PX = 1200;
+function useWindowWidth() {
+  const [width, setWidth] = (0, import_react40.useState)(() => window.innerWidth);
+  (0, import_react40.useEffect)(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return width;
+}
+function useLayout() {
+  const { surface } = useApp();
+  const width = useWindowWidth();
+  return surface === "panel" || width < NARROW_PX ? "compact" : width < MEDIUM_PX ? "medium" : "wide";
+}
+
 // src/ui/panels/toolbar/use-toolbar-actions.tsx
-var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 function useOpenDashboard() {
   const { client, runCommand, toast } = useApp();
   return async () => {
@@ -16045,29 +30795,30 @@ function useOpenDashboard() {
 }
 function useToolbarActions(onFit) {
   const { viewStore, surface, openDialog } = useApp();
-  const { panels } = useViewState();
+  const { panels, selectedId } = useViewState();
+  const layout = useLayout();
   const openDashboard = useOpenDashboard();
   const actions = [{ title: "Auto-layout (l)", icon: "layout", onClick: () => viewStore.resetLayout() }];
   if (onFit) actions.push({ title: "Fit to view (f)", icon: "fit", onClick: onFit });
   if (surface !== "panel") {
     actions.push({ title: "Toggle timeline", icon: "bottom", onClick: () => viewStore.setPanels({ bottom: !panels.bottom }), pressed: panels.bottom });
-    actions.push({ title: "Toggle inspector", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right });
+    if (layout !== "medium" || selectedId) actions.push({ title: "Toggle inspector", icon: "right", onClick: () => viewStore.setPanels({ right: !panels.right }), pressed: panels.right });
   }
-  actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ProjectsDialog, { onClose: close })) });
-  actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(LabelsDialog, { onClose: close })) });
+  actions.push({ title: "Project boxes: names, colors and path rules", icon: "folder", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(ProjectsDialog, { onClose: close })) });
+  actions.push({ title: "Team and role labels", icon: "users", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(LabelsDialog, { onClose: close })) });
   if (surface === "canvas") actions.push({ title: "Open full board in the browser", icon: "external", onClick: () => void openDashboard() });
   return actions;
 }
 
 // src/ui/panels/toolbar/use-toolbar-fit.ts
-var import_react27 = __toESM(require_react(), 1);
+var import_react41 = __toESM(require_react(), 1);
 var MAX_FIT = 6;
 function useToolbarFit(content) {
-  const ref = (0, import_react27.useRef)(null);
-  const [width, setWidth] = (0, import_react27.useState)(0);
-  const [fit, setFit] = (0, import_react27.useState)({ key: "", level: 0 });
+  const ref = (0, import_react41.useRef)(null);
+  const [width, setWidth] = (0, import_react41.useState)(0);
+  const [fit, setFit] = (0, import_react41.useState)({ key: "", level: 0 });
   const key = `${width}|${content}`;
-  (0, import_react27.useLayoutEffect)(() => {
+  (0, import_react41.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(element.clientWidth));
@@ -16075,7 +30826,7 @@ function useToolbarFit(content) {
     setWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
-  (0, import_react27.useLayoutEffect)(() => {
+  (0, import_react41.useLayoutEffect)(() => {
     const element = ref.current;
     if (!element || !width) return;
     if (fit.key !== key) setFit({ key, level: 0 });
@@ -16085,12 +30836,11 @@ function useToolbarFit(content) {
 }
 
 // src/ui/panels/Toolbar.tsx
-var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
 function Toolbar({ onFit }) {
-  const { viewStore, surface, openDialog } = useApp();
+  const { viewStore, surface } = useApp();
   const flow = useFlowView();
   const view = useViewState();
-  const launchBlocked = useLaunchBlocked();
   const openDashboard = useOpenDashboard();
   const actions = useToolbarActions(onFit);
   const runs = Object.values(flow.state.runs).sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
@@ -16099,12 +30849,12 @@ function Toolbar({ onFit }) {
   const connection = flow.mode === "replay" ? "Replay" : flow.status === "live" ? running ? `${running} running` : "Live" : flow.status === "offline" ? "Offline" : "Connecting\u2026";
   const attention = flow.mode === "live" ? attentionItems(flow.state, Date.now()).length : 0;
   const { ref, level } = useToolbarFit([view.filters.runId, view.filters.projectKey, connection.length, attention, showSummary].join("|"));
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { ref, className: "af-toolbar", "data-fit": level, role: "toolbar", "aria-label": "Agent Flow", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "af-brand", title: "Agent Flow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Icon, { name: "flow", size: 18 }),
-      level < 1 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { children: "Agent Flow" }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { ref, className: "af-toolbar", "data-fit": level, role: "toolbar", "aria-label": "Agent Flow", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "af-brand", title: "Agent Flow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Icon, { name: "flow", size: 18 }),
+      level < 1 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { children: "Agent Flow" }) : null
     ] }),
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
       Segmented,
       {
         ariaLabel: "View",
@@ -16116,7 +30866,7 @@ function Toolbar({ onFit }) {
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
       Select,
       {
         ariaLabel: "Orchestration run",
@@ -16129,11 +30879,11 @@ function Toolbar({ onFit }) {
         ]
       }
     ),
-    showSummary && level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
-    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ProjectSelect, {}) : null,
-    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(GroupingToggle, {}) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ToolbarSearch, { collapsed: level >= 4 }),
-    level < 5 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+    showSummary && level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(RunSummaryChip, { runId: view.filters.runId }) : null,
+    level < 4 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ProjectSelect, {}) : null,
+    level < 3 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(GroupingToggle, {}) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ToolbarSearch, { collapsed: level >= 4 }),
+    level < 5 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
       Segmented,
       {
         ariaLabel: "Which agents",
@@ -16145,20 +30895,20 @@ function Toolbar({ onFit }) {
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(AttentionButton, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "grow" }),
-    surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", variant: "primary", icon: "play", iconOnly: level >= 1, disabled: Boolean(launchBlocked), title: launchBlocked ?? "Start a run with several agents", "aria-label": "Start a run", onClick: () => openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(LaunchRunDialog, { onClose: close })), children: "Start a run" }),
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(AttentionButton, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "grow" }),
+    surface === "panel" ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, icon: "external", title: "Open full board in the browser", "aria-label": "Open full board", onClick: () => void openDashboard() }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(StartRunButton, { iconOnly: level >= 1 }),
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "af-conn", title: flow.error ?? connection, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: `af-dot ${flow.status === "live" && running ? "pulse" : ""}`, "data-status": flow.status === "live" ? running ? "running" : "done" : flow.status === "offline" ? "failed" : "blocked" }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: level >= 3 ? "af-sr-only" : void 0, children: connection })
     ] }),
-    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, onClick: a.onClick }, a.title))
+    level >= 2 ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(MoreMenu, { level, actions }) : actions.map((a) => /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Button, { size: "sm", iconOnly: true, icon: a.icon, title: a.title, "aria-pressed": a.pressed, onClick: a.onClick }, a.title))
   ] });
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_react28 = __toESM(require_react(), 1);
+var import_react42 = __toESM(require_react(), 1);
 
 // src/ui/graph/announcements.ts
 var TASK_DONE = /* @__PURE__ */ new Set(["DONE", "MERGED", "APPROVED"]);
@@ -16167,7 +30917,7 @@ function announcements(prev, next) {
   for (const agent of Object.values(next.agents)) {
     const before = prev.agents[agent.id];
     if (!before || agent.role === "subagent") continue;
-    const name = agent.title ?? agent.agent ?? "An agent";
+    const name = agentName(agent, next);
     if (agent.live && agent.state === "blocked" && !(before.live && before.state === "blocked")) out.push({ text: `${name} is blocked and needs you.`, urgent: true });
     else if (agent.state === "failed" && before.state !== "failed") out.push({ text: `${name} failed.`, urgent: false });
     else if (agent.state === "done" && before.state !== "done" && before.live) out.push({ text: `${name} finished.`, urgent: false });
@@ -16194,16 +30944,16 @@ function summarize(items, max = 3) {
 }
 
 // src/ui/components/LiveAnnouncer.tsx
-var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 var BATCH_MS = 2e3;
 function LiveAnnouncer() {
   const flow = useFlowView();
-  const previous = (0, import_react28.useRef)(null);
-  const queue = (0, import_react28.useRef)([]);
-  const timer2 = (0, import_react28.useRef)(null);
-  const [polite, setPolite] = (0, import_react28.useState)("");
-  const [urgent, setUrgent] = (0, import_react28.useState)("");
-  (0, import_react28.useEffect)(() => {
+  const previous = (0, import_react42.useRef)(null);
+  const queue = (0, import_react42.useRef)([]);
+  const timer2 = (0, import_react42.useRef)(null);
+  const [polite, setPolite] = (0, import_react42.useState)("");
+  const [urgent, setUrgent] = (0, import_react42.useState)("");
+  (0, import_react42.useEffect)(() => {
     const prev = previous.current;
     previous.current = flow.mode === "live" && flow.loaded ? flow.state : null;
     if (!prev || !previous.current) return;
@@ -16220,8 +30970,8 @@ function LiveAnnouncer() {
       if (rest.length) setPolite(summarize(rest));
     }, BATCH_MS);
   }, [flow.state, flow.mode, flow.loaded]);
-  (0, import_react28.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
-  (0, import_react28.useEffect)(() => {
+  (0, import_react42.useEffect)(() => () => void (timer2.current && clearTimeout(timer2.current)), []);
+  (0, import_react42.useEffect)(() => {
     if (!polite && !urgent) return;
     const clear = setTimeout(() => {
       setPolite("");
@@ -16229,20 +30979,20 @@ function LiveAnnouncer() {
     }, 8e3);
     return () => clearTimeout(clear);
   }, [polite, urgent]);
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
+  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "af-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true", children: polite }),
+    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "af-sr-only", role: "alert", "aria-live": "assertive", "aria-atomic": "true", children: urgent })
   ] });
 }
 
 // src/ui/components/StarPrompt.tsx
-var import_react29 = __toESM(require_react(), 1);
-var import_jsx_runtime23 = __toESM(require_jsx_runtime(), 1);
+var import_react43 = __toESM(require_react(), 1);
+var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 function StarPrompt() {
   const { client } = useApp();
   const flow = useFlowView();
-  const [url, setUrl] = (0, import_react29.useState)(null);
-  (0, import_react29.useEffect)(() => {
+  const [url, setUrl] = (0, import_react43.useState)(null);
+  (0, import_react43.useEffect)(() => {
     let alive = true;
     void client.transport.command({ requestId: newRequestId(), kind: "star.visit", params: {} }).then((response) => {
       if (!alive || !response.ok) return;
@@ -16263,27 +31013,27 @@ function StarPrompt() {
     else window.open(url, "_blank", "noopener,noreferrer");
     answer("starred");
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon, { name: "starFilled", size: 18 }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-star-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: "af-star-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon, { name: "starFilled", size: 13 }),
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "af-star", role: "dialog", "aria-labelledby": "af-star-title", "aria-describedby": "af-star-text", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: "af-star-icon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Icon, { name: "starFilled", size: 18 }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "af-star-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("b", { id: "af-star-title", children: "Enjoying Agent Flow?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { id: "af-star-text", children: "A star on GitHub helps other Orca users find it." }),
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "af-star-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("button", { type: "button", className: "af-btn sm primary", onClick: () => void star(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Icon, { name: "starFilled", size: 13 }),
           " Star on GitHub"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
-        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("later"), children: "Later" }),
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "af-btn sm ghost", onClick: () => answer("never"), children: "Don't ask again" })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon, { name: "close", size: 13 }) })
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "af-btn ghost icon sm af-star-close", "aria-label": "Close (ask later)", onClick: () => answer("later"), children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Icon, { name: "close", size: 13 }) })
   ] });
 }
 
 // src/ui/components/UpdateNotice.tsx
-var import_react30 = __toESM(require_react(), 1);
-var import_jsx_runtime24 = __toESM(require_jsx_runtime(), 1);
+var import_react44 = __toESM(require_react(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var RECHECK_MS = 10 * 60 * 1e3;
 var laterKey = (version) => `agent-flow:update-later:${version}`;
 function snoozed(version) {
@@ -16295,9 +31045,9 @@ function snoozed(version) {
 }
 function UpdateNotice() {
   const { client, toast, openDialog } = useApp();
-  const [info, setInfo] = (0, import_react30.useState)(null);
-  const [busy, setBusy] = (0, import_react30.useState)(false);
-  (0, import_react30.useEffect)(() => {
+  const [info, setInfo] = (0, import_react44.useState)(null);
+  const [busy, setBusy] = (0, import_react44.useState)(false);
+  (0, import_react44.useEffect)(() => {
     let alive = true;
     const check = () => void client.transport.command({ requestId: newRequestId(), kind: "update.check", params: {} }).then((response) => {
       if (alive && response.ok) setInfo(response.result);
@@ -16338,14 +31088,14 @@ function UpdateNotice() {
     }
     if (!result.approveCommand) return toast(`Update: ${result.reason}`, "failed");
     const command = result.approveCommand;
-    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(
+    openDialog((close) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
       Dialog,
       {
         title: `Approve Agent Flow ${latest}`,
         onClose: close,
-        footer: /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)(import_jsx_runtime24.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { onClick: close, children: "Close" }),
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(
+        footer: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { onClick: close, children: "Close" }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             Button,
             {
               variant: "primary",
@@ -16360,87 +31110,80 @@ function UpdateNotice() {
           )
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-note warn", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "af-note warn", children: [
             result.reason,
             " Run this in a terminal inside Orca (on Linux outside Orca, use ",
-            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("code", { children: "orca-ide" }),
+            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("code", { children: "orca-ide" }),
             " instead of ",
-            /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("code", { children: "orca" }),
+            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("code", { children: "orca" }),
             "). Orca lists the new access before you approve."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime24.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("textarea", { id: "af-update-cmd", className: "af-textarea", readOnly: true, rows: 3, value: command, onFocus: (e) => e.currentTarget.select() })
         ]
       }
     ));
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("b", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "af-banner af-update", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("b", { children: [
         "Agent Flow ",
         latest
       ] }),
       " is available ",
-      /* @__PURE__ */ (0, import_jsx_runtime24.jsxs)("span", { className: "af-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "af-muted", children: [
         "(you have ",
         info.current,
         ")"
       ] })
     ] }),
-    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
-    /* @__PURE__ */ (0, import_jsx_runtime24.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
+    info.releaseUrl ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void client.transport.openExternal?.(info.releaseUrl), children: "What's new" }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "primary", icon: "download", disabled: busy, onClick: () => void update(), children: busy ? "Updating\u2026" : "Update" }),
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "ghost", onClick: later, children: "Later" })
   ] });
 }
 
 // src/ui/App.tsx
-var import_jsx_runtime25 = __toESM(require_jsx_runtime(), 1);
-var NARROW_PX = 900;
+var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
+var MEDIUM_INSPECTOR_PX = 340;
 var RAIL_PX = 44;
-function useWindowWidth() {
-  const [width, setWidth] = (0, import_react31.useState)(() => window.innerWidth);
-  (0, import_react31.useEffect)(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return width;
-}
+var BOTTOM_BAR_PX = 36;
 function App() {
-  const { surface, viewStore } = useApp();
+  const { viewStore } = useApp();
   const view = useViewState();
   const flow = useFlowView();
-  const width = useWindowWidth();
-  const compact = surface === "panel" || width < NARROW_PX;
+  const layout = useLayout();
+  const compact = layout === "compact";
   const { panels } = view;
-  const showRight = panels.right || compact && Boolean(view.selectedId);
+  const showRight = !compact && panels.right && (layout === "wide" || Boolean(view.selectedId));
+  const maxRight = layout === "medium" ? MEDIUM_INSPECTOR_PX : 760;
+  const rightWidth = Math.min(panels.rightWidth, maxRight);
   const caps = flow.state.capabilities;
-  return /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(LiveAnnouncer, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(StarPrompt, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Toolbar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ReplayBar, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(UpdateNotice, {}),
-      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: `af-app ${compact ? "af-compact" : ""}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(LiveAnnouncer, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(StarPrompt, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Toolbar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ReplayBar, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(UpdateNotice, {}),
+      flow.loaded && !caps.cliAvailable ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "af-banner", children: "The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings." }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "1fr" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${panels.rightWidth}px` : ""}`.trim() }, children: [
-      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(import_jsx_runtime25.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Explorer, {}) }),
-        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-main", style: { gridTemplateColumns: compact ? "1fr" : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${rightWidth}px` : ""}`.trim() }, children: [
+      !compact && panels.left ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side left", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Explorer, {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "v", getSize: () => viewStore.get().panels.leftWidth, onResize: (leftWidth) => viewStore.setPanels({ leftWidth }), max: 520 })
       ] }) : null,
-      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ExplorerRail, {}) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "af-center", style: { gridTemplateRows: !compact && panels.bottom ? `1fr auto ${panels.bottomHeight}px` : "1fr" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(FlowCanvas, {}),
-        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(import_jsx_runtime25.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }),
-          /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("section", { className: "af-bottom", "aria-label": "Timeline", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(BottomPanel, {}) })
-        ] }) : null
+      !compact && !panels.left ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side left rail", "aria-label": "Explorer", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ExplorerRail, {}) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "af-center", inert: compact && Boolean(view.selectedId), style: { gridTemplateRows: compact ? "auto 1fr" : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }, children: [
+        compact ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(CompactAgents, {}) : null,
+        compact && view.compactView === "agents" ? null : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(FlowCanvas, {}),
+        !compact && panels.bottom ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "h", invert: true, getSize: () => viewStore.get().panels.bottomHeight, onResize: (bottomHeight) => viewStore.setPanels({ bottomHeight }), min: 100, max: 600 }) : null,
+        compact ? null : /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("section", { className: "af-bottom", "aria-label": "Activity", "data-open": panels.bottom, children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(BottomPanel, {}) })
       ] }),
-      showRight && !compact ? /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)(import_jsx_runtime25.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => viewStore.get().panels.rightWidth, onResize: (rightWidth) => viewStore.setPanels({ rightWidth }), min: 280, max: 760 }),
-        /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Inspector, {}) })
+      showRight ? /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(import_jsx_runtime40.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(ResizeHandle, { direction: "v", invert: true, getSize: () => rightWidth, onResize: (rightWidth2) => viewStore.setPanels({ rightWidth: rightWidth2 }), min: 280, max: maxRight }),
+        /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Inspector, {}) })
       ] }) : null,
-      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("aside", { className: "af-side right", "aria-label": "Inspector", style: { position: "absolute", inset: 0, zIndex: 20, borderLeft: 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Inspector, {}) }) : null
+      compact && view.selectedId ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(CompactInspector, {}) : null
     ] })
   ] });
 }
@@ -16880,7 +31623,7 @@ function createOrcaTransport(frame2) {
 }
 
 // src/ui/main.tsx
-var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 setAsyncLayouter(createWorkerLayouter());
 async function boot() {
   const root2 = document.getElementById("root");
@@ -16903,7 +31646,7 @@ async function boot() {
   const viewStore = new ViewStore(surface === "panel", persistence);
   await viewStore.hydrate();
   (0, import_client.createRoot)(root2).render(
-    /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(import_react32.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(App, {}) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(import_react45.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(AppProvider, { client, viewStore, surface, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(App, {}) }) })
   );
 }
 void boot();

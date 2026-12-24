@@ -4,16 +4,17 @@ import { layoutKey, type ViewState } from '../state/view-store.ts'
 import { buildActivity } from './activity.ts'
 import { buildHierarchy } from './build-hierarchy.ts'
 import { buildWorkflow } from './build-workflow.ts'
+import type { BoardOptions } from './members.ts'
 import { layoutInput } from './layout.ts'
 import { layoutFor, layoutKeyFor } from './layout-cache.ts'
 import { timed } from './perf.ts'
 import type { Graph } from './types.ts'
 
 /** Nodes and edges without positions. Cheap; runs on every change (timed as 'build'). */
-export function buildRawGraph(state: FlowState, events: readonly FlowEvent[], view: ViewState, now: number): Graph {
+export function buildRawGraph(state: FlowState, events: readonly FlowEvent[], view: ViewState, now: number, options: BoardOptions = {}): Graph {
   return timed('build', () => {
     const activity = buildActivity(events, now)
-    const raw = view.mode === 'hierarchy' ? buildHierarchy(state, view, activity, now) : buildWorkflow(state, view, activity)
+    const raw = view.mode === 'hierarchy' ? buildHierarchy(state, view, activity, now, options) : buildWorkflow(state, view, activity, now, options)
     const nodes = dedupe(raw.nodes)
     const ids = new Set(nodes.map((node) => node.id))
     const edges = dedupe(raw.edges).filter((e) => ids.has(e.source) && ids.has(e.target))

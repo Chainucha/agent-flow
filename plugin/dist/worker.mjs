@@ -329,6 +329,13 @@ function emptyState() {
   };
 }
 
+// src/shared/retention.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
+var SUBAGENT_RETENTION_DAYS = 3;
+var SUBAGENT_RETENTION_MS = SUBAGENT_RETENTION_DAYS * DAY_MS;
+var STANDALONE_RETENTION_DAYS = 7;
+var STANDALONE_RETENTION_MS = STANDALONE_RETENTION_DAYS * DAY_MS;
+
 // src/worker/adapters/accounts-adapter.ts
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
@@ -549,6 +556,150 @@ async function processAlive(pid, procStart) {
   return true;
 }
 
+// src/shared/redact.ts
+var REDACTED = "[redacted]";
+var REDACTED_KEY = "[redacted-private-key]";
+var PATTERNS = [
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, REDACTED_KEY],
+  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
+  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
+  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
+  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
+  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
+  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
+  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
+  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
+  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
+  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
+  // URL credentials: keep the user name, hide the password.
+  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
+];
+var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
+var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
+function segments(key) {
+  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
+}
+function isSensitiveKey(key) {
+  const segs = segments(key);
+  if (segs.length === 0) return false;
+  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
+  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
+  const last = segs[segs.length - 1];
+  if (last === "token") return true;
+  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
+  if (last === "pass") return upper;
+  return false;
+}
+function alreadyRedacted(value) {
+  return value.startsWith("[redacted");
+}
+var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
+var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
+var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
+function replaceEach(text, pattern, handler) {
+  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
+  let out = "";
+  let copied = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const replacement = handler(m.slice(1));
+    if (replacement === null) {
+      re.lastIndex = m.index + 1;
+      continue;
+    }
+    out += text.slice(copied, m.index) + replacement;
+    copied = m.index + m[0].length;
+    re.lastIndex = copied;
+  }
+  return out + text.slice(copied);
+}
+var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
+function redactQuotedKeys(text) {
+  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
+    const value = dq ?? sq ?? "";
+    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
+    const vq = dq !== void 0 ? '"' : "'";
+    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
+  });
+}
+var ESCAPED_KEY = new RegExp(String.raw`(\\{1,15}["'])(${KEY})\1(\s*:\s*)\1([^\n]*?)(?<!\\)\1`, "g");
+function redactEscapedKeys(text) {
+  return replaceEach(text, ESCAPED_KEY, ([q, key, sep4, value]) => value && !alreadyRedacted(value) && isSensitiveKey(key) ? `${q}${key}${q}${sep4}${q}${REDACTED}${q}` : null);
+}
+var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
+function redactCliFlags(text) {
+  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
+    const value = dq ?? sq ?? bare ?? "";
+    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
+    return `${flag2}${sep4}${REDACTED}`;
+  });
+}
+var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
+var MIN_BARE_VALUE = 6;
+function redactAssignments(text) {
+  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
+    if (!isSensitiveKey(key)) return null;
+    if (bare !== void 0) {
+      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
+    } else {
+      const value = dq ?? sq ?? "";
+      if (!value || alreadyRedacted(value)) return null;
+    }
+    return `${key}${sep4}${REDACTED}`;
+  });
+}
+function redact(text) {
+  let out = text;
+  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
+  out = redactQuotedKeys(out);
+  out = redactEscapedKeys(out);
+  out = redactCliFlags(out);
+  out = redactAssignments(out);
+  return out;
+}
+function redactJson(value) {
+  return redact(JSON.stringify(value, (_key, leaf) => typeof leaf === "string" ? redact(leaf) : leaf));
+}
+function redactNullable(text) {
+  return text == null ? null : redact(text);
+}
+function redactAndTruncate(text, max) {
+  return truncate(redact(text), max);
+}
+var KEY_BEGIN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
+var KEY_END = /-----END [A-Z ]*PRIVATE KEY-----/;
+function isKeyBody(line) {
+  const words = line.split(/[^A-Za-z0-9+/=]+/).filter(Boolean);
+  return words.length === 1 || words.length === 2 && /^\d+$/.test(words[0]);
+}
+function redactLines(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const begin = lines[i].search(KEY_BEGIN);
+    if (begin >= 0) {
+      let end = i;
+      while (end < lines.length && !KEY_END.test(lines[end]) && (end === i || !KEY_BEGIN.test(lines[end]))) end++;
+      if (end < lines.length && KEY_END.test(lines[end])) {
+        out.push(redact(lines.slice(i, end + 1).join("\n")));
+        i = end;
+      } else {
+        out.push(redact(lines[i].slice(0, begin)) + REDACTED_KEY);
+        while (i + 1 < lines.length && isKeyBody(lines[i + 1])) i++;
+      }
+    } else if (KEY_END.test(lines[i])) {
+      while (out.length && isKeyBody(out[out.length - 1])) out.pop();
+      out.push(REDACTED_KEY);
+    } else out.push(redact(lines[i]));
+  }
+  return out;
+}
+function stripAnsi(text) {
+  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
+}
+function truncate(text, max) {
+  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
+}
+
 // src/worker/state/identity-index.ts
 var IdentityIndex = class {
   byKey = /* @__PURE__ */ new Map();
@@ -723,18 +874,19 @@ var AgentsAdapter = class {
     if (!id) return;
     const previous = this.ctx.store.read().agents[id];
     const state = mapState(row.state);
+    const title = redactNullable(row.title);
     this.ctx.store.upsertAgent(
       id,
       row.stateStartedAt || now,
       {
         agent: row.agent ?? void 0,
-        title: row.title ?? void 0,
+        title: title ?? void 0,
         terminalId: row.terminalId ?? void 0,
         sessionId: row.sessionId ?? void 0,
         workspaceId: workspace?.id,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
-        description: row.task?.title ?? void 0,
+        description: redactNullable(row.task?.title) ?? void 0,
         state,
         stateSince: row.stateStartedAt || void 0,
         live: state !== "done",
@@ -745,7 +897,7 @@ var AgentsAdapter = class {
     );
     this.ctx.identity.link(id, { terminalId: row.terminalId, sessionId: row.sessionId ?? null });
     dedupeAgent(this.ctx.store, this.ctx.identity, id);
-    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${row.title ?? ""} found (${row.state})`.trim() });
+    if (!previous) this.ctx.store.emit({ ts: now, kind: "agent.created", source: "host-call", entityId: id, summary: `${row.agent ?? "Agent"} ${title ?? ""} found (${row.state})`.trim() });
   }
   /** agent.status.changed: the most precise live signal Orca gives. */
   onStatus(event) {
@@ -763,7 +915,7 @@ var AgentsAdapter = class {
         paneKey: event.paneKey,
         terminalId: event.terminalId,
         sessionId: event.sessionId,
-        title: event.title,
+        title: redactNullable(event.title) ?? void 0,
         workspaceId: event.workspaceListId ?? event.workspaceId ?? void 0,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? void 0,
@@ -801,114 +953,6 @@ function mapState(state, outcome) {
 import { open as open3, readdir as readdir3, stat as stat2 } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
 import { join as join3 } from "node:path";
-
-// src/shared/redact.ts
-var REDACTED = "[redacted]";
-var PATTERNS = [
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted-private-key]"],
-  // Bearer before the key=value rules: they would otherwise eat the word "Bearer".
-  [/(Bearer\s+)[A-Za-z0-9._~+/-]{12,}=*/g, "$1[redacted]"],
-  [/\b(sk-ant-[A-Za-z0-9_-]{10,})/g, "[redacted-key]"],
-  [/\b(sk-[A-Za-z0-9_-]{20,})/g, "[redacted-key]"],
-  [/\b(gh[pousr]_[A-Za-z0-9]{20,})/g, "[redacted-token]"],
-  [/\b(github_pat_[A-Za-z0-9_]{20,})/g, "[redacted-token]"],
-  [/\b(xox[abprs]-[A-Za-z0-9-]{10,})/g, "[redacted-token]"],
-  [/\b(AKIA[0-9A-Z]{16})\b/g, "[redacted-aws-key]"],
-  [/\b(AIza[0-9A-Za-z_-]{30,})/g, "[redacted-key]"],
-  [/\b(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g, "[redacted-jwt]"],
-  // URL credentials: keep the user name, hide the password.
-  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]+:)[^\s@/?#]+@/gi, `$1${REDACTED}@`]
-];
-var STRONG_SEGMENTS = /* @__PURE__ */ new Set(["password", "passwd", "passphrase", "secret", "credential", "credentials", "authorization", "apikey", "privatekey"]);
-var KEY_PREFIXES = /* @__PURE__ */ new Set(["api", "access", "private", "secret", "auth", "signing", "encryption", "master", "client", "license", "session"]);
-function segments(key) {
-  return key.split(/[_.-]+/).flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(" ")).filter(Boolean).map((seg) => seg.toLowerCase());
-}
-function isSensitiveKey(key) {
-  const segs = segments(key);
-  if (segs.length === 0) return false;
-  if (segs.some((seg) => STRONG_SEGMENTS.has(seg))) return true;
-  const upper = /[A-Z]/.test(key) && key === key.toUpperCase();
-  const last = segs[segs.length - 1];
-  if (last === "token") return true;
-  if (last === "key") return upper || segs.length > 1 && KEY_PREFIXES.has(segs[segs.length - 2]);
-  if (last === "pass") return upper;
-  return false;
-}
-function alreadyRedacted(value) {
-  return value.startsWith("[redacted");
-}
-var KEY = String.raw`[A-Za-z][A-Za-z0-9_.-]*`;
-var DQ = String.raw`"((?:\\.|[^"\\\n])*)"`;
-var SQ = String.raw`'((?:\\.|[^'\\\n])*)'`;
-function replaceEach(text, pattern, handler) {
-  const re = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g");
-  let out = "";
-  let copied = 0;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const replacement = handler(m.slice(1));
-    if (replacement === null) {
-      re.lastIndex = m.index + 1;
-      continue;
-    }
-    out += text.slice(copied, m.index) + replacement;
-    copied = m.index + m[0].length;
-    re.lastIndex = copied;
-  }
-  return out + text.slice(copied);
-}
-var QUOTED_KEY = new RegExp(String.raw`(["'])(${KEY})\1(\s*:\s*)(?:${DQ}|${SQ})`, "g");
-function redactQuotedKeys(text) {
-  return replaceEach(text, QUOTED_KEY, ([q, key, sep4, dq, sq]) => {
-    const value = dq ?? sq ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(key)) return null;
-    const vq = dq !== void 0 ? '"' : "'";
-    return `${q}${key}${q}${sep4}${vq}${REDACTED}${vq}`;
-  });
-}
-var CLI_FLAG = new RegExp(String.raw`(?<![\w-])(--(${KEY}))(=|[ \t]+)(?:${DQ}|${SQ}|([^\s"'-][^\s"']*))`, "g");
-function redactCliFlags(text) {
-  return replaceEach(text, CLI_FLAG, ([flag2, name, sep4, dq, sq, bare]) => {
-    const value = dq ?? sq ?? bare ?? "";
-    if (!value || alreadyRedacted(value) || !isSensitiveKey(name)) return null;
-    return `${flag2}${sep4}${REDACTED}`;
-  });
-}
-var ASSIGNMENT = new RegExp(String.raw`(?<![\w.-])(${KEY})(\s*[:=]\s*)(?:${DQ}|${SQ}|([^\s"'&]+))`, "g");
-var MIN_BARE_VALUE = 6;
-function redactAssignments(text) {
-  return replaceEach(text, ASSIGNMENT, ([key, sep4, dq, sq, bare]) => {
-    if (!isSensitiveKey(key)) return null;
-    if (bare !== void 0) {
-      if (bare.length < MIN_BARE_VALUE || alreadyRedacted(bare) || /^(Bearer|Basic)$/i.test(bare)) return null;
-    } else {
-      const value = dq ?? sq ?? "";
-      if (!value || alreadyRedacted(value)) return null;
-    }
-    return `${key}${sep4}${REDACTED}`;
-  });
-}
-function redact(text) {
-  let out = text;
-  for (const [pattern, replacement] of PATTERNS) out = out.replace(pattern, replacement);
-  out = redactQuotedKeys(out);
-  out = redactCliFlags(out);
-  out = redactAssignments(out);
-  return out;
-}
-function redactNullable(text) {
-  return text == null ? null : redact(text);
-}
-function redactAndTruncate(text, max) {
-  return truncate(redact(text), max);
-}
-function stripAnsi(text) {
-  return text.replace(/\u001b\][^\u0007\u001b]*(\u0007|\u001b\\)/g, "").replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\u001b[@-Z\\-_78=>]/g, "");
-}
-function truncate(text, max) {
-  return text.length <= max ? text : text.slice(0, max - 1) + "\u2026";
-}
 
 // src/worker/adapters/subagent-files-adapter.ts
 import { open as open2, readdir as readdir2, readFile as readFile2, realpath, stat } from "node:fs/promises";
@@ -978,7 +1022,7 @@ var SubagentFilesAdapter = class {
   }
   /** The transcript of a subagent, or of a Claude session (chat or terminal) by its session id. */
   async transcriptPathFor(agent) {
-    if (agent.role === "subagent") return this.transcriptFor(agent.id);
+    if (agent.role === "subagent") return this.transcriptFor(agent.id) ?? this.findTranscript(agent);
     if (!agent.sessionId || agent.agent !== "claude" && agent.agent !== null) return null;
     const cached = this.sessionFiles.get(agent.sessionId);
     if (cached !== void 0) return cached;
@@ -1004,6 +1048,29 @@ var SubagentFilesAdapter = class {
     }
     if (found) this.sessionFiles.set(agent.sessionId, found);
     return found;
+  }
+  /**
+   * Scans only look at sessions of the last hours, so after a worker restart an older subagent has no
+   * known file. Then its parent's session folder is searched for it, once.
+   */
+  async findTranscript(agent) {
+    const agents = this.ctx.store.read().agents;
+    let parent = agent.parentId ? agents[agent.parentId] : void 0;
+    for (let depth = 0; parent?.role === "subagent" && depth < 20; depth++) parent = parent.parentId ? agents[parent.parentId] : void 0;
+    if (!parent?.sessionId || parent.role === "subagent" || parent.agent !== "claude" && parent.agent !== null) return null;
+    const dir = await this.subagentDir(await this.projectRoots(), parent.sessionId, this.ctx.now());
+    if (!dir) return null;
+    for (const folder of [dir, ...await workflowRunDirs(dir)]) {
+      for (const base of await metaBases(folder)) {
+        const metaPath = join2(folder, `${base}.meta.json`);
+        const meta = await stat(metaPath).then((s) => this.metaOf(metaPath, s.mtimeMs)).catch(() => null);
+        if (!meta || nodeId(meta, base) !== agent.id) continue;
+        const path = join2(folder, `${base}.jsonl`);
+        this.transcripts.set(agent.id, path);
+        return path;
+      }
+    }
+    return null;
   }
   async scan() {
     const now = this.ctx.now();
@@ -1056,16 +1123,23 @@ var SubagentFilesAdapter = class {
     if (this.openToolCache.size > 500) this.openToolCache.delete(this.openToolCache.keys().next().value);
     return isOpen;
   }
-  async scanDir(dir, parent, now) {
-    let names;
+  /** A meta file rarely changes (once at spawn, once at finish): parsed only when it does. Null: not readable yet. */
+  async metaOf(path, mtime) {
+    const cached = this.metaCache.get(path);
+    if (cached && cached.mtime === mtime) return cached.meta;
+    let meta;
     try {
-      names = (await readdir2(dir)).filter((name) => name.endsWith(".meta.json"));
+      meta = withoutSecrets(JSON.parse(await readFile2(path, "utf8")));
     } catch {
-      return;
+      return null;
     }
-    for (const name of names) {
-      const base = name.slice(0, -".meta.json".length);
-      const metaPath = join2(dir, name);
+    this.metaCache.set(path, { mtime, meta });
+    if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
+    return meta;
+  }
+  async scanDir(dir, parent, now) {
+    for (const base of await metaBases(dir)) {
+      const metaPath = join2(dir, `${base}.meta.json`);
       const transcriptPath = join2(dir, `${base}.jsonl`);
       let metaMtime = 0;
       let mtime = 0;
@@ -1075,21 +1149,12 @@ var SubagentFilesAdapter = class {
       } catch {
         continue;
       }
-      let meta;
-      const cachedMeta = this.metaCache.get(metaPath);
-      if (cachedMeta && cachedMeta.mtime === metaMtime) meta = cachedMeta.meta;
-      else {
-        try {
-          meta = JSON.parse(await readFile2(metaPath, "utf8"));
-        } catch {
-          continue;
-        }
-        this.metaCache.set(metaPath, { mtime: metaMtime, meta });
-        if (this.metaCache.size > MAX_META_CACHE) this.metaCache.delete(this.metaCache.keys().next().value);
-      }
-      const id = meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+      const meta = await this.metaOf(metaPath, metaMtime);
+      if (!meta) continue;
+      const id = nodeId(meta, base);
       this.transcripts.set(id, transcriptPath);
       const existing = this.ctx.store.read().agents[id];
+      if (!existing && now - mtime > SUBAGENT_RETENTION_MS) continue;
       const writing = now - mtime < ACTIVE_WRITE_MS;
       const finished = meta.finished === true;
       const openTool = !finished && !writing && now - mtime < OPEN_TOOL_MS && await this.endsWithOpenToolCall(transcriptPath, mtime);
@@ -1106,8 +1171,8 @@ var SubagentFilesAdapter = class {
           parentId: existing?.parentId ?? parent.id,
           callId: meta.toolUseId ?? null,
           subagentType: meta.agentType ?? existing?.subagentType ?? "general-purpose",
-          description: meta.description ? redactAndTruncate(meta.description, 300) : existing?.description ?? null,
-          title: meta.description ? redactAndTruncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
+          description: meta.description ? truncate(meta.description, 300) : existing?.description ?? null,
+          title: meta.description ? truncate(titleOf(meta), 120) : existing?.title ?? "Subagent",
           model: meta.model ?? existing?.model ?? null,
           workflowId: workflowIdOf(dir) ?? existing?.workflowId ?? null,
           workflowPhase: meta.workflowPhase?.trim() || existing?.workflowPhase || null,
@@ -1136,6 +1201,17 @@ var SubagentFilesAdapter = class {
     }
   }
 };
+function withoutSecrets(meta) {
+  const clean3 = (text) => text ? redact(text) : text;
+  return { ...meta, description: clean3(meta.description), agentType: clean3(meta.agentType), workflowPhase: clean3(meta.workflowPhase) };
+}
+async function metaBases(dir) {
+  const names = await readdir2(dir).catch(() => []);
+  return names.filter((name) => name.endsWith(".meta.json")).map((name) => name.slice(0, -".meta.json".length));
+}
+function nodeId(meta, base) {
+  return meta.toolUseId ? `sub:${meta.toolUseId}` : `sub:file:${base}`;
+}
 async function findSessionFolder(roots, sessionId) {
   for (const root of roots) {
     let projects;
@@ -1257,13 +1333,14 @@ var CodexSubagentsAdapter = class {
     const id = `sub:codex:${meta.threadId}`;
     this.transcripts.set(id, path);
     const existing = this.ctx.store.read().agents[id];
+    if (!existing && now - mtime > SUBAGENT_RETENTION_MS) return null;
     const progress = await this.progressOf(path, mtime);
     const writing = now - mtime < ACTIVE_WRITE_MS2;
     const live = !progress.finished && (writing || progress.openTool && now - mtime < OPEN_TOOL_MS2);
     if (this.seenMtime.get(id) === mtime && existing && existing.live === live) return existing;
     this.seenMtime.set(id, mtime);
     const label = meta.taskName ?? meta.nickname ?? "Codex subagent";
-    const title = redactAndTruncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
+    const title = truncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120);
     const node = this.ctx.store.upsertAgent(
       id,
       mtime,
@@ -1273,7 +1350,7 @@ var CodexSubagentsAdapter = class {
         parentId: existing?.parentId ?? parent.id,
         sessionId: meta.threadId,
         subagentType: meta.role ?? existing?.subagentType ?? "codex",
-        description: redactAndTruncate(label, 300),
+        description: truncate(label, 300),
         title,
         spawnDepth: meta.depth ?? existing?.spawnDepth ?? null,
         runId: parent.runId,
@@ -1345,9 +1422,9 @@ async function readChildMeta(path) {
   return {
     threadId,
     parentThreadId,
-    taskName: agentPath ? agentPath.split("/").filter(Boolean).pop() ?? null : null,
-    nickname: str2(p.agent_nickname) ?? str2(spawn?.agent_nickname),
-    role: str2(spawn?.agent_role) ?? str2(sub?.other),
+    taskName: redactNullable(agentPath?.split("/").filter(Boolean).pop()),
+    nickname: redactNullable(str2(p.agent_nickname) ?? str2(spawn?.agent_nickname)),
+    role: redactNullable(str2(spawn?.agent_role) ?? str2(sub?.other)),
     depth: typeof spawn?.depth === "number" ? spawn.depth : null,
     startedAt: Number.isFinite(startedAt) ? startedAt : null
   };
@@ -1517,7 +1594,8 @@ var OrchestrationAdapter = class {
     const out = [];
     for (const raw of result.result.runs.filter((run) => !run.legacy).slice(0, MAX_RUNS)) {
       const previous = this.ctx.store.read().runs[raw.id];
-      const record = previous ? { ...previous, objective: raw.objective ?? previous.objective } : { id: raw.id, objective: raw.objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
+      const objective = redactNullable(raw.objective);
+      const record = previous ? { ...previous, objective: objective ?? previous.objective } : { id: raw.id, objective: objective ?? raw.id, legacy: false, coordinatorHandle: null, state: "idle", startedAt: null, endedAt: null, taskCount: 0, version: 0 };
       this.ctx.store.put({ entity: "run", id: raw.id, value: record });
       this.ensureLead(record);
       if (!previous) this.ctx.store.emit({ id: `run:${raw.id}`, ts: this.ctx.now(), kind: "orchestration.started", source: "cli-poll", entityId: raw.id, runId: raw.id, summary: `Run: ${truncate(record.objective, 120)}` });
@@ -1599,7 +1677,7 @@ var OrchestrationAdapter = class {
       parentId: str(raw.parent_id),
       title: redact(title),
       displayName: redactNullable(str(raw.display_name)),
-      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redact(truncate(String(raw.spec), SPEC_LIMIT)), SPEC_PREVIEW) : null,
+      spec: raw.spec ? this.keepFull(`task:${raw.id}`, redactAndTruncate(String(raw.spec), SPEC_LIMIT), SPEC_PREVIEW) : null,
       kind,
       orcaStatus: str(raw.status) ?? "pending",
       state: taskState,
@@ -1645,7 +1723,7 @@ var OrchestrationAdapter = class {
     const priority = (row) => isLiveWorker(row) ? 0 : mapWorkerState(row) === "failed" ? 1 : 2;
     for (const row of [...known].sort((a, b) => priority(a) - priority(b))) {
       if (detailBudget <= 0) break;
-      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.terminal ?? ""}`;
+      const fingerprint = `${row.state}|${row.liveness ?? ""}|${row.outcome ?? ""}|${row.terminal ?? ""}`;
       if (this.detailed.get(row.dispatchId) === fingerprint && !isLiveWorker(row)) continue;
       detailBudget--;
       await this.pollWorkerDetail(row.dispatchId);
@@ -1659,8 +1737,9 @@ var OrchestrationAdapter = class {
     const previous = this.ctx.store.read().agents[id];
     const [projectId, worktreePath] = splitWorkspace(row.workspace);
     const polled = mapWorkerState(row);
-    const hostDriven = previous?.evidence.includes("host-event") && polled !== "done" && polled !== "failed";
+    const hostDriven = previous?.evidence.includes("host-event") && previous.state !== "unknown" && !isSettled(mapWorkerState({ ...row, outcome: void 0 }));
     const state = hostDriven ? previous.state : polled;
+    const died = Boolean(previous?.live) && hasExited(row);
     const record = this.ctx.store.upsertAgent(
       id,
       now,
@@ -1677,7 +1756,10 @@ var OrchestrationAdapter = class {
         branch: Object.values(this.ctx.store.read().worktrees).find((w) => w.path === worktreePath)?.branch ?? void 0,
         title: previous?.title ?? task?.displayName ?? task?.title ?? "Worker",
         state,
-        live: hostDriven ? previous.live : isLiveWorker(row),
+        live: hostDriven ? previous.live && !died : isLiveWorker(row),
+        // The poll carries no time of its own, so the change happened when it was first seen.
+        stateSince: died || previous && previous.state !== state ? now : void 0,
+        attempt: polled === "failed" ? "failed" : polled === "done" || hasExited(row) ? "over" : "open",
         // A stopped/abandoned worker ended by request, not by finishing its task.
         outcome: STOPPED_STATES.has(row.state.toLowerCase()) ? "cancellation" : void 0,
         evidence: ["cli-poll"]
@@ -1768,7 +1850,7 @@ var OrchestrationAdapter = class {
         toAgentId,
         type: str(raw.type) ?? "message",
         subject: redactNullable(str(raw.subject)),
-        body: raw.body ? this.keepFull(`message:${raw.id}`, redact(truncate(String(raw.body), SPEC_LIMIT)), BODY_PREVIEW) : null,
+        body: raw.body ? this.keepFull(`message:${raw.id}`, redactAndTruncate(String(raw.body), SPEC_LIMIT), BODY_PREVIEW) : null,
         taskId: str(payload.taskId),
         createdAt: parseTime(raw.created_at) ?? this.ctx.now()
       };
@@ -1828,15 +1910,23 @@ function mapWorkerState(row) {
   const state = row.state.toLowerCase();
   if (state === "succeeded" || state === "completed" || state === "settled") return "done";
   if (state === "failed" || state === "outcome_unknown") return "failed";
-  if (state === "stopped" || state === "abandoned" || state === "fenced" || state === "cancelled") return "done";
+  if (STOPPED_STATES.has(state)) return "done";
+  const outcome = isLiveWorker(row) ? void 0 : row.outcome?.toLowerCase();
+  if (outcome === "succeeded") return "done";
+  if (outcome === "failed") return "failed";
   if (state === "blocked" || state === "permission") return "blocked";
   if (state === "ready") return isLiveWorker(row) ? "waiting" : "idle";
   if (state === "starting" || state === "running" || state === "working" || state === "dispatched") return "working";
   return "unknown";
 }
+var isSettled = (state) => state === "done" || state === "failed";
+function hasExited(row) {
+  const liveness = row.liveness?.toLowerCase();
+  return liveness === "exited" || liveness === "stopped";
+}
 function isLiveWorker(row) {
+  if (hasExited(row)) return false;
   const liveness = (row.liveness ?? "").toLowerCase();
-  if (liveness === "exited" || liveness === "stopped") return false;
   if (liveness === "alive" || liveness === "running" || liveness === "live") return true;
   const state = row.state.toLowerCase();
   return liveness !== "unverifiable" && (state === "starting" || state === "running" || state === "working");
@@ -1869,13 +1959,13 @@ function parseResult(value) {
   if (!Object.keys(parsed).length) {
     const text = String(value).trim();
     const outcome = /^(cancel(l)?ed|cancellation)$/i.test(text) ? "cancelled" : null;
-    return { outcome, message: redact(truncate(text, 4e3)), filesModified: [], raw: null };
+    return { outcome, message: redactAndTruncate(text, 4e3), filesModified: [], raw: null };
   }
-  const files = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
+  const files2 = Array.isArray(parsed.filesModified) ? parsed.filesModified.filter((f) => typeof f === "string").slice(0, 200) : [];
   return {
     outcome: str(parsed.outcome),
-    message: parsed.message ? redact(truncate(String(parsed.message), 4e3)) : null,
-    filesModified: files,
+    message: parsed.message ? redactAndTruncate(String(parsed.message), 4e3) : null,
+    filesModified: files2,
     // The raw JSON is never shown; leaving it out keeps snapshots and deltas small.
     raw: null
   };
@@ -1937,7 +2027,7 @@ var SessionsAdapter = class {
             tokens: session.totalTokens,
             messageCount: session.messageCount,
             agent: agent.agent ?? session.agent,
-            title: agent.title ?? session.title,
+            title: agent.title ?? redactNullable(session.title),
             branch: agent.branch ?? session.branch ?? void 0,
             evidence: ["host-call"]
           },
@@ -1967,7 +2057,10 @@ var SubagentAdapter = class {
     const input = asRecord2(event.input);
     const id = `sub:${callKey}`;
     const parent = parentId ? this.ctx.store.read().agents[parentId] : void 0;
-    const description = str3(input.description) ?? str3(input.prompt)?.slice(0, 120) ?? null;
+    const named = redactNullable(str3(input.description));
+    const subagentType = redactNullable(str3(input.subagent_type));
+    const prompt = str3(input.prompt);
+    const description = named ?? (prompt && redactAndTruncate(prompt, 120));
     this.ctx.store.upsertAgent(
       id,
       now,
@@ -1976,9 +2069,9 @@ var SubagentAdapter = class {
         agent: event.agent,
         parentId,
         callId: event.callId ?? null,
-        subagentType: str3(input.subagent_type) ?? "general-purpose",
-        description: description ? redact(description) : null,
-        title: str3(input.description) ?? str3(input.subagent_type) ?? "Subagent",
+        subagentType: subagentType ?? "general-purpose",
+        description,
+        title: named ?? subagentType ?? "Subagent",
         model: str3(input.model),
         workspaceId: event.workspaceId ?? parent?.workspaceId ?? null,
         worktreePath: parent?.worktreePath ?? null,
@@ -2044,7 +2137,7 @@ var SubagentAdapter = class {
 function summarizeInput(tool, input) {
   const record = asRecord2(input);
   const pick = str3(record.description) ?? str3(record.command) ?? str3(record.file_path) ?? str3(record.pattern) ?? str3(record.url) ?? str3(record.prompt);
-  return redact(truncate(pick ?? tool, 160));
+  return redactAndTruncate(pick ?? tool, 160);
 }
 function looksFailed(output) {
   const record = asRecord2(output);
@@ -2827,21 +2920,17 @@ async function readWorkerOutput(cli, dispatchId) {
     }
     first ??= result.result;
     const transcript = result.result.transcript;
-    if (!transcript?.messages) break;
+    if (!transcript?.messages?.length) break;
     for (const raw of transcript.messages) {
       const message = normalizeMessage(raw);
       if (message) messages.push(message);
     }
-    if (messages.length > KEEP_MESSAGES) {
-      messages.splice(0, messages.length - KEEP_MESSAGES);
-      truncated = true;
-    }
+    truncated = transcript.limited === true;
     cursor = transcript.nextCursor ?? null;
-    if (!cursor) break;
-    if (page === MAX_PAGES - 1) truncated = true;
+    if (!cursor || !result.result.archived || !result.result.clipping?.includes("message_limit")) break;
   }
   if (!first) return null;
-  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages, truncated };
+  if (first.transcript) return { kind: "conversation", source: first.source ?? "transcript", provider: first.provider ?? null, messages: messages.slice(-KEEP_MESSAGES), truncated: truncated || messages.length > KEEP_MESSAGES };
   return { kind: "lines", source: first.source ?? "terminal", lines: flattenLines(first), truncated: false };
 }
 function normalizeMessage(raw) {
@@ -2853,11 +2942,19 @@ function normalizeMessage(raw) {
     const type = String(b?.type ?? "");
     if (type === "text" && typeof b.text === "string") blocks.push({ type: "text", text: clean2(b.text, TEXT_LIMIT) });
     else if ((type === "thinking" || type === "reasoning") && typeof b.text === "string") blocks.push({ type: "thinking", text: clean2(b.text, TEXT_LIMIT) });
-    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: clean2(typeof b.input === "string" ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) });
+    else if (type === "tool-call") blocks.push({ type: "tool-call", name: String(b.name ?? "tool"), input: toolInput(b.input ?? {}), ...callId(b.callId) });
     else if (type === "tool-result") blocks.push({ type: "tool-result", output: clean2(typeof b.output === "string" ? b.output : JSON.stringify(b.output ?? ""), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) });
   }
   if (!blocks.length) return null;
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? "assistant"), ts: typeof m.timestamp === "number" ? m.timestamp : null, blocks };
+}
+function toolInput(input) {
+  if (typeof input !== "string") return truncate(redactJson(input), TOOL_LIMIT);
+  try {
+    return truncate(redactJson(JSON.parse(input)), TOOL_LIMIT);
+  } catch {
+    return clean2(input, TOOL_LIMIT);
+  }
 }
 function callId(value) {
   return typeof value === "string" && value ? { callId: value } : {};
@@ -2874,26 +2971,38 @@ function flattenLines(result) {
     }
   }
   if (!lines.length && typeof result.text === "string") lines.push(...result.text.split("\n"));
-  return lines.slice(-1e3).map((line) => clean2(line, TEXT_LIMIT));
+  return redactLines(lines.slice(-1e3).map(stripAnsi)).map((line) => truncate(line, TEXT_LIMIT));
 }
 function clean2(text, max) {
-  return redact(stripAnsi(truncate(text, max)));
+  return redactAndTruncate(stripAnsi(text), max);
 }
 
 // src/worker/commands/claude-transcript.ts
 import { open as open5, stat as stat4 } from "node:fs/promises";
-var READ_WINDOWS = [3 * 1024 * 1024, 12 * 1024 * 1024, 48 * 1024 * 1024];
-var IMAGE_SCAN_BYTES = 24 * 1024 * 1024;
+var READ_CHUNK = 1024 * 1024;
+var MAX_SCAN_BYTES = 48 * 1024 * 1024;
 var KEEP_MESSAGES2 = 160;
 var TEXT_LIMIT2 = 4e3;
 var TOOL_LIMIT2 = 1500;
-var tails = /* @__PURE__ */ new Map();
-var MAX_TAILS = 24;
-function remember(path, tail2) {
-  tails.delete(path);
-  tails.set(path, tail2);
-  if (tails.size > MAX_TAILS) tails.delete(tails.keys().next().value);
-  return tail2.output;
+var files = /* @__PURE__ */ new Map();
+var MAX_FILES = 24;
+var MAX_STARTS = 2e3;
+function stateOf(path) {
+  const state = files.get(path) ?? { tail: null, starts: /* @__PURE__ */ new Map() };
+  files.delete(path);
+  files.set(path, state);
+  if (files.size > MAX_FILES) files.delete(files.keys().next().value);
+  return state;
+}
+function rememberStarts(starts, batch) {
+  batch.messages.forEach((message, i) => {
+    starts.delete(message.id);
+    starts.set(message.id, batch.starts[i]);
+  });
+  for (const id of starts.keys()) {
+    if (starts.size <= MAX_STARTS) break;
+    starts.delete(id);
+  }
 }
 function conversation(messages, truncated) {
   return { kind: "conversation", source: "claude transcript", provider: "claude", messages, truncated };
@@ -2903,70 +3012,106 @@ async function readClaudeTranscript(path, options = {}) {
   try {
     info = await stat4(path);
   } catch {
-    tails.delete(path);
+    files.delete(path);
     return null;
   }
   const { size, mtimeMs } = info;
-  if (!options.beforeId) {
-    const tail2 = tails.get(path);
-    if (tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
-    if (tail2 && size > tail2.size && size >= tail2.end) {
-      const read2 = await readMessages(path, tail2.end, size, false);
-      if (!read2.messages.length) return remember(path, { ...tail2, size, mtimeMs, end: read2.end });
-      const all = [...tail2.messages, ...read2.messages];
-      const messages = all.slice(-KEEP_MESSAGES2);
-      const truncated = tail2.truncated || all.length > messages.length;
-      return remember(path, { size, mtimeMs, end: read2.end, messages, truncated, output: conversation(messages, truncated) });
-    }
-  }
-  for (const window of READ_WINDOWS) {
-    const start = Math.max(0, size - window);
-    const read2 = await readMessages(path, start, size, start > 0);
-    const messages = read2.messages;
-    let end = messages.length;
-    if (options.beforeId) {
-      end = messages.findIndex((m) => m.id === options.beforeId);
-      if (end < 0) {
-        if (start === 0) return conversation([], false);
-        continue;
-      }
-    }
-    const from = Math.max(0, end - KEEP_MESSAGES2);
-    if (from === 0 && start > 0 && end < KEEP_MESSAGES2 && window !== READ_WINDOWS[READ_WINDOWS.length - 1]) continue;
-    const kept = messages.slice(from, end);
-    const truncated = from > 0 || start > 0;
-    if (options.beforeId) return conversation(kept, truncated);
-    return remember(path, { size, mtimeMs, end: read2.end, messages: kept, truncated, output: conversation(kept, truncated) });
-  }
-  return null;
-}
-async function readMessages(path, start, size, firstLineCut) {
+  const state = stateOf(path);
+  const { tail: tail2 } = state;
+  if (!options.beforeId && tail2 && tail2.size === size && tail2.mtimeMs === mtimeMs) return tail2.output;
+  if (tail2 && size < tail2.size) state.starts.clear();
   const handle = await open5(path, "r");
-  const buffer = Buffer.alloc(size - start);
   try {
-    await handle.read(buffer, 0, buffer.length, start);
+    if (options.beforeId) {
+      const start = state.starts.get(options.beforeId);
+      const batch2 = start !== void 0 && start <= size && await isLineStart(handle, start) ? await readBack(handle, start) : await readBack(handle, size, { beforeId: options.beforeId });
+      if (!batch2) return null;
+      rememberStarts(state.starts, batch2);
+      return conversation(batch2.messages, batch2.more);
+    }
+    const appended = tail2 && size > tail2.size && size - tail2.end <= MAX_SCAN_BYTES ? tail2 : null;
+    const batch = await readBack(handle, size, { from: appended?.end });
+    if (!batch) return null;
+    rememberStarts(state.starts, batch);
+    if (appended && !batch.messages.length) {
+      state.tail = { ...appended, size, mtimeMs, end: batch.end };
+      return appended.output;
+    }
+    const all = appended && !batch.more ? [...appended.messages, ...batch.messages] : batch.messages;
+    const messages = all.slice(-KEEP_MESSAGES2);
+    const truncated = batch.more || all.length > messages.length || Boolean(appended?.truncated);
+    const output = conversation(messages, truncated);
+    state.tail = { size, mtimeMs, end: batch.end, messages, truncated, output };
+    return output;
   } finally {
     await handle.close();
   }
-  const lastNewline = buffer.lastIndexOf(10);
-  const lines = buffer.toString("utf8", 0, lastNewline + 1).split("\n");
-  if (firstLineCut) lines.shift();
-  const messages = [];
-  const take = (line) => {
-    if (!line.trim()) return true;
-    try {
-      const message = toMessage(JSON.parse(line));
-      if (message) messages.push(message);
-      return true;
-    } catch {
+}
+async function readBack(handle, end, options = {}) {
+  const floor = options.from ?? Math.max(0, end - MAX_SCAN_BYTES);
+  const batch = { messages: [], starts: [], more: options.from === void 0 && floor > 0, end };
+  let skipTo = options.beforeId;
+  await eachLineBack(handle, end, floor, options.from !== void 0 || floor === 0, (line, start) => {
+    if (start + line.length === end) {
+      const entry2 = parseLine(line);
+      if (!entry2) {
+        batch.end = start;
+        return false;
+      }
+    }
+    if (skipTo) {
+      if (line.includes(skipTo) && parseLine(line)?.uuid === skipTo) skipTo = void 0;
       return false;
     }
-  };
-  for (const line of lines) take(line);
-  let end = start + lastNewline + 1;
-  const rest = buffer.toString("utf8", lastNewline + 1);
-  if (rest.trim() && !(firstLineCut && lastNewline < 0) && take(rest)) end = size;
-  return { messages, end };
+    if (!line.includes('"user"') && !line.includes('"assistant"')) return false;
+    const entry = parseLine(line);
+    const message = entry ? toMessage(entry) : null;
+    if (!message) return false;
+    if (batch.messages.length === KEEP_MESSAGES2) {
+      batch.more = true;
+      return true;
+    }
+    batch.messages.push(message);
+    batch.starts.push(start);
+    return false;
+  });
+  if (skipTo) return floor === 0 ? { messages: [], starts: [], more: false, end } : null;
+  batch.messages.reverse();
+  batch.starts.reverse();
+  return batch;
+}
+function parseLine(line) {
+  try {
+    return JSON.parse(line.toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+async function eachLineBack(handle, end, floor, floorIsLineStart, visit) {
+  let pieces = [];
+  for (let at = end; at > floor; ) {
+    const start = Math.max(floor, at - READ_CHUNK);
+    const chunk = Buffer.alloc(at - start);
+    await handle.read(chunk, 0, chunk.length, start);
+    let lineEnd = chunk.length;
+    while (lineEnd > 0) {
+      const newline = chunk.lastIndexOf(10, lineEnd - 1);
+      if (newline < 0) break;
+      const piece = chunk.subarray(newline + 1, lineEnd);
+      const line = pieces.length ? Buffer.concat([piece, ...pieces]) : piece;
+      pieces = [];
+      if (line.length && visit(line, start + newline + 1)) return;
+      lineEnd = newline;
+    }
+    if (lineEnd > 0) pieces.unshift(chunk.subarray(0, lineEnd));
+    at = start;
+  }
+  if (pieces.length && floorIsLineStart) visit(Buffer.concat(pieces), floor);
+}
+async function isLineStart(handle, offset) {
+  if (offset === 0) return true;
+  const { buffer, bytesRead } = await handle.read(Buffer.alloc(1), 0, 1, offset - 1);
+  return bytesRead === 1 && buffer[0] === 10;
 }
 function toMessage(entry) {
   if (entry.type !== "user" && entry.type !== "assistant") return null;
@@ -2991,7 +3136,7 @@ function toMessage(entry) {
           if (typeof raw.thinking === "string" && raw.thinking.trim()) blocks.push({ type: "thinking", text: redactAndTruncate(raw.thinking, TEXT_LIMIT2) });
           break;
         case "tool_use":
-          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: redactAndTruncate(JSON.stringify(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
+          blocks.push({ type: "tool-call", name: String(raw.name ?? "tool"), input: truncate(redactJson(raw.input ?? {}), TOOL_LIMIT2), ...callId(raw.id) });
           break;
         case "tool_result": {
           const parts = Array.isArray(raw.content) ? raw.content : null;
@@ -3035,36 +3180,43 @@ async function readClaudeImage(path, ref) {
   const cached = images.get(key);
   if (cached) return cached;
   const handle = await open5(path, "r");
-  let buffer;
+  let entry = null;
   try {
-    const size = (await handle.stat()).size;
-    const start = Math.max(0, size - IMAGE_SCAN_BYTES);
-    buffer = Buffer.alloc(size - start);
-    await handle.read(buffer, 0, buffer.length, start);
+    const start = files.get(path)?.starts.get(uuid);
+    if (start !== void 0) entry = parseLine(await lineAt(handle, start));
+    if (entry?.uuid !== uuid) {
+      entry = null;
+      const { size } = await handle.stat();
+      const floor = Math.max(0, size - MAX_SCAN_BYTES);
+      await eachLineBack(handle, size, floor, floor === 0, (line) => {
+        if (!line.includes(uuid)) return false;
+        const candidate = parseLine(line);
+        if (candidate?.uuid !== uuid) return false;
+        entry = candidate;
+        return true;
+      });
+    }
   } finally {
     await handle.close();
   }
-  const needle = Buffer.from(uuid);
-  for (let at = buffer.indexOf(needle); at >= 0; at = buffer.indexOf(needle, at + needle.length)) {
-    const lineStart = buffer.lastIndexOf(10, at) + 1;
-    const newline = buffer.indexOf(10, at);
-    const lineEnd = newline < 0 ? buffer.length : newline;
-    try {
-      const entry = JSON.parse(buffer.toString("utf8", lineStart, lineEnd));
-      if (entry.uuid !== uuid || !Array.isArray(entry.message?.content)) continue;
-      let block = entry.message.content[Number(blockText)];
-      if (partText !== void 0) block = (Array.isArray(block?.content) ? block.content : [])[Number(partText)];
-      const source = block?.source;
-      if (source?.type === "base64" && typeof source.data === "string" && IMAGE_TYPES.has(source.media_type ?? "")) {
-        const image = { mediaType: source.media_type, data: source.data };
-        cacheImage(key, image);
-        return image;
-      }
-    } catch {
-    }
-    at = Math.max(at, lineEnd - needle.length);
+  const content = entry?.message?.content;
+  let block = Array.isArray(content) ? content[Number(blockText)] : void 0;
+  if (partText !== void 0) block = Array.isArray(block?.content) ? block.content[Number(partText)] : void 0;
+  const source = block?.source;
+  if (source?.type !== "base64" || typeof source.data !== "string" || !IMAGE_TYPES.has(source.media_type ?? "")) return null;
+  const image = { mediaType: source.media_type, data: source.data };
+  cacheImage(key, image);
+  return image;
+}
+async function lineAt(handle, start) {
+  const pieces = [];
+  for (let at = start; ; ) {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(READ_CHUNK), 0, READ_CHUNK, at);
+    const newline = buffer.subarray(0, bytesRead).indexOf(10);
+    pieces.push(buffer.subarray(0, newline < 0 ? bytesRead : newline));
+    if (newline >= 0 || bytesRead === 0) return Buffer.concat(pieces);
+    at += bytesRead;
   }
-  return null;
 }
 
 // src/worker/commands/router.ts
@@ -3127,7 +3279,7 @@ var CommandRouter = class {
         return ok(await host.call("terminal.focus", { terminalId: p.terminalId }));
       case "terminal.read": {
         const result = await host.call("terminal.read", { terminalId: p.terminalId, maxLines: 400 });
-        return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated });
+        return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated });
       }
       case "agent.readOutput":
         return p.before ? this.readEarlier(p.agentId, p.before) : this.readOutputSince(p.agentId, p.since);
@@ -3292,8 +3444,9 @@ var CommandRouter = class {
     if (agent.terminalId && ctx.orca.host.has("terminal.read")) {
       const result = await ctx.orca.host.call("terminal.read", { terminalId: agent.terminalId, maxLines: 400 });
       this.deps.noteOutputInterest?.(agentId);
-      return ok({ kind: "lines", source: "terminal", lines: result.lines.map((line) => redact(stripAnsi(line))), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
+      return ok({ kind: "lines", source: "terminal", lines: redactLines(result.lines.map(stripAnsi)), truncated: result.truncated, events: Boolean(this.deps.noteOutputInterest) });
     }
+    if (agent.role === "subagent" && agent.agent === "claude" && !agent.live) return fail("unavailable", "This chat was not found on disk.");
     return fail("unavailable", "Orca exposes no output for this agent.");
   }
   /**
@@ -3923,9 +4076,13 @@ var FlowStore = class {
   /** Restores a persisted snapshot; live adapters re-confirm everything afterwards. */
   restore(snapshot) {
     const restored = snapshot.state;
+    const now = Date.now();
     for (const agent of Object.values(restored.agents)) {
       agent.live = false;
-      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") agent.state = "unknown";
+      if (agent.state === "working" || agent.state === "blocked" || agent.state === "waiting") {
+        agent.state = "unknown";
+        agent.stateSince = now;
+      }
     }
     this.state = { ...restored, projects: restored.projects ?? {}, labels: { ...EMPTY_LABELS, ...restored.labels }, seq: Math.max(restored.seq, this.state.seq) + 1 };
     this.timeline = snapshot.events.slice(-MAX_TIMELINE);
@@ -4217,10 +4374,10 @@ var OutputWatcher = class {
 import { mkdir as mkdir4, readFile as readFile8, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
 import { join as join12 } from "node:path";
 var STAR_REPO_URL = "https://github.com/SokpisethNhoeun/agent-flow";
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var MIN_DAYS_USED = 3;
-var MIN_AGE_MS = 3 * DAY_MS;
-var SNOOZE_MS = 30 * DAY_MS;
+var MIN_AGE_MS = 3 * DAY_MS2;
+var SNOOZE_MS = 30 * DAY_MS2;
 var freshStarState = (now) => ({ firstSeen: now, days: [], snoozeUntil: 0, done: false });
 function dayOf(now) {
   const d = new Date(now);
@@ -4483,8 +4640,6 @@ var DEFAULT_SETTINGS = { dashboardEnabled: true, dashboardPort: 4790, dashboardC
 var DASHBOARD_RETRIES = 5;
 var PERSIST_MS = 12e3;
 var SUBAGENT_ORPHAN_MS = 5 * 60 * 1e3;
-var SUBAGENT_RETENTION_MS = 24 * 60 * 60 * 1e3;
-var STANDALONE_RETENTION_MS = 7 * 24 * 60 * 60 * 1e3;
 var DASHBOARD_OFF = "The browser dashboard is off. Turn on \u201CBrowser dashboard\u201D under Agent Flow in Orca Settings.";
 var HOST_METHODS = ["workspace.list", "agents.list", "agent.listSessions", "terminal.read", "terminal.focus", "terminal.close", "terminal.sendText", "agent.launch", "agent.resume", "workspace.create", "workspace.open", "statusBar.update"];
 var AgentFlowRuntime = class {

@@ -118,6 +118,21 @@ describe('CodexSubagentsAdapter', () => {
     }
   })
 
+  it('an unknown rollout older than subagents are kept is left alone', async () => {
+    const { adapter, fake, cleanup, path } = await setup([childMeta(), started, complete])
+    try {
+      const days = (n: number) => Date.now() / 1000 - n * 24 * 60 * 60
+      await utimes(path, days(3.1), days(3.1))
+      await adapter.scan()
+      assert.equal(fake.ctx.store.read().agents[`sub:codex:${CHILD}`], undefined)
+      await utimes(path, days(2.9), days(2.9))
+      await adapter.scan()
+      assert.equal(fake.ctx.store.read().agents[`sub:codex:${CHILD}`]?.state, 'done')
+    } finally {
+      await cleanup()
+    }
+  })
+
   it('a plain session rollout (no parent_thread_id) creates nothing', async () => {
     const plainMeta = line('session_meta', { session_id: PLAIN, id: PLAIN, timestamp: '2026-12-12T05:47:52.605Z', cwd: '/repo', originator: 'codex-tui', source: 'cli', model_provider: 'openai', base_instructions: 'x' })
     const { adapter, fake, cleanup } = await setup([plainMeta, started, call, output, complete], PLAIN)

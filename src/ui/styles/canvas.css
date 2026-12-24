@@ -34,18 +34,19 @@
   background: color-mix(in srgb, var(--kind) 14%, transparent); color: var(--kind);
 }
 .af-node-body { min-width: 0; display: grid; gap: 3px; }
-.af-node-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; min-width: 0; }
+.af-node-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: var(--af-text-md); min-width: 0; }
 .af-node-title .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-node-sub { font-size: 12px; color: var(--af-muted-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-node-sub { font-size: var(--af-text-sm); color: var(--af-muted-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-node-meta { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
-.af-node-foot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--af-muted-fg); }
+.af-node-meta .af-chip { font-weight: 500; }
+.af-node-foot { display: flex; align-items: center; gap: 8px; font-size: var(--af-text-xs); color: var(--af-muted-fg); font-variant-numeric: tabular-nums; }
 .af-node-foot .status { color: var(--st-text, var(--st)); font-weight: 600; }
-.af-node-error { font-size: 11px; color: var(--af-failed-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-node-error { font-size: var(--af-text-xs); color: var(--af-failed-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .af-node-progress { height: 4px; border-radius: 4px; background: var(--af-muted); overflow: hidden; }
 .af-node-progress > i { display: block; height: 100%; background: var(--af-done); transition: width .4s ease; }
 .af-node-toggle {
   position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
-  height: 20px; min-width: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px;
+  height: 20px; min-width: 20px; padding: 0 6px; border-radius: 999px; font-size: var(--af-text-xs);
   border: 1px solid var(--af-border); background: var(--af-card); color: var(--af-muted-fg); cursor: pointer; z-index: 2;
 }
 .af-node-toggle:hover { color: var(--af-fg); border-color: var(--af-running); }
@@ -75,7 +76,7 @@
 .af-edge .glow { fill: none; stroke: var(--st); stroke-width: 6; opacity: .15; }
 .af-edge .particle { fill: var(--st); }
 .af-edge-label {
-  position: absolute; pointer-events: none; font-size: 10px; padding: 1px 5px; border-radius: 4px;
+  position: absolute; pointer-events: none; font-size: var(--af-text-xs); padding: 1px 5px; border-radius: 4px;
   background: var(--af-card); border: 1px solid var(--af-border); color: var(--af-muted-fg);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -103,25 +104,36 @@
 .af-project.collapsed .af-project-head { border-bottom: 0; border-radius: 15px; height: 100%; }
 .af-project-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--pc) 22%, transparent); color: var(--pc); flex: none; }
 .af-project-titles { min-width: 0; flex: 1; }
-.af-project-title { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.af-project-path { font-size: 11px; color: var(--af-muted-fg); font-family: var(--af-mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.af-project-title { font-weight: 600; font-size: var(--af-text-md); display: flex; gap: 6px; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.af-project-path { font-size: var(--af-text-xs); color: var(--af-muted-fg); font-family: var(--af-mono); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .af-project-meta { display: flex; align-items: center; gap: 8px; flex: none; }
 .af-project-logos { display: inline-flex; gap: 3px; }
-.af-project-count { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; color: var(--af-muted-fg); white-space: nowrap; }
+.af-project-count { display: inline-flex; gap: 5px; align-items: center; font-size: var(--af-text-xs); color: var(--af-muted-fg); white-space: nowrap; }
 .af-project-resize { border-color: var(--pc) !important; }
 .af-project-handle { width: 9px !important; height: 9px !important; background: var(--pc) !important; border: 2px solid var(--af-card) !important; border-radius: 3px; }
 
 /* Full-width detail rows (model · effort, branch, account) instead of squeezed chips. */
 .af-node-details { display: grid; gap: 2px; margin-top: 2px; }
-.af-node-detail { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--af-muted-fg); min-width: 0; }
+.af-node-detail { display: flex; align-items: center; gap: 6px; font-size: var(--af-text-xs); color: var(--af-muted-fg); min-width: 0; }
 .af-node-detail svg { flex: none; opacity: .8; }
 .af-node-detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.af-node-detail:first-child { color: var(--af-fg); font-weight: 500; }
-.af-node-detail.mono span { font-family: var(--af-mono); font-size: 11px; }
+.af-node-detail:first-child { color: var(--af-fg); }
+.af-node-detail.mono span { font-family: var(--af-mono); }
 .af-node { grid-template-columns: 36px 1fr; gap: 10px; }
-.af-node-title .t { font-size: 13px; }
 
 /* Keyboard focus on a card (Tab or arrow keys) */
 .react-flow__node:focus { outline: none; }
 .react-flow__node:focus-visible .af-node,
 .af-canvas[data-kbd] .react-flow__node:focus .af-node { outline: 2px solid color-mix(in srgb, var(--af-fg) 75%, transparent); outline-offset: 4px; }
+
+/* A long name takes a second line where nothing else needs the room. */
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .af-node-title { align-items: flex-start; }
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.af-node:where([data-kind='agent'], [data-kind='subagent']):where(:not(:has(.af-node-sub, .af-node-meta, .af-node-error))) .af-dot { margin-top: 6px; }
+
+/* Zoomed far out on purpose: only what still reads at that size, the title and the status dot. */
+.af-canvas[data-far] .af-node-body > :not(.af-node-title), .af-canvas[data-far] .af-project-path { display: none; }
+.af-canvas[data-far] :is(.af-node-title, .af-project-title) { font-size: 20px; }
+.af-canvas[data-far] .af-node-title { align-items: flex-start; line-height: 1.4; }
+.af-canvas[data-far] .af-node-title .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.af-canvas[data-far] .af-node-title .af-dot { width: 14px; height: 14px; margin-top: 7px; }

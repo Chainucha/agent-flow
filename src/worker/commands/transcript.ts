@@ -1,6 +1,6 @@
 // Reads a worker's conversation with `orca orchestration worker-read` (transcript when Orca has
 // one, labelled terminal output otherwise) and normalizes it for the inspector.
-import { redact, stripAnsi, truncate } from '../../shared/redact.ts'
+import { redactAndTruncate, redactJson, redactLines, stripAnsi, truncate } from '../../shared/redact.ts'
 import type { CliRunner } from '../cli/orca-cli.ts'
 
 export type ConversationBlock =
@@ -28,14 +28,21 @@ const TOOL_LIMIT = 1500
 type RawRead = {
   source?: string
   provider?: string | null
-  transcript?: { messages?: unknown[]; nextCursor?: string | null } | null
+  transcript?: { messages?: unknown[]; nextCursor?: string | null; limited?: boolean } | null
   cursor?: string | null
+  /** The worker's terminal is gone; Orca answers from a saved copy. */
+  archived?: boolean
+  clipping?: string[]
   rows?: unknown[]
   lines?: unknown[]
   text?: string
 }
 
-/** Pages forward through the transcript and keeps the newest messages. */
+/**
+ * The newest messages of a worker. Without a cursor Orca answers with its newest page, and the
+ * cursor it always returns only leads to messages written after that page, so one call is enough.
+ * Only a saved copy can need more: older Orca versions page through it from its first message.
+ */
 export async function readWorkerOutput(cli: CliRunner, dispatchId: string): Promise<AgentOutput | null> {
   const messages: ConversationMessage[] = []
   let cursor: string | null = null
@@ -51,21 +58,17 @@ export async function readWorkerOutput(cli: CliRunner, dispatchId: string): Prom
     }
     first ??= result.result
     const transcript = result.result.transcript
-    if (!transcript?.messages) break
+    if (!transcript?.messages?.length) break
     for (const raw of transcript.messages) {
       const message = normalizeMessage(raw)
       if (message) messages.push(message)
     }
-    if (messages.length > KEEP_MESSAGES) {
-      messages.splice(0, messages.length - KEEP_MESSAGES)
-      truncated = true
-    }
+    truncated = transcript.limited === true
     cursor = transcript.nextCursor ?? null
-    if (!cursor) break
-    if (page === MAX_PAGES - 1) truncated = true
+    if (!cursor || !result.result.archived || !result.result.clipping?.includes('message_limit')) break
   }
   if (!first) return null
-  if (first.transcript) return { kind: 'conversation', source: first.source ?? 'transcript', provider: first.provider ?? null, messages, truncated }
+  if (first.transcript) return { kind: 'conversation', source: first.source ?? 'transcript', provider: first.provider ?? null, messages: messages.slice(-KEEP_MESSAGES), truncated: truncated || messages.length > KEEP_MESSAGES }
   return { kind: 'lines', source: first.source ?? 'terminal', lines: flattenLines(first), truncated: false }
 }
 
@@ -78,11 +81,21 @@ export function normalizeMessage(raw: unknown): ConversationMessage | null {
     const type = String(b?.type ?? '')
     if (type === 'text' && typeof b.text === 'string') blocks.push({ type: 'text', text: clean(b.text, TEXT_LIMIT) })
     else if ((type === 'thinking' || type === 'reasoning') && typeof b.text === 'string') blocks.push({ type: 'thinking', text: clean(b.text, TEXT_LIMIT) })
-    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: clean(typeof b.input === 'string' ? b.input : JSON.stringify(b.input ?? {}), TOOL_LIMIT), ...callId(b.callId) })
+    else if (type === 'tool-call') blocks.push({ type: 'tool-call', name: String(b.name ?? 'tool'), input: toolInput(b.input ?? {}), ...callId(b.callId) })
     else if (type === 'tool-result') blocks.push({ type: 'tool-result', output: clean(typeof b.output === 'string' ? b.output : JSON.stringify(b.output ?? ''), TOOL_LIMIT), isError: b.isError === true || b.is_error === true, ...callId(b.callId) })
   }
   if (!blocks.length) return null
   return { id: String(m.id ?? Math.random()), role: String(m.role ?? 'assistant'), ts: typeof m.timestamp === 'number' ? m.timestamp : null, blocks }
+}
+
+/** Orca hands the input over as an object or as text, and that text is often JSON too. */
+function toolInput(input: unknown): string {
+  if (typeof input !== 'string') return truncate(redactJson(input), TOOL_LIMIT)
+  try {
+    return truncate(redactJson(JSON.parse(input)), TOOL_LIMIT)
+  } catch {
+    return clean(input, TOOL_LIMIT)
+  }
 }
 
 /** The id that ties a result to its call; left out when the source has none. */
@@ -102,9 +115,9 @@ export function flattenLines(result: RawRead): string[] {
     }
   }
   if (!lines.length && typeof result.text === 'string') lines.push(...result.text.split('\n'))
-  return lines.slice(-1000).map((line) => clean(line, TEXT_LIMIT))
+  return redactLines(lines.slice(-1000).map(stripAnsi)).map((line) => truncate(line, TEXT_LIMIT))
 }
 
 function clean(text: string, max: number): string {
-  return redact(stripAnsi(truncate(text, max)))
+  return redactAndTruncate(stripAnsi(text), max)
 }

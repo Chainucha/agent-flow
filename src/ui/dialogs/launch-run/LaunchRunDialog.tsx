@@ -98,7 +98,7 @@ export function LaunchRunDialog({ prompt: initialPrompt = '', workspaceId: initi
         {statuses ? <AgentPicker statuses={statuses} values={team.agents} onChange={pick} /> : loadError ? null : <div className="af-muted">Checking which agents are available…</div>}
       </div>
       <Field label="Primary agent (leads, splits the work and merges)">
-        <Select ariaLabel="Primary agent" value={team.primary} disabled={!team.agents.length} onChange={(primary) => setTeam({ ...team, primary })} options={team.agents.map((id) => ({ value: id, label: labelOf(id), icon: <AgentLogo agent={id} size={14} /> }))} />
+        <Select ariaLabel="Primary agent" value={team.primary} disabled={!team.agents.length} onChange={(primary) => setTeam({ ...team, primary })} options={team.agents.map((id) => ({ value: id, label: labelOf(id), icon: <AgentLogo agent={id} size={14} decorative /> }))} />
       </Field>
       {team.primary && !workers.length ? <div className="af-note">Only {labelOf(team.primary)} is chosen, so its workers are more {labelOf(team.primary)} agents.</div> : null}
       <Field label="Workspace the lead starts in">

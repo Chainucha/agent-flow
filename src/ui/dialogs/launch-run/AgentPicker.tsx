@@ -10,7 +10,7 @@ export function AgentPicker({ statuses, values, onChange }: { statuses: TeamAgen
         const status = statuses.find((s) => s.id === id)
         return (
           <RToggle.Item key={id} value={id} className="af-agent-option" disabled={!status?.available} aria-label={`${label}: ${status?.note ?? 'unknown'}`}>
-            <AgentLogo agent={id} size={18} />
+            <AgentLogo agent={id} size={18} decorative />
             <span>
               <b>{label}</b>
               <small>{status?.note}</small>

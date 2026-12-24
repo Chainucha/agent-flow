@@ -28,7 +28,7 @@ export const NodeShell = memo(function NodeShell({ id, data }: { id: string; dat
   const compact = data.kind === 'team' || data.kind === 'subagent' || data.kind === 'worktree' || data.kind === 'blocker'
   const tokens = formatTokens(data.tokens)
   // Agents show the real mark of the AI they run; leads and subagents keep a small role badge.
-  const agentKind = typeof data.agentKind === 'string' ? data.agentKind : null
+  const agentKind = data.agentKind ?? null
   const showsLogo = Boolean(agentKind) && (data.kind === 'agent' || data.kind === 'subagent' || data.kind === 'lead' || data.kind === 'task' || data.kind === 'review' || data.kind === 'test')
   const classes = ['af-node', compact ? 'compact' : '', data.live ? 'live' : '', data.dimmed ? 'dimmed' : '', data.highlighted ? 'highlighted' : ''].filter(Boolean).join(' ')
   return (
@@ -45,7 +45,7 @@ export const NodeShell = memo(function NodeShell({ id, data }: { id: string; dat
         </div>
       ) : (
         <div className="af-node-icon">
-          <Icon name={KIND_ICON[data.kind]} size={compact ? 16 : 19} />
+          <Icon name={data.groupKind === 'finished' ? 'check' : KIND_ICON[data.kind]} size={compact ? 16 : 19} />
         </div>
       )}
       <div className="af-node-body">

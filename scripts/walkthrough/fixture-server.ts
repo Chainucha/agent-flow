@@ -4,16 +4,17 @@
 import { createServer, type ServerResponse } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, resolve, sep } from 'node:path'
+import type { FlowEvent } from '../../src/shared/events.ts'
 import { TEAM_AGENTS } from '../../src/shared/prompt-actions/agents.ts'
-import { FIXTURE_PNG, fixtureConversation, fixtureHistory, fixtureState, fixtureSubagents } from './fixture-data.ts'
+import { denseFixture, FIXTURE_PNG, fixtureConversation, fixtureHistory, fixtureState, fixtureSubagents, realFixture } from './fixture-data.ts'
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' }
 
 export type Recorded = { kind: string; params: Record<string, unknown>; confirmed: boolean }
 
-export async function startFixtureServer(uiDir: string) {
+export async function startFixtureServer(uiDir: string, options: { data?: 'small' | 'dense' | 'real' } = {}) {
   const now = Date.now()
-  const state = fixtureState(now)
+  const { state, events } = options.data === 'dense' ? denseFixture(now) : options.data === 'real' ? realFixture(now) : { state: fixtureState(now), events: [] as FlowEvent[] }
   const history = fixtureHistory(now)
   const commands: Recorded[] = []
   const streams = new Set<ServerResponse>()
@@ -102,7 +103,10 @@ export async function startFixtureServer(uiDir: string) {
       if (!agent || !next) return json(res, { ok: false })
       const value = { ...agent, state: next, live: next !== 'done' && next !== 'failed', stateSince: Date.now(), version: agent.version + 1 }
       state.agents[agent.id] = value
-      const delta = { fromSeq: state.seq, toSeq: state.seq + 1, patches: [{ entity: 'agent' as const, id: agent.id, value }], events: [] }
+      // As the real worker does: the change is also an event for the timeline.
+      const event: FlowEvent = { id: `live_${state.seq}`, seq: state.seq, ts: Date.now(), kind: next === 'done' ? 'agent.completed' : next === 'failed' ? 'agent.failed' : 'agent.status_changed', source: 'host-event', entityId: agent.id, runId: agent.runId, summary: `${agent.title ?? 'Agent'}: ${agent.state} → ${next}` }
+      events.push(event)
+      const delta = { fromSeq: state.seq, toSeq: state.seq + 1, patches: [{ entity: 'agent' as const, id: agent.id, value }], events: [event] }
       state.seq += 1
       for (const stream of streams) stream.write(`event: delta\ndata: ${JSON.stringify(delta)}\n\n`)
       return json(res, { ok: true })
@@ -134,7 +138,7 @@ export async function startFixtureServer(uiDir: string) {
       for (const stream of streams) stream.write(`event: delta\ndata: ${JSON.stringify(delta)}\n\n`)
       return json(res, { ok: true, changed: patches.length })
     }
-    if (url.pathname === '/api/snapshot') return json(res, { state, events: [] })
+    if (url.pathname === '/api/snapshot') return json(res, { state, events })
     if (url.pathname === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' })
       res.write('event: hello\ndata: {}\n\n')

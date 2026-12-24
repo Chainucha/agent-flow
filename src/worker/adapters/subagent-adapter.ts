@@ -1,7 +1,7 @@
 // Claude subagents from the agent.tool.before/after hooks. Claude Code spawns subagents with its
 // `Agent` tool (older versions: `Task`); the hook carries the call id and the subagent's brief.
 // Other agents do not report subagent identity, so nothing is drawn for them.
-import { redact, truncate } from '../../shared/redact.ts'
+import { redactAndTruncate, redactNullable, truncate } from '../../shared/redact.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 
 export const SUBAGENT_TOOLS = new Set(['Agent', 'Task'])
@@ -31,7 +31,10 @@ export class SubagentAdapter {
     const input = asRecord(event.input)
     const id = `sub:${callKey}`
     const parent = parentId ? this.ctx.store.read().agents[parentId] : undefined
-    const description = str(input.description) ?? str(input.prompt)?.slice(0, 120) ?? null
+    const named = redactNullable(str(input.description))
+    const subagentType = redactNullable(str(input.subagent_type))
+    const prompt = str(input.prompt)
+    const description = named ?? (prompt && redactAndTruncate(prompt, 120))
     this.ctx.store.upsertAgent(
       id,
       now,
@@ -40,9 +43,9 @@ export class SubagentAdapter {
         agent: event.agent,
         parentId,
         callId: event.callId ?? null,
-        subagentType: str(input.subagent_type) ?? 'general-purpose',
-        description: description ? redact(description) : null,
-        title: str(input.description) ?? str(input.subagent_type) ?? 'Subagent',
+        subagentType: subagentType ?? 'general-purpose',
+        description,
+        title: named ?? subagentType ?? 'Subagent',
         model: str(input.model),
         workspaceId: event.workspaceId ?? parent?.workspaceId ?? null,
         worktreePath: parent?.worktreePath ?? null,
@@ -113,7 +116,7 @@ export class SubagentAdapter {
 export function summarizeInput(tool: string, input: unknown): string {
   const record = asRecord(input)
   const pick = str(record.description) ?? str(record.command) ?? str(record.file_path) ?? str(record.pattern) ?? str(record.url) ?? str(record.prompt)
-  return redact(truncate(pick ?? tool, 160))
+  return redactAndTruncate(pick ?? tool, 160)
 }
 
 function looksFailed(output: unknown): boolean {

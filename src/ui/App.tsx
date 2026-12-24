@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-// Layout: toolbar, collapsible/resizable explorer · canvas · inspector, bottom timeline.
+// Layout: toolbar, collapsible/resizable explorer · canvas · inspector, bottom panel.
 import { FlowCanvas } from './canvas/FlowCanvas.tsx'
 import { ResizeHandle } from './components/overlays.tsx'
 import { BottomPanel } from './lazy.tsx'
+import { CompactAgents, CompactInspector } from './panels/CompactSwitch.tsx'
 import { ReplayBar } from './panels/ReplayBar.tsx'
 import { Explorer } from './panels/Explorer.tsx'
 import { ExplorerRail } from './panels/ExplorerRail.tsx'
@@ -12,31 +12,24 @@ import { LiveAnnouncer } from './components/LiveAnnouncer.tsx'
 import { StarPrompt } from './components/StarPrompt.tsx'
 import { UpdateNotice } from './components/UpdateNotice.tsx'
 import { useApp, useFlowView, useViewState } from './state/app-context.tsx'
+import { useLayout } from './state/use-layout.ts'
 
-const NARROW_PX = 900
+const MEDIUM_INSPECTOR_PX = 340
 /** Width of the collapsed sidebar (icon rail). */
 const RAIL_PX = 44
-
-function useWindowWidth(): number {
-  const [width, setWidth] = useState(() => window.innerWidth)
-  useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  return width
-}
+/** Height of the closed bottom panel: its tabs. */
+const BOTTOM_BAR_PX = 36
 
 export function App() {
-  const { surface, viewStore } = useApp()
+  const { viewStore } = useApp()
   const view = useViewState()
   const flow = useFlowView()
-  // The sidebar panel, and any narrow window, use the compact layout (inspector as an overlay).
-  const width = useWindowWidth()
-  const compact = surface === 'panel' || width < NARROW_PX
+  const layout = useLayout()
+  const compact = layout === 'compact'
   const { panels } = view
-  // The sidebar panel is narrow: the inspector overlays the canvas there instead of a column.
-  const showRight = panels.right || (compact && Boolean(view.selectedId))
+  const showRight = !compact && panels.right && (layout === 'wide' || Boolean(view.selectedId))
+  const maxRight = layout === 'medium' ? MEDIUM_INSPECTOR_PX : 760
+  const rightWidth = Math.min(panels.rightWidth, maxRight)
   const caps = flow.state.capabilities
   return (
     <div className={`af-app ${compact ? 'af-compact' : ''}`}>
@@ -50,7 +43,7 @@ export function App() {
           <div className="af-banner">The orca CLI was not found, so orchestration runs, tasks and their controls are off. Set its path under Agent Flow in Orca Settings.</div>
         ) : null}
       </div>
-      <div className="af-main" style={{ gridTemplateColumns: compact ? '1fr' : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${panels.rightWidth}px` : ''}`.trim() }}>
+      <div className="af-main" style={{ gridTemplateColumns: compact ? '1fr' : `${panels.left ? `${panels.leftWidth}px auto` : `${RAIL_PX}px`} 1fr ${showRight ? `auto ${rightWidth}px` : ''}`.trim() }}>
         {!compact && panels.left ? (
           <>
             <aside className="af-side left" aria-label="Explorer">
@@ -64,30 +57,25 @@ export function App() {
             <ExplorerRail />
           </aside>
         ) : null}
-        <div className="af-center" style={{ gridTemplateRows: !compact && panels.bottom ? `1fr auto ${panels.bottomHeight}px` : '1fr' }}>
-          <FlowCanvas />
-          {!compact && panels.bottom ? (
-            <>
-              <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} />
-              <section className="af-bottom" aria-label="Timeline">
-                <BottomPanel />
-              </section>
-            </>
-          ) : null}
+        <div className="af-center" inert={compact && Boolean(view.selectedId)} style={{ gridTemplateRows: compact ? 'auto 1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
+          {compact ? <CompactAgents /> : null}
+          {compact && view.compactView === 'agents' ? null : <FlowCanvas />}
+          {!compact && panels.bottom ? <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
+          {compact ? null : (
+            <section className="af-bottom" aria-label="Activity" data-open={panels.bottom}>
+              <BottomPanel />
+            </section>
+          )}
         </div>
-        {showRight && !compact ? (
+        {showRight ? (
           <>
-            <ResizeHandle direction="v" invert getSize={() => viewStore.get().panels.rightWidth} onResize={(rightWidth) => viewStore.setPanels({ rightWidth })} min={280} max={760} />
+            <ResizeHandle direction="v" invert getSize={() => rightWidth} onResize={(rightWidth) => viewStore.setPanels({ rightWidth })} min={280} max={maxRight} />
             <aside className="af-side right" aria-label="Inspector">
               <Inspector />
             </aside>
           </>
         ) : null}
-        {compact && view.selectedId ? (
-          <aside className="af-side right" aria-label="Inspector" style={{ position: 'absolute', inset: 0, zIndex: 20, borderLeft: 0 }}>
-            <Inspector />
-          </aside>
-        ) : null}
+        {compact && view.selectedId ? <CompactInspector /> : null}
       </div>
     </div>
   )

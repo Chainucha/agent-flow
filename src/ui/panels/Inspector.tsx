@@ -9,7 +9,8 @@ import { estimateCostUsd } from '../../shared/pricing.ts'
 import { CostEstimate } from '../components/CostEstimate.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Button, Chip, clock, Duration, EmptyState, StatusText, Tabs, Value } from '../components/primitives.tsx'
-import { requestFocus } from '../state/focus.ts'
+import { closeInspector, requestFocus } from '../state/focus.ts'
+import { agentName } from '../graph/agent-name.ts'
 import { agentKindLabel, agentStatus, formatTokens, taskStatus } from '../graph/status.ts'
 import type { EntityRef } from '../graph/types.ts'
 import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
@@ -17,16 +18,54 @@ import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { OutputPanel } from './inspector/OutputPanel.tsx'
 import { preloadChat } from '../chat/LazyAgentChat.tsx'
+import { FINISHED_CARD } from '../graph/finished.ts'
+import { FinishedCardPanel } from './FinishedCardPanel.tsx'
 
 type Tab = 'overview' | 'output' | 'activity' | 'git' | 'controls'
 
-export function Inspector() {
+/** `compact`: the 420 px panel, where the Inspector covers the board and there is no History tab. */
+export function Inspector({ compact = false }: { compact?: boolean }) {
+  const { viewStore } = useApp()
+  const { mode } = useFlowView()
+  const { selectedId } = useViewState()
+  // The Finished card whose list is open, and the row opened from it. The list stays mounted behind
+  // that row, so going back finds the same filters.
+  const [list, setList] = useState<{ cardId: string; openedId: string | null } | null>(null)
+  const isCard = mode === 'live' && Boolean(selectedId?.startsWith(FINISHED_CARD))
+  const current = isCard ? (list?.cardId === selectedId ? list : { cardId: selectedId!, openedId: null }) : list && list.openedId === selectedId && selectedId ? list : null
+  if (current !== list) setList(current)
+  return (
+    <>
+      {current ? (
+        <FinishedCardPanel
+          key={current.cardId}
+          cardId={current.cardId}
+          hidden={!isCard}
+          openedId={current.openedId}
+          compact={compact}
+          onOpen={(id) => {
+            setList({ cardId: current.cardId, openedId: id })
+            viewStore.set({ selectedId: id })
+          }}
+        />
+      ) : null}
+      {isCard ? null : <EntityInspector onBack={current ? () => viewStore.set({ selectedId: current.cardId }) : undefined} />}
+    </>
+  )
+}
+
+function EntityInspector({ onBack }: { onBack?: () => void }) {
   const { viewStore } = useApp()
   const { state, events } = useFlowView()
   const view = useViewState()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
-  useEffect(() => setTab((t) => (t === 'output' || t === 'git' ? t : 'overview')), [view.selectedId])
+  // A blocked agent opens on its question. Only a new selection moves the tab, never a change of state.
+  useEffect(() => {
+    const agent = view.selectedId ? state.agents[view.selectedId] : undefined
+    const asking = agent?.live && agent.state === 'blocked'
+    setTab((t) => (asking || t === 'output' ? 'output' : t === 'git' ? t : 'overview'))
+  }, [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
   // Selecting something usually leads to its chat: fetch the chat code in the background.
   useEffect(() => {
     if (view.selectedId) preloadChat()
@@ -48,15 +87,16 @@ export function Inspector() {
   const task = entity.type === 'task' ? state.tasks[entity.id] : agent?.taskId ? state.tasks[agent.taskId] : undefined
   const worktreePath = agent?.worktreePath ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId]?.worktreePath : undefined) ?? (entity.type === 'worktree' ? (state.worktrees[entity.id]?.path ?? entity.id) : undefined)
   const outputAgent = agent ?? (task?.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined)
-  const title = agent ? (agent.role === 'lead' ? 'Lead orchestrator' : agent.title ?? agentKindLabel(agent.agent)) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision gate' : entity.id
+  const title = agent ? agentName(agent, state) : task ? task.displayName ?? task.title : entity.type === 'worktree' ? (state.worktrees[entity.id]?.name ?? entity.id) : entity.type === 'gate' ? 'Decision gate' : entity.id
   const related = new Set([entity.id, agent?.taskId, task?.id, task?.assigneeAgentId].filter(Boolean) as string[])
   const relatedEvents = events.filter((event) => related.has(event.entityId) || (event.targetId && related.has(event.targetId)))
 
   return (
     <>
       <div className="af-panel-head">
+        {onBack ? <Button size="sm" variant="ghost" icon="collapseLeft" aria-label="Back to the finished list" autoFocus onClick={onBack}>Back</Button> : null}
         <span className="grow" title={title}>{title}</span>
-        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => viewStore.set({ selectedId: null })} />
+        <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Close inspector" onClick={() => closeInspector(viewStore)} />
       </div>
       <Tabs<Tab>
         fill
@@ -156,7 +196,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
     <>
       {isSubagent && agent.parentId ? (
         <div className="af-section af-overview-actions">
-          <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${parent.title ?? parent.id}` : 'Parent agent is no longer known'}>
+          <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${agentName(parent, state)}` : 'Parent agent is no longer known'}>
             Jump to parent
           </Button>
         </div>
@@ -194,7 +234,7 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
           {parent ? (
             <>
               <dt>Parent</dt>
-              <dd>{parent.title ?? parent.id}</dd>
+              <dd>{agentName(parent, state)}</dd>
             </>
           ) : null}
           {isSubagent && agent.workflowId ? (
@@ -268,7 +308,7 @@ function TaskOverview({ task, state, heading }: { task: TaskRecord; state: FlowS
           <dt>Kind</dt>
           <dd>{task.kind} {task.kind !== 'task' ? <span className="af-muted">(inferred from title)</span> : null}</dd>
           <dt>Owner</dt>
-          <dd><Value unavailable="Not dispatched">{owner ? `${owner.title ?? owner.id} · ${agentKindLabel(owner.agent)}` : null}</Value></dd>
+          <dd><Value unavailable="Not dispatched">{owner ? `${agentName(owner, state)} · ${agentKindLabel(owner.agent)}` : null}</Value></dd>
           <dt>Depends on</dt>
           <dd>{task.deps.length ? task.deps.map((dep) => state.tasks[dep]?.displayName ?? state.tasks[dep]?.title ?? dep).join(', ') : 'None'}</dd>
           <dt>Attempts</dt>
@@ -318,7 +358,7 @@ function FullText({ title, preview, detailKey, bare }: { title?: string; preview
       {truncated && !full ? (
         <div style={{ marginTop: 6 }}>
           <Button size="sm" icon="down" onClick={() => void load()}>Show full text</Button>
-          {error ? <span className="af-muted" style={{ marginLeft: 8, fontSize: 12 }}>{error}</span> : null}
+          {error ? <span className="af-muted af-small" style={{ marginLeft: 8 }}>{error}</span> : null}
         </div>
       ) : null}
     </>
@@ -341,7 +381,7 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
         <h4>Events</h4>
         {events.length ? (
           [...events].reverse().slice(0, 150).map((event) => (
-            <div key={event.id} className="af-timeline-row" style={{ gridTemplateColumns: '64px 1fr', padding: '2px 0' }}>
+            <div key={event.id} className="af-timeline-row" style={{ gridTemplateColumns: 'auto 1fr', padding: '2px 0' }}>
               <span className="af-muted">{clock(event.ts)}</span>
               <span className="sum" title={event.summary}>{event.summary}</span>
             </div>
@@ -352,17 +392,17 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
       </div>
       {agent ? (
         <div className="af-section">
-          <h4>Tool calls <span className="af-muted" style={{ textTransform: 'none' }}>(Orca hooks)</span></h4>
+          <h4>Tool calls <span className="af-muted">(Orca hooks)</span></h4>
           {tools.length ? (
             tools.map((call) => (
-              <div key={`${call.id}-${call.phase}`} style={{ display: 'flex', gap: 6, fontSize: 12, padding: '2px 0' }}>
-                <span className="af-muted">{clock(call.at)}</span>
+              <div key={`${call.id}-${call.phase}`} style={{ display: 'flex', gap: 6, padding: '2px 0' }}>
+                <span className="af-muted af-small">{clock(call.at)}</span>
                 <Chip tone={call.phase === 'started' ? 'accent' : 'muted'}>{call.tool}</Chip>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={call.summary}>{call.summary}</span>
               </div>
             ))
           ) : (
-            <div className="af-muted" style={{ fontSize: 12 }}>None seen. Orca reports tool calls for agents in Orca terminals on this machine.</div>
+            <div className="af-muted">None seen. Orca reports tool calls for agents in Orca terminals on this machine.</div>
           )}
         </div>
       ) : null}
@@ -371,10 +411,10 @@ function Activity({ events, agent, state }: { events: ReturnType<typeof useFlowV
           <h4>Messages</h4>
           {messages.map((m) => (
             <div key={m.id} style={{ marginBottom: 8 }}>
-              <div style={{ fontSize: 12 }}>
-                <Icon name="message" size={12} /> <b>{m.type}</b> <span className="af-muted">{clock(m.createdAt)}</span>
+              <div>
+                <Icon name="message" size={12} /> <b>{m.type}</b> <span className="af-muted af-small">{clock(m.createdAt)}</span>
               </div>
-              <div style={{ fontSize: 12 }}>{m.subject}</div>
+              <div>{m.subject}</div>
               {m.body ? <div className="af-pre" style={{ maxHeight: 140 }}>{m.body}</div> : null}
             </div>
           ))}
@@ -397,7 +437,7 @@ function Controls({ entity, state }: { entity: EntityRef; state: FlowState }) {
             {action.label}
             {action.viaCoordinator && !action.disabled ? <Chip tone="warning">coordinator</Chip> : null}
           </Button>
-          {action.reason ? <div className="af-muted" style={{ fontSize: 11.5 }}>{action.reason}</div> : null}
+          {action.reason ? <div className="af-muted af-small">{action.reason}</div> : null}
         </div>
       ))}
     </div>

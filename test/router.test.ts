@@ -96,6 +96,12 @@ describe('CommandRouter: execution', () => {
     assert.deepEqual(interest, ['term_agent'])
   })
 
+  it('says so when the chat of a finished Claude subagent is gone', async () => {
+    const { router, ctx } = makeRouter({})
+    ctx.store.upsertAgent('sub:x', 1, { agent: 'claude' }, () => newAgent('sub:x', 'subagent', 1))
+    assert.equal(errorOf(await router.handle(command('agent.readOutput', { agentId: 'sub:x' }))).error.message, 'This chat was not found on disk.')
+  })
+
   it('sends attached images as @"path" mentions, only files Agent Flow saved', async () => {
     const tmp = await tempDir()
     try {
@@ -125,6 +131,17 @@ describe('CommandRouter: execution', () => {
     const { router } = makeRouter({ host: { 'terminal.read': () => ({ lines: ['\u001b[32mok\u001b[0m', 'password=hunter22'], truncated: false }) } })
     const response = await router.handle(command('terminal.read', { terminalId: 't1' }))
     assert.deepEqual(response, { ok: true, result: { kind: 'lines', source: 'terminal', lines: ['ok', 'password=[redacted]'], truncated: false } })
+  })
+
+  it('a private key in terminal output is hidden, in both ways to read it', async () => {
+    const key = ['-----BEGIN OPENSSH PRIVATE KEY-----', '\u001b[2mb3BlbnNzaC1rZXktdjEAAAAABG5vbmU\u001b[0m', '-----END OPENSSH PRIVATE KEY-----']
+    const { router, ctx } = makeRouter({ host: { 'terminal.read': () => ({ lines: ['$ cat id_ed25519', ...key, '$'], truncated: false }) } })
+    ctx.store.upsertAgent('t', 1, { terminalId: 't1', live: true, state: 'working' }, () => newAgent('t', 'agent', 1))
+    for (const request of [command('terminal.read', { terminalId: 't1' }), command('agent.readOutput', { agentId: 't' })]) {
+      const response = await router.handle(request)
+      assert.ok(response.ok)
+      assert.deepEqual((response.result as { lines: string[] }).lines, ['$ cat id_ed25519', '[redacted-private-key]', '$'])
+    }
   })
 
   it('agent.launch remembers the terminal it opened', async () => {

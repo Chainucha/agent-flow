@@ -1,6 +1,7 @@
 // The chat view loads on first use: assistant-ui and the markdown stack are about half of the
 // UI code, and the canvas should not wait for them.
 import { lazy, Suspense, type ComponentProps } from 'react'
+import { ChatLoading } from './ChatLoading.tsx'
 
 const AgentChatImpl = lazy(() => import('./AgentChat.tsx').then((m) => ({ default: m.AgentChat })))
 
@@ -8,7 +9,7 @@ export type AgentChatProps = ComponentProps<typeof AgentChatImpl>
 
 export function AgentChat(props: AgentChatProps) {
   return (
-    <Suspense fallback={<div className="af-empty">Loading chat…</div>}>
+    <Suspense fallback={<ChatLoading />}>
       <AgentChatImpl {...props} />
     </Suspense>
   )

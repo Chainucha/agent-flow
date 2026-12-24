@@ -31,13 +31,24 @@ export function Tip({ content, children, side = 'bottom' }: { content: ReactNode
 
 export type TabSpec<T extends string> = { id: T; label: string; icon?: IconName; title?: string; badge?: number }
 
+export type TabStripProps<T extends string> = {
+  tabs: TabSpec<T>[]
+  /** null: no tab is open, and clicking any of them reports it. */
+  value: T | null
+  onChange: (id: T) => void
+  fill?: boolean
+  label?: string
+  /** Id of the element with the open tab's content. */
+  panelId?: string
+}
+
 /** Tab strip (content is rendered by the caller); arrow keys move between tabs. */
-export function TabStrip<T extends string>({ tabs, value, onChange, fill }: { tabs: TabSpec<T>[]; value: T; onChange: (id: T) => void; fill?: boolean }) {
+export function TabStrip<T extends string>({ tabs, value, onChange, fill, label, panelId }: TabStripProps<T>) {
   return (
-    <RTabs.Root value={value} onValueChange={(v) => onChange(v as T)} activationMode="manual">
-      <RTabs.List className={`af-tabs ${fill ? 'fill' : ''}`}>
+    <RTabs.Root value={value ?? ''} onValueChange={(v) => onChange(v as T)} activationMode="manual">
+      <RTabs.List className={`af-tabs ${fill ? 'fill' : ''}`} aria-label={label}>
         {tabs.map((tab) => (
-          <RTabs.Trigger key={tab.id} value={tab.id} title={tab.title ?? tab.label}>
+          <RTabs.Trigger key={tab.id} value={tab.id} title={tab.title ?? tab.label} aria-controls={panelId}>
             {tab.icon ? <Icon name={tab.icon} size={13} /> : null}
             <span>{tab.label}</span>
             {tab.badge ? <span className="af-chip" style={{ marginLeft: 6 }}>{tab.badge}</span> : null}
@@ -49,7 +60,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, fill }: { ta
 }
 
 /** One-of-N toggle (view mode, Active/All…). */
-export function Segmented<T extends string>({ value, onChange, options, ariaLabel }: { value: T; onChange: (value: T) => void; options: { value: T; label: string; title?: string }[]; ariaLabel: string }) {
+export function Segmented<T extends string>({ value, onChange, options, ariaLabel }: { value: T; onChange: (value: T) => void; options: { value: T; label: ReactNode; title?: string }[]; ariaLabel: string }) {
   return (
     <RToggle.Root type="single" className="af-seg" aria-label={ariaLabel} value={value} onValueChange={(v) => v && onChange(v as T)}>
       {options.map((option) => (

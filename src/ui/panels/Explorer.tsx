@@ -1,130 +1,131 @@
-// Left sidebar: runs, agents (by team), tasks, accounts, models in use.
+// Left sidebar: the agents by how they stand, then projects, runs, tasks, accounts and models.
 import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon.tsx'
-import { AgentLogo } from '../components/AgentLogo.tsx'
 import { Button, Chip, StatusDot } from '../components/primitives.tsx'
-import { agentKindLabel, agentStatus, shortModel, taskStatus } from '../graph/status.ts'
-import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
-import { useExplorerData } from './explorer-data.ts'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
+import { shortModel, taskStatus } from '../graph/status.ts'
+import type { VisualStatus } from '../graph/types.ts'
+import { useApp, useFlowView, useViewState } from '../state/app-context.tsx'
 import { requestFocus } from '../state/focus.ts'
+import { isSectionClosed } from '../state/view-store.ts'
+import { AgentSearch, AgentSections, useTopOnSearch } from './AgentList.tsx'
+import { sectionCounts, setSidebarOpen, useAgentGroups, useBoardLists, type SectionId } from './explorer-data.ts'
+import { RowList, Section, type SideRow } from './SidebarSection.tsx'
 
 export function Explorer() {
   const { viewStore } = useApp()
-  const { state } = useFlowView()
+  const { state, loaded } = useFlowView()
   const view = useViewState()
-  const select = (id: string) => {
-    viewStore.set({ selectedId: id })
-    requestFocus(id)
+  const groups = useAgentGroups()
+  const viewport = useTopOnSearch()
+  const lists = useBoardLists()
+  const counts = sectionCounts(groups, lists)
+
+  const section = (id: SectionId, list: ReactNode) => (
+    <Section id={id} count={counts[id]} open={!isSectionClosed(view.panels, id)} onOpen={(open) => viewStore.setPanels({ closedSections: { ...viewStore.get().panels.closedSections, [id]: !open } })}>
+      {list}
+    </Section>
+  )
+  const filterRow = (kind: 'projectKey' | 'runId', id: string, props: Omit<LineProps, 'control' | 'onClick'>): SideRow => {
+    const chosen = view.filters[kind] === id
+    return { id, render: (control) => <Line {...props} control={control} pressed={chosen} onClick={() => viewStore.setFilters({ [kind]: chosen ? 'all' : id })} /> }
   }
-  const { projects, subagents, teams, tasks, runs, models, accounts, counts } = useExplorerData()
 
   return (
     <>
-      <div className="af-panel-head">
-        <span className="grow">Explorer</span>
-        <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => viewStore.setPanels({ left: false })} />
+      <h2 className="af-sr-only">Explorer</h2>
+      <div className="af-side-find">
+        <AgentSearch />
+        <Button size="sm" iconOnly variant="ghost" icon="collapseLeft" title="Collapse the sidebar to icons" aria-label="Collapse sidebar" onClick={() => setSidebarOpen(viewStore, false)} />
       </div>
-    <ScrollArea className="af-scroll" label="Explorer sections">
-      <Section id="projects" title="Projects" count={counts.projects}>
-        {projects.map((p) => (
-          <Row key={p.key} selected={view.filters.projectKey === p.key} onClick={() => viewStore.setFilters({ projectKey: view.filters.projectKey === p.key ? 'all' : p.key })} status={p.live ? 'running' : 'idle'} live={p.live > 0} label={p.name} meta={p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined} />
-        ))}
-      </Section>
-      <Section id="runs" title="Runs" count={counts.runs}>
-        {runs.length ? (
-          runs.map((run) => (
-            <Row key={run.id} selected={view.filters.runId === run.id} onClick={() => viewStore.setFilters({ runId: view.filters.runId === run.id ? 'all' : run.id })} status={run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state === 'failed' ? 'failed' : 'idle'} label={run.objective} meta={`${run.taskCount}`} />
-          ))
-        ) : (
-          <div className="af-muted" style={{ fontSize: 12 }}>No orchestration runs.</div>
-        )}
-      </Section>
-      <Section id="agents" title="Agents" count={counts.agents}>
-        {teams.map(([team, members]) => (
-          <Group key={team} title={team}>
-            {members.map((agent) => (
-              <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agent.title ?? agentKindLabel(agent.agent)} meta={agentKindLabel(agent.agent)} agent={agent.agent} />
-            ))}
-          </Group>
-        ))}
-      </Section>
-      <Section id="subagents" title="Subagents" count={counts.subagents}>
-        {subagents
-          .slice(-40)
-          .reverse()
-          .map((agent) => (
-            <Row key={agent.id} selected={view.selectedId === agent.id} onClick={() => select(agent.id)} status={agentStatus(agent)} live={agent.live} label={agent.description ?? agent.title ?? 'Subagent'} meta={agent.subagentType ?? undefined} agent={agent.agent} />
-          ))}
-      </Section>
-      <Section id="tasks" title="Tasks" count={counts.tasks}>
-        {tasks.slice(0, 200).map((task) => (
-          <Row key={task.id} selected={view.selectedId === task.id} onClick={() => select(task.id)} status={taskStatus(task)} label={task.displayName ?? task.title} meta={task.state.toLowerCase()} />
-        ))}
-      </Section>
-      <Section id="accounts" title="Accounts" count={counts.accounts}>
-        {accounts.map((account) => (
-          <div key={account.id} className="af-tree-row" style={{ cursor: 'default' }} title={account.id}>
-            <Icon name="account" size={13} />
-            <span className="label">{state.labels.accountTeams[account.id] ? `${state.labels.accountTeams[account.id]} · ` : ''}{account.email ?? account.id}</span>
-            <Chip>{account.provider}</Chip>
-            {account.active ? <Chip tone="success" title="Account Orca uses for new launches">active</Chip> : null}
-          </div>
-        ))}
-      </Section>
-      <Section id="models" title="Models in use" count={counts.models}>
-        {models.map(([model, liveCount]) => (
-          <div key={model} className="af-tree-row" style={{ cursor: 'default' }}>
-            <Icon name="cpu" size={13} />
-            <span className="label" title={model}>{shortModel(model)}</span>
-            {liveCount ? <Chip tone="accent">{liveCount} live</Chip> : null}
-          </div>
-        ))}
-      </Section>
-    </ScrollArea>
+      <ScrollArea className="af-scroll" ref={viewport}>
+        <AgentSections groups={groups} onHistory={() => viewStore.set((s) => ({ bottomTab: 'history', panels: { ...s.panels, bottom: true } }))} />
+        {loaded ? (
+          <>
+            {section(
+              'projects',
+              lists.projects.length ? (
+                <RowList rows={lists.projects.map((p) => filterRow('projectKey', p.key, { status: p.live ? 'running' : 'idle', label: p.name, meta: p.live ? `${p.live} live` : p.total ? `${p.total}` : undefined }))} />
+              ) : (
+                <p className="af-side-note">No projects yet.</p>
+              )
+            )}
+            {section(
+              'runs',
+              lists.runs.length ? (
+                <RowList rows={lists.runs.map((run) => filterRow('runId', run.id, { status: run.state === 'active' ? 'running' : run.state === 'completed' ? 'done' : run.state, label: run.objective, meta: `${run.taskCount}` }))} />
+              ) : (
+                <p className="af-side-note">No orchestration runs.</p>
+              )
+            )}
+            {section(
+              'tasks',
+              lists.tasks.length ? (
+                <RowList
+                  rows={lists.tasks.map((task) => ({
+                    id: task.id,
+                    render: (control) => (
+                      <Line
+                        control={control}
+                        status={taskStatus(task)}
+                        label={task.displayName ?? task.title}
+                        meta={task.state.toLowerCase()}
+                        current={view.selectedId === task.id}
+                        onClick={() => {
+                          viewStore.set({ selectedId: task.id })
+                          requestFocus(task.id)
+                        }}
+                      />
+                    )
+                  }))}
+                />
+              ) : (
+                <p className="af-side-note">{view.filters.activeOnly && Object.keys(state.tasks).length ? 'No tasks are active. Choose All to see the rest.' : 'No tasks yet.'}</p>
+              )
+            )}
+            {section(
+              'resources',
+              <div className="af-side-list">
+                <h4 className="af-list-head">Accounts</h4>
+                <ul className="af-list">
+                  {lists.accounts.map((account) => (
+                    <li key={account.id} className="af-side-line" title={account.id}>
+                      <Icon name="account" size={13} />
+                      <span className="label">{state.labels.accountTeams[account.id] ? `${state.labels.accountTeams[account.id]} · ` : ''}{account.email ?? account.id}</span>
+                      <Chip>{account.provider}</Chip>
+                      {account.active ? <Chip tone="success" title="Account Orca uses for new launches">active</Chip> : null}
+                    </li>
+                  ))}
+                </ul>
+                {lists.accounts.length ? null : <p className="af-side-note">No accounts found.</p>}
+                <h4 className="af-list-head">Models in use</h4>
+                <ul className="af-list">
+                  {lists.models.map(([model, agents]) => (
+                    <li key={model} className="af-side-line" title={model}>
+                      <Icon name="cpu" size={13} />
+                      <span className="label">{shortModel(model)}</span>
+                      <span className="meta">{agents} live</span>
+                    </li>
+                  ))}
+                </ul>
+                {lists.models.length ? null : <p className="af-side-note">No live agent names its model.</p>}
+              </div>
+            )}
+          </>
+        ) : null}
+      </ScrollArea>
     </>
   )
 }
 
-/** A sidebar section; folded-shut sections are remembered with the other view settings. */
-function Section({ id, title, count, children }: { id: string; title: string; count?: number | string; children: ReactNode }) {
-  const { viewStore } = useApp()
-  const view = useViewState()
-  const open = !view.panels.closedSections?.[id]
-  const setOpen = (next: boolean) => viewStore.setPanels({ closedSections: { ...(viewStore.get().panels.closedSections ?? {}), [id]: !next } })
-  return (
-    <div className="af-section" id={`af-section-${id}`}>
-      <h4>
-        <button className="af-btn ghost icon sm" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${open ? 'Collapse' : 'Expand'} ${title}`}>
-          <Icon name={open ? 'down' : 'chevron'} size={12} />
-        </button>
-        {title}
-        {count !== undefined ? <span className="af-chip">{count}</span> : null}
-      </h4>
-      {open ? children : null}
-    </div>
-  )
-}
+type LineProps = { control: Parameters<SideRow['render']>[0]; status: VisualStatus; label: string; meta?: string; /** For a row that filters the board. */ pressed?: boolean; /** For a row that opens something. */ current?: boolean; onClick: () => void }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Line({ control, status, label, meta, pressed, current, onClick }: LineProps) {
   return (
-    <div style={{ marginBottom: 6 }}>
-      <div className="af-muted" style={{ fontSize: 11, padding: '2px 6px', display: 'flex', gap: 6, alignItems: 'center' }}>
-        <Icon name="users" size={12} />
-        {title}
-      </div>
-      {children}
-    </div>
-  )
-}
-
-function Row({ label, meta, status, live, selected, onClick, agent }: { label: string; meta?: string; status: Parameters<typeof StatusDot>[0]['status']; live?: boolean; selected?: boolean; onClick: () => void; agent?: string | null }) {
-  return (
-    <button className="af-tree-row" aria-selected={selected} onClick={onClick} title={label}>
-      <StatusDot status={status} live={live} />
-      {agent !== undefined ? <AgentLogo agent={agent} size={16} radius={4} /> : null}
+    <button type="button" className="af-side-line" {...control} aria-pressed={pressed} aria-current={current || undefined} onClick={onClick} title={label}>
+      <StatusDot status={status} />
       <span className="label">{label}</span>
-      {meta ? <span className="af-muted" style={{ fontSize: 11 }}>{meta}</span> : null}
+      {meta ? <span className="meta">{meta}</span> : null}
     </button>
   )
 }

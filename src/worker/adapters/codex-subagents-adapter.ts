@@ -11,7 +11,8 @@ import { open, readdir, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { AgentRecord } from '../../shared/model.ts'
-import { redactAndTruncate } from '../../shared/redact.ts'
+import { redactNullable, truncate } from '../../shared/redact.ts'
+import { SUBAGENT_RETENTION_MS } from '../../shared/retention.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 import { SUBAGENT_LIVENESS } from './subagent-files-adapter.ts'
 
@@ -100,6 +101,8 @@ export class CodexSubagentsAdapter {
     const id = `sub:codex:${meta.threadId}`
     this.transcripts.set(id, path)
     const existing = this.ctx.store.read().agents[id]
+    // Older than subagents are kept: it would be dropped again at once, and come back on every scan.
+    if (!existing && now - mtime > SUBAGENT_RETENTION_MS) return null
     const progress = await this.progressOf(path, mtime)
     const writing = now - mtime < ACTIVE_WRITE_MS
     const live = !progress.finished && (writing || (progress.openTool && now - mtime < OPEN_TOOL_MS))
@@ -107,7 +110,7 @@ export class CodexSubagentsAdapter {
     if (this.seenMtime.get(id) === mtime && existing && existing.live === live) return existing
     this.seenMtime.set(id, mtime)
     const label = meta.taskName ?? meta.nickname ?? 'Codex subagent'
-    const title = redactAndTruncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120)
+    const title = truncate(meta.nickname && meta.taskName ? `${meta.taskName} (${meta.nickname})` : label, 120)
     const node = this.ctx.store.upsertAgent(
       id,
       mtime,
@@ -117,7 +120,7 @@ export class CodexSubagentsAdapter {
         parentId: existing?.parentId ?? parent.id,
         sessionId: meta.threadId,
         subagentType: meta.role ?? existing?.subagentType ?? 'codex',
-        description: redactAndTruncate(label, 300),
+        description: truncate(label, 300),
         title,
         spawnDepth: meta.depth ?? existing?.spawnDepth ?? null,
         runId: parent.runId,
@@ -202,9 +205,9 @@ async function readChildMeta(path: string): Promise<ChildMeta | null> {
   return {
     threadId,
     parentThreadId,
-    taskName: agentPath ? agentPath.split('/').filter(Boolean).pop() ?? null : null,
-    nickname: str(p.agent_nickname) ?? str(spawn?.agent_nickname),
-    role: str(spawn?.agent_role) ?? str(sub?.other),
+    taskName: redactNullable(agentPath?.split('/').filter(Boolean).pop()),
+    nickname: redactNullable(str(p.agent_nickname) ?? str(spawn?.agent_nickname)),
+    role: redactNullable(str(spawn?.agent_role) ?? str(sub?.other)),
     depth: typeof spawn?.depth === 'number' ? spawn.depth : null,
     startedAt: Number.isFinite(startedAt) ? startedAt : null
   }

@@ -3,7 +3,7 @@ import { memo, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } 
 import type { VisualStatus } from '../graph/types.ts'
 import { formatDuration, STATUS_LABEL } from '../graph/status.ts'
 import { Icon, type IconName } from './Icon.tsx'
-import { TabStrip, Tip, type TabSpec } from './ui/Controls.tsx'
+import { TabStrip, Tip, type TabStripProps } from './ui/Controls.tsx'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'danger' | 'ghost'; size?: 'sm' | 'md'; icon?: IconName; iconOnly?: boolean }
 
@@ -46,7 +46,7 @@ export function Value({ children, unavailable = 'Not available from Orca' }: { c
 }
 
 /** Tab strip on Radix Tabs (arrow keys, roles); the caller renders the content. */
-export function Tabs<T extends string>(props: { tabs: TabSpec<T>[]; value: T; onChange: (id: T) => void; fill?: boolean }) {
+export function Tabs<T extends string>(props: TabStripProps<T>) {
   return <TabStrip {...props} />
 }
 

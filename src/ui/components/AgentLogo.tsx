@@ -1,22 +1,8 @@
 // The AI behind an agent, shown with its bare brand mark (Simple Icons paths) in brand color;
 // agents without a published mark get a monogram. Trademarks belong to their owners.
 import { memo } from 'react'
+import { AGENT_BRAND, agentKindLabel } from '../graph/status.ts'
 import { BRAND_LOGOS, type BrandLogo } from './brand-logos.ts'
-
-/** Orca agent id → brand mark. Antigravity is Google's agent IDE, so it uses the Gemini mark. */
-const AGENT_BRAND: Record<string, string> = {
-  claude: 'claude',
-  codex: 'openai',
-  openai: 'openai',
-  gemini: 'googlegemini',
-  antigravity: 'googlegemini',
-  cursor: 'cursor',
-  copilot: 'githubcopilot',
-  windsurf: 'windsurf',
-  mistral: 'mistralai',
-  ollama: 'ollama',
-  amp: 'amp'
-}
 
 const MONOGRAM: Record<string, { text: string; color: string }> = {
   opencode: { text: 'OC', color: '#4b5563' },
@@ -31,13 +17,10 @@ const MONOGRAM: Record<string, { text: string; color: string }> = {
   pi: { text: 'π', color: '#0369a1' }
 }
 
-/** Brands whose color is (near) black get a theme-aware tile so they stay visible in dark mode. */
-function isDark(hex: string): boolean {
-  const n = parseInt(hex.slice(1), 16)
-  const r = (n >> 16) & 255
-  const g = (n >> 8) & 255
-  const b = n & 255
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 40
+/** The mark's own color, or the theme's text color for marks that would sink into a dark card (under 3:1). */
+export function logoColor(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.125 ? 'var(--af-fg)' : hex
 }
 
 export function brandFor(agent: string | null | undefined): BrandLogo | null {
@@ -46,14 +29,15 @@ export function brandFor(agent: string | null | undefined): BrandLogo | null {
   return slug ? BRAND_LOGOS[slug] ?? null : null
 }
 
-export const AgentLogo = memo(function AgentLogo({ agent, size = 32 }: { agent: string | null | undefined; size?: number; radius?: number }) {
+/** `decorative`: the text beside it already names the kind, so screen readers skip the mark. */
+export const AgentLogo = memo(function AgentLogo({ agent, size = 32, decorative }: { agent: string | null | undefined; size?: number; radius?: number; decorative?: boolean }) {
+  const label = agent ? agentKindLabel(agent) : 'Unknown agent'
+  const naming = decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label }
   const brand = brandFor(agent)
   if (brand) {
-    // Bare mark, no tile. Near-black brands follow the theme's text color so dark mode keeps them visible.
-    const color = isDark(brand.hex) ? 'var(--af-fg)' : brand.hex
     return (
-      <span className="af-logo" title={brand.title} style={{ width: size, height: size, color }}>
-        <svg viewBox="0 0 24 24" width={size * 0.86} height={size * 0.86} fill="currentColor" role="img" aria-label={brand.title}>
+      <span className="af-logo" title={label} {...naming} style={{ width: size, height: size, color: logoColor(brand.hex) }}>
+        <svg viewBox="0 0 24 24" width={size * 0.86} height={size * 0.86} fill="currentColor" aria-hidden>
           <path d={brand.path} />
         </svg>
       </span>
@@ -61,7 +45,7 @@ export const AgentLogo = memo(function AgentLogo({ agent, size = 32 }: { agent: 
   }
   const mono = (agent && MONOGRAM[agent.toLowerCase()]) || { text: (agent ?? '?').slice(0, 2).toUpperCase(), color: '#64748b' }
   return (
-    <span className="af-logo mono" title={agent ?? 'Unknown agent'} style={{ width: size, height: size, color: mono.color, fontSize: size * (mono.text.length > 1 ? 0.42 : 0.56) }}>
+    <span className="af-logo mono" title={label} {...naming} style={{ width: size, height: size, color: logoColor(mono.color), fontSize: size * (mono.text.length > 1 ? 0.42 : 0.56) }}>
       {mono.text}
     </span>
   )

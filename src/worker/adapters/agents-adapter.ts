@@ -1,5 +1,6 @@
 // Live agents from Orca's host API: workspace.list + agents.list, then agent.status.changed.
 import type { AgentRuntimeState, WorktreeRecord } from '../../shared/model.ts'
+import { redactNullable } from '../../shared/redact.ts'
 import { newAgent, type WorkerContext } from '../context.ts'
 import { dedupeAgent } from '../state/merge-agents.ts'
 
@@ -124,18 +125,19 @@ export class AgentsAdapter {
     if (!id) return
     const previous = this.ctx.store.read().agents[id]
     const state = mapState(row.state)
+    const title = redactNullable(row.title)
     this.ctx.store.upsertAgent(
       id,
       row.stateStartedAt || now,
       {
         agent: row.agent ?? undefined,
-        title: row.title ?? undefined,
+        title: title ?? undefined,
         terminalId: row.terminalId ?? undefined,
         sessionId: row.sessionId ?? undefined,
         workspaceId: workspace?.id,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? undefined,
-        description: row.task?.title ?? undefined,
+        description: redactNullable(row.task?.title) ?? undefined,
         state,
         stateSince: row.stateStartedAt || undefined,
         live: state !== 'done',
@@ -146,7 +148,7 @@ export class AgentsAdapter {
     )
     this.ctx.identity.link(id, { terminalId: row.terminalId, sessionId: row.sessionId ?? null })
     dedupeAgent(this.ctx.store, this.ctx.identity, id)
-    if (!previous) this.ctx.store.emit({ ts: now, kind: 'agent.created', source: 'host-call', entityId: id, summary: `${row.agent ?? 'Agent'} ${row.title ?? ''} found (${row.state})`.trim() })
+    if (!previous) this.ctx.store.emit({ ts: now, kind: 'agent.created', source: 'host-call', entityId: id, summary: `${row.agent ?? 'Agent'} ${title ?? ''} found (${row.state})`.trim() })
   }
 
   /** agent.status.changed: the most precise live signal Orca gives. */
@@ -165,7 +167,7 @@ export class AgentsAdapter {
         paneKey: event.paneKey,
         terminalId: event.terminalId,
         sessionId: event.sessionId,
-        title: event.title,
+        title: redactNullable(event.title) ?? undefined,
         workspaceId: event.workspaceListId ?? event.workspaceId ?? undefined,
         worktreePath: workspace?.path,
         branch: workspace?.branch ?? undefined,

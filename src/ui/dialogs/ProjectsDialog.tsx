@@ -62,7 +62,7 @@ export function ProjectsDialog({ onClose }: { onClose: () => void }) {
             ) : (
               <input className="af-input" value={names[p.key] ?? ''} placeholder={p.name} maxLength={60} onChange={(e) => setNames({ ...names, [p.key]: e.target.value })} aria-label={`Name for ${p.name}`} />
             )}
-            <span className="af-muted" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{p.total ? `${p.total} agents` : ''}</span>
+            <span className="af-muted af-small" style={{ whiteSpace: 'nowrap' }}>{p.total ? `${p.total} agents` : ''}</span>
           </div>
         ))}
       </div>
@@ -73,7 +73,7 @@ export function ProjectsDialog({ onClose }: { onClose: () => void }) {
               <input className="af-input af-mono" placeholder="~/Code/acme/**" value={rule.pattern} maxLength={300} onChange={(e) => setRules(rules.map((r, j) => (j === i ? { ...r, pattern: e.target.value } : r)))} aria-label="Path pattern" />
               <span className="af-muted">→</span>
               <input className="af-input" placeholder="Box name" value={rule.name} maxLength={60} onChange={(e) => setRules(rules.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))} aria-label="Box name" />
-              <span className="af-muted" style={{ fontSize: 11, minWidth: 62 }}>{rule.pattern.trim() ? `${matches(rule.pattern)} match` : ''}</span>
+              <span className="af-muted af-small" style={{ minWidth: 62 }}>{rule.pattern.trim() ? `${matches(rule.pattern)} match` : ''}</span>
               <Button size="sm" iconOnly variant="ghost" icon="close" aria-label="Remove rule" onClick={() => setRules(rules.filter((_, j) => j !== i))} />
             </div>
           ))}

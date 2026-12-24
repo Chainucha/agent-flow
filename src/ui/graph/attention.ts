@@ -1,6 +1,8 @@
 // What needs the person right now: blocked agents (permission prompts), open decision gates and
 // recent failures. Only real reported state counts; nothing is guessed.
-import type { FlowState } from '../../shared/model.ts'
+import type { AgentRecord, FlowState } from '../../shared/model.ts'
+import { agentName } from './agent-name.ts'
+import { currentAgents } from './attempts.ts'
 
 export type AttentionKind = 'blocked' | 'gate' | 'failed-task' | 'failed-agent'
 
@@ -16,16 +18,21 @@ export type AttentionItem = {
 /** Failures older than this are history, not something to act on. */
 export const RECENT_FAILURE_MS = 2 * 60 * 60 * 1000
 
+/** When the agent last changed state. A resumed agent can still carry the end time of its earlier turn. */
+export function lastChangeAt(agent: AgentRecord): number {
+  return Math.max(agent.endedAt ?? 0, agent.stateSince ?? 0) || agent.lastSeenAt
+}
+
 const ORDER: Record<AttentionKind, number> = { blocked: 0, gate: 1, 'failed-task': 2, 'failed-agent': 3 }
 
 export function attentionItems(state: FlowState, now: number): AttentionItem[] {
   const items: AttentionItem[] = []
-  for (const agent of Object.values(state.agents)) {
-    const name = agent.title ?? agent.id
+  for (const agent of currentAgents(state)) {
+    const name = agentName(agent, state)
     if (agent.live && agent.state === 'blocked') {
-      items.push({ kind: 'blocked', selectId: agent.id, title: name, detail: 'Blocked: waiting for a permission or answer', since: agent.stateSince })
+      items.push({ kind: 'blocked', selectId: agent.id, title: name, detail: 'Needs your answer', since: agent.stateSince })
     } else if (agent.state === 'failed' && agent.role !== 'subagent') {
-      const at = agent.endedAt ?? agent.stateSince ?? agent.lastSeenAt
+      const at = lastChangeAt(agent)
       if (now - at <= RECENT_FAILURE_MS) items.push({ kind: 'failed-agent', selectId: agent.id, title: name, detail: 'Agent failed', since: at })
     }
   }
