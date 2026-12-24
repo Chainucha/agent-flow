@@ -2,7 +2,7 @@ import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { chmod, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createCliRunner, looksLikeScreenReader, parseCliOutput } from '../src/worker/cli/orca-cli.ts'
+import { createCliRunner, looksLikeScreenReader, parseCliOutput, resolveCliPath } from '../src/worker/cli/orca-cli.ts'
 import { tempDir } from './helpers/fixtures.ts'
 
 describe('parseCliOutput', () => {
@@ -66,6 +66,24 @@ describe('looksLikeScreenReader', () => {
 
   it('returns false for a missing file', async () => {
     assert.equal(await looksLikeScreenReader(join(dir, 'missing')), false)
+  })
+})
+
+describe('resolveCliPath', () => {
+  it('skips a .cmd launcher, which Node cannot run without a shell', { skip: process.platform !== 'win32' && 'Windows only' }, async () => {
+    const { dir, cleanup } = await tempDir()
+    const { PATH, LOCALAPPDATA } = process.env
+    try {
+      const path = join(dir, 'orca.cmd')
+      await writeFile(path, '@echo {"ok":true,"result":{"app":{}}}\r\n')
+      process.env.PATH = dir
+      process.env.LOCALAPPDATA = dir
+      assert.equal(await resolveCliPath(path), null)
+    } finally {
+      process.env.PATH = PATH
+      process.env.LOCALAPPDATA = LOCALAPPDATA
+      await cleanup()
+    }
   })
 })
 
