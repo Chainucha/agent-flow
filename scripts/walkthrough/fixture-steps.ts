@@ -15,6 +15,7 @@ const fixturePost = (b: Browser, path: string) => b.evaluate(`(fetch('/__test/${
 const openDecision = (b: Browser) => fixturePost(b, 'gate?id=g_fx&task=t_docs&question=Which%20date%20format%3F')
 const ANSWERING = `T.css('.af-decision').innerText.includes('Which date format?') && document.activeElement === T.css('.af-decision textarea')`
 const ANSWERED = `T.css('.af-decision').innerText.includes('Decision answered') && !T.css('.af-decision textarea') && document.activeElement === T.css('.af-decision')`
+const ONE_FAILURE = `T.css('[data-row="t_tests"]').innerText.includes('Worker: tests failed') && !document.querySelector('.af-side-section [data-row="w_fail"]')`
 const SAME_COUNT = `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]`
 
 export function fixtureSteps(b: Browser, server: Server) {
@@ -47,6 +48,9 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'And back', act: () => { b.key('ArrowLeft'); b.key('ArrowLeft') }, expect: `T.css('.af-side.left').offsetWidth === window.__left` },
     // The agents by how they stand. "Needs you" is the toolbar's number.
     { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: SAME_COUNT },
+    { name: 'A failed task and its worker are one item, which names the worker', act: () => {}, expect: ONE_FAILURE },
+    { name: 'Open it: the task, with the worker’s card on the board', act: () => b.click('button', /^Write login tests, Worker: tests failed/), expect: `T.css('.af-side.right .af-panel-head').innerText === 'Write login tests' && (() => { const c = T.node('Worker: tests').getBoundingClientRect(); const v = T.css('.af-canvas').getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.top >= v.top && c.bottom <= v.bottom })()` },
+    { name: 'Back to the active agents', act: () => { b.click('button', 'Close inspector'); b.click('radio', 'Active') }, expect: `T.text().includes('Nothing selected') && !T.node('Worker: tests')` },
     { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },
     { name: 'A search that finds nothing says so', act: () => b.type('zzz'), expect: `T.css('.af-side.left').innerText.includes('No agents match “docszzz”.')` },
     { name: 'Clear the search', act: () => b.click('button', 'Clear search'), expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
@@ -191,7 +195,7 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Star prompt appears (after real use)', act: async () => { await server.starOn(); await b.reload() }, expect: `!!T.css('.af-star') && T.text().includes('Enjoying Agent Flow?')`, settle: 6000 },
     { name: 'Click “Later” (asks again in 30 days)', act: () => b.click('button', 'Later'), expect: `!T.css('.af-star')`, check: async () => (await sent('star.answer', (c) => c.params.answer === 'later')).length === 1 },
     // Library scrollbars (Radix Scroll Area): the long sidebar shows a thin themed scrollbar on hover.
-    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` },
+    { name: 'Hover the long sidebar (scrollbar)', act: async () => { b.click('button', 'Expand Finished'); b.click('button', 'Expand Projects'); b.click('button', 'Expand Accounts and models'); b.hover('button', 'Collapse Finished'); await sleep(500) }, expect: `!!document.querySelector('.af-side.left .af-ui-scrollbar[data-state=visible] .af-ui-scroll-thumb')` },
     {
       name: 'A search typed further down starts at its first match',
       act: () => {
@@ -233,6 +237,8 @@ export function panelSteps(b: Browser, server: Pick<Server, 'setAgentState'>) {
   return [
     { name: 'A new person starts on the list', act: async () => { await sleep(800); b.evaluate('(localStorage.clear(), true)'); await b.reload(PANEL) }, expect: `document.documentElement.dataset.surface === 'panel' && T.btn('Board').getAttribute('data-state') === 'off' && !T.css('.react-flow') && !!T.btn('Collapse Working')`, settle: 6000 },
     { name: 'The switch says how many need you', act: () => {}, expect: `T.css('.af-compact-count').innerText === T.css('#af-section-count-attention').innerText + (T.css('#af-section-count-attention').innerText === '1' ? ' needs you' : ' need you')` },
+    { name: 'A search for a failed worker finds its task', act: () => { b.click('searchbox', 'Find an agent'); b.type('worker tests') }, expect: `T.all('.af-list-row').length === 1 && ${ONE_FAILURE}` },
+    { name: 'Clear it', act: () => { b.evaluate(`(T.label('Find an agent').select(), true)`); b.key('Backspace') }, expect: `T.label('Find an agent').value === '' && !!T.btn('Collapse Working')` },
     { name: 'Nothing scrolls sideways', act: () => {}, expect: `document.documentElement.scrollWidth <= innerWidth && T.all('.af-ui-scroll-viewport').every((v) => v.scrollWidth <= v.clientWidth)` },
     { name: 'Rows are 44 px and every button is at least 24 px', act: () => {}, expect: `T.all('.af-list-row').every((r) => r.offsetHeight >= 44) && T.all('button, input').every((e) => { const r = e.getBoundingClientRect(); return r.width >= 24 && r.height >= 24 })` },
     // Kept from an earlier visit; in the panel only the More menu has the project picker.

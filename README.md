@@ -74,9 +74,9 @@ minute after they are sent. Animation respects `prefers-reduced-motion` and is c
 ## Sidebar
 
 The left sidebar lists every agent by how it stands: **Needs you** (blocked agents, open decisions,
-recent failures), **Working**, **Waiting** and **Finished**. An agent's subagents are behind the arrow
-on its row. The search box covers all four groups. Under them are projects, runs, tasks, accounts and
-models.
+recent failures), **Working**, **Waiting** and **Finished**. A failed task and the worker that failed at
+it are one item there. An agent's subagents are behind the arrow on its row. The search box covers all
+four groups. Under them are projects, runs, tasks, accounts and models.
 
 **Finished** is newest first, by day, with filters for time and result. The subagents of one agent
 share a row; in a search each one says whose it was. Finished subagents are kept for 3 days, other

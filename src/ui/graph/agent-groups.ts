@@ -45,7 +45,7 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
   // Not narrowed by run or project: it always equals the number in the toolbar.
   const needed = replay ? [] : attentionItems(state, now)
   const attention = attentionRows(needed, state, resolver, search)
-  const inAttention = new Set(needed.map((item) => item.selectId))
+  const inAttention = new Set(needed.flatMap((item) => item.covers))
   // In a replay nothing is live, and how long ago it ended says nothing.
   const finished = finishedAgents(state, replay ? Infinity : now)
 
@@ -84,7 +84,8 @@ export function agentGroups(state: FlowState, { search, runId, projectKey, now, 
 function attentionRows(items: AttentionItem[], state: FlowState, resolver: ProjectResolver, search: string): AttentionRow[] {
   return items.flatMap((item) => {
     const agent = state.agents[item.agentId ?? '']
-    if (!matchesWords(searchText(agent, state, resolver, [item.title, item.detail, agent ? agentName(agent, state) : null]), search)) return []
+    const names = [item.agentId ?? '', ...item.covers].flatMap((id) => (state.agents[id] ? agentName(state.agents[id], state) : []))
+    if (!matchesWords(searchText(agent, state, resolver, [item.title, item.detail, ...names]), search)) return []
     return [{ item, agentKind: agent?.agent ?? null }]
   })
 }

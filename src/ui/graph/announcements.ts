@@ -1,5 +1,6 @@
 // What a screen reader should hear when the flow changes: things that need the person (urgent)
 // and things that finished or failed (polite). Routine updates (tokens, last seen) say nothing.
+// A task and the worker that failed at it are one failure, and Orca can report either of them first.
 import type { FlowState } from '../../shared/model.ts'
 import { agentName } from './agent-name.ts'
 
@@ -14,14 +15,18 @@ export function announcements(prev: FlowState, next: FlowState): Announcement[] 
     if (!before || agent.role === 'subagent') continue
     const name = agentName(agent, next)
     if (agent.live && agent.state === 'blocked' && !(before.live && before.state === 'blocked')) out.push({ text: `${name} is blocked and needs you.`, urgent: true })
-    else if (agent.state === 'failed' && before.state !== 'failed') out.push({ text: `${name} failed.`, urgent: false })
+    else if (agent.state === 'failed' && before.state !== 'failed') {
+      if (next.tasks[agent.taskId ?? '']?.state !== 'FAILED') out.push({ text: `${name} failed.`, urgent: false })
+    }
     else if (agent.state === 'done' && before.state !== 'done' && before.live) out.push({ text: `${name} finished.`, urgent: false })
   }
   for (const task of Object.values(next.tasks)) {
     const before = prev.tasks[task.id]
     if (!before || before.state === task.state) continue
     const name = task.displayName ?? task.title
-    if (task.state === 'FAILED') out.push({ text: `Task ${name} failed.`, urgent: false })
+    if (task.state === 'FAILED') {
+      if (prev.agents[task.assigneeAgentId ?? '']?.state !== 'failed') out.push({ text: `Task ${name} failed.`, urgent: false })
+    }
     else if (TASK_DONE.has(task.state) && !TASK_DONE.has(before.state)) out.push({ text: `Task ${name} is done.`, urgent: false })
   }
   for (const gate of Object.values(next.gates)) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { emptyState } from '../src/shared/model.ts'
+import { emptyState, type AgentRecord, type FlowState, type TaskRecord } from '../src/shared/model.ts'
 import { attentionItems, RECENT_FAILURE_MS } from '../src/ui/graph/attention.ts'
 import { makeAgent, makeRun, makeTask } from './helpers/fixtures.ts'
 
@@ -31,6 +31,39 @@ describe('attentionItems', () => {
     const gate = (id: string, taskId: string | null) => ({ id, taskId, question: `${id}?`, status: 'pending', resolution: null, createdAt: NOW })
     state.gates = { g1: gate('g1', 't'), g2: gate('g2', 't'), g3: gate('g3', null), g4: gate('g4', 'unknown') }
     assert.deepEqual(attentionItems(state, NOW).map((i) => [i.selectId, i.title, i.agentId]), [['gate:g1', 'Decide', 'w'], ['gate:g2', 'Decide', 'w'], ['gate:g3', 'Decision', null], ['gate:g4', 'Decision', null]])
+  })
+
+  describe('a failed task and the worker that failed at it', () => {
+    const failure = (task: Partial<TaskRecord> = {}, worker: Partial<AgentRecord> = {}) => {
+      const state = emptyState()
+      state.runs.r1 = makeRun('r1')
+      state.tasks.t = makeTask('t', { runId: 'r1', title: 'Write tests', state: 'FAILED', completedAt: NOW - 5000, assigneeAgentId: 'w', ...task })
+      state.agents.w = makeAgent('w', { role: 'worker', runId: 'r1', taskId: 't', dispatchId: '1', title: 'Tester', live: false, state: 'failed', endedAt: NOW - 6000, ...worker })
+      return state
+    }
+    const list = (state: FlowState) => attentionItems(state, NOW).map((i) => [i.kind, i.selectId, i.detail])
+
+    it('are one item: the task, naming the worker', () => {
+      assert.deepEqual(list(failure()), [['failed-task', 't', 'Tester failed']])
+      const result = { outcome: 'failed', message: 'tests broke\nmore', filesModified: [], raw: null }
+      assert.deepEqual(list(failure({ result })), [['failed-task', 't', 'Tester failed: tests broke']])
+      assert.deepEqual(list(failure({ assigneeAgentId: null })), [['failed-task', 't', 'Tester failed']], 'known from the worker’s side only')
+    })
+
+    it('do not repeat the task’s title when the worker has no name of its own', () => {
+      assert.deepEqual(list(failure({}, { title: null })), [['failed-task', 't', 'Task failed']])
+    })
+
+    it('are the worker alone when the task is not one to act on', () => {
+      assert.deepEqual(list(failure({ state: 'RETRYING' })), [['failed-agent', 'w', 'Agent failed']])
+      const over = failure()
+      over.runs.r1 = makeRun('r1', { state: 'failed' })
+      assert.deepEqual(list(over), [['failed-agent', 'w', 'Agent failed']])
+    })
+
+    it('say nothing about a worker that did not fail itself', () => {
+      assert.deepEqual(list(failure({}, { state: 'working', live: true })), [['failed-task', 't', 'Task failed']])
+    })
   })
 
   it('ignores failures of finished runs and live agents that are only waiting', () => {
