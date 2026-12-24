@@ -3472,6 +3472,19 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
 .af-pending-question p {
   margin: 0;
 }
+.af-failure {
+  border-color: color-mix(in srgb, var(--af-failed) 45%, transparent);
+  background: color-mix(in srgb, var(--af-failed) 6%, var(--af-card));
+}
+.af-failure header svg {
+  color: var(--af-failed-text);
+}
+.af-failure p {
+  margin: 0;
+}
+.af-failure .af-pre {
+  max-height: 240px;
+}
 .af-decision p {
   margin: 0;
   white-space: pre-wrap;

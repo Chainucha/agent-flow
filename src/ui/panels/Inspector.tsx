@@ -1,7 +1,6 @@
 // Right sidebar: details of the selected node. Shows only what Orca reported; missing values are
 // marked unavailable, inferred ones are labelled as inferred.
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { newRequestId } from '../../shared/commands.ts'
 import type { AgentRecord, FlowState, GateRecord, TaskRecord } from '../../shared/model.ts'
 import { actionsFor, type EntityAction } from '../actions/entity-actions.ts'
 import { useActionRunner } from '../actions/use-action-runner.tsx'
@@ -18,6 +17,8 @@ import { useKept } from '../state/kept.ts'
 import { GitPanel } from '../lazy.tsx'
 import { ScrollArea } from '../components/ui/ScrollArea.tsx'
 import { DecisionCard } from './inspector/DecisionCard.tsx'
+import { FailureCard } from './inspector/FailureCard.tsx'
+import { FullText } from './inspector/FullText.tsx'
 import { OutputPanel } from './inspector/OutputPanel.tsx'
 import { preloadChat } from '../chat/LazyAgentChat.tsx'
 import { FINISHED_CARD } from '../graph/finished.ts'
@@ -62,7 +63,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   const view = useViewState()
   const [tab, setTab] = useState<Tab>('overview')
   const entity = useMemo(() => resolveEntity(view.selectedId, state), [view.selectedId, state])
-  // A blocked agent and a decision open on their question. Only the person moves the tab, never a change of state.
+  // A blocked agent and a decision open on their question, a failed task on its reason. Only the person moves the tab, never a change of state.
   useEffect(() => setTab((t) => questionTab(view.selectedId, state) ?? (t === 'output' || t === 'git' ? t : 'overview')), [view.selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => onShowQuestion(() => setTab((t) => questionTab(viewStore.get().selectedId, client.getView().state) ?? t)), [viewStore, client])
   // Selecting something usually leads to its chat: fetch the chat code in the background.
@@ -114,7 +115,7 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
         <div className="af-scroll af-scroll-chat">{outputAgent ? <OutputPanel agent={outputAgent} /> : <EmptyState icon="terminal" title="No output source">Output is available for agents and for tasks that have a worker.</EmptyState>}</div>
       ) : (
       <ScrollArea className="af-scroll">
-        {tab === 'overview' ? <Overview entity={entity} state={state} /> : null}
+        {tab === 'overview' ? <Overview entity={entity} state={state} onChat={outputAgent ? () => setTab('output') : undefined} /> : null}
         {tab === 'activity' ? <Activity events={relatedEvents} agent={agent} state={state} /> : null}
         {tab === 'git' ? (worktreePath ? <GitPanel path={worktreePath} /> : <EmptyState icon="branch" title="No worktree">Orca did not report a worktree for this item.</EmptyState>) : null}
         {tab === 'controls' ? <Controls entity={entity} state={state} /> : null}
@@ -124,10 +125,10 @@ function EntityInspector({ onBack }: { onBack?: () => void }) {
   )
 }
 
-/** The tab that shows what the selected agent or decision asks; null when it asks nothing. */
+/** The tab that shows what the selected item needs from the person; null when it needs nothing. */
 function questionTab(id: string | null, state: FlowState): Tab | null {
   const entity = resolveEntity(id, state)
-  if (entity?.type === 'gate') return 'overview'
+  if (entity?.type === 'gate' || (entity?.type === 'task' && state.tasks[entity.id].state === 'FAILED')) return 'overview'
   const agent = entity?.type === 'agent' ? state.agents[entity.id] : undefined
   return agent?.live && agent.state === 'blocked' ? 'output' : null
 }
@@ -146,9 +147,11 @@ function resolveEntity(id: string | null, state: FlowState): EntityRef | null {
   return null
 }
 
-function Overview({ entity, state }: { entity: EntityRef; state: FlowState }) {
-  if (entity.type === 'agent') return <AgentOverview agent={state.agents[entity.id]} state={state} />
-  if (entity.type === 'task') return <TaskOverview task={state.tasks[entity.id]} state={state} />
+type OverviewProps = { state: FlowState; /** Undefined when there is no conversation to show. */ onChat?: () => void }
+
+function Overview({ entity, state, onChat }: OverviewProps & { entity: EntityRef }) {
+  if (entity.type === 'agent') return <AgentOverview agent={state.agents[entity.id]} state={state} onChat={onChat} />
+  if (entity.type === 'task') return <TaskOverview task={state.tasks[entity.id]} state={state} onChat={onChat} />
   if (entity.type === 'gate') return <DecisionOverview gate={state.gates[entity.id]} state={state} />
   const wt = state.worktrees[entity.id] ?? Object.values(state.worktrees).find((w) => w.path === entity.id)
   return (
@@ -224,7 +227,7 @@ function MoreFacts({ facts, unknown = [] }: { facts: Fact[]; unknown?: Fact[] })
 const dateTime = (at: number | null | undefined) => (at ? new Date(at).toLocaleString() : null)
 const ACCOUNT_SOURCE: Record<string, string> = { 'session-file': 'session file', 'launch-capture': 'captured at launch' }
 
-function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState }) {
+function AgentOverview({ agent, state, onChat }: OverviewProps & { agent: AgentRecord }) {
   const { viewStore } = useApp()
   const task = agent.taskId ? state.tasks[agent.taskId] : undefined
   const run = agent.runId ? state.runs[agent.runId] : undefined
@@ -236,6 +239,9 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
     viewStore.set({ selectedId: agent.parentId })
     requestFocus(agent.parentId)
   }
+  const actions = useActions({ type: 'agent', id: agent.id }, state)
+  // Its task may have gone to another worker since: then nothing is left to do here.
+  const failed = !agent.live && (task ? task.state === 'FAILED' : agent.state === 'failed')
   const cost = estimateCostUsd(agent.tokens, agent.model) != null
   const first: Fact[] = [
     ['Status', <><StatusText status={agentStatus(agent)} label={asksYou(agent) ? 'Needs you' : undefined} /> {agent.live ? <Chip tone="accent" title={`Evidence: ${agent.evidence.join(', ')}`}>live</Chip> : <Chip title="No live runtime evidence right now">not live</Chip>}</>],
@@ -269,6 +275,11 @@ function AgentOverview({ agent, state }: { agent: AgentRecord; state: FlowState 
   ]
   return (
     <>
+      {failed ? (
+        <div className="af-section">
+          <FailureCard title={task ? 'Its task failed' : 'This agent failed'} reason={failureReason(task)} actions={actions.filter((action) => ['retry', 'resume'].includes(action.id))} onChat={onChat} />
+        </div>
+      ) : null}
       {isSubagent && agent.parentId ? (
         <div className="af-section af-overview-actions">
           <Button size="sm" icon="arrowUp" onClick={jumpToParent} disabled={!parent} title={parent ? `Select ${agentName(parent, state)}` : 'Parent agent is no longer known'}>
@@ -305,11 +316,17 @@ function taskDetails(task: TaskRecord): Fact[] {
   ]
 }
 
-function TaskOverview({ task, state }: { task: TaskRecord; state: FlowState }) {
+function TaskOverview({ task, state, onChat }: OverviewProps & { task: TaskRecord }) {
   const owner = task.assigneeAgentId ? state.agents[task.assigneeAgentId] : undefined
   const details = taskDetails(task)
+  const actions = useActions({ type: 'task', id: task.id }, state)
   return (
     <>
+      {task.state === 'FAILED' ? (
+        <div className="af-section">
+          <FailureCard title="This task failed" reason={failureReason(task)} actions={actions.filter((action) => action.id === 'retry')} onChat={onChat} />
+        </div>
+      ) : null}
       <div className="af-section">
         <Facts
           facts={[
@@ -327,14 +344,17 @@ function TaskOverview({ task, state }: { task: TaskRecord; state: FlowState }) {
   )
 }
 
-/** What the task gave, and what it asked for. */
+const failureReason = (task: TaskRecord | undefined) => (task?.result?.message ? { text: task.result.message, detailKey: `result:${task.id}` } : null)
+
+/** What the task gave, and what it asked for. Why it failed is in the card at the top. */
 function TaskText({ task }: { task: TaskRecord }) {
+  const failed = task.state === 'FAILED'
   return (
     <>
-      {task.result ? (
+      {task.result && (!failed || task.result.filesModified.length) ? (
         <div className="af-section">
           <h4>Result {task.result.outcome ? <Chip tone={task.result.outcome === 'succeeded' ? 'success' : 'danger'}>{task.result.outcome}</Chip> : null}</h4>
-          {task.result.message ? <FullText preview={task.result.message} detailKey={`result:${task.id}`} bare /> : null}
+          {task.result.message && !failed ? <FullText preview={task.result.message} detailKey={`result:${task.id}`} bare /> : null}
           {task.result.filesModified.length ? (
             <>
               <h4 style={{ marginTop: 8 }}>Files modified</h4>
@@ -345,40 +365,6 @@ function TaskText({ task }: { task: TaskRecord }) {
       ) : null}
       {task.spec ? <FullText title="Spec and acceptance criteria" preview={task.spec} detailKey={`task:${task.id}`} /> : null}
     </>
-  )
-}
-
-function FullText({ title, preview, detailKey, bare }: { title?: string; preview: string; detailKey: string; bare?: boolean }) {
-  const { client } = useApp()
-  const [full, setFull] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    setFull(null)
-    setError(null)
-  }, [detailKey])
-  const truncated = preview.endsWith('…')
-  const load = async () => {
-    const response = await client.transport.command({ requestId: newRequestId(), kind: 'entity.detail', params: { key: detailKey } })
-    if (response.ok) setFull((response.result as { text: string }).text)
-    else setError(response.error.message)
-  }
-  const body = (
-    <>
-      <div className="af-pre" style={full ? { maxHeight: 640 } : undefined}>{full ?? preview}</div>
-      {truncated && !full ? (
-        <div style={{ marginTop: 6 }}>
-          <Button size="sm" icon="down" onClick={() => void load()}>Show full text</Button>
-          {error ? <span className="af-muted af-small" style={{ marginLeft: 8 }}>{error}</span> : null}
-        </div>
-      ) : null}
-    </>
-  )
-  if (bare) return body
-  return (
-    <div className="af-section">
-      {title ? <h4>{title}</h4> : null}
-      {body}
-    </div>
   )
 }
 
