@@ -7886,7 +7886,7 @@ function TabStrip({ tabs, value, onChange, fill, label, panelId }) {
   ] }, tab.id)) }) });
 }
 function Segmented({ value, onChange, options, ariaLabel }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, "aria-pressed": option.value === value, children: option.label }, option.value)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroup, { type: "single", className: "af-seg", "aria-label": ariaLabel, value, onValueChange: (v) => v && onChange(v), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ToggleGroupItem, { value: option.value, title: option.title, children: option.label }, option.value)) });
 }
 function Switch3({ checked, onChange, label, title }) {
   return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("label", { className: "af-ui-switch-row", title, children: [
@@ -7913,7 +7913,7 @@ function StatusDot({ status, live }) {
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `af-dot ${live && status === "running" ? "pulse" : ""}`, "data-status": status, title: STATUS_LABEL[status] });
 }
 function StatusText({ status }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st)", fontWeight: 600 }, children: STATUS_LABEL[status] });
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { "data-status": status, style: { color: "var(--st-text)", fontWeight: 600 }, children: STATUS_LABEL[status] });
 }
 function Value({ children, unavailable = "Not available from Orca" }) {
   if (children === null || children === void 0 || children === "") return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: "af-unavailable", children: unavailable });
@@ -10559,8 +10559,18 @@ function Toasts({ toasts, onDismiss }) {
     /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("button", { className: "af-btn ghost icon sm", "aria-label": "Dismiss", onClick: () => onDismiss(toast.id), children: /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(Icon, { name: "close", size: 12 }) })
   ] }) }, toast.id)) });
 }
-function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
+var RESIZE_STEP = 16;
+function ResizeHandle({ label, direction, onResize, getSize, invert = false, min: min2 = 160, max: max2 = 900 }) {
   const [dragging, setDragging] = (0, import_react7.useState)(false);
+  const resize = (size4) => onResize(Math.max(min2, Math.min(max2, size4)));
+  const onKeyDown = (event) => {
+    const step = { ArrowLeft: direction === "v" ? -1 : 0, ArrowRight: direction === "v" ? 1 : 0, ArrowUp: direction === "h" ? -1 : 0, ArrowDown: direction === "h" ? 1 : 0 }[event.key];
+    if (step) resize(getSize() + (invert ? -step : step) * RESIZE_STEP);
+    else if (event.key === "Home") resize(min2);
+    else if (event.key === "End") resize(max2);
+    else return;
+    event.preventDefault();
+  };
   const onPointerDown = (event) => {
     event.preventDefault();
     const start = direction === "v" ? event.clientX : event.clientY;
@@ -10568,7 +10578,7 @@ function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 
     setDragging(true);
     const move = (e) => {
       const delta = (direction === "v" ? e.clientX : e.clientY) - start;
-      onResize(Math.max(min2, Math.min(max2, startSize + (invert ? -delta : delta))));
+      resize(startSize + (invert ? -delta : delta));
     };
     const up = () => {
       setDragging(false);
@@ -10578,7 +10588,21 @@ function ResizeHandle({ direction, onResize, getSize, invert = false, min: min2 
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)("div", { className: `af-resize ${direction} ${dragging ? "dragging" : ""}`, role: "separator", "aria-orientation": direction === "v" ? "vertical" : "horizontal", onPointerDown });
+  return /* @__PURE__ */ (0, import_jsx_runtime26.jsx)(
+    "div",
+    {
+      className: `af-resize ${direction} ${dragging ? "dragging" : ""}`,
+      role: "separator",
+      tabIndex: 0,
+      "aria-label": label,
+      "aria-orientation": direction === "v" ? "vertical" : "horizontal",
+      "aria-valuemin": min2,
+      "aria-valuemax": max2,
+      "aria-valuenow": Math.round(getSize()),
+      onKeyDown,
+      onPointerDown
+    }
+  );
 }
 
 // src/shared/prompt-actions/agents.ts

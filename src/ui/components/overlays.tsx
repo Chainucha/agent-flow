@@ -90,9 +90,20 @@ export function Toasts({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
   )
 }
 
-/** Drag handle that reports the new size; `edge` says which side of the panel it sits on. */
-export function ResizeHandle({ direction, onResize, getSize, invert = false, min = 160, max = 900 }: { direction: 'v' | 'h'; onResize: (size: number) => void; getSize: () => number; invert?: boolean; min?: number; max?: number }) {
+const RESIZE_STEP = 16
+
+/** Resizes a panel by dragging or with the arrow keys. `invert`: the panel is right of or below the handle. */
+export function ResizeHandle({ label, direction, onResize, getSize, invert = false, min = 160, max = 900 }: { label: string; direction: 'v' | 'h'; onResize: (size: number) => void; getSize: () => number; invert?: boolean; min?: number; max?: number }) {
   const [dragging, setDragging] = useState(false)
+  const resize = (size: number) => onResize(Math.max(min, Math.min(max, size)))
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const step = { ArrowLeft: direction === 'v' ? -1 : 0, ArrowRight: direction === 'v' ? 1 : 0, ArrowUp: direction === 'h' ? -1 : 0, ArrowDown: direction === 'h' ? 1 : 0 }[event.key]
+    if (step) resize(getSize() + (invert ? -step : step) * RESIZE_STEP)
+    else if (event.key === 'Home') resize(min)
+    else if (event.key === 'End') resize(max)
+    else return
+    event.preventDefault()
+  }
   const onPointerDown = (event: React.PointerEvent) => {
     event.preventDefault()
     const start = direction === 'v' ? event.clientX : event.clientY
@@ -100,7 +111,7 @@ export function ResizeHandle({ direction, onResize, getSize, invert = false, min
     setDragging(true)
     const move = (e: PointerEvent) => {
       const delta = (direction === 'v' ? e.clientX : e.clientY) - start
-      onResize(Math.max(min, Math.min(max, startSize + (invert ? -delta : delta))))
+      resize(startSize + (invert ? -delta : delta))
     }
     const up = () => {
       setDragging(false)
@@ -110,5 +121,18 @@ export function ResizeHandle({ direction, onResize, getSize, invert = false, min
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
-  return <div className={`af-resize ${direction} ${dragging ? 'dragging' : ''}`} role="separator" aria-orientation={direction === 'v' ? 'vertical' : 'horizontal'} onPointerDown={onPointerDown} />
+  return (
+    <div
+      className={`af-resize ${direction} ${dragging ? 'dragging' : ''}`}
+      role="separator"
+      tabIndex={0}
+      aria-label={label}
+      aria-orientation={direction === 'v' ? 'vertical' : 'horizontal'}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={Math.round(getSize())}
+      onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
+    />
+  )
 }

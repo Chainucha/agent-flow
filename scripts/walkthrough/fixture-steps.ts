@@ -31,6 +31,8 @@ export function fixtureSteps(b: Browser, server: Server) {
     { name: 'Open the “Projects” section (closed at first)', act: () => b.click('button', 'Expand Projects'), expect: `!!T.btn('Collapse Projects')` },
     { name: 'Reload: it is still open', act: () => b.reload(), expect: `!!T.btn('Collapse Projects') && !!T.css('.react-flow__node')`, settle: 6000 },
     { name: 'Fold “Projects” again', act: () => b.click('button', 'Collapse Projects'), expect: `!!T.btn('Expand Projects')` },
+    { name: 'Widen the sidebar with the arrow keys', act: () => { b.evaluate(`(window.__left = T.css('.af-side.left').offsetWidth, T.css('[role=separator][aria-label="Sidebar width"]').focus(), true)`); b.key('ArrowRight'); b.key('ArrowRight') }, expect: `T.css('.af-side.left').offsetWidth === window.__left + 32 && document.activeElement.getAttribute('aria-valuenow') === String(window.__left + 32)` },
+    { name: 'And back', act: () => { b.key('ArrowLeft'); b.key('ArrowLeft') }, expect: `T.css('.af-side.left').offsetWidth === window.__left` },
     // The agents by how they stand. "Needs you" is the toolbar's number.
     { name: 'The sidebar and the toolbar count the same', act: () => {}, expect: `T.css('#af-section-count-attention').innerText === T.css('.af-attention-btn').innerText.match(/\\d+/)[0]` },
     { name: 'Find an agent in the sidebar', act: () => { b.click('searchbox', 'Find an agent'); b.type('docs') }, expect: `T.all('.af-side.left .af-list-row').length === 1 && T.css('.af-side.left .af-list-row').innerText.includes('Worker: docs') && T.all('.react-flow__node').length > 1` },

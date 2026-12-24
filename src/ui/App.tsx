@@ -49,7 +49,7 @@ export function App() {
             <aside className="af-side left" aria-label="Explorer">
               <Explorer />
             </aside>
-            <ResizeHandle direction="v" getSize={() => viewStore.get().panels.leftWidth} onResize={(leftWidth) => viewStore.setPanels({ leftWidth })} max={520} />
+            <ResizeHandle label="Sidebar width" direction="v" getSize={() => viewStore.get().panels.leftWidth} onResize={(leftWidth) => viewStore.setPanels({ leftWidth })} max={520} />
           </>
         ) : null}
         {!compact && !panels.left ? (
@@ -60,7 +60,7 @@ export function App() {
         <div className="af-center" inert={compact && Boolean(view.selectedId)} style={{ gridTemplateRows: compact ? 'auto 1fr' : panels.bottom ? `1fr auto ${panels.bottomHeight}px` : `1fr ${BOTTOM_BAR_PX}px` }}>
           {compact ? <CompactAgents /> : null}
           {compact && view.compactView === 'agents' ? null : <FlowCanvas />}
-          {!compact && panels.bottom ? <ResizeHandle direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
+          {!compact && panels.bottom ? <ResizeHandle label="Bottom panel height" direction="h" invert getSize={() => viewStore.get().panels.bottomHeight} onResize={(bottomHeight) => viewStore.setPanels({ bottomHeight })} min={100} max={600} /> : null}
           {compact ? null : (
             <section className="af-bottom" aria-label="Activity" data-open={panels.bottom}>
               <BottomPanel />
@@ -69,7 +69,7 @@ export function App() {
         </div>
         {showRight ? (
           <>
-            <ResizeHandle direction="v" invert getSize={() => rightWidth} onResize={(rightWidth) => viewStore.setPanels({ rightWidth })} min={280} max={maxRight} />
+            <ResizeHandle label="Inspector width" direction="v" invert getSize={() => rightWidth} onResize={(rightWidth) => viewStore.setPanels({ rightWidth })} min={280} max={maxRight} />
             <aside className="af-side right" aria-label="Inspector">
               <Inspector />
             </aside>
