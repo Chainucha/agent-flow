@@ -33,6 +33,7 @@ import {
   isActiveAgent,
   isBundle,
   matchesSearch,
+  oldRuns,
   openSection,
   outcomeSummary,
   sectionCounts,
@@ -47,7 +48,7 @@ import {
   visibleAgents,
   visibleTasks,
   worktreeNode
-} from "./chunks/chunk-PPTFRPK7.js";
+} from "./chunks/chunk-XHN55H32.js";
 import {
   GroupingToggle,
   OTHER_PROJECT,
@@ -26960,7 +26961,7 @@ var LabelsDialog = lazyNamed(() => import("./chunks/LabelsDialog-6CLM37SQ.js"), 
 var ProjectsDialog = lazyNamed(() => import("./chunks/ProjectsDialog-HCA5DCYO.js"), "ProjectsDialog");
 var LaunchRunDialog = lazyNamed(() => import("./chunks/LaunchRunDialog-6PTIYRXK.js"), "LaunchRunDialog");
 var GitPanel = lazyNamed(() => import("./chunks/GitPanel-LDB3RZ2V.js"), "GitPanel");
-var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-LZY7FGXX.js"), "BottomPanel");
+var BottomPanel = lazyNamed(() => import("./chunks/BottomPanel-DHKEYJ57.js"), "BottomPanel");
 
 // src/ui/actions/use-action-runner.tsx
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
@@ -27482,7 +27483,8 @@ function foldableTasks(tasks, state, now3, keepId = null) {
 function buildWorkflow(state, view, activity, now3, { foldFinished = true, keepId = null } = {}) {
   const nodes = [];
   const edges = [];
-  const tasks = visibleTasks(state, view.filters, keepId);
+  const old = foldFinished && view.filters.runId === "all" && !view.filters.activeOnly ? oldRuns(state, now3, keepId) : null;
+  const tasks = visibleTasks(state, view.filters, keepId).filter((task) => !old?.has(task.runId));
   const byRun = /* @__PURE__ */ new Map();
   for (const task of tasks) {
     const list = byRun.get(task.runId);

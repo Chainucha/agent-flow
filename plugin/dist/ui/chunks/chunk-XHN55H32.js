@@ -237,6 +237,17 @@ function finishedTask(task, run, now) {
   if (status === "failed" && run?.state === "active" && now - at <= RECENT_FAILURE_MS) return null;
   return { at, outcome: status === "failed" ? "failed" : status === "cancelled" ? "stopped" : "done" };
 }
+var OLD_RUN_MS = 2 * 60 * 60 * 1e3;
+function oldRuns(state, now, keepId = null, finished = finishedAgents(state, now, keepId)) {
+  const old = /* @__PURE__ */ new Set();
+  for (const run of Object.values(state.runs)) {
+    if ((run.state === "completed" || run.state === "failed") && run.endedAt !== null && now - run.endedAt > OLD_RUN_MS) old.add(run.id);
+  }
+  for (const agent of Object.values(state.agents)) if (agent.runId && agent.role !== "lead" && !finished.has(agent.id)) old.delete(agent.runId);
+  const kept = keepId ? (state.agents[keepId] ?? state.tasks[keepId])?.runId : null;
+  if (kept) old.delete(kept);
+  return old;
+}
 var FINISHED_GROUP_MIN = 2;
 var FINISHED_CARD = "finished:";
 var finishedCardId = (parentNodeId) => `${FINISHED_CARD}${parentNodeId}`;
@@ -591,8 +602,10 @@ function isActiveAgent(agent) {
 }
 function visibleAgents(state, filters, now, finished = null, keepId = null) {
   if (filters.activeOnly) return activeAgentsWithAncestors(state, filters, keepId);
+  const old = finished && filters.runId === "all" ? oldRuns(state, now, keepId, finished) : null;
   const shown = currentAgents(state).filter((agent) => {
     if (filters.runId !== "all" && agent.runId !== filters.runId) return false;
+    if (agent.runId && old?.has(agent.runId)) return false;
     const status = agentStatus(agent);
     if (!filters.showFinished && agent.role !== "lead" && isFinished(status) && status !== "failed") return false;
     if (agent.role === "agent" && !agent.runId && !agent.live) {
@@ -934,6 +947,7 @@ export {
   OUTCOMES,
   finishedAgents,
   finishedTask,
+  oldRuns,
   FINISHED_GROUP_MIN,
   FINISHED_CARD,
   finishedCardId,
