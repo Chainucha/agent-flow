@@ -1856,6 +1856,11 @@ button.af-side-line:is([aria-pressed=true], [aria-current=true]) {
   gap: 4px;
   font-size: var(--af-text-sm);
 }
+.af-field-hint {
+  margin: 0;
+  font-size: var(--af-text-xs);
+  color: var(--af-muted-fg);
+}
 .af-field > span {
   color: var(--af-muted-fg);
   font-size: var(--af-text-xs);
